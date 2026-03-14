@@ -36,23 +36,83 @@ class Encounter {
   })  : id = id ?? DateTime.now().millisecondsSinceEpoch.toString(),
         startTime = DateTime.now();
 
-  /// Format entities grouped by type for prompt construction.
+  /// Format entities into SOAP-relevant buckets for prompt construction.
+  ///
+  /// Buckets:
+  /// - Patient Reports: SYMPTOM, SOCIAL_HISTORY, ALLERGY, FAMILY_HISTORY
+  /// - Clinical Data: FINDING, TEST, PROCEDURE, MEDICATION, other
+  /// - Conditions: CONDITION (excluding absent)
+  /// - Plans/Actions: PLAN_ITEM
   String get formattedEntities {
     if (entities.isEmpty) return 'No entities extracted.';
 
-    final grouped = <ClinicalEntityType, List<ClinicalEntity>>{};
-    for (final entity in entities) {
-      grouped.putIfAbsent(entity.type, () => []).add(entity);
-    }
+    const subjectiveTypes = {
+      ClinicalEntityType.symptom,
+      ClinicalEntityType.socialHistory,
+    };
+    const objectiveTypes = {
+      ClinicalEntityType.finding,
+      ClinicalEntityType.test,
+      ClinicalEntityType.procedure,
+    };
 
-    final buffer = StringBuffer();
-    for (final entry in grouped.entries) {
-      buffer.writeln('${entry.value.first.typeLabel}:');
-      for (final entity in entry.value) {
-        final assertion = entity.assertion != null ? ' (${entity.assertion})' : '';
-        buffer.writeln('  - ${entity.text}$assertion');
+    final subjective = <String>[];
+    final objective = <String>[];
+    final assessment = <String>[];
+    final plan = <String>[];
+
+    for (final entity in entities) {
+      final desc = _formatEntityText(entity);
+
+      if (subjectiveTypes.contains(entity.type)) {
+        subjective.add(desc);
+      } else if (objectiveTypes.contains(entity.type)) {
+        objective.add(desc);
+      } else if (entity.type == ClinicalEntityType.planItem) {
+        plan.add(desc);
+      } else if (entity.type == ClinicalEntityType.condition) {
+        if (entity.assertion != 'absent') {
+          assessment.add(desc);
+        }
+      } else if (entity.type == ClinicalEntityType.medication) {
+        objective.add('Medication: ${entity.text}');
+      } else if (entity.type == ClinicalEntityType.allergy) {
+        subjective.add('Allergy: ${entity.text}');
+      } else if (entity.type == ClinicalEntityType.familyHistory) {
+        subjective.add('Family Hx: ${entity.text}');
+      } else {
+        objective.add(desc);
       }
     }
-    return buffer.toString().trim();
+
+    final sections = <String>[];
+    if (subjective.isNotEmpty) {
+      sections.add('Patient Reports:\n${subjective.map((s) => '- $s').join('\n')}');
+    }
+    if (objective.isNotEmpty) {
+      sections.add('Clinical Data:\n${objective.map((s) => '- $s').join('\n')}');
+    }
+    if (assessment.isNotEmpty) {
+      sections.add('Conditions:\n${assessment.map((s) => '- $s').join('\n')}');
+    }
+    if (plan.isNotEmpty) {
+      sections.add('Plans/Actions:\n${plan.map((s) => '- $s').join('\n')}');
+    }
+
+    return sections.join('\n\n');
+  }
+
+  /// Format an entity's text with assertion modifiers.
+  static String _formatEntityText(ClinicalEntity entity) {
+    switch (entity.assertion) {
+      case 'absent':
+        return 'Denies ${entity.text}';
+      case 'historical':
+        return '(history of) ${entity.text}';
+      case 'hypothetical':
+        return '(hypothetical) ${entity.text}';
+      default:
+        return entity.text;
+    }
   }
 }
