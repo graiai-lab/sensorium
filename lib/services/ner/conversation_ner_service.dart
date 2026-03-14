@@ -115,6 +115,14 @@ class ConversationNerService extends ChangeNotifier {
     );
   }
 
+  // Known assertions in the conversation NER label scheme.
+  // Must check multi-word assertions first (ruled_out before out).
+  static const _knownAssertions = [
+    'ruled_out', // must be before single-word entries
+    'present', 'absent', 'possible', 'historical',
+    'hypothetical', 'family', 'working',
+  ];
+
   /// Load BIO decoder from id2label.json.
   BioDecoder _loadDecoder(String labelsPath) {
     final json = jsonDecode(File(labelsPath).readAsStringSync()) as Map<String, dynamic>;
@@ -125,16 +133,26 @@ class ConversationNerService extends ChangeNotifier {
     for (final label in idToLabel.values) {
       if (label == 'O' || label.startsWith('I-')) continue;
       if (!label.startsWith('B-')) continue;
-      final bioType = label.substring(2); // e.g. "SYMPTOM_present"
-      final lastUnderscore = bioType.lastIndexOf('_');
-      if (lastUnderscore > 0) {
-        final type = bioType.substring(0, lastUnderscore); // "SYMPTOM"
-        final assertion = bioType.substring(lastUnderscore + 1); // "present"
-        labelToDisplay[bioType] = (type, assertion);
+      final bioType = label.substring(2); // e.g. "SYMPTOM_present" or "PROCEDURE_ruled_out"
+      final parsed = _splitTypeAssertion(bioType);
+      if (parsed != null) {
+        labelToDisplay[bioType] = parsed;
       }
     }
 
     return BioDecoder(idToLabel: idToLabel, labelToMdm: labelToDisplay);
+  }
+
+  /// Split a BIO label like "PROCEDURE_ruled_out" into ("PROCEDURE", "ruled_out").
+  /// Handles multi-word assertions (ruled_out) and multi-word types (FAMILY_HISTORY).
+  static (String, String)? _splitTypeAssertion(String bioType) {
+    for (final assertion in _knownAssertions) {
+      if (bioType.endsWith('_$assertion')) {
+        final type = bioType.substring(0, bioType.length - assertion.length - 1);
+        if (type.isNotEmpty) return (type, assertion);
+      }
+    }
+    return null;
   }
 
   @override
