@@ -139,6 +139,17 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
   Future<void> _extractEntities() async {
     if (_encounter.transcript.isEmpty) return;
+
+    if (!_conversationNer.isInitialized) {
+      final ok = await _conversationNer.initialize();
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('NER init failed: ${_conversationNer.statusMessage}')),
+        );
+        return;
+      }
+    }
+
     final entities =
         await _conversationNer.extractEntities(_encounter.transcript);
     setState(() => _encounter.entities = entities);
@@ -185,6 +196,16 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
   Future<void> _analyzeMdm() async {
     if (_noteService.currentNote.isEmpty) return;
+
+    if (!_mdmNer.isInitialized) {
+      final ok = await _mdmNer.initialize();
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('MDM NER init failed: ${_mdmNer.statusMessage}')),
+        );
+        return;
+      }
+    }
 
     setState(() {
       _encounter.isAnalyzingMdm = true;
@@ -367,20 +388,45 @@ class _EncounterScreenState extends State<EncounterScreen> {
     );
   }
 
-  /// Dictation layout: full note editor.
+  /// Dictation layout: note editor + MDM button.
   Widget _buildDictationLayout() {
-    return Padding(
-      padding: const EdgeInsets.all(12),
-      child: ListenableBuilder(
-        listenable: _noteService,
-        builder: (context, _) => NoteEditor(
-          initialText: _noteService.currentNote,
-          isGenerating: false,
-          canUndo: _noteService.canUndo,
-          onChanged: (text) => _noteService.setNote(text),
-          onUndo: _noteService.undo,
+    return Column(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: ListenableBuilder(
+              listenable: _noteService,
+              builder: (context, _) => NoteEditor(
+                initialText: _noteService.currentNote,
+                isGenerating: false,
+                canUndo: _noteService.canUndo,
+                onChanged: (text) => _noteService.setNote(text),
+                onUndo: _noteService.undo,
+              ),
+            ),
+          ),
         ),
-      ),
+
+        // MDM button
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton.icon(
+                icon: const Icon(Icons.analytics, size: 14),
+                label: const Text('MDM', style: TextStyle(fontSize: 12)),
+                onPressed: _encounter.isAnalyzingMdm ? null : _analyzeMdm,
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/mdm_feedback.dart';
 import '../models/mdm_result.dart';
 
 /// Educational MDM billing feedback panel (read-only).
@@ -99,6 +100,9 @@ class MdmPanel extends StatelessWidget {
             result!.riskLevel,
             result!.entities.where((e) => e.category == 'RISK').length,
           ),
+          // Feedback suggestions for weak categories
+          ..._buildFeedbackSuggestions(context),
+
           const SizedBox(height: 16),
 
           // Educational disclaimer
@@ -119,6 +123,37 @@ class MdmPanel extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  List<Widget> _buildFeedbackSuggestions(BuildContext context) {
+    if (result == null) return [];
+    final feedback = MdmFeedback.fromResult(result!);
+    if (feedback.suggestions.isEmpty) return [];
+
+    return [
+      const SizedBox(height: 12),
+      ...feedback.suggestions.map((suggestion) => Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.lightbulb_outline,
+                    size: 16, color: Colors.orange.shade700),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    suggestion,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade700,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )),
+    ];
   }
 
   Widget _buildComponentRow(
