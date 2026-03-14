@@ -52,11 +52,17 @@ class AsrModelPaths {
   static Future<String> get conversationNerLabels async =>
       '${await basePath}/conversation-ner-id2label.json';
 
+  static Future<String> get conversationNerCrf async =>
+      '${await basePath}/conversation-ner-crf.json';
+
   static Future<String> get mdmNerModel async =>
       '${await basePath}/mdm-ner.onnx';
 
   static Future<String> get mdmNerTokenizer async =>
       '${await basePath}/mdm-ner-tokenizer.json';
+
+  static Future<String> get mdmNerCrf async =>
+      '${await basePath}/mdm-ner-crf.json';
 
   // --- VAD ---
 

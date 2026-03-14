@@ -24,13 +24,16 @@ class ModelManager extends ChangeNotifier {
 
   Future<void> checkModelExists() async {
     try {
-      final installed = await FlutterGemma.isModelInstalled('gemma3n-e4b-litertlm');
-      if (installed) {
+      // Check all known model IDs and filenames
+      final ids = await FlutterGemma.listInstalledModels();
+      debugPrint('Installed Gemma models: $ids');
+      if (ids.isNotEmpty) {
         _status = ModelStatus.downloaded;
       } else {
         _status = ModelStatus.notDownloaded;
       }
     } catch (e) {
+      debugPrint('checkModelExists error: $e');
       _status = ModelStatus.notDownloaded;
     }
     notifyListeners();

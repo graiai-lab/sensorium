@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:lens/lens.dart';
 
@@ -45,8 +47,9 @@ class MdmNerService extends ChangeNotifier {
       // Load BPE tokenizer
       _tokenizer = BpeTokenizer.fromFile(tokenizerPath);
 
-      // Use standard MDM label mapping (21 labels)
-      _decoder = BioDecoder.mdm();
+      // Load MDM label mapping + CRF transitions
+      final crfPath = await AsrModelPaths.mdmNerCrf;
+      _decoder = _loadMdmDecoder(crfPath);
 
       _isInitialized = true;
       _statusMessage = 'Ready';
@@ -105,6 +108,33 @@ class MdmNerService extends ChangeNotifier {
       _isProcessing = false;
       notifyListeners();
     }
+  }
+
+  BioDecoder _loadMdmDecoder(String crfPath) {
+    final crfFile = File(crfPath);
+    if (!crfFile.existsSync()) {
+      debugPrint('MDM CRF not found at $crfPath, using argmax fallback');
+      return BioDecoder.mdm();
+    }
+
+    final crf = jsonDecode(crfFile.readAsStringSync()) as Map<String, dynamic>;
+    final transitions = (crf['transitions'] as List)
+        .map((row) => (row as List).map((v) => (v as num).toDouble()).toList())
+        .toList();
+    final startTransitions = (crf['start_transitions'] as List)
+        .map((v) => (v as num).toDouble())
+        .toList();
+    final endTransitions = (crf['end_transitions'] as List)
+        .map((v) => (v as num).toDouble())
+        .toList();
+    debugPrint('MDM CRF loaded: ${transitions.length}x${transitions[0].length}');
+
+    return BioDecoder(
+      idToLabel: BioDecoder.mdmIdToLabel,
+      crfTransitions: transitions,
+      crfStartTransitions: startTransitions,
+      crfEndTransitions: endTransitions,
+    );
   }
 
   @override

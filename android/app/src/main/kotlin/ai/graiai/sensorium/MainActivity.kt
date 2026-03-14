@@ -1,4 +1,4 @@
-package com.example.sensorium
+package ai.graiai.sensorium
 
 import io.flutter.embedding.android.FlutterActivity
 

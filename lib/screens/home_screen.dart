@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/encounter.dart';
 import '../services/note/note_service.dart';
 import 'encounter_screen.dart';
+import 'pipeline_test_screen.dart';
 
 /// Home screen: encounter list and new encounter button.
 class HomeScreen extends StatefulWidget {
@@ -40,6 +41,15 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Sensorium'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.science),
+            tooltip: 'Pipeline Test',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PipelineTestScreen()),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {

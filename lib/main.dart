@@ -1,11 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  sherpa.initBindings();
+
+  try {
+    sherpa.initBindings();
+  } catch (e) {
+    debugPrint('sherpa_onnx init failed (non-fatal): $e');
+  }
+
+  try {
+    await FlutterGemma.initialize();
+  } catch (e) {
+    debugPrint('FlutterGemma init failed (non-fatal): $e');
+  }
+
   runApp(const SensoriumApp());
 }
 

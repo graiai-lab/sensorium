@@ -48,8 +48,9 @@ class ConversationNerService extends ChangeNotifier {
       // Load BPE tokenizer from tokenizer.json
       _tokenizer = BpeTokenizer.fromFile(tokenizerPath);
 
-      // Load BIO decoder with conversation label mapping
-      _decoder = _loadDecoder(labelsPath);
+      // Load BIO decoder with conversation label mapping + CRF transitions
+      final crfPath = await AsrModelPaths.conversationNerCrf;
+      _decoder = _loadDecoder(labelsPath, crfPath);
 
       _isInitialized = true;
       _statusMessage = 'Ready';
@@ -123,8 +124,8 @@ class ConversationNerService extends ChangeNotifier {
     'hypothetical', 'family', 'working',
   ];
 
-  /// Load BIO decoder from id2label.json.
-  BioDecoder _loadDecoder(String labelsPath) {
+  /// Load BIO decoder from id2label.json + optional CRF transitions.
+  BioDecoder _loadDecoder(String labelsPath, String crfPath) {
     final json = jsonDecode(File(labelsPath).readAsStringSync()) as Map<String, dynamic>;
     final idToLabel = json.map((k, v) => MapEntry(int.parse(k), v as String));
 
@@ -140,7 +141,33 @@ class ConversationNerService extends ChangeNotifier {
       }
     }
 
-    return BioDecoder(idToLabel: idToLabel, labelToMdm: labelToDisplay);
+    // Load CRF transition matrix if available
+    List<List<double>>? transitions;
+    List<double>? startTransitions;
+    List<double>? endTransitions;
+
+    final crfFile = File(crfPath);
+    if (crfFile.existsSync()) {
+      final crf = jsonDecode(crfFile.readAsStringSync()) as Map<String, dynamic>;
+      transitions = (crf['transitions'] as List)
+          .map((row) => (row as List).map((v) => (v as num).toDouble()).toList())
+          .toList();
+      startTransitions = (crf['start_transitions'] as List)
+          .map((v) => (v as num).toDouble())
+          .toList();
+      endTransitions = (crf['end_transitions'] as List)
+          .map((v) => (v as num).toDouble())
+          .toList();
+      debugPrint('CRF loaded: ${transitions.length}x${transitions[0].length} transitions');
+    }
+
+    return BioDecoder(
+      idToLabel: idToLabel,
+      labelToMdm: labelToDisplay,
+      crfTransitions: transitions,
+      crfStartTransitions: startTransitions,
+      crfEndTransitions: endTransitions,
+    );
   }
 
   /// Split a BIO label like "PROCEDURE_ruled_out" into ("PROCEDURE", "ruled_out").
