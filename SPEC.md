@@ -1,0 +1,356 @@
+# Sensorium — Pipeline Specification
+
+## Vision
+
+Sensorium is an on-device Flutter application that captures clinical conversations, extracts structured medical entities, generates clinical notes, and provides MDM billing level feedback. Everything runs locally — no cloud APIs.
+
+## Pipeline
+
+```
+Transcript (from ASR or test fixture)
+  → Conversation NER (BioClinical-ModernBERT + CRF, 152 labels)
+  → Clinical entities (SYMPTOM, MEDICATION, CONDITION, etc. with assertions)
+  → Entity formatting (grouped into SOAP-relevant buckets)
+  → LLM note generation (Gemma 3n E4B via flutter_gemma)
+  → Clinical SOAP note
+  → MDM NER (BioClinical-ModernBERT + CRF, 21 labels)
+  → MDM entities (PROBLEM/DATA/RISK with severity levels)
+  → MDM billing level feedback (Straightforward/Low/Moderate/High)
+```
+
+Two modes:
+- **Conversation**: Full pipeline (ASR → NER → LLM → MDM)
+- **Dictation**: Partial pipeline (ASR → note editor → MDM)
+
+Audio capture is out of scope for now. This spec covers the pipeline from transcript onward.
+
+---
+
+## Stage 1: Conversation NER
+
+**Input**: Plain text transcript (doctor-patient conversation)
+**Output**: `List<ClinicalEntity>`
+
+### Contract
+
+```dart
+// Input: raw text string
+// Output: list of entities with type, assertion, offsets, confidence
+class ClinicalEntity {
+  final String text;           // e.g., "chest pain"
+  final ClinicalEntityType type;  // symptom, medication, condition, etc.
+  final String? assertion;     // present, absent, possible, historical, etc.
+  final int startOffset;       // character offset in original text
+  final int endOffset;
+  final double confidence;
+}
+```
+
+### Entity Types (10)
+symptom, medication, condition, finding, allergy, familyHistory, procedure, test, planItem, socialHistory
+
+### Assertions (8)
+present, absent, possible, historical, hypothetical, family, ruled_out, working
+
+### Model
+- BioClinical-ModernBERT-base (149M params) + CRF head
+- 152 BIO labels = 10 types × ~8 assertions × B/I + O
+- Max sequence length: 512 tokens
+- Model files: `model.onnx` + `model.onnx.data` + `tokenizer.json` + `id2label.json`
+- Located at: `lens/ner_v2_model/`
+
+### Inference Path
+lens/dart `LensEntityExtractor` → `OrtBridge` (FFI to C wrapper) → ONNX Runtime
+
+### Behaviors
+
+```
+Given a transcript containing "Patient denies chest pain"
+When conversation NER runs
+Then entities should include {text: "chest pain", type: symptom, assertion: "absent"}
+
+Given a transcript containing "Started amoxicillin 500mg three times daily"
+When conversation NER runs
+Then entities should include {text: "amoxicillin 500mg three times daily", type: medication, assertion: "present"}
+
+Given a transcript containing "Mother had diabetes"
+When conversation NER runs
+Then entities should include {text: "diabetes", type: familyHistory, assertion: "family"}
+
+Given an empty transcript
+When conversation NER runs
+Then entities should be an empty list
+
+Given a transcript exceeding 512 tokens
+When conversation NER runs
+Then it should truncate to 512 tokens without crashing
+And still return entities for the truncated portion
+```
+
+---
+
+## Stage 2: Entity Formatting
+
+**Input**: `List<ClinicalEntity>`
+**Output**: Formatted string grouped into SOAP-relevant buckets
+
+### Contract
+
+Entities are sorted into four buckets:
+- **Patient Reports**: SYMPTOM, SOCIAL_HISTORY, ALLERGY, FAMILY_HISTORY
+- **Clinical Data**: FINDING, TEST, PROCEDURE, MEDICATION (no change), other
+- **Conditions**: CONDITION (excluding absent)
+- **Plans/Actions**: PLAN_ITEM, MEDICATION (with change)
+
+Assertions modify display:
+- `absent` → "Denies {text}"
+- `historical` → "(history of) {text}"
+- `hypothetical` → "(hypothetical) {text}"
+
+### Behaviors
+
+```
+Given entities [{text: "headache", type: symptom, assertion: "present"},
+                {text: "chest pain", type: symptom, assertion: "absent"}]
+When formatted for SOAP
+Then output should contain "Patient Reports:"
+And output should contain "- headache"
+And output should contain "- Denies chest pain"
+
+Given an empty entity list
+When formatted for SOAP
+Then output should be "(No entities extracted)"
+
+Given entities with a CONDITION assertion "absent"
+When formatted for SOAP
+Then that entity should NOT appear in the Conditions section
+```
+
+### Current Location
+`Encounter.formattedEntities` (basic version in `encounter.dart`)
+
+---
+
+## Stage 3: LLM Note Generation
+
+**Input**: Formatted entities string + optional previous SOAP note + hospital day number
+**Output**: SOAP note (plain text)
+
+### Contract
+
+```dart
+// Prompt construction
+ClinicalPrompts.updateSoapFromEntities(formattedEntities, previousNote, hospitalDay: 3)
+
+// Inference
+LlmService.generate(prompt) → String (SOAP note)
+LlmService.generateStream(prompt) → Stream<String> (token by token)
+```
+
+### Model
+- Gemma 3n E4B (base model, NOT fine-tuned — fine-tuning made it worse)
+- Via flutter_gemma (Google AI Edge SDK, LiteRT format)
+- 8192 context window, GPU backend
+- Generation params: temperature 0.7, topK 40, topP 0.95
+
+### SOAP Sections
+- **SUBJECTIVE**: From patient-reported entities
+- **OBJECTIVE**: Vitals, physical exam, labs/imaging, medications
+- **ASSESSMENT**: Numbered problem list from CONDITION entities
+- **PLAN**: From PLAN_ITEM entities and clinical context
+
+### Behaviors
+
+```
+Given formatted entities and no previous note
+When LLM generates a note
+Then output should contain SUBJECTIVE, OBJECTIVE, ASSESSMENT, PLAN sections
+And output should NOT contain information not in the entities
+
+Given formatted entities and a previous note
+When LLM generates a note
+Then it should carry forward unchanged sections from the previous note
+And update only sections with new entity information
+
+Given the model detects repetition during generation
+When repetition is detected
+Then generation should stop silently (drain remaining tokens)
+And the output should be trimmed to before the repetition started
+```
+
+---
+
+## Stage 4: MDM NER
+
+**Input**: Clinical SOAP note (plain text)
+**Output**: `List<MdmEntity>`
+
+### Contract
+
+```dart
+class MdmEntity {
+  final String text;        // e.g., "pneumonia"
+  final MdmEntityType type; // problemHigh, dataReview, riskModerate, etc.
+  final int startOffset;
+  final int endOffset;
+  final double confidence;
+}
+```
+
+### Entity Categories and Levels
+- **PROBLEM**: MINIMAL, LOW, MODERATE, HIGH (4 severity levels)
+- **DATA**: CAT1 (review/order), CAT2 (independent interpretation), CAT3 (external records)
+- **RISK**: LOW, MODERATE, HIGH (3 levels)
+
+### Model
+- BioClinical-ModernBERT-base + CRF head
+- 21 BIO labels
+- Max sequence length: 4096 tokens
+- Model files: `model.onnx` + `model.onnx.data` + `tokenizer.json`
+- Located at: `lens/server/models/`
+
+### Known Bug: Label Mapping Mismatch
+The model outputs labels `DATA_CAT1`, `DATA_CAT2`, `DATA_CAT3` but `MdmEntity.typeFromBioLabel` expects `DATA_REVIEW`, `DATA_ORDER`, `DATA_INDEPENDENT`. Similarly, the model has no `RISK_MINIMAL` label (only LOW/MODERATE/HIGH). The `MdmEntityType` enum has `riskMinimal` which can never be produced.
+
+**Fix required**: Either update `typeFromBioLabel` to accept the actual model labels (CAT1→dataReview, etc.) or update the enum to match the model.
+
+### Behaviors
+
+```
+Given a SOAP note containing "Patient has pneumonia requiring hospitalization"
+When MDM NER runs
+Then entities should include a PROBLEM entity with HIGH severity
+
+Given a SOAP note containing "Ordered CBC and BMP"
+When MDM NER runs
+Then entities should include DATA entities
+
+Given a SOAP note containing "Continue current medications"
+When MDM NER runs
+Then entities should include a RISK entity
+
+Given the label "B-DATA_CAT1" from the model
+When converted to MdmEntity
+Then it should map to a valid MdmEntityType (not fall through to default)
+```
+
+---
+
+## Stage 5: MDM Billing Level
+
+**Input**: `List<MdmEntity>`
+**Output**: `MdmResult` with per-category and overall billing levels
+
+### Contract
+
+```dart
+class MdmResult {
+  final List<MdmEntity> entities;
+  final MdmLevel problemLevel;   // max severity across PROBLEM entities
+  final MdmLevel dataLevel;      // max category across DATA entities
+  final MdmLevel riskLevel;      // max level across RISK entities
+  final MdmLevel overallLevel;   // median of the three (2 of 3 rule)
+}
+
+enum MdmLevel { straightforward, low, moderate, high }
+```
+
+### CMS 2021 Rules
+- Problem level = highest severity PROBLEM entity found
+- Data level = highest category DATA entity found
+- Risk level = highest level RISK entity found
+- Overall = median of (problem, data, risk) — you need 2 of 3
+
+### Behaviors
+
+```
+Given PROBLEM=high, DATA=low, RISK=moderate
+When MDM level is computed
+Then overall should be moderate (median of [low, moderate, high])
+
+Given no entities at all
+When MDM level is computed
+Then all levels should be straightforward
+
+Given PROBLEM=high, DATA=straightforward, RISK=high
+When MDM level is computed
+Then overall should be high (median of [straightforward, high, high])
+
+Given entities from a well-documented note
+When MDM result is displayed
+Then feedback should identify the weakest category
+And suggest what documentation would strengthen it
+```
+
+---
+
+## Stage 6: MDM Feedback
+
+**Input**: `MdmResult`
+**Output**: Human-readable feedback identifying documentation gaps
+
+### Contract
+
+Feedback is educational only — it NEVER suggests changing the note. It tells the clinician what billing level their documentation supports and what's weak.
+
+### Behaviors
+
+```
+Given an MdmResult with DATA level = straightforward
+When feedback is generated
+Then it should flag DATA as the weakest area
+And suggest documenting tests ordered/reviewed or independent interpretation
+
+Given an MdmResult with all categories at moderate or above
+When feedback is generated
+Then it should show the overall level without gap warnings
+```
+
+---
+
+## Integration: Full Pipeline
+
+### Behaviors
+
+```
+Given a multi-day hospital encounter with a Day 2 transcript and Day 1 SOAP note
+When the full pipeline runs
+Then conversation NER extracts entities from the Day 2 transcript
+And entities are formatted into SOAP buckets
+And Gemma generates an updated Day 2 SOAP note using entities + Day 1 note
+And MDM NER annotates the Day 2 note with billing entities
+And MDM feedback shows the billing level with gap analysis
+
+Given a dictation encounter (no conversation NER)
+When the pipeline runs
+Then MDM NER runs directly on the dictated note
+And MDM feedback is shown
+```
+
+---
+
+## Architecture Constraints
+
+- **All inference on-device**: No cloud API calls. ONNX Runtime for NER, flutter_gemma for LLM.
+- **lens/dart package**: Shared between conversation NER and MDM NER. Provides OrtBridge (FFI), BpeTokenizer, BioDecoder, LensEntityExtractor.
+- **Native library**: `liblens_ort.so` (C wrapper around ONNX Runtime C API). Reuses sherpa-onnx's bundled `libonnxruntime.so`.
+- **Model sizes**: ~600MB per NER model, ~3.4GB for Gemma Q4. Total ~4.6GB on device.
+- **No CRF in ONNX**: The ONNX export uses argmax (not Viterbi CRF decode). The BioDecoder fixes orphan I- tags post-hoc.
+
+## Boundaries
+
+### Always do
+- Run `flutter test` before committing
+- Keep test scopes tight: one behavior per test
+- Use the actual inference path (lens/dart, flutter_gemma) — never mock the model
+
+### Ask first
+- Changes to model file paths or loading logic
+- Changes to prompt templates
+- Changes to MDM level computation rules
+
+### Never do
+- Use cloud APIs for inference
+- Mock the ONNX Runtime in integration tests (unit tests may mock it)
+- Change the NER label schemas without updating all consumers
+- Suggest note modifications in MDM feedback (educational only)

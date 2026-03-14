@@ -1,0 +1,78 @@
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+
+/// Configuration for ASR model paths.
+///
+/// Models are stored in the app's documents directory under models/.
+/// The user downloads them via the settings screen.
+class AsrModelPaths {
+  static String? _basePath;
+
+  static Future<String> get basePath async {
+    if (_basePath != null) return _basePath!;
+    final dir = await getApplicationDocumentsDirectory();
+    _basePath = '${dir.path}/models';
+    await Directory(_basePath!).create(recursive: true);
+    return _basePath!;
+  }
+
+  // --- Conversation mode: whisper-distil + sensevoice ROVER fusion ---
+
+  static Future<String> get whisperDistilEncoder async =>
+      '${await basePath}/whisper-distil-v3.5-encoder.onnx';
+
+  static Future<String> get whisperDistilDecoder async =>
+      '${await basePath}/whisper-distil-v3.5-decoder.onnx';
+
+  static Future<String> get whisperDistilTokens async =>
+      '${await basePath}/whisper-distil-v3.5-tokens.txt';
+
+  static Future<String> get sensevoiceModel async =>
+      '${await basePath}/sensevoice.onnx';
+
+  static Future<String> get sensevoiceTokens async =>
+      '${await basePath}/sensevoice-tokens.txt';
+
+  // --- Dictation mode: MedASR solo ---
+
+  static Future<String> get medasrModel async =>
+      '${await basePath}/medasr.onnx';
+
+  static Future<String> get medasrTokens async =>
+      '${await basePath}/medasr-tokens.txt';
+
+  // --- NER models ---
+
+  static Future<String> get conversationNerModel async =>
+      '${await basePath}/conversation-ner.onnx';
+
+  static Future<String> get conversationNerTokenizer async =>
+      '${await basePath}/conversation-ner-tokenizer.json';
+
+  static Future<String> get conversationNerLabels async =>
+      '${await basePath}/conversation-ner-id2label.json';
+
+  static Future<String> get mdmNerModel async =>
+      '${await basePath}/mdm-ner.onnx';
+
+  static Future<String> get mdmNerTokenizer async =>
+      '${await basePath}/mdm-ner-tokenizer.json';
+
+  // --- VAD ---
+
+  static Future<String> get sileroVad async =>
+      '${await basePath}/silero_vad.onnx';
+
+  /// Check which models are available on disk.
+  static Future<Map<String, bool>> checkAvailability() async {
+    final base = await basePath;
+    return {
+      'whisper-distil': await File('$base/whisper-distil-v3.5-encoder.onnx').exists(),
+      'sensevoice': await File('$base/sensevoice.onnx').exists(),
+      'medasr': await File('$base/medasr.onnx').exists(),
+      'conversation-ner': await File('$base/conversation-ner.onnx').exists(),
+      'mdm-ner': await File('$base/mdm-ner.onnx').exists(),
+      'silero-vad': await File('$base/silero_vad.onnx').exists(),
+    };
+  }
+}

@@ -1,0 +1,192 @@
+import 'package:flutter/material.dart';
+import '../services/llm/model_manager.dart';
+import '../services/model_download_service.dart';
+import '../widgets/model_status.dart';
+
+/// Settings screen: model management and configuration.
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  final ModelManager _modelManager = ModelManager();
+  final ModelDownloadService _downloadService = ModelDownloadService();
+
+  @override
+  void initState() {
+    super.initState();
+    _modelManager.checkModelExists();
+    _downloadService.checkAll();
+    _downloadService.addListener(_onUpdate);
+  }
+
+  @override
+  void dispose() {
+    _downloadService.removeListener(_onUpdate);
+    super.dispose();
+  }
+
+  void _onUpdate() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Settings'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh status',
+            onPressed: () {
+              _modelManager.checkModelExists();
+              _downloadService.checkAll();
+            },
+          ),
+        ],
+      ),
+      body: ListView(
+        children: [
+          // LLM Model
+          const _SectionHeader('LLM Model (Gemma)'),
+          ModelStatusWidget(
+            modelManager: _modelManager,
+            onDownload: _modelManager.downloadModel,
+            onLoad: () {},
+          ),
+
+          const Divider(height: 32),
+
+          // ASR Models
+          const _SectionHeader('ASR Models'),
+          for (final model in ModelDownloadService.models.where(
+            (m) => ['whisper-distil', 'sensevoice', 'medasr'].contains(m.id),
+          ))
+            _buildModelTile(model),
+
+          const Divider(height: 32),
+
+          // NER Models
+          const _SectionHeader('NER Models'),
+          for (final model in ModelDownloadService.models.where(
+            (m) => ['conversation-ner', 'mdm-ner'].contains(m.id),
+          ))
+            _buildModelTile(model),
+
+          const Divider(height: 32),
+
+          // Other
+          const _SectionHeader('Other'),
+          for (final model in ModelDownloadService.models.where(
+            (m) => m.id == 'silero-vad',
+          ))
+            _buildModelTile(model),
+
+          const SizedBox(height: 16),
+
+          // Info
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              'All models run on-device for privacy. No data leaves your device.',
+              style: Theme.of(context).textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModelTile(ModelInfo model) {
+    final status = _downloadService.statusOf(model.id);
+    final progress = _downloadService.progressOf(model.id);
+    final error = _downloadService.errorOf(model.id);
+
+    final (icon, color) = switch (status) {
+      DownloadStatus.installed => (Icons.check_circle, Colors.green),
+      DownloadStatus.downloading => (Icons.downloading, Colors.blue),
+      DownloadStatus.error => (Icons.error, Colors.red),
+      DownloadStatus.notInstalled => (Icons.cloud_download, Colors.orange),
+    };
+
+    return ListTile(
+      leading: Icon(icon, color: color),
+      title: Text(model.displayName),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(model.description),
+          if (status == DownloadStatus.downloading)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: LinearProgressIndicator(value: progress / 100),
+            ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(error, style: const TextStyle(color: Colors.red, fontSize: 12)),
+            ),
+        ],
+      ),
+      trailing: switch (status) {
+        DownloadStatus.installed => TextButton(
+            onPressed: () => _confirmUninstall(model),
+            child: const Text('Remove'),
+          ),
+        DownloadStatus.downloading => Text('$progress%'),
+        DownloadStatus.error => IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () => _downloadService.install(model.id),
+          ),
+        DownloadStatus.notInstalled => FilledButton.tonal(
+            onPressed: () => _downloadService.install(model.id),
+            child: const Text('Install'),
+          ),
+      },
+    );
+  }
+
+  void _confirmUninstall(ModelInfo model) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Remove ${model.displayName}?'),
+        content: const Text('You can reinstall it later.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              _downloadService.uninstall(model.id);
+            },
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  const _SectionHeader(this.title);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Text(
+        title,
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+    );
+  }
+}
