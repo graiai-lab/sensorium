@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../models/mdm_feedback.dart';
-import '../models/mdm_result.dart';
+import 'package:sensorium/models/mdm_feedback.dart';
+import 'package:sensorium/models/mdm_result.dart';
 
 /// Educational MDM billing feedback panel (read-only).
 ///
@@ -166,7 +166,12 @@ class MdmPanel extends StatelessWidget {
       children: [
         SizedBox(
           width: 80,
-          child: Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ),
         Expanded(
           child: Container(

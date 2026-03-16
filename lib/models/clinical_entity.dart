@@ -95,5 +95,7 @@ class ClinicalEntity {
       };
 
   @override
-  String toString() => '$typeLabel: "$text"${assertion != null ? ' ($assertion)' : ''}';
+  String toString() =>
+      '$typeLabel: "$text"'
+      '${assertion != null ? ' ($assertion)' : ''}';
 }

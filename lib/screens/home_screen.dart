@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../models/encounter.dart';
-import '../services/note/note_service.dart';
-import 'encounter_screen.dart';
-import 'pipeline_test_screen.dart';
+import 'package:sensorium/models/encounter.dart';
+import 'package:sensorium/screens/encounter_screen.dart';
+import 'package:sensorium/screens/pipeline_test_screen.dart';
+import 'package:sensorium/services/note/note_service.dart';
 
 /// Home screen: encounter list and new encounter button.
 class HomeScreen extends StatefulWidget {
@@ -19,7 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _loadEncounters();
+    unawaited(_loadEncounters());
   }
 
   Future<void> _loadEncounters() async {
@@ -28,11 +30,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _startNewEncounter(EncounterMode mode) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => EncounterScreen(mode: mode),
-      ),
-    ).then((_) => _loadEncounters());
+    unawaited(
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => EncounterScreen(mode: mode),
+        ),
+      ).then((_) => _loadEncounters()),
+    );
   }
 
   @override
@@ -45,15 +49,19 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: const Icon(Icons.science),
             tooltip: 'Pipeline Test',
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PipelineTestScreen()),
+              unawaited(
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PipelineTestScreen(),
+                  ),
+                ),
               );
             },
           ),
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
-              Navigator.of(context).pushNamed('/settings');
+              unawaited(Navigator.of(context).pushNamed('/settings'));
             },
           ),
         ],
@@ -125,7 +133,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               ? 'Conversation'
                               : 'Dictation',
                         ),
-                        subtitle: Text(encounter['startTime'] ?? ''),
+                        subtitle: Text(
+                          (encounter['startTime'] as String?) ?? '',
+                        ),
                         trailing: const Icon(Icons.chevron_right),
                       );
                     },

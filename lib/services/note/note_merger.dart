@@ -69,12 +69,14 @@ class NoteMerger {
     for (final header in sectionHeaders) {
       final content = merged[header];
       if (content != null && content.isNotEmpty) {
-        buffer.writeln('$header $content');
-        buffer.writeln();
+        buffer
+          ..writeln('$header $content')
+          ..writeln();
       } else if (existingSections.isNotEmpty ||
           updateSections.containsKey(header)) {
-        buffer.writeln('$header None documented');
-        buffer.writeln();
+        buffer
+          ..writeln('$header None documented')
+          ..writeln();
       }
     }
 
@@ -84,8 +86,9 @@ class NoteMerger {
   static String emptyNote() {
     final buffer = StringBuffer();
     for (final header in sectionHeaders) {
-      buffer.writeln('$header None documented');
-      buffer.writeln();
+      buffer
+        ..writeln('$header None documented')
+        ..writeln();
     }
     return buffer.toString().trim();
   }

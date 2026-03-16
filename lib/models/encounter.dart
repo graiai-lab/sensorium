@@ -1,5 +1,5 @@
-import 'clinical_entity.dart';
-import 'mdm_result.dart';
+import 'package:sensorium/models/clinical_entity.dart';
+import 'package:sensorium/models/mdm_result.dart';
 
 /// Mode of clinical documentation.
 enum EncounterMode {
@@ -87,13 +87,22 @@ class Encounter {
 
     final sections = <String>[];
     if (subjective.isNotEmpty) {
-      sections.add('Patient Reports:\n${subjective.map((s) => '- $s').join('\n')}');
+      sections.add(
+        'Patient Reports:\n'
+        '${subjective.map((s) => '- $s').join('\n')}',
+      );
     }
     if (objective.isNotEmpty) {
-      sections.add('Clinical Data:\n${objective.map((s) => '- $s').join('\n')}');
+      sections.add(
+        'Clinical Data:\n'
+        '${objective.map((s) => '- $s').join('\n')}',
+      );
     }
     if (assessment.isNotEmpty) {
-      sections.add('Conditions:\n${assessment.map((s) => '- $s').join('\n')}');
+      sections.add(
+        'Conditions:\n'
+        '${assessment.map((s) => '- $s').join('\n')}',
+      );
     }
     if (plan.isNotEmpty) {
       sections.add('Plans/Actions:\n${plan.map((s) => '- $s').join('\n')}');

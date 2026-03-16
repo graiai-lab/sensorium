@@ -8,27 +8,26 @@ environment:
   sdk: ^3.10.4
 
 dependencies:
+  cupertino_icons: ^1.0.8
+  ffi: ^2.1.0
   flutter:
     sdk: flutter
-
-  cupertino_icons: ^1.0.8
-  sherpa_onnx:
-    path: ../sherpa-onnx/flutter/sherpa_onnx
   flutter_gemma: ^0.12.4
-  path_provider: ^2.1.0
   flutter_markdown: ^0.7.0
   http: ^1.2.0
-  permission_handler: ^12.0.1
-  vad: ^0.0.6
-  ffi: ^2.1.0
   lens:
     path: ../lens/dart
+  path_provider: ^2.1.0
+  permission_handler: ^12.0.1
+  sherpa_onnx:
+    path: ../sherpa-onnx/flutter/sherpa_onnx
+  vad: ^0.0.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  flutter_lints: ^6.0.0
+  very_good_analysis: ^10.0.0
 
 flutter:
   uses-material-design: true

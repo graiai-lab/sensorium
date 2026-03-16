@@ -73,12 +73,12 @@ class AsrModelPaths {
   static Future<Map<String, bool>> checkAvailability() async {
     final base = await basePath;
     return {
-      'whisper-distil': await File('$base/whisper-distil-v3.5-encoder.onnx').exists(),
-      'sensevoice': await File('$base/sensevoice.onnx').exists(),
-      'medasr': await File('$base/medasr.onnx').exists(),
-      'conversation-ner': await File('$base/conversation-ner.onnx').exists(),
-      'mdm-ner': await File('$base/mdm-ner.onnx').exists(),
-      'silero-vad': await File('$base/silero_vad.onnx').exists(),
+      'whisper-distil': File('$base/whisper-distil-v3.5-encoder.onnx').existsSync(),
+      'sensevoice': File('$base/sensevoice.onnx').existsSync(),
+      'medasr': File('$base/medasr.onnx').existsSync(),
+      'conversation-ner': File('$base/conversation-ner.onnx').existsSync(),
+      'mdm-ner': File('$base/mdm-ner.onnx').existsSync(),
+      'silero-vad': File('$base/silero_vad.onnx').existsSync(),
     };
   }
 }

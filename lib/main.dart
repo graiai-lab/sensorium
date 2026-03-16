@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:sensorium/screens/home_screen.dart';
+import 'package:sensorium/screens/settings_screen.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
-import 'screens/home_screen.dart';
-import 'screens/settings_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
     sherpa.initBindings();
-  } catch (e) {
+  } on Exception catch (e) {
     debugPrint('sherpa_onnx init failed (non-fatal): $e');
   }
 
   try {
     await FlutterGemma.initialize();
-  } catch (e) {
+  } on Exception catch (e) {
     debugPrint('FlutterGemma init failed (non-fatal): $e');
   }
 

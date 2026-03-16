@@ -82,7 +82,7 @@ class ModelDownloadService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      for (int i = 0; i < model.files.length; i++) {
+      for (var i = 0; i < model.files.length; i++) {
         final file = model.files[i];
         final destPath = '$modelsDir/${file.destName}';
 
@@ -101,7 +101,7 @@ class ModelDownloadService extends ChangeNotifier {
       }
 
       _statuses[modelId] = DownloadStatus.installed;
-    } catch (e) {
+    } on Exception catch (e) {
       _statuses[modelId] = DownloadStatus.error;
       _errors[modelId] = '$e';
     }

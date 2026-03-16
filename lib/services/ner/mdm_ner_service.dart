@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:lens/lens.dart';
 
-import '../../models/mdm_result.dart';
-import '../asr/model_paths.dart';
+import 'package:sensorium/models/mdm_result.dart';
+import 'package:sensorium/services/asr/model_paths.dart';
 
 /// MDM NER service — analyzes clinical notes for billing level feedback.
 ///
@@ -55,7 +55,7 @@ class MdmNerService extends ChangeNotifier {
       _statusMessage = 'Ready';
       notifyListeners();
       return true;
-    } catch (e) {
+    } on Exception catch (e) {
       _statusMessage = 'Init failed: $e';
       notifyListeners();
       return false;
@@ -64,7 +64,10 @@ class MdmNerService extends ChangeNotifier {
 
   /// Analyze a clinical note and return MDM billing level feedback.
   Future<MdmResult?> analyzeNote(String noteText) async {
-    if (!_isInitialized || _ort == null || _tokenizer == null || _decoder == null) {
+    if (!_isInitialized ||
+        _ort == null ||
+        _tokenizer == null ||
+        _decoder == null) {
       return null;
     }
 
@@ -101,7 +104,7 @@ class MdmNerService extends ChangeNotifier {
       )).toList();
 
       return MdmResult.fromEntities(mdmEntities);
-    } catch (e) {
+    } on Exception catch (e) {
       debugPrint('MDM NER error: $e');
       return null;
     } finally {
@@ -117,17 +120,27 @@ class MdmNerService extends ChangeNotifier {
       return BioDecoder.mdm();
     }
 
-    final crf = jsonDecode(crfFile.readAsStringSync()) as Map<String, dynamic>;
+    final crf =
+        jsonDecode(crfFile.readAsStringSync())
+            as Map<String, dynamic>;
     final transitions = (crf['transitions'] as List)
-        .map((row) => (row as List).map((v) => (v as num).toDouble()).toList())
+        .map(
+          (row) => (row as List)
+              .map((v) => (v as num).toDouble())
+              .toList(),
+        )
         .toList();
     final startTransitions = (crf['start_transitions'] as List)
         .map((v) => (v as num).toDouble())
         .toList();
-    final endTransitions = (crf['end_transitions'] as List)
-        .map((v) => (v as num).toDouble())
-        .toList();
-    debugPrint('MDM CRF loaded: ${transitions.length}x${transitions[0].length}');
+    final endTransitions =
+        (crf['end_transitions'] as List)
+            .map((v) => (v as num).toDouble())
+            .toList();
+    debugPrint(
+      'MDM CRF loaded: '
+      '${transitions.length}x${transitions[0].length}',
+    );
 
     return BioDecoder(
       idToLabel: BioDecoder.mdmIdToLabel,

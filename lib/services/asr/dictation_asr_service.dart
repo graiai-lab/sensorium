@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
+import 'package:sensorium/services/asr/model_paths.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
-import 'model_paths.dart';
 
 String get _provider => Platform.isAndroid ? 'nnapi' : 'cpu';
 
@@ -44,8 +45,6 @@ class DictationAsrService extends ChangeNotifier {
           model: sherpa.OfflineModelConfig(
             transducer: sherpa.OfflineTransducerModelConfig(
               encoder: modelPath,
-              decoder: '',
-              joiner: '',
             ),
             tokens: tokensPath,
             numThreads: 2,
@@ -59,7 +58,7 @@ class DictationAsrService extends ChangeNotifier {
       _statusMessage = 'Ready';
       notifyListeners();
       return true;
-    } catch (e) {
+    } on Exception catch (e) {
       _statusMessage = 'Init failed: $e';
       notifyListeners();
       return false;
@@ -74,8 +73,8 @@ class DictationAsrService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final stream = _recognizer!.createStream();
-      stream.acceptWaveform(samples: samples, sampleRate: 16000);
+      final stream = _recognizer!.createStream()
+        ..acceptWaveform(samples: samples, sampleRate: 16000);
       _recognizer!.decode(stream);
       final result = _recognizer!.getResult(stream);
       stream.free();
@@ -85,7 +84,7 @@ class DictationAsrService extends ChangeNotifier {
         _text.write(result.text.trim());
         _textController.add(currentText);
       }
-    } catch (e) {
+    } on Exception catch (e) {
       debugPrint('Dictation ASR error: $e');
     } finally {
       _isProcessing = false;
@@ -102,7 +101,7 @@ class DictationAsrService extends ChangeNotifier {
   @override
   void dispose() {
     _recognizer?.free();
-    _textController.close();
+    unawaited(_textController.close());
     super.dispose();
   }
 }

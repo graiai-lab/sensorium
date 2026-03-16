@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../services/llm/model_manager.dart';
+import 'package:sensorium/services/llm/model_manager.dart';
 
 class ModelStatusWidget extends StatelessWidget {
   final ModelManager modelManager;
@@ -43,7 +43,8 @@ class ModelStatusWidget extends StatelessWidget {
       case ModelStatus.downloading:
       case ModelStatus.loading:
         return Colors.blue.shade50;
-      default:
+      case ModelStatus.notDownloaded:
+      case ModelStatus.downloaded:
         return Colors.orange.shade50;
     }
   }
@@ -73,7 +74,8 @@ class ModelStatusWidget extends StatelessWidget {
       case ModelStatus.downloading:
       case ModelStatus.loading:
         return Colors.blue;
-      default:
+      case ModelStatus.notDownloaded:
+      case ModelStatus.downloaded:
         return Colors.orange;
     }
   }

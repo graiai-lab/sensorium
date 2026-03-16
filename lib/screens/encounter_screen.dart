@@ -1,20 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../models/encounter.dart';
-import '../services/audio/audio_capture_service.dart';
-import '../services/asr/conversation_asr_service.dart';
-import '../services/asr/dictation_asr_service.dart';
-import '../services/ner/conversation_ner_service.dart';
-import '../services/ner/mdm_ner_service.dart';
-import '../services/llm/llm_service.dart';
-import '../services/llm/model_manager.dart';
-import '../services/llm/clinical_prompts.dart';
-import '../services/note/note_service.dart';
-import '../widgets/transcript_panel.dart';
-import '../widgets/entity_panel.dart';
-import '../widgets/note_editor.dart';
-import '../widgets/mdm_panel.dart';
-import '../widgets/recording_controls.dart';
-import '../widgets/model_status.dart';
+import 'package:sensorium/models/encounter.dart';
+import 'package:sensorium/services/asr/conversation_asr_service.dart';
+import 'package:sensorium/services/asr/dictation_asr_service.dart';
+import 'package:sensorium/services/audio/audio_capture_service.dart';
+import 'package:sensorium/services/llm/clinical_prompts.dart';
+import 'package:sensorium/services/llm/llm_service.dart';
+import 'package:sensorium/services/llm/model_manager.dart';
+import 'package:sensorium/services/ner/conversation_ner_service.dart';
+import 'package:sensorium/services/ner/mdm_ner_service.dart';
+import 'package:sensorium/services/note/note_service.dart';
+import 'package:sensorium/widgets/entity_panel.dart';
+import 'package:sensorium/widgets/mdm_panel.dart';
+import 'package:sensorium/widgets/note_editor.dart';
+import 'package:sensorium/widgets/recording_controls.dart';
+import 'package:sensorium/widgets/transcript_panel.dart';
 
 /// Main workflow screen — vertically stacked for mobile.
 class EncounterScreen extends StatefulWidget {
@@ -55,7 +56,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
     _conversationAsr.addListener(_onAsrUpdate);
     _dictationAsr.addListener(_onAsrUpdate);
-    _modelManager.checkModelExists();
+    unawaited(_modelManager.checkModelExists());
   }
 
   @override
@@ -108,7 +109,12 @@ class _EncounterScreenState extends State<EncounterScreen> {
             final ok = await _conversationAsr.initialize();
             if (!ok && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('ASR init failed: ${_conversationAsr.statusMessage}')),
+                SnackBar(
+                  content: Text(
+                    'ASR init failed: '
+                    '${_conversationAsr.statusMessage}',
+                  ),
+                ),
               );
               return;
             }
@@ -127,7 +133,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
         await _audioCapture.startRecording(_encounter.mode);
         setState(() => _encounter.isRecording = true);
-      } catch (e) {
+      } on Exception catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Failed to start recording: $e')),
@@ -144,7 +150,12 @@ class _EncounterScreenState extends State<EncounterScreen> {
       final ok = await _conversationNer.initialize();
       if (!ok && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('NER init failed: ${_conversationNer.statusMessage}')),
+          SnackBar(
+            content: Text(
+              'NER init failed: '
+              '${_conversationNer.statusMessage}',
+            ),
+          ),
         );
         return;
       }
@@ -201,7 +212,12 @@ class _EncounterScreenState extends State<EncounterScreen> {
       final ok = await _mdmNer.initialize();
       if (!ok && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('MDM NER init failed: ${_mdmNer.statusMessage}')),
+          SnackBar(
+            content: Text(
+              'MDM NER init failed: '
+              '${_mdmNer.statusMessage}',
+            ),
+          ),
         );
         return;
       }
@@ -305,7 +321,6 @@ class _EncounterScreenState extends State<EncounterScreen> {
       children: [
         // Transcript — takes ~1/3
         Expanded(
-          flex: 1,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
             child: TranscriptPanel(
@@ -324,7 +339,9 @@ class _EncounterScreenState extends State<EncounterScreen> {
               TextButton.icon(
                 icon: const Icon(Icons.search, size: 14),
                 label: const Text('Extract', style: TextStyle(fontSize: 12)),
-                onPressed: _conversationNer.isProcessing ? null : _extractEntities,
+                onPressed: _conversationNer.isProcessing
+                    ? null
+                    : _extractEntities,
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -369,7 +386,6 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
         // Note editor — takes ~1/3
         Expanded(
-          flex: 1,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
             child: ListenableBuilder(
@@ -378,7 +394,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
                 initialText: _noteService.currentNote,
                 isGenerating: _encounter.isGeneratingNote,
                 canUndo: _noteService.canUndo,
-                onChanged: (text) => _noteService.setNote(text),
+                onChanged: _noteService.setNote,
                 onUndo: _noteService.undo,
               ),
             ),
@@ -399,9 +415,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
               listenable: _noteService,
               builder: (context, _) => NoteEditor(
                 initialText: _noteService.currentNote,
-                isGenerating: false,
                 canUndo: _noteService.canUndo,
-                onChanged: (text) => _noteService.setNote(text),
+                onChanged: _noteService.setNote,
                 onUndo: _noteService.undo,
               ),
             ),

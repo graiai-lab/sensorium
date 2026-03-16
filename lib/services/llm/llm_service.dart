@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
-import 'model_manager.dart';
+import 'package:sensorium/services/llm/model_manager.dart';
 
 class LlmService extends ChangeNotifier {
   final ModelManager modelManager;
@@ -32,7 +32,7 @@ class LlmService extends ChangeNotifier {
       modelManager.setStatus(ModelStatus.ready);
       notifyListeners();
       return true;
-    } catch (e) {
+    } on Exception catch (e) {
       _debugInfo = 'Load failed: $e';
       modelManager.setStatus(ModelStatus.error, error: 'Model load error: $e');
       notifyListeners();
@@ -52,7 +52,7 @@ class LlmService extends ChangeNotifier {
   }
 
   static String trimRepetition(String output) {
-    for (int windowSize = 100; windowSize >= 30; windowSize -= 10) {
+    for (var windowSize = 100; windowSize >= 30; windowSize -= 10) {
       if (output.length < windowSize * 2) continue;
       final tail = output.substring(output.length - windowSize);
       final head = output.substring(0, output.length - windowSize);
@@ -84,7 +84,7 @@ class LlmService extends ChangeNotifier {
       if (_activeChat != null) {
         try {
           await _activeChat!.session.close();
-        } catch (_) {}
+        } on Exception catch (_) {}
         _activeChat = null;
       }
 
@@ -107,9 +107,9 @@ class LlmService extends ChangeNotifier {
       _debugInfo = 'Query sent, streaming response...';
       notifyListeners();
 
-      int tokenCount = 0;
-      bool silenced = false;
-      int silencedAt = 0;
+      var tokenCount = 0;
+      var silenced = false;
+      var silencedAt = 0;
 
       // NEVER break from this loop — breaking cancels the native stream
       // and crashes the LiteRT-LM engine.
@@ -119,7 +119,9 @@ class LlmService extends ChangeNotifier {
 
           if (silenced) {
             if ((tokenCount - silencedAt) % 50 == 0) {
-              _debugInfo = 'Draining ${tokenCount - silencedAt} excess tokens...';
+              _debugInfo =
+                  'Draining ${tokenCount - silencedAt}'
+                  ' excess tokens...';
               notifyListeners();
             }
             continue;
@@ -139,7 +141,9 @@ class LlmService extends ChangeNotifier {
             _repetitionDetected = true;
             silenced = true;
             silencedAt = tokenCount;
-            _debugInfo = 'Repetition detected at token $tokenCount, draining...';
+            _debugInfo =
+                'Repetition detected at token '
+                '$tokenCount, draining...';
             notifyListeners();
             continue;
           }
@@ -155,21 +159,24 @@ class LlmService extends ChangeNotifier {
       }
 
       if (_repetitionDetected) {
-        _debugInfo = 'Done (repetition at $silencedAt, drained ${tokenCount - silencedAt}): $tokenCount total tokens';
+        _debugInfo =
+            'Done (repetition at $silencedAt, '
+            'drained ${tokenCount - silencedAt}): '
+            '$tokenCount total tokens';
       } else if (silencedAt > 0) {
         _debugInfo = 'Stopped at $silencedAt tokens ($tokenCount total)';
       } else {
         _debugInfo = 'Done: $tokenCount tokens';
       }
       notifyListeners();
-    } catch (e) {
+    } on Exception catch (e) {
       _debugInfo = 'Error: $e';
       notifyListeners();
     } finally {
       if (chat != null) {
         try {
           await chat.session.close();
-        } catch (_) {}
+        } on Exception catch (_) {}
         _activeChat = null;
       }
       _isGenerating = false;
@@ -180,9 +187,7 @@ class LlmService extends ChangeNotifier {
 
   Future<String> generate(String prompt) async {
     final buffer = StringBuffer();
-    await for (final token in generateStream(prompt)) {
-      buffer.write(token);
-    }
+    await generateStream(prompt).forEach(buffer.write);
     return buffer.toString();
   }
 
@@ -195,7 +200,7 @@ class LlmService extends ChangeNotifier {
     if (_activeChat != null) {
       try {
         await _activeChat!.session.close();
-      } catch (_) {}
+      } on Exception catch (_) {}
       _activeChat = null;
     }
     _model = null;

@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
+import 'package:sensorium/models/transcription_segment.dart';
+import 'package:sensorium/services/asr/model_paths.dart';
+import 'package:sensorium/services/asr/rover_fusion.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
-import '../../models/transcription_segment.dart';
-import 'rover_fusion.dart';
-import 'model_paths.dart';
 
 String get _provider => Platform.isAndroid ? 'nnapi' : 'cpu';
 
@@ -14,9 +15,11 @@ String get _provider => Platform.isAndroid ? 'nnapi' : 'cpu';
 /// two batch models since real-time display isn't needed. VAD segments
 /// the audio, both models run on each segment, ROVER fuses the results.
 class ConversationAsrService extends ChangeNotifier {
-  // Whisper-distil is model1 (slightly better: 13.47% WER vs 14.83%)
-  // Without per-word confidence from sherpa-onnx, we bias toward whisper-distil.
-  // TODO: Wire in ConfidenceCalibrator when sherpa_onnx Dart exposes word confidences
+  // Whisper-distil is model1 (better: 13.47% vs 14.83%)
+  // Without per-word confidence from sherpa-onnx,
+  // we bias toward whisper-distil.
+  // TODO(grey): Wire in ConfidenceCalibrator when sherpa_onnx
+  // Dart exposes word confidences
   final ROVERFusion _roverFusion = ROVERFusion(
     model1Weight: 0.55,
     model2Weight: 0.45,
@@ -93,7 +96,7 @@ class ConversationAsrService extends ChangeNotifier {
       _statusMessage = 'Ready';
       notifyListeners();
       return true;
-    } catch (e, stack) {
+    } on Exception catch (e, stack) {
       debugPrint('ASR init error: $e');
       debugPrint('Stack: $stack');
       _statusMessage = 'Init failed: $e';
@@ -131,9 +134,10 @@ class ConversationAsrService extends ChangeNotifier {
       final whisperText = results[0];
       final sensevoiceText = results[1];
 
-      segment.updateFromStream1(whisperText);
-      segment.completeStream1();
-      segment.updateFromStream2(sensevoiceText);
+      segment
+        ..updateFromStream1(whisperText)
+        ..completeStream1()
+        ..updateFromStream2(sensevoiceText);
 
       // ROVER fusion
       final fusedText = _roverFusion.fuse(
@@ -141,12 +145,13 @@ class ConversationAsrService extends ChangeNotifier {
         text2: sensevoiceText,
       );
 
-      segment.setFusedText(fusedText, 0.85);
-      segment.finalize();
+      segment
+        ..setFusedText(fusedText, 0.85)
+        ..finalize();
 
       _segments.add(segment);
       _updateTranscript();
-    } catch (e) {
+    } on Exception catch (e) {
       debugPrint('Segment processing error: $e');
       segment.finalize();
     }
@@ -158,8 +163,8 @@ class ConversationAsrService extends ChangeNotifier {
 
   Future<String> _recognizeWithWhisper(Float32List samples) async {
     if (_whisperRecognizer == null) return '';
-    final stream = _whisperRecognizer!.createStream();
-    stream.acceptWaveform(samples: samples, sampleRate: 16000);
+    final stream = _whisperRecognizer!.createStream()
+      ..acceptWaveform(samples: samples, sampleRate: 16000);
     _whisperRecognizer!.decode(stream);
     final result = _whisperRecognizer!.getResult(stream);
     stream.free();
@@ -168,8 +173,8 @@ class ConversationAsrService extends ChangeNotifier {
 
   Future<String> _recognizeWithSensevoice(Float32List samples) async {
     if (_sensevoiceRecognizer == null) return '';
-    final stream = _sensevoiceRecognizer!.createStream();
-    stream.acceptWaveform(samples: samples, sampleRate: 16000);
+    final stream = _sensevoiceRecognizer!.createStream()
+      ..acceptWaveform(samples: samples, sampleRate: 16000);
     _sensevoiceRecognizer!.decode(stream);
     final result = _sensevoiceRecognizer!.getResult(stream);
     stream.free();

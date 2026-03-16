@@ -36,9 +36,10 @@ class _NoteEditorState extends State<NoteEditor> {
   void didUpdateWidget(NoteEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_userEditing && widget.initialText != _controller.text) {
-      _controller.removeListener(_onTextChanged);
-      _controller.text = widget.initialText;
-      _controller.addListener(_onTextChanged);
+      _controller
+        ..removeListener(_onTextChanged)
+        ..text = widget.initialText
+        ..addListener(_onTextChanged);
     }
   }
 
@@ -48,8 +49,9 @@ class _NoteEditorState extends State<NoteEditor> {
 
   @override
   void dispose() {
-    _controller.removeListener(_onTextChanged);
-    _controller.dispose();
+    _controller
+      ..removeListener(_onTextChanged)
+      ..dispose();
     super.dispose();
   }
 

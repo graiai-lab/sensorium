@@ -39,7 +39,8 @@ void main() {
   // ── Fixture data ──
 
   /// Day 2 rounding conversation (seizure patient, no new seizures)
-  const day2Transcript = '''DOCTOR: Good morning, Ms. Davison. How are you feeling today?
+  const day2Transcript = '''
+DOCTOR: Good morning, Ms. Davison. How are you feeling today?
 
 PATIENT: Oh, hello, Doctor. I'm doing alright, I think. A bit tired.
 
@@ -66,7 +67,8 @@ DOCTOR: Your sleep study is scheduled for tomorrow morning, so we'll see how tha
 DOCTOR: For now, just continue to rest as comfortably as you can, and we'll keep an eye on you.''';
 
   /// Day 3 rounding conversation (breakthrough seizures, medication change)
-  const day3Transcript = '''DOCTOR: Good morning! How are you feeling today?
+  const day3Transcript = '''
+DOCTOR: Good morning! How are you feeling today?
 
 PATIENT: I'm okay, I guess. Just really tired.
 
@@ -87,7 +89,8 @@ PATIENT: Will that help stop them?
 DOCTOR: That's the goal. We'll keep monitoring you here in the EMU to see how you respond to the higher dose.''';
 
   /// Day 2 SOAP note (used as "previous note" for Day 3)
-  const day2SoapNote = '''SUBJECTIVE:
+  const day2SoapNote = '''
+SUBJECTIVE:
 Patient reports feeling less stressed today. Reports no further seizures since admission. States she slept poorly last night due to discomfort from the neck collar. Appetite is fair. Bowel and bladder function normal.
 
 OBJECTIVE:
@@ -141,8 +144,8 @@ Disposition: Continue inpatient stay.''';
 
     setUpAll(() {
       // Load conversation NER
-      convOrt = OrtBridge(libPath: libPath);
-      convOrt.init();
+      convOrt = OrtBridge(libPath: libPath)
+        ..init();
       convSession = convOrt.createSession(convModelPath, 2);
       convTokenizer = BpeTokenizer.fromFile(convTokenizerPath);
 
@@ -164,18 +167,20 @@ Disposition: Continue inpatient stay.''';
           BioDecoder(idToLabel: idToLabel, labelToMdm: labelToDisplay);
 
       // Load MDM NER (separate ORT instance to avoid session conflicts)
-      mdmOrt = OrtBridge(libPath: libPath);
-      mdmOrt.init();
+      mdmOrt = OrtBridge(libPath: libPath)
+        ..init();
       mdmSession = mdmOrt.createSession(mdmModelPath, 2);
       mdmTokenizer = BpeTokenizer.fromFile(mdmTokenizerPath);
       mdmDecoder = BioDecoder.mdm();
     });
 
     tearDownAll(() {
-      convOrt.releaseSession(convSession);
-      convOrt.cleanup();
-      mdmOrt.releaseSession(mdmSession);
-      mdmOrt.cleanup();
+      convOrt
+        ..releaseSession(convSession)
+        ..cleanup();
+      mdmOrt
+        ..releaseSession(mdmSession)
+        ..cleanup();
     });
 
     List<ClinicalEntity> runConversationNer(String text) {
@@ -232,16 +237,17 @@ Disposition: Continue inpatient stay.''';
       return MdmResult.fromEntities(mdmEntities);
     }
 
-    test('Stage 1→2: conversation NER produces entities that format into SOAP buckets',
-        () {
+    test(
+        'Stage 1→2: conversation NER produces '
+        'entities that format into SOAP buckets', () {
       // Stage 1: NER
       final entities = runConversationNer(day3Transcript);
       expect(entities, isNotEmpty,
           reason: 'Conversation NER should extract entities from transcript');
 
       // Stage 2: Format into encounter
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = entities;
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = entities;
       final formatted = encounter.formattedEntities;
 
       expect(formatted, isNot(equals('No entities extracted.')),
@@ -256,17 +262,17 @@ Disposition: Continue inpatient stay.''';
         reason: 'Should produce at least one SOAP section',
       );
 
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('--- Stage 1→2: ${entities.length} entities → formatted ---');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print(formatted);
     });
 
     test('Stage 2→3: formatted entities produce valid Gemma prompt', () {
       // Run NER and format
       final entities = runConversationNer(day3Transcript);
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = entities;
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = entities;
       final formatted = encounter.formattedEntities;
 
       // Stage 3: Build prompt with previous note
@@ -283,11 +289,12 @@ Disposition: Continue inpatient stay.''';
       expect(prompt, contains('Hospital Day #3'));
       expect(prompt, contains('Updated SOAP Note:'));
 
-      // Prompt should be reasonable length for Gemma (< 8192 tokens ≈ < 32K chars)
+      // Prompt should be reasonable length for Gemma
+      // (< 8192 tokens ~ < 32K chars)
       expect(prompt.length, lessThan(32000),
           reason: 'Prompt should fit in Gemma context window');
 
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('--- Stage 2→3: prompt length = ${prompt.length} chars ---');
     });
 
@@ -306,15 +313,15 @@ Disposition: Continue inpatient stay.''';
       // Stage 5: Billing level should be computed
       expect(result.overallLevel, isNotNull);
 
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('--- Stage 4→5: ${result.entities.length} MDM entities ---');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Problem: ${result.problemLevel.name}');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Data: ${result.dataLevel.name}');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Risk: ${result.riskLevel.name}');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Overall: ${result.levelName}');
     });
 
@@ -327,19 +334,22 @@ Disposition: Continue inpatient stay.''';
       expect(feedback.dataSummary, contains('entities'));
       expect(feedback.riskSummary, contains('entities'));
 
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('--- Stage 5→6: feedback ---');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Overall: ${feedback.overallLevel}');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Weak: ${feedback.weakestCategories}');
       for (final s in feedback.suggestions) {
-        // ignore: avoid_print
+        // ignore: avoid_print, integration test output for manual inspection
         print('  Suggestion: $s');
       }
     });
 
-    test('Full pipeline without Gemma: transcript → NER → format → prompt → MDM on existing note',
+    test(
+        'Full pipeline without Gemma: '
+        'transcript → NER → format → prompt '
+        '→ MDM on existing note',
         () {
       // This tests everything except the LLM generation step.
       // Uses the existing Day 2 SOAP note as the "generated" note.
@@ -349,8 +359,8 @@ Disposition: Continue inpatient stay.''';
       expect(entities, isNotEmpty);
 
       // Stage 2: Format entities
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = entities;
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = entities;
       final formatted = encounter.formattedEntities;
       expect(formatted, isNot(equals('No entities extracted.')));
 
@@ -371,19 +381,19 @@ Disposition: Continue inpatient stay.''';
       final feedback = MdmFeedback.fromResult(mdmResult);
       expect(feedback.overallLevel, isNotEmpty);
 
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('=== Full pipeline (without Gemma) ===');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Entities: ${entities.length}');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Formatted: ${formatted.length} chars');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Prompt: ${prompt.length} chars');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  MDM entities: ${mdmResult.entities.length}');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Billing level: ${feedback.overallLevel}');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Weak areas: ${feedback.weakestCategories}');
     });
 
@@ -402,19 +412,19 @@ Disposition: Continue inpatient stay.''';
       expect(day2Texts, isNot(equals(day3Texts)),
           reason: 'Different days should produce different entities');
 
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('--- Multi-day comparison ---');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Day 2: ${day2Entities.length} entities');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Day 3: ${day3Entities.length} entities');
     });
 
     test('Multi-day: prompt includes previous note for carry-forward', () {
       // Day 2: generate entities and format
       final day2Entities = runConversationNer(day2Transcript);
-      final day2Encounter = Encounter(mode: EncounterMode.conversation);
-      day2Encounter.entities = day2Entities;
+      final day2Encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = day2Entities;
       final day2Formatted = day2Encounter.formattedEntities;
 
       // Day 2: initial prompt (no previous note)
@@ -428,8 +438,8 @@ Disposition: Continue inpatient stay.''';
 
       // Day 3: generate entities and format
       final day3Entities = runConversationNer(day3Transcript);
-      final day3Encounter = Encounter(mode: EncounterMode.conversation);
-      day3Encounter.entities = day3Entities;
+      final day3Encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = day3Entities;
       final day3Formatted = day3Encounter.formattedEntities;
 
       // Day 3: update prompt with Day 2 note
@@ -445,11 +455,11 @@ Disposition: Continue inpatient stay.''';
       // Day 3 prompt should be longer (includes previous note)
       expect(day3Prompt.length, greaterThan(day2Prompt.length));
 
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('--- Multi-day prompts ---');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Day 2 prompt: ${day2Prompt.length} chars (no previous note)');
-      // ignore: avoid_print
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Day 3 prompt: ${day3Prompt.length} chars (with previous note)');
     });
   });
@@ -459,7 +469,7 @@ Disposition: Continue inpatient stay.''';
 
   group('Full pipeline with Gemma',
       skip: 'Requires Gemma model on device — run on phone/tablet', () {
-    // TODO: When running on device:
+    // TODO(grey): When running on device:
     // 1. Initialize FlutterGemma with the downloaded model
     // 2. Feed formatted entities + previous note to LlmService.generate()
     // 3. Verify output contains SUBJECTIVE, OBJECTIVE, ASSESSMENT, PLAN

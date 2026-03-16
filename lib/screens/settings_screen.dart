@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../services/llm/model_manager.dart';
-import '../services/model_download_service.dart';
-import '../widgets/model_status.dart';
+import 'package:sensorium/services/llm/model_manager.dart';
+import 'package:sensorium/services/model_download_service.dart';
+import 'package:sensorium/widgets/model_status.dart';
 
 /// Settings screen: model management and configuration.
 class SettingsScreen extends StatefulWidget {
@@ -18,8 +20,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _modelManager.checkModelExists();
-    _downloadService.checkAll();
+    unawaited(_modelManager.checkModelExists());
+    unawaited(_downloadService.checkAll());
     _downloadService.addListener(_onUpdate);
   }
 
@@ -43,8 +45,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             icon: const Icon(Icons.refresh),
             tooltip: 'Refresh status',
             onPressed: () {
-              _modelManager.checkModelExists();
-              _downloadService.checkAll();
+              unawaited(_modelManager.checkModelExists());
+              unawaited(_downloadService.checkAll());
             },
           ),
         ],
@@ -92,7 +94,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'All models run on-device for privacy. No data leaves your device.',
+              'All models run on-device for privacy. '
+              'No data leaves your device.',
               style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
@@ -129,7 +132,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (error != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(error, style: const TextStyle(color: Colors.red, fontSize: 12)),
+              child: Text(
+                error,
+                style: const TextStyle(
+                  color: Colors.red,
+                  fontSize: 12,
+                ),
+              ),
             ),
         ],
       ),
@@ -152,7 +161,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _confirmUninstall(ModelInfo model) {
-    showDialog(
+    unawaited(showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Remove ${model.displayName}?'),
@@ -165,13 +174,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
-              _downloadService.uninstall(model.id);
+              unawaited(_downloadService.uninstall(model.id));
             },
             child: const Text('Remove'),
           ),
         ],
       ),
-    );
+    ));
   }
 }
 

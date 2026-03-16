@@ -4,7 +4,8 @@ import 'package:sensorium/services/llm/clinical_prompts.dart';
 void main() {
   group('ClinicalPrompts.updateSoapFromEntities', () {
     test('generates initial SOAP prompt when no previous note', () {
-      const entities = '''Patient Reports:
+      const entities = '''
+Patient Reports:
 - headache
 - Denies chest pain
 
@@ -28,9 +29,11 @@ Conditions:
     });
 
     test('generates update prompt when previous note exists', () {
-      const entities = '''Patient Reports:
+      const entities = '''
+Patient Reports:
 - fatigue''';
-      const previousNote = '''SUBJECTIVE: Patient reports feeling better.
+      const previousNote = '''
+SUBJECTIVE: Patient reports feeling better.
 OBJECTIVE: Vitals stable.
 ASSESSMENT: 1. Pneumonia - improving.
 PLAN: 1. Continue antibiotics.''';

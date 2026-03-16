@@ -4,15 +4,16 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:lens/lens.dart';
 
-import '../../models/clinical_entity.dart';
-import '../asr/model_paths.dart';
+import 'package:sensorium/models/clinical_entity.dart';
+import 'package:sensorium/services/asr/model_paths.dart';
 
 /// Conversation NER service — extracts clinical entities from transcripts.
 ///
 /// Uses BioClinical-ModernBERT + CRF model via ORT FFI (lens package).
 /// Entity types: SYMPTOM, MEDICATION, CONDITION, FINDING, ALLERGY,
 /// FAMILY_HISTORY, PROCEDURE, TEST, PLAN_ITEM, SOCIAL_HISTORY.
-/// Each entity includes an assertion: present, absent, possible, historical, etc.
+/// Each entity includes an assertion: present, absent,
+/// possible, historical, etc.
 class ConversationNerService extends ChangeNotifier {
   OrtBridge? _ort;
   BpeTokenizer? _tokenizer;
@@ -56,7 +57,7 @@ class ConversationNerService extends ChangeNotifier {
       _statusMessage = 'Ready';
       notifyListeners();
       return true;
-    } catch (e) {
+    } on Exception catch (e) {
       _statusMessage = 'Init failed: $e';
       notifyListeners();
       return false;
@@ -65,7 +66,10 @@ class ConversationNerService extends ChangeNotifier {
 
   /// Extract clinical entities from a transcript.
   Future<List<ClinicalEntity>> extractEntities(String text) async {
-    if (!_isInitialized || _ort == null || _tokenizer == null || _decoder == null) {
+    if (!_isInitialized ||
+        _ort == null ||
+        _tokenizer == null ||
+        _decoder == null) {
       return [];
     }
 
@@ -95,7 +99,7 @@ class ConversationNerService extends ChangeNotifier {
 
       // Convert to ClinicalEntity
       return annotated.map(_toClinicalEntity).toList();
-    } catch (e) {
+    } on Exception catch (e) {
       debugPrint('NER error: $e');
       return [];
     } finally {
@@ -126,15 +130,20 @@ class ConversationNerService extends ChangeNotifier {
 
   /// Load BIO decoder from id2label.json + optional CRF transitions.
   BioDecoder _loadDecoder(String labelsPath, String crfPath) {
-    final json = jsonDecode(File(labelsPath).readAsStringSync()) as Map<String, dynamic>;
-    final idToLabel = json.map((k, v) => MapEntry(int.parse(k), v as String));
+    final json =
+        jsonDecode(File(labelsPath).readAsStringSync())
+            as Map<String, dynamic>;
+    final idToLabel = json.map(
+      (k, v) => MapEntry(int.parse(k), v as String),
+    );
 
     // Build labelToMdm map: "TYPE_assertion" → ("TYPE", "assertion")
     final labelToDisplay = <String, (String, String)>{};
     for (final label in idToLabel.values) {
       if (label == 'O' || label.startsWith('I-')) continue;
       if (!label.startsWith('B-')) continue;
-      final bioType = label.substring(2); // e.g. "SYMPTOM_present" or "PROCEDURE_ruled_out"
+      // e.g. "SYMPTOM_present" or "PROCEDURE_ruled_out"
+      final bioType = label.substring(2);
       final parsed = _splitTypeAssertion(bioType);
       if (parsed != null) {
         labelToDisplay[bioType] = parsed;
@@ -148,17 +157,29 @@ class ConversationNerService extends ChangeNotifier {
 
     final crfFile = File(crfPath);
     if (crfFile.existsSync()) {
-      final crf = jsonDecode(crfFile.readAsStringSync()) as Map<String, dynamic>;
+      final crf =
+          jsonDecode(crfFile.readAsStringSync())
+              as Map<String, dynamic>;
       transitions = (crf['transitions'] as List)
-          .map((row) => (row as List).map((v) => (v as num).toDouble()).toList())
+          .map(
+            (row) => (row as List)
+                .map((v) => (v as num).toDouble())
+                .toList(),
+          )
           .toList();
-      startTransitions = (crf['start_transitions'] as List)
-          .map((v) => (v as num).toDouble())
-          .toList();
-      endTransitions = (crf['end_transitions'] as List)
-          .map((v) => (v as num).toDouble())
-          .toList();
-      debugPrint('CRF loaded: ${transitions.length}x${transitions[0].length} transitions');
+      startTransitions =
+          (crf['start_transitions'] as List)
+              .map((v) => (v as num).toDouble())
+              .toList();
+      endTransitions =
+          (crf['end_transitions'] as List)
+              .map((v) => (v as num).toDouble())
+              .toList();
+      debugPrint(
+        'CRF loaded: '
+        '${transitions.length}x${transitions[0].length}'
+        ' transitions',
+      );
     }
 
     return BioDecoder(
@@ -170,12 +191,17 @@ class ConversationNerService extends ChangeNotifier {
     );
   }
 
-  /// Split a BIO label like "PROCEDURE_ruled_out" into ("PROCEDURE", "ruled_out").
-  /// Handles multi-word assertions (ruled_out) and multi-word types (FAMILY_HISTORY).
+  /// Split a BIO label like "PROCEDURE_ruled_out"
+  /// into ("PROCEDURE", "ruled_out").
+  /// Handles multi-word assertions (ruled_out)
+  /// and multi-word types (FAMILY_HISTORY).
   static (String, String)? _splitTypeAssertion(String bioType) {
     for (final assertion in _knownAssertions) {
       if (bioType.endsWith('_$assertion')) {
-        final type = bioType.substring(0, bioType.length - assertion.length - 1);
+        final type = bioType.substring(
+          0,
+          bioType.length - assertion.length - 1,
+        );
         if (type.isNotEmpty) return (type, assertion);
       }
     }

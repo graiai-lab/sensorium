@@ -1,15 +1,15 @@
+import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
-import '../models/clinical_entity.dart';
-import '../models/encounter.dart';
-import '../models/mdm_feedback.dart';
-import '../models/mdm_result.dart';
-import '../services/ner/conversation_ner_service.dart';
-import '../services/ner/mdm_ner_service.dart';
-import '../services/llm/clinical_prompts.dart';
-import '../services/llm/llm_service.dart';
-import '../services/llm/model_manager.dart';
+import 'package:sensorium/models/encounter.dart';
+import 'package:sensorium/models/mdm_feedback.dart';
+import 'package:sensorium/services/llm/clinical_prompts.dart';
+import 'package:sensorium/services/llm/llm_service.dart';
+import 'package:sensorium/services/llm/model_manager.dart';
+import 'package:sensorium/services/ner/conversation_ner_service.dart';
+import 'package:sensorium/services/ner/mdm_ner_service.dart';
 
 /// Test screen for running the full pipeline on-device without audio.
 ///
@@ -36,10 +36,11 @@ class _PipelineTestScreenState extends State<PipelineTestScreen> {
   void initState() {
     super.initState();
     _llmService = LlmService(_modelManager);
-    _modelManager.checkModelExists();
+    unawaited(_modelManager.checkModelExists());
   }
 
-  static const _fixtureTranscript = '''DOCTOR: Good morning! How are you feeling today?
+  static const _fixtureTranscript = '''
+DOCTOR: Good morning! How are you feeling today?
 
 PATIENT: I'm okay, I guess. Just really tired.
 
@@ -55,7 +56,8 @@ DOCTOR: We're still planning to get that sleep study done to check for sleep apn
 
 DOCTOR: I think we need to increase your medication back up. I'd like to go up to 300 milligrams twice a day instead of the 200 you're on now.''';
 
-  static const _fixturePreviousNote = '''SUBJECTIVE:
+  static const _fixturePreviousNote = '''
+SUBJECTIVE:
 Patient reports feeling less stressed today. Reports no further seizures since admission. Slept poorly due to neck collar discomfort. Appetite is fair.
 
 OBJECTIVE:
@@ -86,12 +88,18 @@ Disposition: Continue inpatient stay.''';
     // Request storage permission
     final status = await Permission.manageExternalStorage.request();
     if (!status.isGranted) {
-      throw Exception('Storage permission denied — grant it in Settings > Apps > Sensorium');
+      throw Exception(
+        'Storage permission denied '
+        '— grant it in Settings > Apps > Sensorium',
+      );
     }
 
-    // Copy model files from /sdcard/Download/ into the app's models directory
-    // This avoids the USB-dropping issue with adb shell cat | run-as piping
-    final modelsDir = Directory('/data/user/0/ai.graiai.sensorium/app_flutter/models');
+    // Copy model files from /sdcard/Download/ to app models dir
+    // Avoids USB-dropping issue with adb shell cat | run-as piping
+    final modelsDir = Directory(
+      '/data/user/0/ai.graiai.sensorium'
+      '/app_flutter/models',
+    );
     if (!modelsDir.existsSync()) modelsDir.createSync(recursive: true);
 
     final filesToCopy = [
@@ -135,29 +143,45 @@ Disposition: Continue inpatient stay.''';
       setState(() => _status = 'Initializing conversation NER...');
       final nerOk = await _conversationNer.initialize();
       if (!nerOk) {
-        buf.writeln('FAILED: Conversation NER init: ${_conversationNer.statusMessage}');
-        setState(() { _output = buf.toString(); _status = 'Failed'; _running = false; });
+        buf.writeln(
+          'FAILED: Conversation NER init: '
+          '${_conversationNer.statusMessage}',
+        );
+        setState(() {
+          _output = buf.toString();
+          _status = 'Failed';
+          _running = false;
+        });
         return;
       }
-      buf.writeln('=== Stage 1: Conversation NER ===');
-      buf.writeln('Init: ${stopwatch.elapsedMilliseconds}ms');
+      buf
+        ..writeln('=== Stage 1: Conversation NER ===')
+        ..writeln('Init: ${stopwatch.elapsedMilliseconds}ms');
 
       setState(() => _status = 'Extracting entities...');
       stopwatch.reset();
-      final entities = await _conversationNer.extractEntities(_fixtureTranscript);
-      buf.writeln('Inference: ${stopwatch.elapsedMilliseconds}ms → ${entities.length} entities');
+      final entities = await _conversationNer
+          .extractEntities(_fixtureTranscript);
+      buf.writeln(
+        'Inference: ${stopwatch.elapsedMilliseconds}ms '
+        '→ ${entities.length} entities',
+      );
       for (final e in entities) {
-        buf.writeln('  [${e.typeLabel}:${e.assertion}] "${e.text}"');
+        buf.writeln(
+          '  [${e.typeLabel}:${e.assertion}] '
+          '"${e.text}"',
+        );
       }
-      buf.writeln('');
+      buf.writeln();
 
       // Stage 2: Entity formatting
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = entities;
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = entities;
       final formatted = encounter.formattedEntities;
-      buf.writeln('=== Stage 2: Formatted Entities ===');
-      buf.writeln(formatted);
-      buf.writeln('');
+      buf
+        ..writeln('=== Stage 2: Formatted Entities ===')
+        ..writeln(formatted)
+        ..writeln();
 
       // Stage 3: Prompt construction + Gemma generation
       final prompt = ClinicalPrompts.updateSoapFromEntities(
@@ -165,8 +189,9 @@ Disposition: Continue inpatient stay.''';
         _fixturePreviousNote,
         hospitalDay: 3,
       );
-      buf.writeln('=== Stage 3: Gemma Note Generation ===');
-      buf.writeln('Prompt: ${prompt.length} chars');
+      buf
+        ..writeln('=== Stage 3: Gemma Note Generation ===')
+        ..writeln('Prompt: ${prompt.length} chars');
 
       String generatedNote;
       // Recheck model status (may have been downloaded from settings)
@@ -177,21 +202,27 @@ Disposition: Continue inpatient stay.''';
         // Re-install to set active model (state lost on app restart)
         setState(() => _status = 'Activating Gemma model...');
         try {
-          await _modelManager.downloadModel(); // skips download if already installed
-        } catch (e) {
+          // skips download if already installed
+          await _modelManager.downloadModel();
+        } on Exception catch (e) {
           buf.writeln('Activate model: $e');
         }
 
         setState(() => _status = 'Loading Gemma model...');
         stopwatch.reset();
-        bool loaded = false;
+        var loaded = false;
         try {
           loaded = await _llmService.loadModel();
-        } catch (e) {
+        } on Exception catch (e) {
           buf.writeln('Model load exception: $e');
         }
-        buf.writeln('Model load: ${stopwatch.elapsedMilliseconds}ms (${loaded ? "ok" : "failed"})');
-        buf.writeln('LLM debug: ${_llmService.debugInfo}');
+        buf
+          ..writeln(
+            'Model load: '
+            '${stopwatch.elapsedMilliseconds}ms '
+            '(${loaded ? "ok" : "failed"})',
+          )
+          ..writeln('LLM debug: ${_llmService.debugInfo}');
 
         if (loaded) {
           setState(() => _status = 'Generating SOAP note...');
@@ -202,30 +233,40 @@ Disposition: Continue inpatient stay.''';
             generatedNote = LlmService.trimRepetition(generatedNote);
             buf.writeln('(Repetition detected and trimmed)');
           }
-          buf.writeln('');
-          buf.writeln(generatedNote);
+          buf
+            ..writeln()
+            ..writeln(generatedNote);
         } else {
           buf.writeln('Gemma load failed — using previous note for MDM');
           generatedNote = _fixturePreviousNote;
         }
       } else {
-        buf.writeln('Gemma not downloaded — using previous note for MDM');
-        buf.writeln('(Go to Settings to download the Gemma model)');
+        buf
+          ..writeln('Gemma not downloaded — using previous note for MDM')
+          ..writeln('(Go to Settings to download the Gemma model)');
         generatedNote = _fixturePreviousNote;
       }
-      buf.writeln('');
+      buf.writeln();
 
       // Stage 4: MDM NER on the generated (or fallback) note
       setState(() => _status = 'Initializing MDM NER...');
       stopwatch.reset();
       final mdmOk = await _mdmNer.initialize();
       if (!mdmOk) {
-        buf.writeln('FAILED: MDM NER init: ${_mdmNer.statusMessage}');
-        setState(() { _output = buf.toString(); _status = 'Failed'; _running = false; });
+        buf.writeln(
+          'FAILED: MDM NER init: '
+          '${_mdmNer.statusMessage}',
+        );
+        setState(() {
+          _output = buf.toString();
+          _status = 'Failed';
+          _running = false;
+        });
         return;
       }
-      buf.writeln('=== Stage 4: MDM NER ===');
-      buf.writeln('Init: ${stopwatch.elapsedMilliseconds}ms');
+      buf
+        ..writeln('=== Stage 4: MDM NER ===')
+        ..writeln('Init: ${stopwatch.elapsedMilliseconds}ms');
 
       setState(() => _status = 'Analyzing note for MDM...');
       stopwatch.reset();
@@ -236,18 +277,20 @@ Disposition: Continue inpatient stay.''';
         for (final e in mdmResult.entities) {
           buf.writeln('  [${e.category}:${e.typeLabel}] "${e.text}"');
         }
-        buf.writeln('');
-        buf.writeln('Problem: ${mdmResult.problemLevel.name}');
-        buf.writeln('Data: ${mdmResult.dataLevel.name}');
-        buf.writeln('Risk: ${mdmResult.riskLevel.name}');
-        buf.writeln('Overall: ${mdmResult.levelName}');
-        buf.writeln('');
+        buf
+          ..writeln()
+          ..writeln('Problem: ${mdmResult.problemLevel.name}')
+          ..writeln('Data: ${mdmResult.dataLevel.name}')
+          ..writeln('Risk: ${mdmResult.riskLevel.name}')
+          ..writeln('Overall: ${mdmResult.levelName}')
+          ..writeln();
 
         // Stage 5: Feedback
         final feedback = MdmFeedback.fromResult(mdmResult);
-        buf.writeln('=== Stage 5: MDM Feedback ===');
-        buf.writeln('Overall: ${feedback.overallLevel}');
-        buf.writeln('Weak: ${feedback.weakestCategories.join(", ")}');
+        buf
+          ..writeln('=== Stage 5: MDM Feedback ===')
+          ..writeln('Overall: ${feedback.overallLevel}')
+          ..writeln('Weak: ${feedback.weakestCategories.join(", ")}');
         for (final s in feedback.suggestions) {
           buf.writeln('  → $s');
         }
@@ -255,12 +298,14 @@ Disposition: Continue inpatient stay.''';
         buf.writeln('MDM analysis returned null');
       }
 
-      buf.writeln('');
-      buf.writeln('=== PIPELINE COMPLETE ===');
+      buf
+        ..writeln()
+        ..writeln('=== PIPELINE COMPLETE ===');
       setState(() => _status = 'Done');
-    } catch (e, st) {
-      buf.writeln('ERROR: $e');
-      buf.writeln(st.toString().split('\n').take(10).join('\n'));
+    } on Exception catch (e, st) {
+      buf
+        ..writeln('ERROR: $e')
+        ..writeln(st.toString().split('\n').take(10).join('\n'));
       setState(() => _status = 'Error');
     } finally {
       // Write log to sdcard so we can adb pull it without logcat
@@ -268,7 +313,7 @@ Disposition: Continue inpatient stay.''';
         final logFile = File('/sdcard/Download/sensorium_pipeline.log');
         await logFile.writeAsString(buf.toString());
         buf.writeln('\nLog saved to: ${logFile.path}');
-      } catch (e) {
+      } on Exception catch (e) {
         buf.writeln('\nFailed to save log: $e');
       }
       setState(() {
@@ -294,12 +339,17 @@ Disposition: Continue inpatient stay.''';
                 ),
                 const SizedBox(width: 8),
                 TextButton(
-                  onPressed: _running ? null : () async {
-                    setState(() { _running = true; _status = 'Copying models...'; });
+                  onPressed: _running
+                      ? null
+                      : () async {
+                          setState(() {
+                            _running = true;
+                            _status = 'Copying models...';
+                          });
                     try {
                       await _copyModelsFromSdcard();
                       setState(() => _status = 'Models copied');
-                    } catch (e) {
+                    } on Exception catch (e) {
                       setState(() => _status = 'Copy failed: $e');
                     } finally {
                       setState(() => _running = false);
@@ -317,7 +367,10 @@ Disposition: Continue inpatient stay.''';
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(12),
               child: SelectableText(
-                _output.isEmpty ? 'Tap "Run Pipeline" to test NER → MDM on device' : _output,
+                _output.isEmpty
+                    ? 'Tap "Run Pipeline" to test '
+                        'NER → MDM on device'
+                    : _output,
                 style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
               ),
             ),

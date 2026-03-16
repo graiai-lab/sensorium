@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -34,7 +36,7 @@ class StreamingOutput extends StatelessWidget {
                 icon: const Icon(Icons.copy, size: 18),
                 tooltip: 'Copy to clipboard',
                 onPressed: () {
-                  Clipboard.setData(ClipboardData(text: text));
+                  unawaited(Clipboard.setData(ClipboardData(text: text)));
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('Copied to clipboard'),

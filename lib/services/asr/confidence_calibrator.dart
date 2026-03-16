@@ -22,7 +22,7 @@ class ConfidenceCalibrator {
 
   void _initializeCalibrationBins() {
     _calibrationBins.addAll([
-      _CalibrationBin(0.0, 0.1, 0.05),
+      _CalibrationBin(0, 0.1, 0.05),
       _CalibrationBin(0.1, 0.2, 0.12),
       _CalibrationBin(0.2, 0.3, 0.22),
       _CalibrationBin(0.3, 0.4, 0.31),
@@ -31,7 +31,7 @@ class ConfidenceCalibrator {
       _CalibrationBin(0.6, 0.7, 0.67),
       _CalibrationBin(0.7, 0.8, 0.78),
       _CalibrationBin(0.8, 0.9, 0.86),
-      _CalibrationBin(0.9, 1.0, 0.94),
+      _CalibrationBin(0.9, 1, 0.94),
     ]);
   }
 
@@ -42,8 +42,8 @@ class ConfidenceCalibrator {
   }
 
   double _calibrateScore(double rawScore, double temperature) {
-    rawScore = rawScore.clamp(0.0, 1.0);
-    double scaledScore = _temperatureScale(rawScore, temperature);
+    final clampedScore = rawScore.clamp(0.0, 1.0);
+    var scaledScore = _temperatureScale(clampedScore, temperature);
     scaledScore = _isotonicCalibration(scaledScore);
     return scaledScore.clamp(0.0, 1.0);
   }
@@ -65,8 +65,8 @@ class ConfidenceCalibrator {
   }
 
   double calculateTsallisEntropy(List<double> probabilities) {
-    if (probabilities.isEmpty) return 0.0;
-    double sum = 0.0;
+    if (probabilities.isEmpty) return 0;
+    var sum = 0.0;
     for (final p in probabilities) {
       if (p > 0) {
         sum += pow(p, tsallisAlpha).toDouble();
@@ -83,7 +83,7 @@ class ConfidenceCalibrator {
         wordConfidences.reduce((a, b) => a + b) / wordConfidences.length;
     final allHighConfidence = wordConfidences.every((c) => c > 0.9);
 
-    int indicatorCount = 0;
+    var indicatorCount = 0;
 
     if (entropy > entropyThreshold) indicatorCount++;
     if (entropy < 0.05 && avgConfidence > 0.85) indicatorCount++;
@@ -93,7 +93,7 @@ class ConfidenceCalibrator {
   }
 
   double aggregateConfidences(List<double> wordConfidences) {
-    if (wordConfidences.isEmpty) return 0.0;
+    if (wordConfidences.isEmpty) return 0;
     final minConfidence = wordConfidences.reduce((a, b) => a < b ? a : b);
     final avgConfidence =
         wordConfidences.reduce((a, b) => a + b) / wordConfidences.length;

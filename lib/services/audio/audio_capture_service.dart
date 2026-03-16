@@ -3,26 +3,26 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:sensorium/models/encounter.dart';
+import 'package:sensorium/services/asr/circular_buffer.dart';
+import 'package:sensorium/services/asr/conversation_asr_service.dart';
+import 'package:sensorium/services/asr/dictation_asr_service.dart';
 import 'package:vad/vad.dart';
-
-import '../asr/conversation_asr_service.dart';
-import '../asr/dictation_asr_service.dart';
-import '../asr/circular_buffer.dart';
-import '../../models/encounter.dart';
 
 /// Audio capture service — bridges microphone input to ASR services.
 ///
 /// Uses the `vad` package for mic capture + speech activity detection.
 /// Both modes use VAD-segmented batch processing:
 ///
-/// **Conversation mode**: Speech segments → ConversationAsrService.processSegment()
-/// for dual-model (whisper-distil + sensevoice) ROVER fusion.
+/// **Conversation mode**: Speech segments →
+/// ConversationAsrService.processSegment()
+/// for dual-model (whisper-distil + sensevoice)
+/// ROVER fusion.
 ///
 /// **Dictation mode**: Speech segments → DictationAsrService.processSegment()
 /// for MedASR solo batch recognition.
 class AudioCaptureService extends ChangeNotifier {
   static const int _sampleRate = 16000;
-  static const int _frameSamples = 1536; // 96ms per frame at 16kHz
   static const int _preRollMs = 200;
   static const int _preRollSamples = (_sampleRate * _preRollMs) ~/ 1000;
   // Force-flush segments longer than this to avoid decode timeouts / ANR
@@ -42,7 +42,8 @@ class AudioCaptureService extends ChangeNotifier {
   bool _permissionsGranted = false;
 
   // Speech segment tracking (both modes)
-  final CircularBuffer _preRollBuffer = CircularBuffer(capacity: _preRollSamples);
+  final CircularBuffer _preRollBuffer =
+      CircularBuffer(capacity: _preRollSamples);
   final List<double> _currentSegmentAudio = [];
   bool _isSpeechActive = false;
   int _totalSamplesProcessed = 0;
@@ -74,8 +75,7 @@ class AudioCaptureService extends ChangeNotifier {
 
     if (Platform.isAndroid || Platform.isIOS) {
       final status = await Permission.microphone.request();
-      _permissionsGranted = status.isGranted;
-      return _permissionsGranted;
+      return _permissionsGranted = status.isGranted;
     }
 
     _permissionsGranted = true;
@@ -97,7 +97,7 @@ class AudioCaptureService extends ChangeNotifier {
 
     // Create VAD handler if needed
     if (!_vadCreated) {
-      _vadHandler = VadHandler.create(isDebug: false);
+      _vadHandler = VadHandler.create();
       _vadCreated = true;
     }
 
@@ -112,12 +112,8 @@ class AudioCaptureService extends ChangeNotifier {
     // Start VAD listening (captures from microphone)
     await _vadHandler.startListening(
       positiveSpeechThreshold: 0.65,
-      negativeSpeechThreshold: 0.35,
       preSpeechPadFrames: 2,
-      redemptionFrames: 8,
-      frameSamples: _frameSamples,
       minSpeechFrames: 4,
-      submitUserSpeechOnPause: false,
     );
 
     _setupSubscriptions();
@@ -144,13 +140,11 @@ class AudioCaptureService extends ChangeNotifier {
       _handleSpeechStart();
     });
 
-    _onFrameProcessedSub = _vadHandler.onFrameProcessed.listen((event) {
-      _handleFrameProcessed(event);
-    });
+    _onFrameProcessedSub = _vadHandler
+        .onFrameProcessed
+        .listen(_handleFrameProcessed);
 
-    _onSpeechEndSub = _vadHandler.onSpeechEnd.listen((audioData) {
-      _handleSpeechEnd(audioData);
-    });
+    _onSpeechEndSub = _vadHandler.onSpeechEnd.listen(_handleSpeechEnd);
   }
 
   Future<void> _cancelSubscriptions() async {
@@ -185,22 +179,33 @@ class AudioCaptureService extends ChangeNotifier {
     }
   }
 
-  /// Force-flush accumulated audio as a segment without ending speech detection.
+  /// Force-flush accumulated audio as a segment
+  /// without ending speech detection.
   void _flushCurrentSegment() {
     if (_currentSegmentAudio.isEmpty) return;
 
-    final segmentAudio = Float32List.fromList(_currentSegmentAudio);
+    final segmentAudio = Float32List.fromList(
+      _currentSegmentAudio,
+    );
     final startTime = Duration(
-      microseconds: (_segmentStartSample * 1000000 / _sampleRate).round(),
+      microseconds:
+          (_segmentStartSample * 1000000 / _sampleRate)
+              .round(),
     );
     final endTime = Duration(
       microseconds: (_totalSamplesProcessed * 1000000 / _sampleRate).round(),
     );
 
     if (_mode == EncounterMode.conversation) {
-      _conversationAsr?.processSegment(segmentAudio, startTime, endTime);
+      unawaited(
+        _conversationAsr?.processSegment(
+          segmentAudio,
+          startTime,
+          endTime,
+        ),
+      );
     } else {
-      _dictationAsr?.processSegment(segmentAudio);
+      unawaited(_dictationAsr?.processSegment(segmentAudio));
     }
 
     _currentSegmentAudio.clear();
@@ -241,9 +246,15 @@ class AudioCaptureService extends ChangeNotifier {
 
     // Route to the appropriate ASR service
     if (_mode == EncounterMode.conversation) {
-      _conversationAsr?.processSegment(segmentAudio, startTime, endTime);
+      unawaited(
+        _conversationAsr?.processSegment(
+          segmentAudio,
+          startTime,
+          endTime,
+        ),
+      );
     } else {
-      _dictationAsr?.processSegment(segmentAudio);
+      unawaited(_dictationAsr?.processSegment(segmentAudio));
     }
 
     _currentSegmentAudio.clear();
@@ -254,7 +265,7 @@ class AudioCaptureService extends ChangeNotifier {
 
   @override
   void dispose() {
-    stopRecording();
+    unawaited(stopRecording());
     super.dispose();
   }
 }

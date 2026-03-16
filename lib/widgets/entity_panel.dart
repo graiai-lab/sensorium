@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/clinical_entity.dart';
+import 'package:sensorium/models/clinical_entity.dart';
 
 /// Displays extracted clinical entities grouped by type.
 class EntityPanel extends StatelessWidget {

@@ -33,7 +33,8 @@ class MedicalPostProcessor {
     'acetaminophen', 'ibuprofen', 'aspirin', 'amoxicillin', 'lisinopril',
     'metformin', 'atorvastatin', 'levothyroxine', 'amlodipine', 'metoprolol',
     'omeprazole', 'losartan', 'gabapentin', 'hydrochlorothiazide', 'sertraline',
-    'simvastatin', 'pravastatin', 'rosuvastatin', 'pantoprazole', 'escitalopram',
+    'simvastatin', 'pravastatin', 'rosuvastatin',
+    'pantoprazole', 'escitalopram',
     'furosemide', 'tamsulosin', 'meloxicam', 'citalopram', 'alprazolam',
     'clonazepam', 'lorazepam', 'diazepam', 'prednisone', 'methylprednisolone',
     'dexamethasone', 'hydrocortisone', 'warfarin', 'apixaban', 'rivaroxaban',
@@ -44,40 +45,40 @@ class MedicalPostProcessor {
     'spironolactone',
   };
 
-  static const List<_DrugConfusionPair> confusionPairs = [
-    _DrugConfusionPair('hydroxyzine', 'hydralazine'),
-    _DrugConfusionPair('lamotrigine', 'lamivudine'),
-    _DrugConfusionPair('bupropion', 'buspirone'),
-    _DrugConfusionPair('clonidine', 'clonazepam'),
-    _DrugConfusionPair('carbamazepine', 'oxcarbazepine'),
-    _DrugConfusionPair('penicillin', 'penicillamine'),
-    _DrugConfusionPair('quinidine', 'quinine'),
-    _DrugConfusionPair('sulfadiazine', 'sulfasalazine'),
-    _DrugConfusionPair('zolpidem', 'zaleplon'),
-    _DrugConfusionPair('tramadol', 'trazodone'),
+  static const List<DrugConfusionPair> confusionPairs = [
+    DrugConfusionPair('hydroxyzine', 'hydralazine'),
+    DrugConfusionPair('lamotrigine', 'lamivudine'),
+    DrugConfusionPair('bupropion', 'buspirone'),
+    DrugConfusionPair('clonidine', 'clonazepam'),
+    DrugConfusionPair('carbamazepine', 'oxcarbazepine'),
+    DrugConfusionPair('penicillin', 'penicillamine'),
+    DrugConfusionPair('quinidine', 'quinine'),
+    DrugConfusionPair('sulfadiazine', 'sulfasalazine'),
+    DrugConfusionPair('zolpidem', 'zaleplon'),
+    DrugConfusionPair('tramadol', 'trazodone'),
   ];
 
   String process(String text) {
-    text = _normalizeDosages(text);
-    text = _expandAbbreviations(text);
-    text = _correctDrugNames(text);
-    text = _replaceDangerousAbbreviations(text);
-    text = _formatMedicalMeasurements(text);
-    text = _validateNumericValues(text);
-    text = _addSafetyWarnings(text);
-    return text.trim();
+    var result = _normalizeDosages(text);
+    result = _expandAbbreviations(result);
+    result = _correctDrugNames(result);
+    result = _replaceDangerousAbbreviations(result);
+    result = _formatMedicalMeasurements(result);
+    result = _validateNumericValues(result);
+    result = _addSafetyWarnings(result);
+    return result.trim();
   }
 
   String _normalizeDosages(String text) {
-    text = text.replaceAllMapped(
+    var result = text.replaceAllMapped(
       RegExp(r'(\d+\.?\d*)(mg|mcg|g|kg|ml|cc|units?|IU|mEq|mmol|L)'),
       (m) => '${m.group(1)} ${m.group(2)}',
     );
-    text = text.replaceAllMapped(
+    result = result.replaceAllMapped(
       RegExp(r'\b\.(\d+)\s*(mg|mcg|g|kg|ml|cc|units?|IU|mEq|mmol|L)'),
       (m) => '0.${m.group(1)} ${m.group(2)}',
     );
-    text = text.replaceAllMapped(
+    result = result.replaceAllMapped(
       RegExp(r'(\d+)\.0+\s*(mg|mcg|g|kg|ml|cc|units?|IU|mEq|mmol|L)'),
       (m) => '${m.group(1)} ${m.group(2)}',
     );
@@ -93,23 +94,24 @@ class MedicalPostProcessor {
     };
 
     for (final entry in unitStandardization.entries) {
-      text = text.replaceAll(
+      result = result.replaceAll(
         RegExp('\\b${entry.key}\\b', caseSensitive: false),
         entry.value,
       );
     }
-    return text;
+    return result;
   }
 
   String _expandAbbreviations(String text) {
+    var result = text;
     for (final entry in medicalAbbreviations.entries) {
       final pattern = RegExp(
         '\\b${entry.key}\\b(?=\\s|,|\\.|;|:|\$)',
         caseSensitive: false,
       );
-      text = text.replaceAllMapped(pattern, (m) => entry.value);
+      result = result.replaceAllMapped(pattern, (m) => entry.value);
     }
-    return text;
+    return result;
   }
 
   String _correctDrugNames(String text) {
@@ -142,7 +144,7 @@ class MedicalPostProcessor {
 
   String? _findBestDrugMatch(String input) {
     String? bestMatch;
-    double bestScore = 0.0;
+    var bestScore = 0.0;
     for (final drug in commonDrugs) {
       final score = _calculateSimilarity(input, drug);
       if (score > bestScore) {
@@ -154,8 +156,8 @@ class MedicalPostProcessor {
   }
 
   double _calculateSimilarity(String s1, String s2) {
-    if (s1 == s2) return 1.0;
-    if (s1.isEmpty || s2.isEmpty) return 0.0;
+    if (s1 == s2) return 1;
+    if (s1.isEmpty || s2.isEmpty) return 0;
 
     final len1 = s1.length;
     final len2 = s2.length;
@@ -164,13 +166,13 @@ class MedicalPostProcessor {
     final s1Matches = List.filled(len1, false);
     final s2Matches = List.filled(len2, false);
 
-    int matches = 0;
-    int transpositions = 0;
+    var matches = 0;
+    var transpositions = 0;
 
-    for (int i = 0; i < len1; i++) {
+    for (var i = 0; i < len1; i++) {
       final start = max(0, i - matchWindow);
       final end = min(i + matchWindow + 1, len2);
-      for (int j = start; j < end; j++) {
+      for (var j = start; j < end; j++) {
         if (s2Matches[j] || s1[i] != s2[j]) continue;
         s1Matches[i] = true;
         s2Matches[j] = true;
@@ -179,12 +181,14 @@ class MedicalPostProcessor {
       }
     }
 
-    if (matches == 0) return 0.0;
+    if (matches == 0) return 0;
 
-    int k = 0;
-    for (int i = 0; i < len1; i++) {
+    var k = 0;
+    for (var i = 0; i < len1; i++) {
       if (!s1Matches[i]) continue;
-      while (!s2Matches[k]) k++;
+      while (!s2Matches[k]) {
+        k++;
+      }
       if (s1[i] != s2[k]) transpositions++;
       k++;
     }
@@ -194,8 +198,8 @@ class MedicalPostProcessor {
             (matches - transpositions / 2) / matches) /
         3.0;
 
-    int prefixLen = 0;
-    for (int i = 0; i < min(len1, min(len2, 4)); i++) {
+    var prefixLen = 0;
+    for (var i = 0; i < min(len1, min(len2, 4)); i++) {
       if (s1[i] == s2[i]) {
         prefixLen++;
       } else {
@@ -207,27 +211,27 @@ class MedicalPostProcessor {
   }
 
   String _replaceDangerousAbbreviations(String text) {
-    text = text.replaceAllMapped(
+    var result = text.replaceAllMapped(
       RegExp(r'\b(\d+\.?\d*)\s*U\b', caseSensitive: false),
       (m) => '${m.group(1)} units',
     );
-    text = text.replaceAllMapped(
+    result = result.replaceAllMapped(
       RegExp(r'\b(\d+\.?\d*)\s*IU\b'),
       (m) => '${m.group(1)} international units',
     );
-    text = text.replaceAllMapped(
+    result = result.replaceAllMapped(
       RegExp(r'\bMS\s+(\d+\.?\d*)\s*(mg|mcg)'),
       (m) => 'morphine sulfate ${m.group(1)} ${m.group(2)}',
     );
-    return text;
+    return result;
   }
 
   String _formatMedicalMeasurements(String text) {
-    text = text.replaceAllMapped(
+    var result = text.replaceAllMapped(
       RegExp(r'(\d{2,3})\s*[/\\]\s*(\d{2,3})\s*(mmHg|mm\s*Hg)?'),
       (m) => '${m.group(1)}/${m.group(2)} mmHg',
     );
-    text = text.replaceAllMapped(
+    result = result.replaceAllMapped(
       RegExp(r'(\d{2,3}\.?\d*)\s*(?:degrees?\s*)?(F|C|fahrenheit|celsius)',
           caseSensitive: false),
       (m) {
@@ -236,33 +240,34 @@ class MedicalPostProcessor {
         return '$temp\u00B0$unit';
       },
     );
-    text = text.replaceAllMapped(
+    result = result.replaceAllMapped(
       RegExp(r'(\d{2,3})\s*(?:beats?\s*per\s*minute|bpm)',
           caseSensitive: false),
       (m) => '${m.group(1)} bpm',
     );
-    text = text.replaceAllMapped(
+    result = result.replaceAllMapped(
       RegExp(r'(\d{1,2})\s*(?:breaths?\s*per\s*minute|resp)',
           caseSensitive: false),
       (m) => '${m.group(1)} breaths/min',
     );
-    text = text.replaceAllMapped(
+    result = result.replaceAllMapped(
       RegExp(r'(?:O2\s*sat|oxygen\s*saturation|sat)\s*(\d{2,3})\s*(%)?',
           caseSensitive: false),
       (m) => 'O2 sat ${m.group(1)}%',
     );
-    return text;
+    return result;
   }
 
   String _validateNumericValues(String text) {
     final dosagePattern = RegExp(r'(\d+\.?\d*)\s*(mg|mcg|g|units|IU|mEq)');
     final matches = dosagePattern.allMatches(text);
 
+    var result = text;
     for (final match in matches) {
       final value = double.tryParse(match.group(1)!) ?? 0;
       final unit = match.group(2)!;
 
-      bool isSuspicious = false;
+      var isSuspicious = false;
       switch (unit) {
         case 'g':
           isSuspicious = value > 10;
@@ -276,19 +281,20 @@ class MedicalPostProcessor {
       }
 
       if (isSuspicious) {
-        text = text.replaceFirst(
+        result = result.replaceFirst(
           match.group(0)!,
           '${match.group(0)} [VERIFY DOSE]',
         );
       }
     }
-    return text;
+    return result;
   }
 
   String _addSafetyWarnings(String text) {
-    if (text.toLowerCase().contains('allerg')) {
-      if (!text.contains('ALLERGY NOTED')) {
-        text = 'ALLERGY NOTED: $text';
+    var result = text;
+    if (result.toLowerCase().contains('allerg')) {
+      if (!result.contains('ALLERGY NOTED')) {
+        result = 'ALLERGY NOTED: $result';
       }
     }
 
@@ -300,9 +306,9 @@ class MedicalPostProcessor {
     ];
 
     for (final med in highAlertMeds) {
-      if (text.toLowerCase().contains(med)) {
-        if (!text.contains('HIGH-ALERT')) {
-          text = text.replaceFirst(
+      if (result.toLowerCase().contains(med)) {
+        if (!result.contains('HIGH-ALERT')) {
+          result = result.replaceFirst(
             RegExp(med, caseSensitive: false),
             '$med [HIGH-ALERT MEDICATION]',
           );
@@ -312,12 +318,12 @@ class MedicalPostProcessor {
     }
 
     for (final pair in confusionPairs) {
-      if (text.toLowerCase().contains(pair.drug1) ||
-          text.toLowerCase().contains(pair.drug2)) {
+      if (result.toLowerCase().contains(pair.drug1) ||
+          result.toLowerCase().contains(pair.drug2)) {
         final drug =
-            text.toLowerCase().contains(pair.drug1) ? pair.drug1 : pair.drug2;
+            result.toLowerCase().contains(pair.drug1) ? pair.drug1 : pair.drug2;
         final other = drug == pair.drug1 ? pair.drug2 : pair.drug1;
-        text = text.replaceFirst(
+        result = result.replaceFirst(
           RegExp(drug, caseSensitive: false),
           '$drug [NOT $other]',
         );
@@ -325,12 +331,12 @@ class MedicalPostProcessor {
       }
     }
 
-    return text;
+    return result;
   }
 }
 
-class _DrugConfusionPair {
+class DrugConfusionPair {
   final String drug1;
   final String drug2;
-  const _DrugConfusionPair(this.drug1, this.drug2);
+  const DrugConfusionPair(this.drug1, this.drug2);
 }

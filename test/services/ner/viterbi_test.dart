@@ -36,7 +36,8 @@ void main() {
 
     test('Viterbi corrects impossible transitions that argmax allows', () {
       // Transitions that forbid O → I-ENT (must go through B-ENT first)
-      final transitions = List.generate(3, (_) => List.filled(3, 0.0));
+      final transitions =
+          List.generate(3, (_) => List<double>.filled(3, 0));
       transitions[0][2] = -100.0; // O → I-ENT: forbidden
       transitions[1][2] = 5.0; // B-ENT → I-ENT: encouraged
       transitions[2][2] = 5.0; // I-ENT → I-ENT: encouraged
@@ -58,7 +59,8 @@ void main() {
       // Token 2: O=0, B=0, I=12 → argmax=I, and B→I transition is encouraged
       // Token 3: O=10, B=0, I=3 → O (end entity)
       // Without CRF, argmax gives: O, B, I, O → one entity (same)
-      // With CRF, Viterbi gives: O, B, I, O → one entity (same, but sequence-aware)
+      // With CRF, Viterbi gives: O, B, I, O →
+      // one entity (same, but sequence-aware)
       final logits = Float32List.fromList([
         10, 0, 0, // token 0 (CLS): O
         0, 10, 0, // token 1: B-ENT

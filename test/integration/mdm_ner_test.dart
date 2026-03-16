@@ -32,16 +32,17 @@ void main() {
     late int sessionHandle;
 
     setUpAll(() {
-      ort = OrtBridge(libPath: libPath);
-      ort.init();
+      ort = OrtBridge(libPath: libPath)
+        ..init();
       sessionHandle = ort.createSession(modelPath, 2);
       tokenizer = BpeTokenizer.fromFile(tokenizerPath);
       decoder = BioDecoder.mdm(); // standard 21-label mapping
     });
 
     tearDownAll(() {
-      ort.releaseSession(sessionHandle);
-      ort.cleanup();
+      ort
+        ..releaseSession(sessionHandle)
+        ..cleanup();
     });
 
     List<AnnotatedEntity> runMdmNer(String text) {
@@ -73,7 +74,8 @@ void main() {
     }
 
     test('extracts MDM entities from a SOAP note', () {
-      const soapNote = '''SUBJECTIVE:
+      const soapNote = '''
+SUBJECTIVE:
 Patient reports feeling less stressed today. Reports no further seizures since admission. States she slept poorly last night due to discomfort from the neck collar. Appetite is fair.
 
 OBJECTIVE:
@@ -105,13 +107,14 @@ Disposition: Continue inpatient stay for at least 24 hours.''';
               'sleep apnea, and hypertension');
 
       for (final e in annotated) {
-        // ignore: avoid_print
+        // ignore: avoid_print, integration test output for manual inspection, integration test output for manual inspection
         print('  [${e.type}:${e.subtype}] "${e.text}"');
       }
     });
 
     test('produces valid MdmResult from annotated note', () {
-      const soapNote = '''ASSESSMENT:
+      const soapNote = '''
+ASSESSMENT:
 1. Pneumonia requiring IV antibiotics and hospitalization.
 2. Acute kidney injury - creatinine trending up.
 
@@ -131,16 +134,25 @@ PLAN:
         reason: 'Should produce a valid MDM level',
       );
 
-      // ignore: avoid_print
+      final problemCount = result.entities
+          .where((e) => e.category == 'PROBLEM')
+          .length;
+      final dataCount = result.entities
+          .where((e) => e.category == 'DATA')
+          .length;
+      final riskCount = result.entities
+          .where((e) => e.category == 'RISK')
+          .length;
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Problem: ${result.problemLevel.name} '
-          '(${result.entities.where((e) => e.category == "PROBLEM").length} entities)');
-      // ignore: avoid_print
+          '($problemCount entities)');
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Data: ${result.dataLevel.name} '
-          '(${result.entities.where((e) => e.category == "DATA").length} entities)');
-      // ignore: avoid_print
+          '($dataCount entities)');
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Risk: ${result.riskLevel.name} '
-          '(${result.entities.where((e) => e.category == "RISK").length} entities)');
-      // ignore: avoid_print
+          '($riskCount entities)');
+      // ignore: avoid_print, integration test output for manual inspection
       print('  Overall: ${result.levelName}');
     });
 
@@ -150,7 +162,9 @@ PLAN:
     });
 
     test('entity offsets are valid', () {
-      const note = 'Patient has diabetes mellitus type 2, well controlled on metformin.';
+      const note =
+          'Patient has diabetes mellitus type 2, '
+          'well controlled on metformin.';
       final annotated = runMdmNer(note);
 
       for (final e in annotated) {
@@ -161,7 +175,8 @@ PLAN:
     });
 
     test('entity types are valid MDM categories', () {
-      const note = '''ASSESSMENT:
+      const note = '''
+ASSESSMENT:
 1. CHF exacerbation - volume overloaded.
 2. Atrial fibrillation - rate controlled.
 
@@ -180,7 +195,8 @@ PLAN:
     });
 
     test('entity subtypes match model label scheme', () {
-      const note = 'Chest pain, rule out ACS. Troponins ordered. Admit to telemetry.';
+      const note = 'Chest pain, rule out ACS. '
+          'Troponins ordered. Admit to telemetry.';
       final annotated = runMdmNer(note);
 
       const validSubtypes = {

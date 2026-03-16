@@ -1,4 +1,4 @@
-import 'mdm_result.dart';
+import 'package:sensorium/models/mdm_result.dart';
 
 /// Educational MDM billing feedback derived from an MdmResult.
 ///

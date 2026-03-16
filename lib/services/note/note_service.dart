@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
-import '../../models/encounter.dart';
-import 'note_merger.dart';
+import 'package:sensorium/models/encounter.dart';
+import 'package:sensorium/services/note/note_merger.dart';
 
 /// Manages note state, merging, and persistence.
 class NoteService extends ChangeNotifier {
@@ -76,19 +76,20 @@ class NoteService extends ChangeNotifier {
     final dir = await getApplicationDocumentsDirectory();
     final encounterDir = Directory('${dir.path}/encounters');
 
-    if (!await encounterDir.exists()) return [];
+    if (!encounterDir.existsSync()) return [];
 
     final encounters = <Map<String, dynamic>>[];
     await for (final entity in encounterDir.list()) {
       if (entity is File && entity.path.endsWith('.json')) {
         try {
-          final data = jsonDecode(await entity.readAsString());
+          final data =
+              jsonDecode(await entity.readAsString()) as Map<String, dynamic>;
           encounters.add({
             'id': data['id'],
             'startTime': data['startTime'],
             'mode': data['mode'],
           });
-        } catch (_) {}
+        } on Exception catch (_) {}
       }
     }
 

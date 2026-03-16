@@ -41,7 +41,7 @@ class MdmEntity {
 
   static MdmEntityType typeFromBioLabel(String label) {
     // Strip B- or I- prefix
-    final clean = label.replaceFirst(RegExp(r'^[BI]-'), '');
+    final clean = label.replaceFirst(RegExp('^[BI]-'), '');
     switch (clean) {
       case 'PROBLEM_MINIMAL':
         return MdmEntityType.problemMinimal;
@@ -107,8 +107,8 @@ class MdmResult {
   }
 
   /// Determine MDM level from entity counts.
-  /// Per CMS: overall = median of (problem, data, risk) — need 2 of 3.
-  static MdmResult fromEntities(List<MdmEntity> entities) {
+  /// Per CMS: overall = median of (problem, data, risk) -- need 2 of 3.
+  factory MdmResult.fromEntities(List<MdmEntity> entities) {
     final problems = entities.where((e) => e.category == 'PROBLEM').toList();
     final data = entities.where((e) => e.category == 'DATA').toList();
     final risks = entities.where((e) => e.category == 'RISK').toList();

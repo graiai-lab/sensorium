@@ -16,9 +16,10 @@ void main() {
       const original = 'SUBJECTIVE: Patient reports headache and nausea. '
           'She states the headache started yesterday. ';
       // Simulate repetition: the model repeats the same sentence
-      final repeated = original +
-          'She states the headache started yesterday. '
-          'She states the headache started yesterday. ';
+      const repeated =
+          '${original}She states the headache started '
+          'yesterday. She states the headache started '
+          'yesterday. ';
 
       final trimmed = LlmService.trimRepetition(repeated);
 

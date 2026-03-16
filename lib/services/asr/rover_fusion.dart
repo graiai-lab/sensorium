@@ -37,11 +37,11 @@ class ROVERFusion {
   }
 
   List<String> _tokenize(String text) {
-    text = text.replaceAllMapped(
+    final normalized = text.replaceAllMapped(
       RegExp(r'(\d+\.?\d*)\s*(mg|mcg|ml|cc|units?|IU|mEq|g|kg|L)'),
       (m) => '${m.group(1)}${m.group(2)}',
     );
-    return text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    return normalized.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
   }
 
   List<_WordSlot> _buildWordTransitionNetwork(
@@ -82,21 +82,21 @@ class ROVERFusion {
     final m = seq1.length;
     final n = seq2.length;
 
-    final dp = List.generate(m + 1, (_) => List.filled(n + 1, 0.0));
+    final dp = List.generate(m + 1, (_) => List<double>.filled(n + 1, 0));
     final backtrack = List.generate(m + 1, (_) => List.filled(n + 1, ''));
 
-    for (int i = 1; i <= m; i++) {
+    for (var i = 1; i <= m; i++) {
       dp[i][0] = dp[i - 1][0] - 1;
       backtrack[i][0] = 'D';
     }
 
-    for (int j = 1; j <= n; j++) {
+    for (var j = 1; j <= n; j++) {
       dp[0][j] = dp[0][j - 1] - 1;
       backtrack[0][j] = 'I';
     }
 
-    for (int i = 1; i <= m; i++) {
-      for (int j = 1; j <= n; j++) {
+    for (var i = 1; i <= m; i++) {
+      for (var j = 1; j <= n; j++) {
         final matchScore = _wordSimilarity(seq1[i - 1], seq2[j - 1]);
         final scores = [
           dp[i - 1][j - 1] + matchScore,
@@ -118,7 +118,8 @@ class ROVERFusion {
     }
 
     final alignment = <_AlignedPair>[];
-    int i = m, j = n;
+    var i = m;
+    var j = n;
 
     while (i > 0 || j > 0) {
       if (i == 0) {
@@ -147,7 +148,7 @@ class ROVERFusion {
   }
 
   double _wordSimilarity(String word1, String word2) {
-    if (word1 == word2) return 2.0;
+    if (word1 == word2) return 2;
     if (_areMedicalSynonyms(word1, word2)) return 1.8;
     if (_areEquivalentDosages(word1, word2)) return 1.9;
 
@@ -210,11 +211,15 @@ class ROVERFusion {
     final n = s2.length;
     final dp = List.generate(m + 1, (_) => List.filled(n + 1, 0));
 
-    for (int i = 0; i <= m; i++) dp[i][0] = i;
-    for (int j = 0; j <= n; j++) dp[0][j] = j;
+    for (var i = 0; i <= m; i++) {
+      dp[i][0] = i;
+    }
+    for (var j = 0; j <= n; j++) {
+      dp[0][j] = j;
+    }
 
-    for (int i = 1; i <= m; i++) {
-      for (int j = 1; j <= n; j++) {
+    for (var i = 1; i <= m; i++) {
+      for (var j = 1; j <= n; j++) {
         if (s1[i - 1] == s2[j - 1]) {
           dp[i][j] = dp[i - 1][j - 1];
         } else {
@@ -239,17 +244,17 @@ class ROVERFusion {
   }
 
   String _postProcessMedical(String text) {
-    text = text.replaceAllMapped(
+    var result = text.replaceAllMapped(
       RegExp(r'(\d+\.?\d*)\s*(mg|mcg|ml|cc|units?|IU|mEq|g|kg|L)'),
       (m) => '${m.group(1)} ${m.group(2)}',
     );
 
-    text = text.replaceAllMapped(
+    result = result.replaceAllMapped(
       RegExp(r'\b\.(\d+)\s*(mg|mcg|ml|cc|units?|IU|mEq|g|kg|L)'),
       (m) => '0.${m.group(1)} ${m.group(2)}',
     );
 
-    text = text.replaceAllMapped(
+    result = result.replaceAllMapped(
       RegExp(
           r'\b(aspirin|acetaminophen|ibuprofen|metformin|lisinopril|atorvastatin|levothyroxine|amlodipine|metoprolol|omeprazole)\b',
           caseSensitive: false),
@@ -258,7 +263,7 @@ class ROVERFusion {
           m.group(0)!.substring(1).toLowerCase(),
     );
 
-    return text.trim();
+    return result.trim();
   }
 }
 
@@ -275,7 +280,7 @@ class _WordSlot {
 
   String? getBestWord() {
     if (candidates.isEmpty) return null;
-    double maxConfidence = -1;
+    var maxConfidence = -1.0;
     String? bestWord;
     for (final entry in candidates.entries) {
       if (entry.value > maxConfidence) {

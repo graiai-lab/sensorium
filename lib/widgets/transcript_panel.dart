@@ -57,8 +57,9 @@ class TranscriptPanel extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.5,
-                  color:
-                      transcript.isEmpty ? Colors.grey.shade400 : Colors.black87,
+                  color: transcript.isEmpty
+                      ? Colors.grey.shade400
+                      : Colors.black87,
                 ),
               ),
             ),

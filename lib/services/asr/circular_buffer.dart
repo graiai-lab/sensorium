@@ -1,5 +1,5 @@
-import 'dart:typed_data';
 import 'dart:math' show min;
+import 'dart:typed_data';
 
 /// A circular buffer optimized for audio samples.
 ///
@@ -20,7 +20,9 @@ class CircularBuffer {
   bool _collectingPostRoll = false;
   int _postRollCollected = 0;
 
+  // ignore: unused_field, telemetry counter for future diagnostics
   int _totalSamplesWritten = 0;
+  // ignore: unused_field, telemetry counter for future diagnostics
   int _totalSamplesRead = 0;
   int _overrunCount = 0;
   int _segmentCount = 0;
@@ -62,16 +64,16 @@ class CircularBuffer {
       }
     }
 
-    int written = 0;
-    int sourceIndex = 0;
+    var written = 0;
+    var sourceIndex = 0;
     while (sourceIndex < samples.length && written < capacity) {
       final remainingInBuffer = capacity - _writeIndex;
       final remainingToWrite = samples.length - sourceIndex;
       final chunkSize =
           min(min(remainingInBuffer, remainingToWrite), capacity - written);
 
-      for (int i = 0; i < chunkSize; i++) {
-        _buffer[_writeIndex + i] = samples[sourceIndex + i].toDouble();
+      for (var i = 0; i < chunkSize; i++) {
+        _buffer[_writeIndex + i] = samples[sourceIndex + i];
       }
 
       _writeIndex = (_writeIndex + chunkSize) % capacity;
@@ -102,17 +104,17 @@ class CircularBuffer {
 
     if (samples.length >= _preRollSamples) {
       final startIdx = samples.length - _preRollSamples;
-      for (int i = 0; i < _preRollSamples; i++) {
-        _preRollBuffer![i] = samples[startIdx + i].toDouble();
+      for (var i = 0; i < _preRollSamples; i++) {
+        _preRollBuffer![i] = samples[startIdx + i];
       }
     } else {
       final shiftAmount = samples.length;
-      for (int i = 0; i < _preRollSamples - shiftAmount; i++) {
+      for (var i = 0; i < _preRollSamples - shiftAmount; i++) {
         _preRollBuffer![i] = _preRollBuffer![i + shiftAmount];
       }
-      for (int i = 0; i < samples.length; i++) {
+      for (var i = 0; i < samples.length; i++) {
         _preRollBuffer![_preRollSamples - shiftAmount + i] =
-            samples[i].toDouble();
+            samples[i];
       }
     }
   }
@@ -129,8 +131,8 @@ class CircularBuffer {
     final samplesToAdd =
         min(samples.length, _postRollSamples - _postRollCollected);
 
-    for (int i = 0; i < samplesToAdd; i++) {
-      _postRollBuffer![_postRollCollected + i] = samples[i].toDouble();
+    for (var i = 0; i < samplesToAdd; i++) {
+      _postRollBuffer![_postRollCollected + i] = samples[i];
     }
 
     _postRollCollected += samplesToAdd;
@@ -145,9 +147,9 @@ class CircularBuffer {
   Float32List getSegmentWithContext() {
     final mainData = readAll();
 
-    int totalSize = mainData.length;
-    int preRollSize = 0;
-    int postRollSize = 0;
+    var totalSize = mainData.length;
+    var preRollSize = 0;
+    var postRollSize = 0;
 
     if (_preRollBuffer != null) {
       preRollSize = min(_preRollSamples, _preRollBuffer!.length);
@@ -160,7 +162,7 @@ class CircularBuffer {
     }
 
     final result = Float32List(totalSize);
-    int offset = 0;
+    var offset = 0;
 
     if (preRollSize > 0) {
       result.setRange(0, preRollSize, _preRollBuffer!);
@@ -189,8 +191,8 @@ class CircularBuffer {
   }
 
   void _writeFromList(List<double> samples) {
-    for (int i = 0; i < samples.length; i++) {
-      _buffer[i] = samples[i].toDouble();
+    for (var i = 0; i < samples.length; i++) {
+      _buffer[i] = samples[i];
     }
   }
 
@@ -204,9 +206,10 @@ class CircularBuffer {
     } else {
       final firstChunkSize = capacity - _readIndex;
       final secondChunkSize = _size - firstChunkSize;
-      result.setRange(0, firstChunkSize, _buffer, _readIndex);
-      result.setRange(
-          firstChunkSize, firstChunkSize + secondChunkSize, _buffer, 0);
+      result
+        ..setRange(0, firstChunkSize, _buffer, _readIndex)
+        ..setRange(
+            firstChunkSize, firstChunkSize + secondChunkSize, _buffer, 0);
     }
 
     _totalSamplesRead += _size;

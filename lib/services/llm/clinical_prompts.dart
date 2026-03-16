@@ -1,25 +1,28 @@
 /// Prompt templates for clinical note generation.
 ///
 /// Two input modes:
-/// - Entity-based: entities from conversation NER + prior note → updated SOAP
-/// - Transcript-based: raw transcript + prior note → updated SOAP (fallback)
+/// - Entity-based: entities from conversation NER + prior note -> updated SOAP
+/// - Transcript-based: raw transcript + prior note -> updated SOAP (fallback)
 ///
-/// IMPORTANT: Do not use XML tags in prompts — flutter_gemma's createChat()
+/// IMPORTANT: Do not use XML tags in prompts -- flutter_gemma's createChat()
 /// applies the Gemma chat template internally. XML tags cause garbage output.
 class ClinicalPrompts {
-  // ─── Entity-based prompts (primary — conversation mode) ───────
+  // --- Entity-based prompts (primary -- conversation mode) -------
 
   /// Generate/update a SOAP note from extracted entities.
-  /// This is the primary prompt used in the entity→note pipeline.
+  /// This is the primary prompt used in the entity->note pipeline.
   static String updateSoapFromEntities(
     String formattedEntities,
     String previousNote, {
     int? hospitalDay,
   }) {
-    final dayLabel = hospitalDay != null ? ' for Hospital Day #$hospitalDay' : '';
+    final dayLabel = hospitalDay != null
+        ? ' for Hospital Day #$hospitalDay'
+        : '';
 
     if (previousNote.isEmpty) {
-      return '''Medical scribe. Write a SOAP note$dayLabel from these entities extracted from a patient conversation.
+      return '''
+Medical scribe. Write a SOAP note$dayLabel from these entities extracted from a patient conversation.
 
 ENTITIES:
 $formattedEntities
@@ -39,7 +42,8 @@ Do not invent information not in the entities. Use standard medical abbreviation
 SOAP Note:''';
     }
 
-    return '''Medical scribe. Update this SOAP note$dayLabel with new entities from a patient conversation.
+    return '''
+Medical scribe. Update this SOAP note$dayLabel with new entities from a patient conversation.
 
 PREVIOUS NOTE:
 $previousNote
@@ -62,7 +66,7 @@ Do not remove information not contradicted by new entities.
 Updated SOAP Note:''';
   }
 
-  // ─── Transcript-based prompts (fallback / inpatient) ──────────
+  // --- Transcript-based prompts (fallback / inpatient) ----------
 
   /// Generate updated SOAP from transcript (when NER is unavailable).
   static String updateSoap(
@@ -70,9 +74,12 @@ Updated SOAP Note:''';
     String conversation, {
     int? hospitalDay,
   }) {
-    final dayLabel = hospitalDay != null ? ' for Hospital Day #$hospitalDay' : '';
+    final dayLabel = hospitalDay != null
+        ? ' for Hospital Day #$hospitalDay'
+        : '';
 
-    return '''PREVIOUS DAY'S SOAP NOTE:
+    return '''
+PREVIOUS DAY'S SOAP NOTE:
 $previousNote
 
 Update this SOAP note$dayLabel based on the rounding conversation below. Follow these rules:
@@ -104,7 +111,8 @@ Updated SOAP Note:''';
         ? ' for Hospital Day #$hospitalDay'
         : ' for the first day';
 
-    return '''ADMISSION NOTE:
+    return '''
+ADMISSION NOTE:
 $admissionNote
 
 Write a SOAP note$dayLabel based on the rounding conversation below.
@@ -128,7 +136,8 @@ SOAP Note:''';
 
   /// Edit a SOAP note with a free-text instruction.
   static String editSoap(String note, String command) {
-    return '''You are a medical scribe. Apply this edit to the SOAP note. Output the complete updated SOAP note.
+    return '''
+You are a medical scribe. Apply this edit to the SOAP note. Output the complete updated SOAP note.
 
 SOAP NOTE:
 $note
@@ -138,15 +147,17 @@ INSTRUCTION: $command
 Updated SOAP Note:''';
   }
 
-  // ─── Outpatient (preserved for future use) ──────────────────────
+  // --- Outpatient (preserved for future use) ---------
 
   static const _outpatientSections =
-      'CC, HPI, ROS, PMH, Medications, Allergies, Social Hx, Family Hx, PE, Assessment, Plan';
+      'CC, HPI, ROS, PMH, Medications, Allergies, '
+      'Social Hx, Family Hx, PE, Assessment, Plan';
 
   static String updateOutpatientNote(
       String currentNote, String newConversation) {
     if (currentNote.isEmpty) {
-      return '''Medical scribe. Extract clinical info from this conversation into note sections. More conversation follows.
+      return '''
+Medical scribe. Extract clinical info from this conversation into note sections. More conversation follows.
 
 OUTPUT ONLY sections with information. Exact headers: $_outpatientSections
 
@@ -171,7 +182,8 @@ $newConversation
 Sections with information:''';
     }
 
-    return '''Medical scribe. Update note with new conversation info.
+    return '''
+Medical scribe. Update note with new conversation info.
 
 OUTPUT ONLY changed sections. Exact headers: $_outpatientSections
 Omit unchanged sections.

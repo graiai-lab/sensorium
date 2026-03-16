@@ -10,8 +10,8 @@ void main() {
     });
 
     test('puts symptoms in Patient Reports section', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'headache',
           type: ClinicalEntityType.symptom,
@@ -26,8 +26,8 @@ void main() {
     });
 
     test('puts absent symptoms as "Denies" in Patient Reports', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'chest pain',
           type: ClinicalEntityType.symptom,
@@ -42,8 +42,8 @@ void main() {
     });
 
     test('puts historical assertions as "(history of)"', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'stroke',
           type: ClinicalEntityType.condition,
@@ -57,8 +57,8 @@ void main() {
     });
 
     test('puts findings in Clinical Data section', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'lungs clear bilaterally',
           type: ClinicalEntityType.finding,
@@ -73,8 +73,8 @@ void main() {
     });
 
     test('puts tests in Clinical Data section', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'EEG',
           type: ClinicalEntityType.test,
@@ -89,8 +89,8 @@ void main() {
     });
 
     test('puts conditions in Conditions section', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'pneumonia',
           type: ClinicalEntityType.condition,
@@ -105,8 +105,8 @@ void main() {
     });
 
     test('excludes absent conditions from Conditions section', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'diabetes',
           type: ClinicalEntityType.condition,
@@ -120,8 +120,8 @@ void main() {
     });
 
     test('puts plan items in Plans/Actions section', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'increase Carbatrol to 300mg BID',
           type: ClinicalEntityType.planItem,
@@ -136,8 +136,8 @@ void main() {
     });
 
     test('puts allergies in Patient Reports section', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'penicillin',
           type: ClinicalEntityType.allergy,
@@ -152,8 +152,8 @@ void main() {
     });
 
     test('puts family history in Patient Reports section', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'diabetes',
           type: ClinicalEntityType.familyHistory,
@@ -168,8 +168,8 @@ void main() {
     });
 
     test('puts medications in Clinical Data section', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'lisinopril 20mg',
           type: ClinicalEntityType.medication,
@@ -184,8 +184,8 @@ void main() {
     });
 
     test('puts social history in Patient Reports section', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'non-smoker',
           type: ClinicalEntityType.socialHistory,
@@ -200,8 +200,8 @@ void main() {
     });
 
     test('groups multiple entity types into correct sections', () {
-      final encounter = Encounter(mode: EncounterMode.conversation);
-      encounter.entities = [
+      final encounter = Encounter(mode: EncounterMode.conversation)
+        ..entities = [
         const ClinicalEntity(
           text: 'fatigue',
           type: ClinicalEntityType.symptom,

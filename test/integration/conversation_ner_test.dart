@@ -46,7 +46,10 @@ void main() {
     (String, String)? splitTypeAssertion(String bioType) {
       for (final assertion in knownAssertions) {
         if (bioType.endsWith('_$assertion')) {
-          final type = bioType.substring(0, bioType.length - assertion.length - 1);
+          final type = bioType.substring(
+            0,
+            bioType.length - assertion.length - 1,
+          );
           if (type.isNotEmpty) return (type, assertion);
         }
       }
@@ -72,8 +75,8 @@ void main() {
       }
 
       // Initialize ORT
-      ort = OrtBridge(libPath: libPath);
-      ort.init();
+      ort = OrtBridge(libPath: libPath)
+        ..init();
 
       // Create session
       sessionHandle = ort.createSession(modelPath, 2);
@@ -86,8 +89,9 @@ void main() {
     });
 
     tearDownAll(() {
-      ort.releaseSession(sessionHandle);
-      ort.cleanup();
+      ort
+        ..releaseSession(sessionHandle)
+        ..cleanup();
     });
 
     List<AnnotatedEntity> runNer(String text) {
@@ -108,7 +112,8 @@ void main() {
     }
 
     test('extracts entities from a clinical transcript', () {
-      const transcript = '''DOCTOR: Good morning! How are you feeling today?
+      const transcript = '''
+DOCTOR: Good morning! How are you feeling today?
 
 PATIENT: I'm okay, I guess. Just really tired.
 
@@ -138,7 +143,7 @@ DOCTOR: I think we need to increase your medication back up. I'd like to go up t
 
       // Print for inspection
       for (final e in entities) {
-        // ignore: avoid_print
+        // ignore: avoid_print, integration test output for manual inspection
         print('  [${e.type}:${e.subtype}] "${e.text}"');
       }
     });

@@ -118,7 +118,10 @@ class TranscriptionSegment {
 
   void setFusedText(String fusedText, double confidence) {
     if (_isFinalized) {
-      debugPrint('Warning: Attempting to set fused text on finalized segment $id');
+      debugPrint(
+        'Warning: Attempting to set fused text '
+        'on finalized segment $id',
+      );
       return;
     }
 
@@ -182,8 +185,8 @@ class TranscriptionSegment {
     }
 
     final criticalPatterns = [
-      r'critical', r'emergency', r'urgent', r'stat',
-      r'immediately', r'life.?threatening',
+      'critical', 'emergency', 'urgent', 'stat',
+      'immediately', 'life.?threatening',
     ];
 
     for (final pattern in criticalPatterns) {
@@ -194,13 +197,9 @@ class TranscriptionSegment {
     }
   }
 
-  void setHallucinationFlag(bool isHallucination) {
+  void setHallucinationFlag({required bool isHallucination}) {
     _isPotentialHallucination = isHallucination;
     if (isHallucination) _hasSafetyWarning = true;
-  }
-
-  void setSafetyWarning(bool hasWarning) {
-    _hasSafetyWarning = hasWarning;
   }
 
   static String _generateId() {
@@ -210,11 +209,11 @@ class TranscriptionSegment {
   static String _randomString(int length) {
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
     final random = DateTime.now().millisecondsSinceEpoch;
-    String result = '';
-    for (int i = 0; i < length; i++) {
-      result += chars[(random + i) % chars.length];
+    final buffer = StringBuffer();
+    for (var i = 0; i < length; i++) {
+      buffer.write(chars[(random + i) % chars.length]);
     }
-    return result;
+    return buffer.toString();
   }
 
   Map<String, dynamic> toJson() => {
@@ -235,23 +234,23 @@ class TranscriptionSegment {
 
   factory TranscriptionSegment.fromJson(Map<String, dynamic> json) {
     final segment = TranscriptionSegment(
-      id: json['id'],
-      startTime: Duration(milliseconds: json['startTime']),
-      endTime: Duration(milliseconds: json['endTime']),
-      initialText: json['fusedText'] ?? json['stream1Text'],
-    );
-
-    segment._stream1Text = json['stream1Text'] ?? '';
-    segment._stream2Text = json['stream2Text'] ?? '';
-    segment._fusedText = json['fusedText'] ?? '';
-    segment._fusionConfidence = (json['confidence'] ?? 0.0).toDouble();
-    segment._isStream1Complete = json['isComplete'] ?? false;
-    segment._isStream2Complete = json['isComplete'] ?? false;
-    segment._isFusionComplete = json['isFusionComplete'] ?? false;
-    segment._isFinalized = json['isFinalized'] ?? false;
-    segment._hasSafetyWarning = json['hasSafetyWarning'] ?? false;
-    segment._isPotentialHallucination =
-        json['isPotentialHallucination'] ?? false;
+      id: json['id'] as String,
+      startTime: Duration(milliseconds: json['startTime'] as int),
+      endTime: Duration(milliseconds: json['endTime'] as int),
+      initialText: (json['fusedText'] ?? json['stream1Text']) as String,
+    )
+      .._stream1Text = (json['stream1Text'] as String?) ?? ''
+      .._stream2Text = (json['stream2Text'] as String?) ?? ''
+      .._fusedText = (json['fusedText'] as String?) ?? ''
+      .._fusionConfidence =
+          ((json['confidence'] as num?) ?? 0.0).toDouble()
+      .._isStream1Complete = (json['isComplete'] as bool?) ?? false
+      .._isStream2Complete = (json['isComplete'] as bool?) ?? false
+      .._isFusionComplete = (json['isFusionComplete'] as bool?) ?? false
+      .._isFinalized = (json['isFinalized'] as bool?) ?? false
+      .._hasSafetyWarning = (json['hasSafetyWarning'] as bool?) ?? false
+      .._isPotentialHallucination =
+          (json['isPotentialHallucination'] as bool?) ?? false;
 
     return segment;
   }

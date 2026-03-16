@@ -28,19 +28,19 @@ void main() {
 
     testWidgets('shows overall level and component breakdown', (tester) async {
       final result = MdmResult.fromEntities([
-        MdmEntity(
+        const MdmEntity(
           text: 'pneumonia',
           type: MdmEntityType.problemHigh,
           startOffset: 0,
           endOffset: 9,
         ),
-        MdmEntity(
+        const MdmEntity(
           text: 'CBC ordered',
           type: MdmEntityType.dataCat1,
           startOffset: 10,
           endOffset: 21,
         ),
-        MdmEntity(
+        const MdmEntity(
           text: 'IV antibiotics',
           type: MdmEntityType.riskModerate,
           startOffset: 22,
@@ -64,7 +64,7 @@ void main() {
     testWidgets('shows feedback suggestions when categories are weak',
         (tester) async {
       final result = MdmResult.fromEntities([
-        MdmEntity(
+        const MdmEntity(
           text: 'pneumonia',
           type: MdmEntityType.problemHigh,
           startOffset: 0,
@@ -87,19 +87,19 @@ void main() {
     testWidgets('shows no suggestions when all categories are strong',
         (tester) async {
       final result = MdmResult.fromEntities([
-        MdmEntity(
+        const MdmEntity(
           text: 'CHF exacerbation',
           type: MdmEntityType.problemModerate,
           startOffset: 0,
           endOffset: 16,
         ),
-        MdmEntity(
+        const MdmEntity(
           text: 'echo reviewed',
           type: MdmEntityType.dataCat2,
           startOffset: 17,
           endOffset: 30,
         ),
-        MdmEntity(
+        const MdmEntity(
           text: 'IV furosemide',
           type: MdmEntityType.riskModerate,
           startOffset: 31,
@@ -118,7 +118,7 @@ void main() {
 
     testWidgets('shows educational disclaimer', (tester) async {
       final result = MdmResult.fromEntities([
-        MdmEntity(
+        const MdmEntity(
           text: 'headache',
           type: MdmEntityType.problemMinimal,
           startOffset: 0,

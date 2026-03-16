@@ -32,7 +32,7 @@ class ModelManager extends ChangeNotifier {
       } else {
         _status = ModelStatus.notDownloaded;
       }
-    } catch (e) {
+    } on Exception catch (e) {
       debugPrint('checkModelExists error: $e');
       _status = ModelStatus.notDownloaded;
     }
@@ -61,7 +61,7 @@ class ModelManager extends ChangeNotifier {
 
       _status = ModelStatus.downloaded;
       notifyListeners();
-    } catch (e) {
+    } on Exception catch (e) {
       _status = ModelStatus.error;
       _errorMessage = 'Download failed: $e';
       notifyListeners();
@@ -77,7 +77,7 @@ class ModelManager extends ChangeNotifier {
   Future<void> deleteModel() async {
     try {
       await FlutterGemma.uninstallModel('gemma3n-e4b-litertlm');
-    } catch (_) {}
+    } on Exception catch (_) {}
     _status = ModelStatus.notDownloaded;
     _downloadProgress = 0;
     notifyListeners();

@@ -65,19 +65,19 @@ void main() {
     });
 
     test('DATA entities have correct category', () {
-      final e1 = MdmEntity(
+      const e1 = MdmEntity(
         text: 'CBC',
         type: MdmEntityType.dataCat1,
         startOffset: 0,
         endOffset: 3,
       );
-      final e2 = MdmEntity(
+      const e2 = MdmEntity(
         text: 'reviewed imaging',
         type: MdmEntityType.dataCat2,
         startOffset: 0,
         endOffset: 16,
       );
-      final e3 = MdmEntity(
+      const e3 = MdmEntity(
         text: 'external records',
         type: MdmEntityType.dataCat3,
         startOffset: 0,
@@ -92,19 +92,19 @@ void main() {
   group('MdmResult.fromEntities', () {
     test('computes overall as median of three categories (2 of 3 rule)', () {
       final entities = [
-        MdmEntity(
+        const MdmEntity(
           text: 'pneumonia',
           type: MdmEntityType.problemHigh,
           startOffset: 0,
           endOffset: 9,
         ),
-        MdmEntity(
+        const MdmEntity(
           text: 'CBC ordered',
           type: MdmEntityType.dataCat1,
           startOffset: 10,
           endOffset: 21,
         ),
-        MdmEntity(
+        const MdmEntity(
           text: 'hospitalization',
           type: MdmEntityType.riskModerate,
           startOffset: 22,
@@ -130,13 +130,13 @@ void main() {
 
     test('takes highest severity within each category', () {
       final entities = [
-        MdmEntity(
+        const MdmEntity(
           text: 'headache',
           type: MdmEntityType.problemMinimal,
           startOffset: 0,
           endOffset: 8,
         ),
-        MdmEntity(
+        const MdmEntity(
           text: 'sepsis',
           type: MdmEntityType.problemHigh,
           startOffset: 9,
@@ -151,13 +151,13 @@ void main() {
 
     test('two high categories produce high overall', () {
       final entities = [
-        MdmEntity(
+        const MdmEntity(
           text: 'sepsis',
           type: MdmEntityType.problemHigh,
           startOffset: 0,
           endOffset: 6,
         ),
-        MdmEntity(
+        const MdmEntity(
           text: 'surgery',
           type: MdmEntityType.riskHigh,
           startOffset: 7,
@@ -173,7 +173,7 @@ void main() {
 
     test('dataCat1 maps to low data level', () {
       final entities = [
-        MdmEntity(
+        const MdmEntity(
           text: 'ordered labs',
           type: MdmEntityType.dataCat1,
           startOffset: 0,
@@ -187,7 +187,7 @@ void main() {
 
     test('dataCat2 maps to moderate data level', () {
       final entities = [
-        MdmEntity(
+        const MdmEntity(
           text: 'independent interpretation of imaging',
           type: MdmEntityType.dataCat2,
           startOffset: 0,
@@ -201,7 +201,7 @@ void main() {
 
     test('dataCat3 maps to high data level', () {
       final entities = [
-        MdmEntity(
+        const MdmEntity(
           text: 'reviewed external records',
           type: MdmEntityType.dataCat3,
           startOffset: 0,
