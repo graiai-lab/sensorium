@@ -173,12 +173,9 @@ class LlmService extends ChangeNotifier {
       _debugInfo = 'Error: $e';
       notifyListeners();
     } finally {
-      if (chat != null) {
-        try {
-          await chat.session.close();
-        } on Exception catch (_) {}
-        _activeChat = null;
-      }
+      // Don't close the session here — LiteRT-LM can SEGV if native
+      // memory is freed while still referenced. Keep alive for reuse;
+      // cleaned up in dispose() or before next generation.
       _isGenerating = false;
       _stopRequested = false;
       notifyListeners();
@@ -194,6 +191,16 @@ class LlmService extends ChangeNotifier {
   void resetOutput() {
     _currentOutput = '';
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    if (_activeChat != null) {
+      unawaited(_activeChat!.session.close());
+      _activeChat = null;
+    }
+    _model = null;
+    super.dispose();
   }
 
   Future<void> unloadModel() async {

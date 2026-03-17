@@ -109,15 +109,18 @@ class MdmPanel extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.amber.shade50,
+              color: Colors.amber,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.amber.shade200),
             ),
             child: const Text(
-              'Educational feedback only. This analysis shows what billing '
-              'level the current documentation supports based on NER entity '
-              'detection. It does not suggest changes to the clinical note.',
-              style: TextStyle(fontSize: 12, height: 1.4),
+              'Educational feedback only. This analysis shows what '
+              'billing level the current documentation supports. '
+              'It does not suggest changes to the clinical note.',
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.4,
+                color: Colors.black,
+              ),
             ),
           ),
         ],

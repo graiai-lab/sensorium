@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:sensorium/data/demo_fixtures.dart';
 import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/services/asr/conversation_asr_service.dart';
 import 'package:sensorium/services/asr/dictation_asr_service.dart';
@@ -10,18 +12,19 @@ import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/ner/conversation_ner_service.dart';
 import 'package:sensorium/services/ner/mdm_ner_service.dart';
+import 'package:sensorium/services/note/note_merger.dart';
 import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/widgets/entity_panel.dart';
 import 'package:sensorium/widgets/mdm_panel.dart';
 import 'package:sensorium/widgets/note_editor.dart';
-import 'package:sensorium/widgets/recording_controls.dart';
 import 'package:sensorium/widgets/transcript_panel.dart';
 
 /// Main workflow screen — vertically stacked for mobile.
 class EncounterScreen extends StatefulWidget {
   final EncounterMode mode;
+  final bool isDemo;
 
-  const EncounterScreen({super.key, required this.mode});
+  const EncounterScreen({super.key, required this.mode, this.isDemo = false});
 
   @override
   State<EncounterScreen> createState() => _EncounterScreenState();
@@ -42,6 +45,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
   // UI state
   bool _showMdmPanel = false;
+  bool _isExtracting = false;
 
   @override
   void initState() {
@@ -49,23 +53,27 @@ class _EncounterScreenState extends State<EncounterScreen> {
     _encounter = Encounter(mode: widget.mode);
     _llmService = LlmService(_modelManager);
 
-    _audioCapture.attachServices(
-      conversationAsr: _conversationAsr,
-      dictationAsr: _dictationAsr,
-    );
+    if (!widget.isDemo) {
+      _audioCapture.attachServices(
+        conversationAsr: _conversationAsr,
+        dictationAsr: _dictationAsr,
+      );
 
-    _conversationAsr.addListener(_onAsrUpdate);
-    _dictationAsr.addListener(_onAsrUpdate);
+      _conversationAsr.addListener(_onAsrUpdate);
+      _dictationAsr.addListener(_onAsrUpdate);
+    }
     unawaited(_modelManager.checkModelExists());
   }
 
   @override
   void dispose() {
-    _conversationAsr.removeListener(_onAsrUpdate);
-    _dictationAsr.removeListener(_onAsrUpdate);
-    _audioCapture.dispose();
-    _conversationAsr.dispose();
-    _dictationAsr.dispose();
+    if (!widget.isDemo) {
+      _conversationAsr.removeListener(_onAsrUpdate);
+      _dictationAsr.removeListener(_onAsrUpdate);
+      _audioCapture.dispose();
+      _conversationAsr.dispose();
+      _dictationAsr.dispose();
+    }
     _conversationNer.dispose();
     _mdmNer.dispose();
     _llmService.dispose();
@@ -83,16 +91,20 @@ class _EncounterScreenState extends State<EncounterScreen> {
     });
   }
 
-  void _toggleMode() {
-    if (_encounter.isRecording) return;
-    setState(() {
-      _encounter.mode = _encounter.mode == EncounterMode.conversation
-          ? EncounterMode.dictation
-          : EncounterMode.conversation;
-    });
-  }
-
   Future<void> _toggleRecording() async {
+    if (widget.isDemo) {
+      if (!_encounter.isRecording) {
+        setState(() {
+          if (_encounter.mode == EncounterMode.conversation) {
+            _encounter.transcript = DemoFixtures.conversationTranscript;
+          } else {
+            _noteService.replaceNote(DemoFixtures.dictationNote);
+          }
+        });
+      }
+      return;
+    }
+
     if (_encounter.isRecording) {
       await _audioCapture.stopRecording();
       if (_encounter.mode == EncounterMode.dictation) {
@@ -146,9 +158,19 @@ class _EncounterScreenState extends State<EncounterScreen> {
   Future<void> _extractEntities() async {
     if (_encounter.transcript.isEmpty) return;
 
+    setState(() => _isExtracting = true);
+
+    // Wait for the frame to actually paint before blocking the thread
+    final completer = Completer<void>();
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      completer.complete();
+    });
+    await completer.future;
+
     if (!_conversationNer.isInitialized) {
       final ok = await _conversationNer.initialize();
       if (!ok && mounted) {
+        setState(() => _isExtracting = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -163,43 +185,72 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
     final entities =
         await _conversationNer.extractEntities(_encounter.transcript);
-    setState(() => _encounter.entities = entities);
+    setState(() {
+      _encounter.entities = entities;
+      _isExtracting = false;
+    });
   }
 
   Future<void> _generateNote() async {
-    if (_modelManager.status != ModelStatus.ready) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('LLM model not loaded. Go to Settings.')),
-      );
+    if (_modelManager.status == ModelStatus.notDownloaded ||
+        _modelManager.status == ModelStatus.error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('LLM model not installed. Go to Settings.'),
+          ),
+        );
+      }
       return;
     }
 
     setState(() => _encounter.isGeneratingNote = true);
+
+    // Auto-load model if downloaded but not yet loaded
+    if (_modelManager.status == ModelStatus.downloaded) {
+      try {
+        await _modelManager.downloadModel(); // re-activates if needed
+      } on Exception catch (e) {
+        debugPrint('Model activate: $e');
+      }
+      final loaded = await _llmService.loadModel();
+      if (!loaded && mounted) {
+        setState(() => _encounter.isGeneratingNote = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to load LLM model.')),
+        );
+        return;
+      }
+    }
 
     final prompt = ClinicalPrompts.updateSoapFromEntities(
       _encounter.formattedEntities,
       _noteService.currentNote,
     );
 
+    // Save existing note for merge after generation completes
+    final existingNote = _noteService.currentNote;
+
     final buffer = StringBuffer();
     await for (final token in _llmService.generateStream(prompt)) {
       buffer.write(token);
-      final generated = buffer.toString();
-      if (_noteService.currentNote.isEmpty) {
-        _noteService.replaceNote(generated);
-      } else {
-        _noteService.mergeUpdate(generated);
-      }
+      // During streaming, always replace — don't merge partial output
+      _noteService.replaceNote(buffer.toString());
       setState(() {});
     }
 
+    var finalNote = buffer.toString();
     if (_llmService.repetitionDetected) {
-      final trimmed = LlmService.trimRepetition(buffer.toString());
-      if (_noteService.currentNote.isEmpty) {
-        _noteService.replaceNote(trimmed);
-      } else {
-        _noteService.mergeUpdate(trimmed);
-      }
+      finalNote = LlmService.trimRepetition(finalNote);
+    }
+
+    // If there was an existing note, merge the complete generation
+    if (existingNote.isNotEmpty) {
+      _noteService.replaceNote(
+        NoteMerger.merge(existingNote, finalNote),
+      );
+    } else {
+      _noteService.replaceNote(finalNote);
     }
 
     setState(() => _encounter.isGeneratingNote = false);
@@ -207,6 +258,18 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
   Future<void> _analyzeMdm() async {
     if (_noteService.currentNote.isEmpty) return;
+
+    setState(() {
+      _encounter.isAnalyzingMdm = true;
+      _showMdmPanel = true;
+    });
+
+    // Wait for the frame to actually paint before blocking the thread
+    final completer = Completer<void>();
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      completer.complete();
+    });
+    await completer.future;
 
     if (!_mdmNer.isInitialized) {
       final ok = await _mdmNer.initialize();
@@ -219,14 +282,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
             ),
           ),
         );
+        setState(() => _encounter.isAnalyzingMdm = false);
         return;
       }
     }
-
-    setState(() {
-      _encounter.isAnalyzingMdm = true;
-      _showMdmPanel = true;
-    });
 
     final result = await _mdmNer.analyzeNote(_noteService.currentNote);
 
@@ -263,17 +322,106 @@ class _EncounterScreenState extends State<EncounterScreen> {
       ),
       body: Column(
         children: [
-          // Recording controls — compact bar
+          // Demo mode banner
+          if (widget.isDemo)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 6,
+              ),
+              color: Colors.amber,
+              child: const Text(
+                'DEMO MODE',
+                style: TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+
+          // Controls bar — Record + pipeline actions
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: RecordingControls(
-              mode: _encounter.mode,
-              isRecording: _encounter.isRecording,
-              isProcessing: _conversationAsr.isProcessing,
-              onToggleMode: _toggleMode,
-              onToggleRecording: _toggleRecording,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 6,
+            ),
+            child: Row(
+              children: [
+                // Record/Stop button
+                FilledButton.icon(
+                  onPressed: _toggleRecording,
+                  icon: Icon(
+                    _encounter.isRecording
+                        ? Icons.stop
+                        : Icons.fiber_manual_record,
+                    size: 18,
+                  ),
+                  label: Text(
+                    _encounter.isRecording ? 'Stop' : 'Rec',
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _encounter.isRecording
+                        ? Colors.red
+                        : Colors.green,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    minimumSize: Size.zero,
+                  ),
+                ),
+
+                const Spacer(),
+
+                // Pipeline actions
+                if (isConversation) ...[
+                  _pipelineButton(
+                    label: 'Extract',
+                    icon: Icons.search,
+                    isActive: _isExtracting,
+                    onPressed: _extractEntities,
+                  ),
+                  _pipelineButton(
+                    label: 'Generate',
+                    icon: Icons.auto_awesome,
+                    isActive: _encounter.isGeneratingNote,
+                    onPressed: _generateNote,
+                  ),
+                ],
+                _pipelineButton(
+                  label: 'MDM',
+                  icon: Icons.analytics,
+                  isActive: _encounter.isAnalyzingMdm,
+                  onPressed: _analyzeMdm,
+                ),
+              ],
             ),
           ),
+
+          // Status bar for blocking operations
+          if (_isExtracting)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 6,
+              ),
+              color: Theme.of(context).colorScheme.primaryContainer,
+              child: Text(
+                'Extracting entities from conversation...',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onPrimaryContainer,
+                ),
+              ),
+            ),
 
           const Divider(height: 1),
 
@@ -297,7 +445,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 2),
                       color: Colors.grey.shade100,
-                      child: const Icon(Icons.keyboard_arrow_down, size: 18),
+                      child: const Icon(
+                        Icons.keyboard_arrow_down,
+                        size: 18,
+                      ),
                     ),
                   ),
                   Expanded(
@@ -315,7 +466,35 @@ class _EncounterScreenState extends State<EncounterScreen> {
     );
   }
 
-  /// Conversation layout: stacked vertically.
+  Widget _pipelineButton({
+    required String label,
+    required IconData icon,
+    required bool isActive,
+    required VoidCallback onPressed,
+  }) {
+    if (isActive) {
+      return FilledButton.tonal(
+        onPressed: null,
+        style: FilledButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          minimumSize: Size.zero,
+        ),
+        child: Text(label, style: const TextStyle(fontSize: 12)),
+      );
+    }
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 14),
+      label: Text(label, style: const TextStyle(fontSize: 12)),
+      style: TextButton.styleFrom(
+        visualDensity: VisualDensity.compact,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+      ),
+    );
+  }
+
+  /// Conversation layout: transcript + entities + note editor.
   Widget _buildConversationLayout() {
     return Column(
       children: [
@@ -327,45 +506,6 @@ class _EncounterScreenState extends State<EncounterScreen> {
               transcript: _encounter.transcript,
               isRecording: _encounter.isRecording,
             ),
-          ),
-        ),
-
-        // Action buttons — single compact row
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton.icon(
-                icon: const Icon(Icons.search, size: 14),
-                label: const Text('Extract', style: TextStyle(fontSize: 12)),
-                onPressed: _conversationNer.isProcessing
-                    ? null
-                    : _extractEntities,
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                ),
-              ),
-              TextButton.icon(
-                icon: const Icon(Icons.auto_awesome, size: 14),
-                label: const Text('Generate', style: TextStyle(fontSize: 12)),
-                onPressed: _encounter.isGeneratingNote ? null : _generateNote,
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                ),
-              ),
-              TextButton.icon(
-                icon: const Icon(Icons.analytics, size: 14),
-                label: const Text('MDM', style: TextStyle(fontSize: 12)),
-                onPressed: _encounter.isAnalyzingMdm ? null : _analyzeMdm,
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                ),
-              ),
-            ],
           ),
         ),
 
@@ -404,44 +544,19 @@ class _EncounterScreenState extends State<EncounterScreen> {
     );
   }
 
-  /// Dictation layout: note editor + MDM button.
+  /// Dictation layout: note editor only.
   Widget _buildDictationLayout() {
-    return Column(
-      children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: ListenableBuilder(
-              listenable: _noteService,
-              builder: (context, _) => NoteEditor(
-                initialText: _noteService.currentNote,
-                canUndo: _noteService.canUndo,
-                onChanged: _noteService.setNote,
-                onUndo: _noteService.undo,
-              ),
-            ),
-          ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: ListenableBuilder(
+        listenable: _noteService,
+        builder: (context, _) => NoteEditor(
+          initialText: _noteService.currentNote,
+          canUndo: _noteService.canUndo,
+          onChanged: _noteService.setNote,
+          onUndo: _noteService.undo,
         ),
-
-        // MDM button
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton.icon(
-                icon: const Icon(Icons.analytics, size: 14),
-                label: const Text('MDM', style: TextStyle(fontSize: 12)),
-                onPressed: _encounter.isAnalyzingMdm ? null : _analyzeMdm,
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

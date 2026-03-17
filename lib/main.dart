@@ -9,13 +9,13 @@ void main() async {
 
   try {
     sherpa.initBindings();
-  } on Exception catch (e) {
+  } on Object catch (e) {
     debugPrint('sherpa_onnx init failed (non-fatal): $e');
   }
 
   try {
     await FlutterGemma.initialize();
-  } on Exception catch (e) {
+  } on Object catch (e) {
     debugPrint('FlutterGemma init failed (non-fatal): $e');
   }
 

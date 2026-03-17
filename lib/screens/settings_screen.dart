@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/model_download_service.dart';
+import 'package:sensorium/services/settings_service.dart';
 
 /// Settings screen: model management and configuration.
 class SettingsScreen extends StatefulWidget {
@@ -15,18 +16,22 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final ModelManager _modelManager = ModelManager();
   final ModelDownloadService _downloadService = ModelDownloadService();
+  final SettingsService _settingsService = SettingsService();
 
   @override
   void initState() {
     super.initState();
     unawaited(_modelManager.checkModelExists());
     unawaited(_downloadService.checkAll());
+    unawaited(_settingsService.load());
     _downloadService.addListener(_onUpdate);
+    _settingsService.addListener(_onUpdate);
   }
 
   @override
   void dispose() {
     _downloadService.removeListener(_onUpdate);
+    _settingsService.removeListener(_onUpdate);
     super.dispose();
   }
 
@@ -52,6 +57,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       body: ListView(
         children: [
+          // Demo Mode
+          const _SectionHeader('Demo'),
+          SwitchListTile(
+            title: const Text('Demo Mode'),
+            subtitle: const Text('Use fixture data instead of live audio'),
+            secondary: const Icon(Icons.science),
+            value: _settingsService.isDemoMode,
+            onChanged: (value) =>
+                unawaited(_settingsService.setDemoMode(value: value)),
+          ),
+          const Divider(height: 32),
+
           // LLM Model
           const _SectionHeader('LLM Model'),
           _buildGemmaTile(),

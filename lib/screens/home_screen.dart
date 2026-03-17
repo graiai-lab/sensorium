@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/screens/encounter_screen.dart';
-import 'package:sensorium/screens/pipeline_test_screen.dart';
 import 'package:sensorium/services/note/note_service.dart';
+import 'package:sensorium/services/settings_service.dart';
 
 /// Home screen: encounter list and new encounter button.
 class HomeScreen extends StatefulWidget {
@@ -16,12 +16,25 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final NoteService _noteService = NoteService();
+  final SettingsService _settingsService = SettingsService();
   List<Map<String, dynamic>> _encounters = [];
 
   @override
   void initState() {
     super.initState();
     unawaited(_loadEncounters());
+    unawaited(_settingsService.load());
+    _settingsService.addListener(_onSettingsUpdate);
+  }
+
+  @override
+  void dispose() {
+    _settingsService.removeListener(_onSettingsUpdate);
+    super.dispose();
+  }
+
+  void _onSettingsUpdate() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _loadEncounters() async {
@@ -33,7 +46,10 @@ class _HomeScreenState extends State<HomeScreen> {
     unawaited(
       Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
-          builder: (_) => EncounterScreen(mode: mode),
+          builder: (_) => EncounterScreen(
+            mode: mode,
+            isDemo: _settingsService.isDemoMode,
+          ),
         ),
       ).then((_) => _loadEncounters()),
     );
@@ -45,23 +61,20 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Sensorium'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.science),
-            tooltip: 'Pipeline Test',
-            onPressed: () {
-              unawaited(
-                Navigator.of(context).push<void>(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const PipelineTestScreen(),
-                  ),
-                ),
-              );
-            },
-          ),
+          if (_settingsService.isDemoMode)
+            const Padding(
+              padding: EdgeInsets.only(right: 4),
+              child: Chip(
+                label: Text('DEMO'),
+                backgroundColor: Colors.amber,
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
           IconButton(
             icon: const Icon(Icons.settings),
-            onPressed: () {
-              unawaited(Navigator.of(context).pushNamed('/settings'));
+            onPressed: () async {
+              await Navigator.of(context).pushNamed('/settings');
+              await _settingsService.load();
             },
           ),
         ],
