@@ -45,7 +45,7 @@ class ModelFile {
   });
 }
 
-/// Manages downloading/copying model files for ASR, NER, and VAD.
+/// Manages downloading/copying model files for ASR and NER.
 ///
 /// Gemma is handled separately by ModelManager/flutter_gemma.
 class ModelDownloadService extends ChangeNotifier {
@@ -243,18 +243,6 @@ class ModelDownloadService extends ChangeNotifier {
         ModelFile(
           destName: 'mdm-ner-tokenizer.json',
           localSource: '$_graiai/lens/server/models/tokenizer.json',
-        ),
-      ],
-    ),
-    ModelInfo(
-      id: 'silero-vad',
-      displayName: 'Silero VAD',
-      description: 'Voice activity detection',
-      files: [
-        ModelFile(
-          destName: 'silero_vad.onnx',
-          localSource:
-              '$_graiai/cochlea/venv/lib/python3.12/site-packages/faster_whisper/assets/silero_vad_v6.onnx',
         ),
       ],
     ),

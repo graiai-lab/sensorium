@@ -64,11 +64,6 @@ class AsrModelPaths {
   static Future<String> get mdmNerCrf async =>
       '${await basePath}/mdm-ner-crf.json';
 
-  // --- VAD ---
-
-  static Future<String> get sileroVad async =>
-      '${await basePath}/silero_vad.onnx';
-
   /// Check which models are available on disk.
   static Future<Map<String, bool>> checkAvailability() async {
     final base = await basePath;
@@ -78,7 +73,6 @@ class AsrModelPaths {
       'medasr': File('$base/medasr.onnx').existsSync(),
       'conversation-ner': File('$base/conversation-ner.onnx').existsSync(),
       'mdm-ner': File('$base/mdm-ner.onnx').existsSync(),
-      'silero-vad': File('$base/silero_vad.onnx').existsSync(),
     };
   }
 }

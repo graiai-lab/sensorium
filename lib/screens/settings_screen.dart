@@ -79,15 +79,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ))
             _buildModelTile(model),
 
-          const Divider(height: 32),
-
-          // Other
-          const _SectionHeader('Other'),
-          for (final model in ModelDownloadService.models.where(
-            (m) => m.id == 'silero-vad',
-          ))
-            _buildModelTile(model),
-
           const SizedBox(height: 16),
 
           // Info
