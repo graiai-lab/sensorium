@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/model_download_service.dart';
-import 'package:sensorium/widgets/model_status.dart';
 
 /// Settings screen: model management and configuration.
 class SettingsScreen extends StatefulWidget {
@@ -54,12 +53,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         children: [
           // LLM Model
-          const _SectionHeader('LLM Model (Gemma)'),
-          ModelStatusWidget(
-            modelManager: _modelManager,
-            onDownload: _modelManager.downloadModel,
-            onLoad: () {},
-          ),
+          const _SectionHeader('LLM Model'),
+          _buildGemmaTile(),
 
           const Divider(height: 32),
 
@@ -94,6 +89,96 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildGemmaTile() {
+    return ListenableBuilder(
+      listenable: _modelManager,
+      builder: (context, _) {
+        final status = _modelManager.status;
+        final progress = _modelManager.downloadProgress;
+        final error = _modelManager.errorMessage;
+
+        final (icon, color) = switch (status) {
+          ModelStatus.downloaded ||
+          ModelStatus.loading ||
+          ModelStatus.ready =>
+            (Icons.check_circle, Colors.green),
+          ModelStatus.downloading => (Icons.downloading, Colors.blue),
+          ModelStatus.error => (Icons.error, Colors.red),
+          ModelStatus.notDownloaded =>
+            (Icons.cloud_download, Colors.orange),
+        };
+
+        return ListTile(
+          leading: Icon(icon, color: color),
+          title: const Text('Gemma 3n E4B'),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Clinical note generation (~6.5 GB)'),
+              if (status == ModelStatus.downloading)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: LinearProgressIndicator(value: progress / 100),
+                ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    error,
+                    style: const TextStyle(
+                      color: Colors.red,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          trailing: switch (status) {
+            ModelStatus.downloaded ||
+            ModelStatus.loading ||
+            ModelStatus.ready =>
+              TextButton(
+                onPressed: _confirmGemmaUninstall,
+                child: const Text('Remove'),
+              ),
+            ModelStatus.downloading => Text('$progress%'),
+            ModelStatus.error => IconButton(
+                icon: const Icon(Icons.refresh),
+                onPressed: _modelManager.downloadModel,
+              ),
+            ModelStatus.notDownloaded => FilledButton.tonal(
+                onPressed: _modelManager.downloadModel,
+                child: const Text('Install'),
+              ),
+          },
+        );
+      },
+    );
+  }
+
+  void _confirmGemmaUninstall() {
+    unawaited(showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Remove Gemma 3n E4B?'),
+        content: const Text('You can reinstall it later.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              unawaited(_modelManager.deleteModel());
+            },
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    ));
   }
 
   Widget _buildModelTile(ModelInfo model) {
