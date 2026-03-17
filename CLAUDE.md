@@ -6,8 +6,11 @@ On-device Flutter app for clinical documentation. Captures doctor-patient conver
 **Proven on device**: Full pipeline runs end-to-end — Transcript → NER (296ms) → Entities → Gemma (34s) → SOAP Note → MDM (1.5s) → Billing Feedback.
 
 ## Key Documents
-- **SPEC.md** — Pipeline specification with contracts and Given/When/Then behaviors
-- **PLAN.md** — Ordered task breakdown, update as work progresses
+- **SPEC.md** — Application workflow (two modes, step-by-step), pipeline contracts, Given/When/Then behaviors
+- **PLAN.md** — Phased task breakdown with current status. Update as work progresses.
+
+## Custom Commands
+- `/review` — Pre-commit quality check (lint, tests, diff review)
 
 ## Development Methodology
 - **TDD**: Write a failing test first, then implement to pass it. Commit on green.

@@ -4,10 +4,48 @@
 
 Sensorium is an on-device Flutter application that captures clinical conversations, extracts structured medical entities, generates clinical notes, and provides MDM billing level feedback. Everything runs locally — no cloud APIs.
 
-## Pipeline
+## Application Workflow
+
+### Two Modes
+
+**Conversation mode** (full pipeline): Doctor-patient conversation is recorded, transcribed, entities extracted, note generated, and billing feedback provided.
+
+**Dictation mode** (partial pipeline): Doctor dictates directly into a note editor, then billing feedback is provided on the note.
+
+### Conversation Mode — Step by Step
+
+1. **Audio capture**: Microphone → VAD segments speech into utterances. Pre-roll buffer (200ms) captures utterance starts. Force-flushes at 10 seconds.
+2. **Dual-pass ASR**: Each VAD segment is sent to whisper-distil AND sensevoice in parallel. Both produce text independently.
+3. **ROVER fusion**: Two transcriptions are aligned word-by-word via DP (with medical synonym awareness), then confidence-weighted voting picks the best word per slot. Weights: 55/45 whisper-distil/sensevoice. Result: a single fused transcript.
+4. **Conversation NER**: Full transcript → BPE tokenize (512 max) → BioClinical-ModernBERT ONNX → BIO decode → `List<ClinicalEntity>` with type and assertion.
+5. **Entity formatting**: Entities bucketed into SOAP groups: Patient Reports, Clinical Data, Conditions, Plans/Actions.
+6. **LLM note generation**: Formatted entities (+ optional previous SOAP note) → prompt → Gemma 3n E4B streams a SOAP note. Repetition detection every 15 tokens; looping triggers silence + trim.
+7. **MDM NER**: Generated SOAP note → BPE tokenize (4096 max) → second BioClinical-ModernBERT ONNX → `List<MdmEntity>` (PROBLEM/DATA/RISK with severity levels).
+8. **MDM billing level**: CMS 2021 rules — highest severity per category, overall = median of three (2-of-3 rule). Levels: Straightforward → Low → Moderate → High.
+9. **MDM feedback**: Educational only — identifies weak categories, suggests documentation improvements. Never suggests changing the note.
+
+### Dictation Mode — Step by Step
+
+1. **Audio capture**: Same VAD pipeline.
+2. **Single-pass ASR**: MedASR only (no fusion — MedASR dominates dictation, ROVER hurts).
+3. **Note editor**: Recognized text appended to note. Clinician edits manually.
+4. **Steps 7–9**: Same MDM pipeline on the dictated note.
+
+### Multi-Day Encounters
+
+For hospital patients across multiple days, the prompt includes the previous day's SOAP note. Gemma carries forward unchanged sections and updates only sections with new entity information. NoteMerger handles section-level merging.
+
+### User Interaction Flow
+
+HomeScreen → pick Conversation or Dictation → EncounterScreen → Record (toggle) → [conversation only: Extract → Generate] → MDM → Save
+
+Each step is a manual button press — no automatic chaining. The user controls progression through the pipeline.
+
+## Pipeline (Technical)
 
 ```
-Transcript (from ASR or test fixture)
+Audio → VAD → ASR (dual-pass ROVER or single-pass MedASR)
+  → Transcript
   → Conversation NER (BioClinical-ModernBERT + CRF, 152 labels)
   → Clinical entities (SYMPTOM, MEDICATION, CONDITION, etc. with assertions)
   → Entity formatting (grouped into SOAP-relevant buckets)
@@ -17,12 +55,6 @@ Transcript (from ASR or test fixture)
   → MDM entities (PROBLEM/DATA/RISK with severity levels)
   → MDM billing level feedback (Straightforward/Low/Moderate/High)
 ```
-
-Two modes:
-- **Conversation**: Full pipeline (ASR → NER → LLM → MDM)
-- **Dictation**: Partial pipeline (ASR → note editor → MDM)
-
-Audio capture is out of scope for now. This spec covers the pipeline from transcript onward.
 
 ---
 
