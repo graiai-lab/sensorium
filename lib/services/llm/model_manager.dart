@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:path_provider/path_provider.dart';
 
 enum ModelStatus {
   notDownloaded,
@@ -13,6 +16,7 @@ enum ModelStatus {
 class ModelManager extends ChangeNotifier {
   static const String _modelUrl =
       'https://huggingface.co/google/gemma-3n-E4B-it-litert-lm/resolve/main/gemma-3n-E4B-it-int4.litertlm';
+  static const String _modelFilename = 'gemma-3n-E4B-it-int4.litertlm';
 
   ModelStatus _status = ModelStatus.notDownloaded;
   int _downloadProgress = 0;
@@ -39,6 +43,30 @@ class ModelManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Find local model file pushed via adb.
+  /// Checks app documents dir first, then legacy /sdcard/ path.
+  Future<String?> _findLocalModel() async {
+    // App documents dir (accessible on all Android versions)
+    final appDir = await getApplicationDocumentsDirectory();
+    final appFile = File('${appDir.path}/$_modelFilename');
+    if (appFile.existsSync()) {
+      debugPrint('Found local model in app docs: ${appFile.path}');
+      return appFile.path;
+    }
+
+    // Legacy /sdcard/ path (may not work on Android 11+)
+    const legacyPath =
+        '/sdcard/sensorium_models/$_modelFilename';
+    final legacyFile = File(legacyPath);
+    if (legacyFile.existsSync()) {
+      debugPrint('Found local model at legacy path: $legacyPath');
+      return legacyPath;
+    }
+
+    debugPrint('No local model found');
+    return null;
+  }
+
   Future<void> downloadModel() async {
     if (_status == ModelStatus.downloading) return;
 
@@ -48,22 +76,34 @@ class ModelManager extends ChangeNotifier {
     notifyListeners();
 
     try {
-      const hfToken = String.fromEnvironment('HF_TOKEN');
-      await FlutterGemma.installModel(
-        modelType: ModelType.gemmaIt,
-      ).fromNetwork(
-        _modelUrl,
-        token: hfToken.isNotEmpty ? hfToken : null,
-      ).withProgress((progress) {
-        _downloadProgress = progress;
-        notifyListeners();
-      }).install();
+      final localPath = await _findLocalModel();
+      if (localPath != null) {
+        debugPrint('Installing Gemma from local file: $localPath');
+        await FlutterGemma.installModel(
+          modelType: ModelType.gemmaIt,
+        ).fromFile(localPath).withProgress((progress) {
+          _downloadProgress = progress;
+          notifyListeners();
+        }).install();
+      } else {
+        // Fall back to network download
+        const hfToken = String.fromEnvironment('HF_TOKEN');
+        await FlutterGemma.installModel(
+          modelType: ModelType.gemmaIt,
+        ).fromNetwork(
+          _modelUrl,
+          token: hfToken.isNotEmpty ? hfToken : null,
+        ).withProgress((progress) {
+          _downloadProgress = progress;
+          notifyListeners();
+        }).install();
+      }
 
       _status = ModelStatus.downloaded;
       notifyListeners();
     } on Exception catch (e) {
       _status = ModelStatus.error;
-      _errorMessage = 'Download failed: $e';
+      _errorMessage = 'Install failed: $e';
       notifyListeners();
     }
   }
