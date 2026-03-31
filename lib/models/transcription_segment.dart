@@ -19,6 +19,9 @@ class TranscriptionSegment {
   String _fusedText;
   bool _isFusionComplete;
 
+  // Speaker attribution
+  int? speakerId;
+
   // Processing flags
   bool _isStream1Complete;
   bool _isStream2Complete;
@@ -53,6 +56,7 @@ class TranscriptionSegment {
         _hasSafetyWarning = false,
         _fusionConfidence = 0.0,
         _isPotentialHallucination = false,
+        speakerId = null,
         _hasMedicalTerms = false,
         _hasDosageInfo = false,
         _hasHighAlertMedication = false;
@@ -65,6 +69,8 @@ class TranscriptionSegment {
 
   bool get isComplete => _isStream1Complete && _isStream2Complete;
   bool get isFusionComplete => _isFusionComplete;
+  bool get isFusionPending => _isStream1Complete && !_isFusionComplete;
+
   bool get isFinalized => _isFinalized;
   bool get hasSafetyWarning => _hasSafetyWarning;
   bool get isPotentialHallucination => _isPotentialHallucination;
@@ -225,6 +231,7 @@ class TranscriptionSegment {
         'stream2Text': _stream2Text,
         'fusedText': _fusedText,
         'confidence': _fusionConfidence,
+        'speakerId': speakerId,
         'isComplete': isComplete,
         'isFusionComplete': _isFusionComplete,
         'isFinalized': _isFinalized,
@@ -249,6 +256,7 @@ class TranscriptionSegment {
       .._isFusionComplete = (json['isFusionComplete'] as bool?) ?? false
       .._isFinalized = (json['isFinalized'] as bool?) ?? false
       .._hasSafetyWarning = (json['hasSafetyWarning'] as bool?) ?? false
+      ..speakerId = json['speakerId'] as int?
       .._isPotentialHallucination =
           (json['isPotentialHallucination'] as bool?) ?? false;
 

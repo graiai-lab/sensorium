@@ -41,6 +41,14 @@ class AsrModelPaths {
   static Future<String> get medasrTokens async =>
       '${await basePath}/medasr-tokens.txt';
 
+  // --- Speaker diarization ---
+
+  static Future<String> get speakerSegmentationModel async =>
+      '${await basePath}/speaker-segmentation.onnx';
+
+  static Future<String> get speakerEmbeddingModel async =>
+      '${await basePath}/speaker-embedding.onnx';
+
   // --- NER models ---
 
   static Future<String> get conversationNerModel async =>
@@ -73,6 +81,9 @@ class AsrModelPaths {
       'medasr': File('$base/medasr.onnx').existsSync(),
       'conversation-ner': File('$base/conversation-ner.onnx').existsSync(),
       'mdm-ner': File('$base/mdm-ner.onnx').existsSync(),
+      'speaker-diarization':
+          File('$base/speaker-segmentation.onnx').existsSync() &&
+              File('$base/speaker-embedding.onnx').existsSync(),
     };
   }
 }

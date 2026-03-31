@@ -23,7 +23,7 @@ import 'package:vad/vad.dart';
 /// for MedASR solo batch recognition.
 class AudioCaptureService extends ChangeNotifier {
   static const int _sampleRate = 16000;
-  static const int _preRollMs = 200;
+  static const int _preRollMs = 500;
   static const int _preRollSamples = (_sampleRate * _preRollMs) ~/ 1000;
   // Force-flush segments longer than this to avoid decode timeouts / ANR
   static const int _maxSegmentSeconds = 10;

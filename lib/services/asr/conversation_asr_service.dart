@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sensorium/models/transcription_segment.dart';
 import 'package:sensorium/services/asr/model_paths.dart';
 import 'package:sensorium/services/asr/rover_fusion.dart';
+import 'package:sensorium/services/asr/speaker_diarization_service.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 String get _provider => Platform.isAndroid ? 'nnapi' : 'cpu';
@@ -27,6 +28,7 @@ class ConversationAsrService extends ChangeNotifier {
 
   sherpa.OfflineRecognizer? _whisperRecognizer;
   sherpa.OfflineRecognizer? _sensevoiceRecognizer;
+  final SpeakerDiarizationService _diarization = SpeakerDiarizationService();
 
   bool _isInitialized = false;
   bool _isProcessing = false;
@@ -64,6 +66,7 @@ class ConversationAsrService extends ChangeNotifier {
             whisper: sherpa.OfflineWhisperModelConfig(
               encoder: whisperEncoder,
               decoder: whisperDecoder,
+              language: 'en',
             ),
             tokens: whisperTokens,
             numThreads: 2,
@@ -84,6 +87,7 @@ class ConversationAsrService extends ChangeNotifier {
           model: sherpa.OfflineModelConfig(
             senseVoice: sherpa.OfflineSenseVoiceModelConfig(
               model: svModel,
+              language: 'en',
             ),
             tokens: svTokens,
             numThreads: 2,
@@ -91,6 +95,15 @@ class ConversationAsrService extends ChangeNotifier {
           ),
         ),
       );
+
+      // Speaker diarization is optional — don't block ASR if unavailable
+      final availability = await AsrModelPaths.checkAvailability();
+      if (availability['speaker-diarization'] ?? false) {
+        _statusMessage = 'Loading speaker models...';
+        notifyListeners();
+        await Future<void>.delayed(Duration.zero);
+        await _diarization.initialize();
+      }
 
       _isInitialized = true;
       _statusMessage = 'Ready';
@@ -111,8 +124,9 @@ class ConversationAsrService extends ChangeNotifier {
     Duration startTime,
     Duration endTime,
   ) async {
+    final durationS = audioSamples.length / 16000;
     debugPrint('processSegment: ${audioSamples.length} samples '
-        '(${(audioSamples.length / 16000).toStringAsFixed(1)}s)');
+        '(${durationS.toStringAsFixed(1)}s)');
 
     _isProcessing = true;
     notifyListeners();
@@ -124,32 +138,46 @@ class ConversationAsrService extends ChangeNotifier {
       endTime: endTime,
     );
 
+    _segments.add(segment);
+
+    // Normalize audio amplitude — phone mics can be quiet
+    final normalized = _normalizeAudio(audioSamples);
+
     try {
-      // Run both models in parallel
-      final results = await Future.wait([
-        _recognizeWithWhisper(audioSamples),
-        _recognizeWithSensevoice(audioSamples),
-      ]);
+      // Start ASR + diarization in parallel
+      final whisperFuture = _recognizeWithWhisper(normalized);
+      final sensevoiceFuture = _recognizeWithSensevoice(normalized);
 
-      final whisperText = results[0];
-      final sensevoiceText = results[1];
+      // Speaker diarization (non-blocking — runs on audio while ASR processes)
+      if (_diarization.isInitialized) {
+        segment.speakerId = _diarization.assignSpeaker(normalized);
+      }
 
+      // Show whisper result as soon as it's ready (real-time display)
+      final whisperText = await whisperFuture;
       segment
         ..updateFromStream1(whisperText)
-        ..completeStream1()
-        ..updateFromStream2(sensevoiceText);
+        ..completeStream1();
+      _updateTranscript();
+      notifyListeners(); // UI updates with whisper text immediately
 
-      // ROVER fusion
+      // Wait for sensevoice, then fuse
+      final sensevoiceText = await sensevoiceFuture;
+      segment.updateFromStream2(sensevoiceText);
+
+      debugPrint('WHISPER:  $whisperText');
+      debugPrint('SENSEV:   $sensevoiceText');
+
       final fusedText = _roverFusion.fuse(
         text1: whisperText,
         text2: sensevoiceText,
       );
 
+      debugPrint('ROVER:    $fusedText');
+
       segment
         ..setFusedText(fusedText, 0.85)
         ..finalize();
-
-      _segments.add(segment);
       _updateTranscript();
     } on Exception catch (e) {
       debugPrint('Segment processing error: $e');
@@ -190,6 +218,27 @@ class ConversationAsrService extends ChangeNotifier {
     _transcript = buffer.toString();
   }
 
+  /// Normalize audio to use full amplitude range.
+  /// Phone mics often produce quiet audio — ASR models work better louder.
+  static Float32List _normalizeAudio(Float32List samples) {
+    var peak = 0.0;
+    for (final s in samples) {
+      final abs = s.abs();
+      if (abs > peak) peak = abs;
+    }
+    if (peak < 0.01) return samples; // silence — don't amplify noise
+    if (peak > 0.9) return samples; // already loud enough
+
+    final gain = 0.95 / peak;
+    final out = Float32List(samples.length);
+    for (var i = 0; i < samples.length; i++) {
+      out[i] = samples[i] * gain;
+    }
+    debugPrint('Audio normalized: peak=${peak.toStringAsFixed(3)} '
+        'gain=${gain.toStringAsFixed(1)}x');
+    return out;
+  }
+
   void reset() {
     _segments.clear();
     _segmentCounter = 0;
@@ -202,6 +251,7 @@ class ConversationAsrService extends ChangeNotifier {
   void dispose() {
     _whisperRecognizer?.free();
     _sensevoiceRecognizer?.free();
+    _diarization.dispose();
     super.dispose();
   }
 }

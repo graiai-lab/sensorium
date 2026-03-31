@@ -1,5 +1,6 @@
 import 'package:sensorium/models/clinical_entity.dart';
 import 'package:sensorium/models/mdm_result.dart';
+import 'package:sensorium/models/transcription_segment.dart';
 
 /// Mode of clinical documentation.
 enum EncounterMode {
@@ -13,8 +14,25 @@ class Encounter {
   final DateTime startTime;
   EncounterMode mode;
 
-  // Transcript from ASR
-  String transcript = '';
+  // Transcript from ASR — segments for conversation, flat string for dictation
+  final List<TranscriptionSegment> segments = [];
+  Map<int, String> speakerNames = {};
+
+  /// Flat transcript text built from segments (used by NER, prompts).
+  String get transcriptText {
+    final buffer = StringBuffer();
+    for (final segment in segments) {
+      if (buffer.isNotEmpty) buffer.write(' ');
+      buffer.write(segment.displayText);
+    }
+    return buffer.toString();
+  }
+
+  /// Backward-compatible getter.
+  String get transcript => transcriptText;
+
+  /// Get display label for a speaker.
+  String speakerLabel(int id) => speakerNames[id] ?? 'S${id + 1}';
 
   // Entities from conversation NER
   List<ClinicalEntity> entities = [];

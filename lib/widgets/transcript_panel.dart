@@ -1,71 +1,200 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:sensorium/models/transcription_segment.dart';
+
+/// Speaker color palette — distinct muted colors for up to 6 speakers.
+const List<MaterialColor> _speakerColors = [
+  Colors.blue,
+  Colors.green,
+  Colors.amber,
+  Colors.purple,
+  Colors.teal,
+  Colors.pink,
+];
+
+Color speakerColor(int speakerId) =>
+    _speakerColors[speakerId % _speakerColors.length];
 
 /// Displays the live transcript from ASR processing.
+///
+/// Renders segments with optional speaker labels and a shimmer effect
+/// on segments waiting for ROVER fusion.
 class TranscriptPanel extends StatelessWidget {
-  final String transcript;
+  final List<TranscriptionSegment> segments;
+  final Map<int, String> speakerNames;
   final bool isRecording;
+  final ValueChanged<int>? onSpeakerTap;
 
-  const TranscriptPanel({
+  /// Legacy constructor for flat string (backward compat).
+  TranscriptPanel({
     super.key,
-    required this.transcript,
+    String transcript = '',
     this.isRecording = false,
+  })  : segments = transcript.isEmpty
+            ? []
+            : [
+                TranscriptionSegment(
+                  startTime: Duration.zero,
+                  endTime: Duration.zero,
+                  initialText: transcript,
+                )
+                  ..completeStream1()
+                  ..setFusedText(transcript, 1)
+                  ..finalize(),
+              ],
+        speakerNames = const {},
+        onSpeakerTap = null;
+
+  /// Segment-based constructor.
+  const TranscriptPanel.fromSegments({
+    super.key,
+    required this.segments,
+    this.speakerNames = const {},
+    this.isRecording = false,
+    this.onSpeakerTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (segments.isEmpty) {
+      return Text(
+        'Transcript will appear here...',
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.5,
+          color: Colors.grey.shade400,
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            Text('Transcript', style: Theme.of(context).textTheme.titleSmall),
-            if (isRecording) ...[
-              const SizedBox(width: 8),
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: Colors.red,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                'Recording',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: Colors.red),
-              ),
-            ],
-          ],
+        for (final segment in segments) _buildSegment(context, segment),
+      ],
+    );
+  }
+
+  Widget _buildSegment(BuildContext context, TranscriptionSegment segment) {
+    final text = segment.displayText;
+    if (text.isEmpty) return const SizedBox.shrink();
+
+    final speakerId = segment.speakerId;
+    final label = speakerId != null
+        ? speakerNames[speakerId] ?? 'S${speakerId + 1}'
+        : null;
+    final color =
+        speakerId != null ? speakerColor(speakerId) : Colors.black87;
+
+    final textWidget = _FusionShimmer(
+      isPending: segment.isFusionPending,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.5,
+          color: speakerId != null
+              ? color.withValues(alpha: 0.85)
+              : Colors.black87,
         ),
-        const SizedBox(height: 4),
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade50,
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: SingleChildScrollView(
-              child: SelectableText(
-                transcript.isEmpty
-                    ? 'Transcript will appear here...'
-                    : transcript,
+      ),
+    );
+
+    if (label == null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: textWidget,
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            onTap: onSpeakerTap != null
+                ? () => onSpeakerTap!(speakerId!)
+                : null,
+            child: Container(
+              width: 32,
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                '$label:',
                 style: TextStyle(
-                  fontSize: 13,
-                  height: 1.5,
-                  color: transcript.isEmpty
-                      ? Colors.grey.shade400
-                      : Colors.black87,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: color,
                 ),
               ),
             ),
           ),
+          Expanded(child: textWidget),
+        ],
+      ),
+    );
+  }
+}
+
+/// Subtle background shimmer for segments waiting on ROVER fusion.
+class _FusionShimmer extends StatefulWidget {
+  final bool isPending;
+  final Widget child;
+
+  const _FusionShimmer({required this.isPending, required this.child});
+
+  @override
+  State<_FusionShimmer> createState() => _FusionShimmerState();
+}
+
+class _FusionShimmerState extends State<_FusionShimmer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+    if (widget.isPending) unawaited(_controller.repeat(reverse: true));
+  }
+
+  @override
+  void didUpdateWidget(_FusionShimmer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isPending && !_controller.isAnimating) {
+      unawaited(_controller.repeat(reverse: true));
+    } else if (!widget.isPending && _controller.isAnimating) {
+      _controller
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.isPending) return widget.child;
+
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) => Container(
+        decoration: BoxDecoration(
+          color: Colors.blue.withValues(alpha: _controller.value * 0.06),
+          borderRadius: BorderRadius.circular(4),
         ),
-      ],
+        child: child,
+      ),
+      child: widget.child,
     );
   }
 }

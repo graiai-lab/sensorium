@@ -87,7 +87,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // NER Models
           const _SectionHeader('NER Models'),
           for (final model in ModelDownloadService.models.where(
-            (m) => ['conversation-ner', 'mdm-ner'].contains(m.id),
+            (m) => m.id == 'mdm-ner',
           ))
             _buildModelTile(model),
 
