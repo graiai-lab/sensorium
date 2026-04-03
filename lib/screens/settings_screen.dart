@@ -129,11 +129,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
         return ListTile(
           leading: Icon(icon, color: color),
-          title: const Text('Gemma 3n E4B'),
+          title: const Text(ModelManager.modelDisplayName),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Clinical note generation (~6.5 GB)'),
+              const Text(
+                'Clinical note generation'
+                ' (${ModelManager.modelDisplaySize})',
+              ),
               if (status == ModelStatus.downloading)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),

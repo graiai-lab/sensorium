@@ -14,9 +14,18 @@ enum ModelStatus {
 }
 
 class ModelManager extends ChangeNotifier {
-  static const String _modelUrl =
-      'https://huggingface.co/google/gemma-3n-E4B-it-litert-lm/resolve/main/gemma-3n-E4B-it-int4.litertlm';
-  static const String _modelFilename = 'gemma-3n-E4B-it-int4.litertlm';
+  /// Default model URL for HuggingFace download.
+  static const String defaultModelUrl =
+      'https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm';
+
+  /// Default model filename (used for local file detection and deploy script).
+  static const String defaultModelFilename = 'gemma-4-E4B-it.litertlm';
+
+  /// Display name shown in UI.
+  static const String modelDisplayName = 'Gemma 4 E4B';
+
+  /// Approximate download size for UI display.
+  static const String modelDisplaySize = '~3.7 GB';
 
   ModelStatus _status = ModelStatus.notDownloaded;
   int _downloadProgress = 0;
@@ -28,7 +37,6 @@ class ModelManager extends ChangeNotifier {
 
   Future<void> checkModelExists() async {
     try {
-      // Check all known model IDs and filenames
       final ids = await FlutterGemma.listInstalledModels();
       debugPrint('Installed Gemma models: $ids');
       if (ids.isNotEmpty) {
@@ -44,24 +52,27 @@ class ModelManager extends ChangeNotifier {
   }
 
   /// Find local model file pushed via adb.
-  /// Checks app documents dir first, then legacy /sdcard/ path.
+  /// Checks app documents dir for any .litertlm file.
   Future<String?> _findLocalModel() async {
-    // App documents dir (accessible on all Android versions)
     final appDir = await getApplicationDocumentsDirectory();
-    final appFile = File('${appDir.path}/$_modelFilename');
-    if (appFile.existsSync()) {
-      debugPrint('Found local model in app docs: ${appFile.path}');
-      return appFile.path;
+
+    // Check for the default filename first
+    final defaultFile = File('${appDir.path}/$defaultModelFilename');
+    if (defaultFile.existsSync()) {
+      debugPrint('Found local model: ${defaultFile.path}');
+      return defaultFile.path;
     }
 
-    // Legacy /sdcard/ path (may not work on Android 11+)
-    const legacyPath =
-        '/sdcard/sensorium_models/$_modelFilename';
-    final legacyFile = File(legacyPath);
-    if (legacyFile.existsSync()) {
-      debugPrint('Found local model at legacy path: $legacyPath');
-      return legacyPath;
-    }
+    // Check for ANY .litertlm file (supports swapping models via deploy script)
+    try {
+      final files = appDir.listSync().whereType<File>().where(
+            (f) => f.path.endsWith('.litertlm'),
+          );
+      if (files.isNotEmpty) {
+        debugPrint('Found local model: ${files.first.path}');
+        return files.first.path;
+      }
+    } on Exception catch (_) {}
 
     debugPrint('No local model found');
     return null;
@@ -78,7 +89,7 @@ class ModelManager extends ChangeNotifier {
     try {
       final localPath = await _findLocalModel();
       if (localPath != null) {
-        debugPrint('Installing Gemma from local file: $localPath');
+        debugPrint('Installing from local file: $localPath');
         await FlutterGemma.installModel(
           modelType: ModelType.gemmaIt,
         ).fromFile(localPath).withProgress((progress) {
@@ -86,12 +97,12 @@ class ModelManager extends ChangeNotifier {
           notifyListeners();
         }).install();
       } else {
-        // Fall back to network download
         const hfToken = String.fromEnvironment('HF_TOKEN');
+        debugPrint('Downloading from: $defaultModelUrl');
         await FlutterGemma.installModel(
           modelType: ModelType.gemmaIt,
         ).fromNetwork(
-          _modelUrl,
+          defaultModelUrl,
           token: hfToken.isNotEmpty ? hfToken : null,
         ).withProgress((progress) {
           _downloadProgress = progress;
@@ -116,7 +127,10 @@ class ModelManager extends ChangeNotifier {
 
   Future<void> deleteModel() async {
     try {
-      await FlutterGemma.uninstallModel('gemma3n-e4b-litertlm');
+      final ids = await FlutterGemma.listInstalledModels();
+      for (final id in ids) {
+        await FlutterGemma.uninstallModel(id);
+      }
     } on Exception catch (_) {}
     _status = ModelStatus.notDownloaded;
     _downloadProgress = 0;
