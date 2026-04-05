@@ -82,8 +82,7 @@ class AsrModelPaths {
       'conversation-ner': File('$base/conversation-ner.onnx').existsSync(),
       'mdm-ner': File('$base/mdm-ner.onnx').existsSync(),
       'speaker-diarization':
-          File('$base/speaker-segmentation.onnx').existsSync() &&
-              File('$base/speaker-embedding.onnx').existsSync(),
+          File('$base/speaker-embedding.onnx').existsSync(),
     };
   }
 }

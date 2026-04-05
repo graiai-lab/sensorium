@@ -246,5 +246,19 @@ class ModelDownloadService extends ChangeNotifier {
         ),
       ],
     ),
+    ModelInfo(
+      id: 'speaker-diarization',
+      displayName: 'Speaker Diarization',
+      description: 'Speaker identification (TitanNet-Large)',
+      files: [
+        ModelFile(
+          destName: 'speaker-embedding.onnx',
+          localSource: '/tmp/nemo_en_titanet_large.onnx',
+          url:
+              'https://github.com/k2-fsa/sherpa-onnx/releases/download/'
+              'speaker-recongition-models/nemo_en_titanet_large.onnx',
+        ),
+      ],
+    ),
   ];
 }
