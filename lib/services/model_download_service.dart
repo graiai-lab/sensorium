@@ -156,17 +156,17 @@ class ModelDownloadService extends ChangeNotifier {
         ModelFile(
           destName: 'whisper-distil-v3.5-encoder.onnx',
           localSource:
-              '$_graiai/dictator/assets/models/sherpa-onnx-whisper-distil-large-v3.5/distil-large-v3.5-encoder.int8.onnx',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-whisper-distil-large-v3.5/distil-large-v3.5-encoder.int8.onnx',
         ),
         ModelFile(
           destName: 'whisper-distil-v3.5-decoder.onnx',
           localSource:
-              '$_graiai/dictator/assets/models/sherpa-onnx-whisper-distil-large-v3.5/distil-large-v3.5-decoder.int8.onnx',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-whisper-distil-large-v3.5/distil-large-v3.5-decoder.int8.onnx',
         ),
         ModelFile(
           destName: 'whisper-distil-v3.5-tokens.txt',
           localSource:
-              '$_graiai/dictator/assets/models/sherpa-onnx-whisper-distil-large-v3.5/distil-large-v3.5-tokens.txt',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-whisper-distil-large-v3.5/distil-large-v3.5-tokens.txt',
         ),
       ],
     ),
@@ -195,12 +195,12 @@ class ModelDownloadService extends ChangeNotifier {
         ModelFile(
           destName: 'medasr.onnx',
           localSource:
-              '$_graiai/dictator/assets/models/sherpa-onnx-medasr-ctc-en-2025-12-25/model.onnx',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-medasr-ctc-en-int8-2025-12-25/model.int8.onnx',
         ),
         ModelFile(
           destName: 'medasr-tokens.txt',
           localSource:
-              '$_graiai/dictator/assets/models/sherpa-onnx-medasr-ctc-en-2025-12-25/tokens.txt',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-medasr-ctc-en-int8-2025-12-25/tokens.txt',
         ),
       ],
     ),
@@ -234,11 +234,11 @@ class ModelDownloadService extends ChangeNotifier {
       files: [
         ModelFile(
           destName: 'mdm-ner.onnx',
-          localSource: '$_graiai/lens/server/models/model.onnx',
+          localSource: '$_graiai/lens/server/models/mdm-ner.onnx',
         ),
         ModelFile(
           destName: 'mdm-ner.onnx.data',
-          localSource: '$_graiai/lens/server/models/model.onnx.data',
+          localSource: '$_graiai/lens/server/models/mdm-ner.onnx.data',
         ),
         ModelFile(
           destName: 'mdm-ner-tokenizer.json',
