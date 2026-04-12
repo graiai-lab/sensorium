@@ -1,9 +1,20 @@
 # Sensorium — CLAUDE.md
 
-## What This Is
-On-device Flutter app for clinical documentation. Captures doctor-patient conversations, extracts entities, generates SOAP notes, and provides MDM billing feedback. All inference runs locally via ONNX Runtime (NER) and flutter_gemma (LLM).
+## 🔴 ABSOLUTE TOP RULE: Never Offer Shortcuts Alongside The Correct Fix
+**When a problem has a correct root-cause solution, JUST DO THAT SOLUTION.** Do not present a menu ("Option A / Option B", "Tier 1 / Tier 2", "quick test first / proper fix after", "5-minute diagnostic", "tactical vs strategic"). Do not offer to "try the cheap thing first". If research reveals the correct fix, do it. The user has been furious about this rule violation repeatedly. State the problem, state the one correct fix, state what you're about to do, and do it.
 
-**Proven on device**: Full pipeline runs end-to-end — Transcript → NER (296ms) → Entities → Gemma (34s) → SOAP Note → MDM (1.5s) → Billing Feedback.
+## ABSOLUTE RULE: Quality Over Speed
+**NEVER propose "the fastest fix", "the cheapest fix", or any speed/cost tradeoff.** Always propose the correct, root-cause, quality solution. The user wants to ship a product they're proud of. Hacks break tomorrow and embarrass them later. Update build/training/export scripts so bugs can't recur. "For the demo" does NOT mean "ship a hack". Do NOT mention faster alternatives — let the user ask if they want one.
+
+## ABSOLUTE RULE: Incremental Output
+**NEVER buffer output to the end.** ALL scripts, ALL processes, ALL results MUST be written incrementally — per-file, per-model, per-pair, per-step. Write each result to disk as it completes. If a script takes more than 30 seconds, it MUST write progress incrementally. Before running ANY existing script, check if it buffers output and FIX IT FIRST.
+
+## What This Is
+On-device Flutter app for clinical documentation. Captures doctor-patient conversations, generates SOAP notes directly from transcripts, and provides MDM billing feedback. All inference runs locally via flutter_gemma (LLM) and ONNX Runtime (MDM NER only).
+
+**CRITICAL: NO conversation NER in the pipeline. Transcript goes DIRECTLY to Gemma. Entity extraction was tested and rejected (2026-03-26).**
+
+**Proven on device**: Full pipeline runs end-to-end — Transcript → Gemma → SOAP Note → MDM NER (1.5s) → Billing Feedback.
 
 ## Key Documents
 - **SPEC.md** — Application workflow (two modes, step-by-step), pipeline contracts, Given/When/Then behaviors
@@ -50,8 +61,8 @@ test/              # Tests mirror lib/ structure
 
 ## Key Architecture Decisions
 - **Base Gemma, not fine-tuned**: Fine-tuning made Gemma worse (hallucinations). Use base model with good prompts.
-- **NER before LLM**: Extract entities first, then generate notes from structured entities. Validated: 70% entity recall, 81% section placement, 16% hallucination vs 63%/72%/19% from raw transcript.
-- **MDM is educational**: Shows billing level the documentation supports. Never suggests note changes.
+- **NO conversation NER — transcript goes DIRECTLY to Gemma**: Entity extraction pipeline was tested (2026-03-26) and found WORSE than direct transcript→Gemma. NER is NOT used for note generation. Period.
+- **MDM NER is the ONLY NER**: Runs AFTER note generation for billing annotation only. Educational — never suggests note changes.
 - **No CRF in ONNX**: ONNX model outputs raw logits, BioDecoder does argmax + BIO sequence fixing. CRF Viterbi decoding is not exportable to ONNX.
 
 ## Model Files
