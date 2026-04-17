@@ -46,6 +46,17 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    // Build lens_ort.c → liblens_ort.so per-ABI, linked against the vendored
+    // sherpa-onnx libonnxruntime.so. Keeps the OrtGetApiBase symbol version
+    // tag in lock-step with whichever ORT sherpa ships — rebuilding sherpa's
+    // vendor tarball now automatically re-links lens_ort.
+    externalNativeBuild {
+        cmake {
+            path = file("CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
 }
 
 flutter {

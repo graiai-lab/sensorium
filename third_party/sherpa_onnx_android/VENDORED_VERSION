@@ -1,0 +1,6 @@
+sherpa-onnx upstream tag: v1.12.38
+tarball:                  sherpa-onnx-v1.12.38-android.tar.bz2
+tarball sha256:           2e7a90f16b45839e24e295db1d130e67430016c10cc509acfa82b8e89d5b83df
+ORT version (pinned):     1.24.3
+fetched on:               2026-04-13T01:29:31Z
+reason:                   ORT SME SIGILL fix on Snapdragon 8 Elite (Oryon). See microsoft/onnxruntime#27884 and sensorium/third_party/README.md.

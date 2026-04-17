@@ -19,9 +19,24 @@ dependencies:
     path: ../lens/dart
   path_provider: ^2.1.0
   permission_handler: ^12.0.1
+  # sherpa_onnx + sherpa_onnx_android are path-vendored from upstream v1.12.38
+  # to get ONNX Runtime 1.24.3, which fixes the SME SIGILL crash on Snapdragon
+  # 8 Elite (OnePlus 13). See third_party/README.md. Delete this vendoring and
+  # restore pub version pins once sherpa_onnx_android >=1.12.37 lands on pub.dev.
   sherpa_onnx:
-    path: ../sherpa-onnx/flutter/sherpa_onnx
+    path: third_party/sherpa_onnx
+  sherpa_onnx_android:
+    path: third_party/sherpa_onnx_android
   vad: ^0.0.6
+
+dependency_overrides:
+  # sherpa_onnx v1.12.38 requires federated platform packages ^1.12.38 which
+  # don't exist on pub.dev yet. Pin non-Android platforms to 1.12.36 — only
+  # Android is affected by the Oryon SME bug.
+  sherpa_onnx_ios: 1.12.36
+  sherpa_onnx_linux: 1.12.36
+  sherpa_onnx_macos: 1.12.36
+  sherpa_onnx_windows: 1.12.36
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4
