@@ -19,6 +19,7 @@ dependencies:
     path: ../lens/dart
   path_provider: ^2.1.0
   permission_handler: ^12.0.1
+  record: ^6.2.0
   # sherpa_onnx + sherpa_onnx_android are path-vendored from upstream v1.12.38
   # to get ONNX Runtime 1.24.3, which fixes the SME SIGILL crash on Snapdragon
   # 8 Elite (OnePlus 13). See third_party/README.md. Delete this vendoring and

@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:record/record.dart';
 import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/services/asr/circular_buffer.dart';
 import 'package:sensorium/services/asr/conversation_asr_service.dart';
@@ -11,24 +12,28 @@ import 'package:vad/vad.dart';
 
 /// Audio capture service — bridges microphone input to ASR services.
 ///
-/// Uses the `vad` package for mic capture + speech activity detection.
-/// Both modes use VAD-segmented batch processing:
+/// Architecture: a single raw PCM stream from the `record` package is
+/// forked to (a) our own segment accumulator and (b) the `vad` package's
+/// Silero VAD for speech boundary detection. Audio is NEVER filtered
+/// through VAD — every sample from the mic flows to the ASR services.
+/// VAD events are used only to decide when to commit a segment.
 ///
-/// **Conversation mode**: Speech segments →
-/// ConversationAsrService.processSegment()
-/// for dual-model (whisper-distil + sensevoice)
-/// ROVER fusion.
-///
-/// **Dictation mode**: Speech segments → DictationAsrService.processSegment()
-/// for MedASR solo batch recognition.
+/// This is deliberately different from the `vad` package's built-in
+/// recorder, which forces `voiceCommunication` audio source +
+/// AEC/AGC/NS + speakerphone mode — a phone-call profile that destroys
+/// clinical speech. We open our own recorder with
+/// `voiceRecognition` source and all DSP disabled.
 class AudioCaptureService extends ChangeNotifier {
   static const int _sampleRate = 16000;
   static const int _preRollMs = 500;
   static const int _preRollSamples = (_sampleRate * _preRollMs) ~/ 1000;
-  // Force-flush segments longer than this to avoid decode timeouts / ANR
+  // Force-flush segments longer than this to avoid decode timeouts / ANR.
   static const int _maxSegmentSeconds = 10;
   static const int _maxSegmentSamples = _sampleRate * _maxSegmentSeconds;
+  // MedASR subsampler crashes on segments < 0.5s; mirror that here.
+  static const int _minSegmentSamples = 8000;
 
+  final AudioRecorder _recorder = AudioRecorder();
   late final VadHandler _vadHandler;
   bool _vadCreated = false;
 
@@ -41,19 +46,22 @@ class AudioCaptureService extends ChangeNotifier {
   bool _isRecording = false;
   bool _permissionsGranted = false;
 
-  // Speech segment tracking (both modes)
+  // Segment accumulation — audio always flows here, never gated.
   final CircularBuffer _preRollBuffer =
       CircularBuffer(capacity: _preRollSamples);
   final List<double> _currentSegmentAudio = [];
-  bool _isSpeechActive = false;
+  bool _isInUtterance = false;
   int _totalSamplesProcessed = 0;
   int _segmentStartSample = 0;
 
-  // VAD subscriptions
+  // Diagnostics
+  int _rawBytesReceived = 0;
+  int _segmentsCommitted = 0;
+
+  // Subscriptions
+  StreamSubscription<Uint8List>? _rawStreamSub;
   StreamSubscription<void>? _onSpeechStartSub;
   StreamSubscription<List<double>>? _onSpeechEndSub;
-  StreamSubscription<({List<double> frame, double isSpeech, double notSpeech})>?
-      _onFrameProcessedSub;
 
   bool get isRecording => _isRecording;
 
@@ -95,30 +103,63 @@ class AudioCaptureService extends ChangeNotifier {
 
     _mode = mode;
 
-    // Create VAD handler if needed
+    // Reset state
+    _isRecording = true;
+    _isInUtterance = false;
+    _totalSamplesProcessed = 0;
+    _segmentStartSample = 0;
+    _rawBytesReceived = 0;
+    _segmentsCommitted = 0;
+    _currentSegmentAudio.clear();
+    _preRollBuffer.clear();
+
+    // Clean ASR-oriented recording config. `record`'s defaults already give
+    // us: no AEC/AGC/NS, audioManagerMode=modeNormal, speakerphone=false.
+    // We override audioSource to voiceRecognition (ASR preset, minimal
+    // hardware processing) and manageBluetooth=false so OS doesn't reroute
+    // mid-recording. NEVER add echoCancel/autoGain/noiseSuppress or switch
+    // audioSource to voiceCommunication — that's what the vad package's
+    // built-in recorder does and it destroys clinical speech.
+    const config = RecordConfig(
+      encoder: AudioEncoder.pcm16bits,
+      sampleRate: _sampleRate,
+      numChannels: 1,
+      androidConfig: AndroidRecordConfig(
+        audioSource: AndroidAudioSource.voiceRecognition,
+        manageBluetooth: false,
+      ),
+    );
+
+    final rawStream = (await _recorder.startStream(config)).asBroadcastStream();
+
+    // Our own subscription drives segment accumulation.
+    _rawStreamSub = rawStream.listen(_handleRawAudio);
+
+    // VAD handler, fed from the same broadcast stream.
     if (!_vadCreated) {
       _vadHandler = VadHandler.create();
       _vadCreated = true;
     }
-
-    // Reset state
-    _isRecording = true;
-    _isSpeechActive = false;
-    _totalSamplesProcessed = 0;
-    _segmentStartSample = 0;
-    _currentSegmentAudio.clear();
-    _preRollBuffer.clear();
-
-    // Start VAD listening (captures from microphone)
+    // VAD thresholds here are ONLY used for endpointing (deciding when to
+    // commit a segment); no audio is ever filtered through VAD. Keep
+    // Silero's defaults for positiveSpeechThreshold and minSpeechFrames;
+    // the only override is preSpeechPadFrames bumped from 1 to 6 so that
+    // brief onset energy doesn't trip a premature speech-start event.
     await _vadHandler.startListening(
-      positiveSpeechThreshold: 0.65,
-      preSpeechPadFrames: 2,
-      minSpeechFrames: 4,
+      preSpeechPadFrames: 6,
+      audioStream: rawStream,
     );
 
-    _setupSubscriptions();
+    _onSpeechStartSub = _vadHandler.onSpeechStart.listen((_) {
+      _handleSpeechStart();
+    });
+    _onSpeechEndSub = _vadHandler.onSpeechEnd.listen((_) {
+      _handleSpeechEnd();
+    });
+
     notifyListeners();
-    debugPrint('Audio capture started in ${_mode.name} mode');
+    debugPrint('Audio capture started in ${_mode.name} mode '
+        '(voiceRecognition source, no DSP, no VAD gating)');
   }
 
   /// Stop recording.
@@ -126,138 +167,109 @@ class AudioCaptureService extends ChangeNotifier {
     if (!_isRecording) return;
 
     _isRecording = false;
-    _isSpeechActive = false;
+    _isInUtterance = false;
+
+    // Flush any pending audio as a final segment.
+    if (_currentSegmentAudio.length >= _minSegmentSamples) {
+      _flushCurrentSegment();
+    }
+
+    await _rawStreamSub?.cancel();
+    _rawStreamSub = null;
 
     await _vadHandler.stopListening();
-    await _cancelSubscriptions();
-
-    notifyListeners();
-    debugPrint('Audio capture stopped');
-  }
-
-  void _setupSubscriptions() {
-    _onSpeechStartSub = _vadHandler.onSpeechStart.listen((_) {
-      _handleSpeechStart();
-    });
-
-    _onFrameProcessedSub = _vadHandler
-        .onFrameProcessed
-        .listen(_handleFrameProcessed);
-
-    _onSpeechEndSub = _vadHandler.onSpeechEnd.listen(_handleSpeechEnd);
-  }
-
-  Future<void> _cancelSubscriptions() async {
     await _onSpeechStartSub?.cancel();
     await _onSpeechEndSub?.cancel();
-    await _onFrameProcessedSub?.cancel();
     _onSpeechStartSub = null;
     _onSpeechEndSub = null;
-    _onFrameProcessedSub = null;
+
+    await _recorder.stop();
+
+    debugPrint('Audio capture stopped '
+        '(raw bytes: $_rawBytesReceived, segments: $_segmentsCommitted)');
+    notifyListeners();
   }
 
-  // --- Frame handling ---
+  // --- Raw audio handling ---
 
-  void _handleFrameProcessed(
-    ({List<double> frame, double isSpeech, double notSpeech}) event,
-  ) {
-    final samples = event.frame;
+  void _handleRawAudio(Uint8List bytes) {
+    _rawBytesReceived += bytes.length;
+    final samples = _int16ToFloat32(bytes);
     _totalSamplesProcessed += samples.length;
 
-    if (!_isSpeechActive) {
-      // During silence: maintain pre-roll buffer
-      _preRollBuffer.write(samples);
-    } else {
-      // During speech: accumulate audio for the current segment
+    if (_isInUtterance) {
       _currentSegmentAudio.addAll(samples);
-
-      // Force-flush if segment is too long (prevents decode ANR)
+      // Force-flush if segment grew too long (decode ANR guard).
       if (_currentSegmentAudio.length >= _maxSegmentSamples) {
         debugPrint('Force-flushing segment at ${_maxSegmentSeconds}s');
         _flushCurrentSegment();
+        // Stay in-utterance — VAD hasn't declared end yet.
+        _segmentStartSample = _totalSamplesProcessed;
       }
-    }
-  }
-
-  /// Force-flush accumulated audio as a segment
-  /// without ending speech detection.
-  void _flushCurrentSegment() {
-    if (_currentSegmentAudio.isEmpty) return;
-
-    final segmentAudio = Float32List.fromList(
-      _currentSegmentAudio,
-    );
-    final startTime = Duration(
-      microseconds:
-          (_segmentStartSample * 1000000 / _sampleRate)
-              .round(),
-    );
-    final endTime = Duration(
-      microseconds: (_totalSamplesProcessed * 1000000 / _sampleRate).round(),
-    );
-
-    if (_mode == EncounterMode.conversation) {
-      unawaited(
-        _conversationAsr?.processSegment(
-          segmentAudio,
-          startTime,
-          endTime,
-        ),
-      );
     } else {
-      unawaited(_dictationAsr?.processSegment(segmentAudio));
+      // Between utterances: keep pre-roll so we have lead-in context
+      // when the next speech start fires.
+      _preRollBuffer.write(samples);
     }
-
-    _currentSegmentAudio.clear();
-    _segmentStartSample = _totalSamplesProcessed;
   }
 
   void _handleSpeechStart() {
     debugPrint('Speech started');
-    _isSpeechActive = true;
+    _isInUtterance = true;
     _segmentStartSample = _totalSamplesProcessed;
     _currentSegmentAudio.clear();
 
-    // Add pre-roll audio for context
+    // Prepend pre-roll audio for onset context.
     final preRoll = _preRollBuffer.readAll();
     if (preRoll.isNotEmpty) {
       _currentSegmentAudio.addAll(preRoll);
     }
   }
 
-  void _handleSpeechEnd(List<double> audioData) {
+  void _handleSpeechEnd() {
     debugPrint('Speech ended (${_currentSegmentAudio.length} samples)');
-    _isSpeechActive = false;
+    _isInUtterance = false;
+    _flushCurrentSegment();
+  }
 
-    if (_currentSegmentAudio.isEmpty && audioData.isEmpty) return;
+  /// Commit accumulated audio as a segment.
+  void _flushCurrentSegment() {
+    if (_currentSegmentAudio.length < _minSegmentSamples) {
+      _currentSegmentAudio.clear();
+      return;
+    }
 
-    // Build complete segment audio
-    final segmentAudio = Float32List.fromList(
-      _currentSegmentAudio.isNotEmpty ? _currentSegmentAudio : audioData,
-    );
-
-    // Calculate timing
+    final segmentAudio = Float32List.fromList(_currentSegmentAudio);
     final startTime = Duration(
-      microseconds: (_segmentStartSample * 1000000 / _sampleRate).round(),
+      microseconds:
+          (_segmentStartSample * 1000000 / _sampleRate).round(),
     );
     final endTime = Duration(
       microseconds: (_totalSamplesProcessed * 1000000 / _sampleRate).round(),
     );
 
-    // Route to the appropriate ASR service
+    _segmentsCommitted++;
+
     if (_mode == EncounterMode.conversation) {
       unawaited(
-        _conversationAsr?.processSegment(
-          segmentAudio,
-          startTime,
-          endTime,
-        ),
+        _conversationAsr?.processSegment(segmentAudio, startTime, endTime),
       );
     } else {
       unawaited(_dictationAsr?.processSegment(segmentAudio));
     }
 
     _currentSegmentAudio.clear();
+  }
+
+  /// Convert little-endian signed 16-bit PCM to normalized float32 samples.
+  Float32List _int16ToFloat32(Uint8List bytes) {
+    final byteData = ByteData.sublistView(bytes);
+    final sampleCount = bytes.length ~/ 2;
+    final out = Float32List(sampleCount);
+    for (var i = 0; i < sampleCount; i++) {
+      out[i] = byteData.getInt16(i * 2, Endian.little) / 32768.0;
+    }
+    return out;
   }
 
   /// Get final dictation text (call after stopRecording in dictation mode).
