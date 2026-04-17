@@ -45,6 +45,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
   // UI state
   final Stopwatch _durationTimer = Stopwatch();
   Timer? _durationTick;
+  final GlobalKey<NoteEditorState> _noteEditorKey = GlobalKey();
 
   @override
   void initState() {
@@ -88,7 +89,19 @@ class _EncounterScreenState extends State<EncounterScreen> {
           ..clear()
           ..addAll(_conversationAsr.segments);
       } else {
-        _noteService.replaceNote(_dictationAsr.currentText);
+        final segment = _dictationAsr.consumeLastSegment();
+        if (segment.isNotEmpty) {
+          final editorState = _noteEditorKey.currentState;
+          final prefix =
+              _noteService.currentNote.isNotEmpty ? ' ' : '';
+          if (editorState != null) {
+            editorState.insertAtCursor('$prefix$segment');
+          } else {
+            _noteService.setNote(
+              '${_noteService.currentNote}$prefix$segment',
+            );
+          }
+        }
       }
     });
   }
@@ -125,12 +138,6 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
     if (_encounter.isRecording) {
       await _audioCapture.stopRecording();
-      if (_encounter.mode == EncounterMode.dictation) {
-        final text = _audioCapture.dictationText;
-        if (text.isNotEmpty) {
-          _noteService.setNote(_noteService.currentNote + text);
-        }
-      }
       _durationTimer.stop();
       _durationTick?.cancel();
       setState(() => _encounter.isRecording = false);
@@ -251,35 +258,42 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
     setState(() => _encounter.isAnalyzingMdm = true);
 
-    // Wait for the frame to actually paint before blocking the thread
-    final completer = Completer<void>();
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      completer.complete();
-    });
-    await completer.future;
+    try {
+      // Wait for the frame to actually paint before blocking the thread
+      final completer = Completer<void>();
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        completer.complete();
+      });
+      await completer.future;
 
-    if (!_mdmNer.isInitialized) {
-      final ok = await _mdmNer.initialize();
-      if (!ok && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'MDM NER init failed: '
-              '${_mdmNer.statusMessage}',
-            ),
-          ),
-        );
+      if (!_mdmNer.isInitialized) {
+        final ok = await _mdmNer.initialize();
+        if (!ok) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'MDM NER init failed: '
+                  '${_mdmNer.statusMessage}',
+                ),
+              ),
+            );
+          }
+          return;
+        }
+      }
+
+      final result = await _mdmNer.analyzeNote(_noteService.currentNote);
+      if (mounted) {
+        setState(() => _encounter.mdmResult = result);
+      }
+    } finally {
+      if (mounted) {
         setState(() => _encounter.isAnalyzingMdm = false);
-        return;
+      } else {
+        _encounter.isAnalyzingMdm = false;
       }
     }
-
-    final result = await _mdmNer.analyzeNote(_noteService.currentNote);
-
-    setState(() {
-      _encounter.mdmResult = result;
-      _encounter.isAnalyzingMdm = false;
-    });
   }
 
   Future<void> _saveEncounter() async {
@@ -554,6 +568,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
       child: ListenableBuilder(
         listenable: _noteService,
         builder: (context, _) => NoteEditor(
+          key: _noteEditorKey,
           initialText: _noteService.currentNote,
           canUndo: _noteService.canUndo,
           onChanged: _noteService.setNote,

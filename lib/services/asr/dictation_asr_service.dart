@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
+import 'package:sensorium/services/asr/medasr_post_processor.dart';
 import 'package:sensorium/services/asr/model_paths.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
-
-String get _provider => Platform.isAndroid ? 'nnapi' : 'cpu';
 
 /// Dictation ASR service using MedASR solo (batch, VAD-segmented).
 ///
@@ -22,14 +20,25 @@ class DictationAsrService extends ChangeNotifier {
   bool _isProcessing = false;
   String _statusMessage = '';
 
+  static const _postProcessor = MedasrPostProcessor();
+
   final StringBuffer _text = StringBuffer();
   final _textController = StreamController<String>.broadcast();
+  String _lastSegmentText = '';
 
   bool get isInitialized => _isInitialized;
   bool get isProcessing => _isProcessing;
   String get currentText => _text.toString();
   String get statusMessage => _statusMessage;
   Stream<String> get textStream => _textController.stream;
+
+  /// Consume the most recently recognized segment (returns it and
+  /// clears it so it's not inserted twice).
+  String consumeLastSegment() {
+    final text = _lastSegmentText;
+    _lastSegmentText = '';
+    return text;
+  }
 
   Future<bool> initialize() async {
     try {
@@ -39,17 +48,15 @@ class DictationAsrService extends ChangeNotifier {
       final modelPath = await AsrModelPaths.medasrModel;
       final tokensPath = await AsrModelPaths.medasrTokens;
 
-      debugPrint('Dictation ASR init: provider=$_provider');
+      debugPrint('Dictation ASR init: provider=cpu');
       _recognizer = sherpa.OfflineRecognizer(
         sherpa.OfflineRecognizerConfig(
           model: sherpa.OfflineModelConfig(
-            transducer: sherpa.OfflineTransducerModelConfig(
-              encoder: modelPath,
+            medasr: sherpa.OfflineMedAsrCtcModelConfig(
+              model: modelPath,
             ),
             tokens: tokensPath,
             numThreads: 2,
-            modelType: 'nemo_ctc',
-            provider: _provider,
           ),
         ),
       );
@@ -65,9 +72,18 @@ class DictationAsrService extends ChangeNotifier {
     }
   }
 
+  // Minimum samples for MedASR (0.5s at 16kHz). Shorter segments
+  // crash the encoder subsampler with invalid input shape.
+  static const int _minSamples = 8000;
+
   /// Recognize a VAD-segmented audio chunk and append the result.
   Future<void> processSegment(Float32List samples) async {
     if (!_isInitialized || _recognizer == null) return;
+    if (samples.length < _minSamples) {
+      debugPrint('Dictation: skipping short segment '
+          '(${samples.length} samples)');
+      return;
+    }
 
     _isProcessing = true;
     notifyListeners();
@@ -79,10 +95,18 @@ class DictationAsrService extends ChangeNotifier {
       final result = _recognizer!.getResult(stream);
       stream.free();
 
+      debugPrint('MEDASR RAW: "${result.text}"');
       if (result.text.isNotEmpty) {
-        if (_text.isNotEmpty) _text.write(' ');
-        _text.write(result.text.trim());
-        _textController.add(currentText);
+        _lastSegmentText = _postProcessor.process(
+          result.text.trim(),
+          previousText: _text.toString(),
+        );
+        debugPrint('MEDASR FORMATTED: "$_lastSegmentText"');
+        if (_lastSegmentText.isNotEmpty) {
+          if (_text.isNotEmpty) _text.write(' ');
+          _text.write(_lastSegmentText);
+          _textController.add(currentText);
+        }
       }
     } on Exception catch (e) {
       debugPrint('Dictation ASR error: $e');

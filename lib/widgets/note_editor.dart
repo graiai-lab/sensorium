@@ -18,12 +18,42 @@ class NoteEditor extends StatefulWidget {
   });
 
   @override
-  State<NoteEditor> createState() => _NoteEditorState();
+  State<NoteEditor> createState() => NoteEditorState();
 }
 
-class _NoteEditorState extends State<NoteEditor> {
+class NoteEditorState extends State<NoteEditor> {
   late TextEditingController _controller;
   bool _userEditing = false;
+
+  /// Insert text at the current cursor position (or replace
+  /// the current selection). If no cursor is active, appends.
+  void insertAtCursor(String text) {
+    final selection = _controller.selection;
+    final current = _controller.text;
+    if (selection.isValid && selection.start >= 0) {
+      final before = current.substring(0, selection.start);
+      final after = current.substring(selection.end);
+      final newText = '$before$text$after';
+      _controller
+        ..removeListener(_onTextChanged)
+        ..text = newText
+        ..selection = TextSelection.collapsed(
+          offset: selection.start + text.length,
+        )
+        ..addListener(_onTextChanged);
+      widget.onChanged(newText);
+    } else {
+      final newText = '$current$text';
+      _controller
+        ..removeListener(_onTextChanged)
+        ..text = newText
+        ..selection = TextSelection.collapsed(
+          offset: newText.length,
+        )
+        ..addListener(_onTextChanged);
+      widget.onChanged(newText);
+    }
+  }
 
   @override
   void initState() {
