@@ -1,74 +1,15 @@
 /// Prompt templates for clinical note generation.
 ///
-/// Two input modes:
-/// - Entity-based: entities from conversation NER + prior note -> updated SOAP
-/// - Transcript-based: raw transcript + prior note -> updated SOAP (fallback)
+/// The note generation pipeline is transcript -> Gemma -> SOAP note. Entity
+/// extraction was tested and rejected (2026-03-26) -- direct transcript input
+/// beat the entity-based pipeline. See sensorium/CLAUDE.md.
 ///
 /// IMPORTANT: Do not use XML tags in prompts -- flutter_gemma's createChat()
 /// applies the Gemma chat template internally. XML tags cause garbage output.
 class ClinicalPrompts {
-  // --- Entity-based prompts (primary -- conversation mode) -------
+  // --- Inpatient (rounding) ---------------------------------------
 
-  /// Generate/update a SOAP note from extracted entities.
-  /// This is the primary prompt used in the entity->note pipeline.
-  static String updateSoapFromEntities(
-    String formattedEntities,
-    String previousNote, {
-    int? hospitalDay,
-  }) {
-    final dayLabel = hospitalDay != null
-        ? ' for Hospital Day #$hospitalDay'
-        : '';
-
-    if (previousNote.isEmpty) {
-      return '''
-Medical scribe. Write a SOAP note$dayLabel from these entities extracted from a patient conversation.
-
-ENTITIES:
-$formattedEntities
-
-Rules:
-SUBJECTIVE: Narrative from patient-reported entities (SYMPTOM, ALLERGY).
-OBJECTIVE:
-- Vitals: Include VITAL entities, or write "Vitals: pending".
-- Physical exam: Include FINDING entities. If none, write "Deferred".
-- Labs/imaging: Include LAB_TEST entities. If none, omit.
-- Medications: Include MEDICATION entities.
-ASSESSMENT: Numbered problem list from CONDITION entities.
-PLAN: Numbered plan items from PROCEDURE entities and clinical context.
-
-Do not invent information not in the entities. Use standard medical abbreviations.
-
-SOAP Note:''';
-    }
-
-    return '''
-Medical scribe. Update this SOAP note$dayLabel with new entities from a patient conversation.
-
-PREVIOUS NOTE:
-$previousNote
-
-NEW ENTITIES:
-$formattedEntities
-
-Rules:
-SUBJECTIVE: Replace with patient-reported info from new entities.
-OBJECTIVE:
-- Vitals: Update with VITAL entities, or leave as "pending".
-- Physical exam: Carry forward, update with FINDING entities.
-- Labs/imaging: Only new LAB_TEST entities. Do not carry forward old values.
-- Medications: Carry forward. Add/remove per MEDICATION entities.
-ASSESSMENT: Carry forward. Update with CONDITION entities.
-PLAN: Carry forward. Update with PROCEDURE entities and clinical context.
-
-Do not remove information not contradicted by new entities.
-
-Updated SOAP Note:''';
-  }
-
-  // --- Transcript-based prompts (fallback / inpatient) ----------
-
-  /// Generate updated SOAP from transcript (when NER is unavailable).
+  /// Generate updated SOAP from the rounding conversation transcript.
   static String updateSoap(
     String previousNote,
     String conversation, {
@@ -82,7 +23,9 @@ Updated SOAP Note:''';
 PREVIOUS DAY'S SOAP NOTE:
 $previousNote
 
-Update this SOAP note$dayLabel based on the rounding conversation below. Follow these rules:
+Update this SOAP note$dayLabel based on the rounding conversation below.
+
+STYLE: Terse clinical prose. Standard medical abbreviations (pt, hx, sx, c/o, SOB, N/V, HTN, CHF, etc.). Maximum 1-2 sentences per bullet. No narrative preamble, no hedging, no restating the question.
 
 SUBJECTIVE: Replace entirely with what the patient reports in the conversation.
 OBJECTIVE:
@@ -116,6 +59,8 @@ ADMISSION NOTE:
 $admissionNote
 
 Write a SOAP note$dayLabel based on the rounding conversation below.
+
+STYLE: Terse clinical prose. Standard medical abbreviations (pt, hx, sx, c/o, SOB, N/V, HTN, CHF, etc.). Maximum 1-2 sentences per bullet. No narrative preamble, no hedging, no restating the question.
 
 SUBJECTIVE: What the patient reports in the conversation.
 OBJECTIVE:

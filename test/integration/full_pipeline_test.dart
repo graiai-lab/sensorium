@@ -10,7 +10,6 @@ import 'package:sensorium/models/clinical_entity.dart';
 import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/models/mdm_feedback.dart';
 import 'package:sensorium/models/mdm_result.dart';
-import 'package:sensorium/services/llm/clinical_prompts.dart';
 
 /// Full pipeline integration tests.
 ///
@@ -268,36 +267,6 @@ Disposition: Continue inpatient stay.''';
       print(formatted);
     });
 
-    test('Stage 2→3: formatted entities produce valid Gemma prompt', () {
-      // Run NER and format
-      final entities = runConversationNer(day3Transcript);
-      final encounter = Encounter(mode: EncounterMode.conversation)
-        ..entities = entities;
-      final formatted = encounter.formattedEntities;
-
-      // Stage 3: Build prompt with previous note
-      final prompt = ClinicalPrompts.updateSoapFromEntities(
-        formatted,
-        day2SoapNote,
-        hospitalDay: 3,
-      );
-
-      expect(prompt, contains('PREVIOUS NOTE:'));
-      expect(prompt, contains(day2SoapNote));
-      expect(prompt, contains('NEW ENTITIES:'));
-      expect(prompt, contains(formatted));
-      expect(prompt, contains('Hospital Day #3'));
-      expect(prompt, contains('Updated SOAP Note:'));
-
-      // Prompt should be reasonable length for Gemma
-      // (< 8192 tokens ~ < 32K chars)
-      expect(prompt.length, lessThan(32000),
-          reason: 'Prompt should fit in Gemma context window');
-
-      // ignore: avoid_print, integration test output for manual inspection
-      print('--- Stage 2→3: prompt length = ${prompt.length} chars ---');
-    });
-
     test('Stage 4→5: MDM NER on a SOAP note produces billing level', () {
       // Stage 4: MDM NER on the Day 2 note
       final result = runMdmNer(day2SoapNote);
@@ -346,57 +315,6 @@ Disposition: Continue inpatient stay.''';
       }
     });
 
-    test(
-        'Full pipeline without Gemma: '
-        'transcript → NER → format → prompt '
-        '→ MDM on existing note',
-        () {
-      // This tests everything except the LLM generation step.
-      // Uses the existing Day 2 SOAP note as the "generated" note.
-
-      // Stage 1: Conversation NER on Day 3 transcript
-      final entities = runConversationNer(day3Transcript);
-      expect(entities, isNotEmpty);
-
-      // Stage 2: Format entities
-      final encounter = Encounter(mode: EncounterMode.conversation)
-        ..entities = entities;
-      final formatted = encounter.formattedEntities;
-      expect(formatted, isNot(equals('No entities extracted.')));
-
-      // Stage 3: Build prompt (would go to Gemma)
-      final prompt = ClinicalPrompts.updateSoapFromEntities(
-        formatted,
-        day2SoapNote,
-        hospitalDay: 3,
-      );
-      expect(prompt.length, greaterThan(0));
-      expect(prompt.length, lessThan(32000));
-
-      // Stage 4: MDM NER on the existing note (simulating Gemma output)
-      final mdmResult = runMdmNer(day2SoapNote);
-      expect(mdmResult.entities, isNotEmpty);
-
-      // Stage 5: Feedback
-      final feedback = MdmFeedback.fromResult(mdmResult);
-      expect(feedback.overallLevel, isNotEmpty);
-
-      // ignore: avoid_print, integration test output for manual inspection
-      print('=== Full pipeline (without Gemma) ===');
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  Entities: ${entities.length}');
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  Formatted: ${formatted.length} chars');
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  Prompt: ${prompt.length} chars');
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  MDM entities: ${mdmResult.entities.length}');
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  Billing level: ${feedback.overallLevel}');
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  Weak areas: ${feedback.weakestCategories}');
-    });
-
     test('Multi-day: Day 2 and Day 3 produce different NER results', () {
       final day2Entities = runConversationNer(day2Transcript);
       final day3Entities = runConversationNer(day3Transcript);
@@ -420,48 +338,6 @@ Disposition: Continue inpatient stay.''';
       print('  Day 3: ${day3Entities.length} entities');
     });
 
-    test('Multi-day: prompt includes previous note for carry-forward', () {
-      // Day 2: generate entities and format
-      final day2Entities = runConversationNer(day2Transcript);
-      final day2Encounter = Encounter(mode: EncounterMode.conversation)
-        ..entities = day2Entities;
-      final day2Formatted = day2Encounter.formattedEntities;
-
-      // Day 2: initial prompt (no previous note)
-      final day2Prompt = ClinicalPrompts.updateSoapFromEntities(
-        day2Formatted,
-        '',
-        hospitalDay: 2,
-      );
-      expect(day2Prompt, isNot(contains('PREVIOUS NOTE')));
-      expect(day2Prompt, contains('Hospital Day #2'));
-
-      // Day 3: generate entities and format
-      final day3Entities = runConversationNer(day3Transcript);
-      final day3Encounter = Encounter(mode: EncounterMode.conversation)
-        ..entities = day3Entities;
-      final day3Formatted = day3Encounter.formattedEntities;
-
-      // Day 3: update prompt with Day 2 note
-      final day3Prompt = ClinicalPrompts.updateSoapFromEntities(
-        day3Formatted,
-        day2SoapNote,
-        hospitalDay: 3,
-      );
-      expect(day3Prompt, contains('PREVIOUS NOTE:'));
-      expect(day3Prompt, contains(day2SoapNote));
-      expect(day3Prompt, contains('Hospital Day #3'));
-
-      // Day 3 prompt should be longer (includes previous note)
-      expect(day3Prompt.length, greaterThan(day2Prompt.length));
-
-      // ignore: avoid_print, integration test output for manual inspection
-      print('--- Multi-day prompts ---');
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  Day 2 prompt: ${day2Prompt.length} chars (no previous note)');
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  Day 3 prompt: ${day3Prompt.length} chars (with previous note)');
-    });
   });
 
   // ── Gemma generation tests (skip when model not available) ──

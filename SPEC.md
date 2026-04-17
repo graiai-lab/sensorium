@@ -165,14 +165,20 @@ Then that entity should NOT appear in the Conditions section
 
 ## Stage 3: LLM Note Generation
 
-**Input**: Formatted entities string + optional previous SOAP note + hospital day number
+**Input**: Raw rounding transcript + optional previous SOAP note + hospital day number
 **Output**: SOAP note (plain text)
+
+Pipeline is transcript → Gemma → SOAP note. Conversation NER for note generation
+was tested and rejected (2026-03-26): direct transcript input beat the entity
+pipeline. MDM NER runs on the generated note for billing feedback only, not for
+note construction.
 
 ### Contract
 
 ```dart
-// Prompt construction
-ClinicalPrompts.updateSoapFromEntities(formattedEntities, previousNote, hospitalDay: 3)
+// Prompt construction (transcript-based)
+ClinicalPrompts.updateSoap(previousNote, conversation, hospitalDay: 3)
+ClinicalPrompts.initialSoap(admissionNote, conversation, hospitalDay: 1)
 
 // Inference
 LlmService.generate(prompt) → String (SOAP note)
@@ -180,29 +186,30 @@ LlmService.generateStream(prompt) → Stream<String> (token by token)
 ```
 
 ### Model
-- Gemma 3n E4B (base model, NOT fine-tuned — fine-tuning made it worse)
-- Via flutter_gemma (Google AI Edge SDK, LiteRT format)
+- Gemma 4 E4B (base model, NOT fine-tuned — fine-tuning made it worse)
+- Via flutter_gemma 0.13.0 (Google AI Edge SDK, LiteRT format)
+- Pre-exported from `litert-community/gemma-4-E4B-it-litert-lm` (3.65GB)
 - 8192 context window, GPU backend
 - Generation params: temperature 0.7, topK 40, topP 0.95
 
 ### SOAP Sections
-- **SUBJECTIVE**: From patient-reported entities
-- **OBJECTIVE**: Vitals, physical exam, labs/imaging, medications
-- **ASSESSMENT**: Numbered problem list from CONDITION entities
-- **PLAN**: From PLAN_ITEM entities and clinical context
+- **SUBJECTIVE**: What the patient reports in the conversation
+- **OBJECTIVE**: Vitals (pending), physical exam, labs/imaging, medications
+- **ASSESSMENT**: Numbered problem list, carry-forward from previous note
+- **PLAN**: Numbered plan per problem, carry-forward from previous note
 
 ### Behaviors
 
 ```
-Given formatted entities and no previous note
+Given a rounding transcript and no previous note
 When LLM generates a note
 Then output should contain SUBJECTIVE, OBJECTIVE, ASSESSMENT, PLAN sections
-And output should NOT contain information not in the entities
+And output should NOT contain information not in the transcript or admission note
 
-Given formatted entities and a previous note
+Given a rounding transcript and a previous note
 When LLM generates a note
 Then it should carry forward unchanged sections from the previous note
-And update only sections with new entity information
+And update only sections discussed in the new conversation
 
 Given the model detects repetition during generation
 When repetition is detected
