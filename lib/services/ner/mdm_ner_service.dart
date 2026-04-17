@@ -55,8 +55,13 @@ class MdmNerService extends ChangeNotifier {
       _statusMessage = 'Ready';
       notifyListeners();
       return true;
-    } on Exception catch (e) {
+    // Catch Object, not Exception, because FFI failures surface as
+    // Error subclasses (ArgumentError from DynamicLibrary.open,
+    // LateInitializationError, etc.) that bypass `on Exception`.
+    // ignore: avoid_catches_without_on_clauses
+    } catch (e, st) {
       _statusMessage = 'Init failed: $e';
+      debugPrint('MDM NER init failed: $e\n$st');
       notifyListeners();
       return false;
     }
