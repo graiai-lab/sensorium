@@ -4,30 +4,18 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:sensorium/models/transcription_segment.dart';
 import 'package:sensorium/services/asr/model_paths.dart';
-import 'package:sensorium/services/asr/rover_fusion.dart';
 import 'package:sensorium/services/asr/speaker_diarization_service.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 String get _provider => Platform.isAndroid ? 'nnapi' : 'cpu';
 
-/// Conversation ASR service using whisper-distil + sensevoice ROVER fusion.
+/// Conversation ASR service using Parakeet-TDT 0.6B v2 solo.
 ///
-/// Unlike dictator's streaming+batch approach, conversation mode uses
-/// two batch models since real-time display isn't needed. VAD segments
-/// the audio, both models run on each segment, ROVER fuses the results.
+/// Replaced whisper-distil + sensevoice ROVER fusion (2026-04-20).
+/// Malleus experiment showed Parakeet solo (13.76% WER) within 0.71pp of
+/// the fused (13.05%) at half the compute and a single model to load.
 class ConversationAsrService extends ChangeNotifier {
-  // Whisper-distil is model1 (better: 13.47% vs 14.83%)
-  // Without per-word confidence from sherpa-onnx,
-  // we bias toward whisper-distil.
-  // TODO(grey): Wire in ConfidenceCalibrator when sherpa_onnx
-  // Dart exposes word confidences
-  final ROVERFusion _roverFusion = ROVERFusion(
-    model1Weight: 0.55,
-    model2Weight: 0.45,
-  );
-
-  sherpa.OfflineRecognizer? _whisperRecognizer;
-  sherpa.OfflineRecognizer? _sensevoiceRecognizer;
+  sherpa.OfflineRecognizer? _parakeetRecognizer;
   final SpeakerDiarizationService _diarization = SpeakerDiarizationService();
 
   bool _isInitialized = false;
@@ -35,7 +23,6 @@ class ConversationAsrService extends ChangeNotifier {
   String _transcript = '';
   String _statusMessage = '';
 
-  // Segment tracking
   final List<TranscriptionSegment> _segments = [];
   int _segmentCounter = 0;
 
@@ -47,49 +34,31 @@ class ConversationAsrService extends ChangeNotifier {
 
   Future<bool> initialize() async {
     try {
-      _statusMessage = 'Loading whisper-distil...';
+      _statusMessage = 'Loading Parakeet-TDT...';
       notifyListeners();
       // Yield to let UI update before blocking FFI call
       await Future<void>.delayed(Duration.zero);
 
-      final whisperEncoder = await AsrModelPaths.whisperDistilEncoder;
-      final whisperDecoder = await AsrModelPaths.whisperDistilDecoder;
-      final whisperTokens = await AsrModelPaths.whisperDistilTokens;
-      debugPrint('ASR init: encoder=$whisperEncoder');
-      debugPrint('ASR init: decoder=$whisperDecoder');
-      debugPrint('ASR init: tokens=$whisperTokens');
+      final encoder = await AsrModelPaths.parakeetEncoder;
+      final decoder = await AsrModelPaths.parakeetDecoder;
+      final joiner = await AsrModelPaths.parakeetJoiner;
+      final tokens = await AsrModelPaths.parakeetTokens;
+      debugPrint('ASR init: encoder=$encoder');
+      debugPrint('ASR init: decoder=$decoder');
+      debugPrint('ASR init: joiner=$joiner');
+      debugPrint('ASR init: tokens=$tokens');
       debugPrint('ASR init: provider=$_provider');
 
-      _whisperRecognizer = sherpa.OfflineRecognizer(
+      _parakeetRecognizer = sherpa.OfflineRecognizer(
         sherpa.OfflineRecognizerConfig(
           model: sherpa.OfflineModelConfig(
-            whisper: sherpa.OfflineWhisperModelConfig(
-              encoder: whisperEncoder,
-              decoder: whisperDecoder,
-              language: 'en',
+            transducer: sherpa.OfflineTransducerModelConfig(
+              encoder: encoder,
+              decoder: decoder,
+              joiner: joiner,
             ),
-            tokens: whisperTokens,
-            numThreads: 2,
-            provider: _provider,
-          ),
-        ),
-      );
-
-      _statusMessage = 'Loading sensevoice...';
-      notifyListeners();
-      await Future<void>.delayed(Duration.zero);
-
-      final svModel = await AsrModelPaths.sensevoiceModel;
-      final svTokens = await AsrModelPaths.sensevoiceTokens;
-
-      _sensevoiceRecognizer = sherpa.OfflineRecognizer(
-        sherpa.OfflineRecognizerConfig(
-          model: sherpa.OfflineModelConfig(
-            senseVoice: sherpa.OfflineSenseVoiceModelConfig(
-              model: svModel,
-              language: 'en',
-            ),
-            tokens: svTokens,
+            tokens: tokens,
+            modelType: 'nemo_transducer',
             numThreads: 2,
             provider: _provider,
           ),
@@ -118,7 +87,7 @@ class ConversationAsrService extends ChangeNotifier {
     }
   }
 
-  /// Process a complete audio segment through both models + ROVER.
+  /// Process a complete audio segment through Parakeet.
   Future<TranscriptionSegment> processSegment(
     Float32List audioSamples,
     Duration startTime,
@@ -140,43 +109,19 @@ class ConversationAsrService extends ChangeNotifier {
 
     _segments.add(segment);
 
-    // Normalize audio amplitude — phone mics can be quiet
-    final normalized = _normalizeAudio(audioSamples);
-
     try {
-      // Start ASR + diarization in parallel
-      final whisperFuture = _recognizeWithWhisper(normalized);
-      final sensevoiceFuture = _recognizeWithSensevoice(normalized);
+      // Run ASR + diarization in parallel
+      final asrFuture = _recognizeWithParakeet(audioSamples);
 
-      // Speaker diarization (non-blocking — runs on audio while ASR processes)
       if (_diarization.isInitialized) {
-        segment.speakerId = _diarization.assignSpeaker(normalized);
+        segment.speakerId = _diarization.assignSpeaker(audioSamples);
       }
 
-      // Show whisper result as soon as it's ready (real-time display)
-      final whisperText = await whisperFuture;
-      segment
-        ..updateFromStream1(whisperText)
-        ..completeStream1();
-      _updateTranscript();
-      notifyListeners(); // UI updates with whisper text immediately
-
-      // Wait for sensevoice, then fuse
-      final sensevoiceText = await sensevoiceFuture;
-      segment.updateFromStream2(sensevoiceText);
-
-      debugPrint('WHISPER:  $whisperText');
-      debugPrint('SENSEV:   $sensevoiceText');
-
-      final fusedText = _roverFusion.fuse(
-        text1: whisperText,
-        text2: sensevoiceText,
-      );
-
-      debugPrint('ROVER:    $fusedText');
+      final text = await asrFuture;
+      debugPrint('PARAKEET: $text');
 
       segment
-        ..setFusedText(fusedText, 0.85)
+        ..setFusedText(text, 0.85)
         ..finalize();
       _updateTranscript();
     } on Exception catch (e) {
@@ -189,22 +134,12 @@ class ConversationAsrService extends ChangeNotifier {
     return segment;
   }
 
-  Future<String> _recognizeWithWhisper(Float32List samples) async {
-    if (_whisperRecognizer == null) return '';
-    final stream = _whisperRecognizer!.createStream()
+  Future<String> _recognizeWithParakeet(Float32List samples) async {
+    if (_parakeetRecognizer == null) return '';
+    final stream = _parakeetRecognizer!.createStream()
       ..acceptWaveform(samples: samples, sampleRate: 16000);
-    _whisperRecognizer!.decode(stream);
-    final result = _whisperRecognizer!.getResult(stream);
-    stream.free();
-    return result.text;
-  }
-
-  Future<String> _recognizeWithSensevoice(Float32List samples) async {
-    if (_sensevoiceRecognizer == null) return '';
-    final stream = _sensevoiceRecognizer!.createStream()
-      ..acceptWaveform(samples: samples, sampleRate: 16000);
-    _sensevoiceRecognizer!.decode(stream);
-    final result = _sensevoiceRecognizer!.getResult(stream);
+    _parakeetRecognizer!.decode(stream);
+    final result = _parakeetRecognizer!.getResult(stream);
     stream.free();
     return result.text;
   }
@@ -218,27 +153,6 @@ class ConversationAsrService extends ChangeNotifier {
     _transcript = buffer.toString();
   }
 
-  /// Normalize audio to use full amplitude range.
-  /// Phone mics often produce quiet audio — ASR models work better louder.
-  static Float32List _normalizeAudio(Float32List samples) {
-    var peak = 0.0;
-    for (final s in samples) {
-      final abs = s.abs();
-      if (abs > peak) peak = abs;
-    }
-    if (peak < 0.01) return samples; // silence — don't amplify noise
-    if (peak > 0.9) return samples; // already loud enough
-
-    final gain = 0.95 / peak;
-    final out = Float32List(samples.length);
-    for (var i = 0; i < samples.length; i++) {
-      out[i] = samples[i] * gain;
-    }
-    debugPrint('Audio normalized: peak=${peak.toStringAsFixed(3)} '
-        'gain=${gain.toStringAsFixed(1)}x');
-    return out;
-  }
-
   void reset() {
     _segments.clear();
     _segmentCounter = 0;
@@ -249,8 +163,7 @@ class ConversationAsrService extends ChangeNotifier {
 
   @override
   void dispose() {
-    _whisperRecognizer?.free();
-    _sensevoiceRecognizer?.free();
+    _parakeetRecognizer?.free();
     _diarization.dispose();
     super.dispose();
   }

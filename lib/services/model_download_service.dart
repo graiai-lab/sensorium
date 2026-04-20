@@ -149,41 +149,29 @@ class ModelDownloadService extends ChangeNotifier {
 
   static const List<ModelInfo> models = [
     ModelInfo(
-      id: 'whisper-distil',
-      displayName: 'Whisper Distil v3.5',
-      description: 'Conversation mode (batch, ROVER)',
+      id: 'parakeet',
+      displayName: 'Parakeet-TDT 0.6B v2',
+      description: 'Conversation mode (batch, solo)',
       files: [
         ModelFile(
-          destName: 'whisper-distil-v3.5-encoder.onnx',
+          destName: 'parakeet-tdt-0.6b-v2-encoder.int8.onnx',
           localSource:
-              '$_graiai/ossicles/assets/models/sherpa-onnx-whisper-distil-large-v3.5/distil-large-v3.5-encoder.int8.onnx',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/encoder.int8.onnx',
         ),
         ModelFile(
-          destName: 'whisper-distil-v3.5-decoder.onnx',
+          destName: 'parakeet-tdt-0.6b-v2-decoder.int8.onnx',
           localSource:
-              '$_graiai/ossicles/assets/models/sherpa-onnx-whisper-distil-large-v3.5/distil-large-v3.5-decoder.int8.onnx',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/decoder.int8.onnx',
         ),
         ModelFile(
-          destName: 'whisper-distil-v3.5-tokens.txt',
+          destName: 'parakeet-tdt-0.6b-v2-joiner.int8.onnx',
           localSource:
-              '$_graiai/ossicles/assets/models/sherpa-onnx-whisper-distil-large-v3.5/distil-large-v3.5-tokens.txt',
-        ),
-      ],
-    ),
-    ModelInfo(
-      id: 'sensevoice',
-      displayName: 'SenseVoice',
-      description: 'Conversation mode (batch, ROVER partner)',
-      files: [
-        ModelFile(
-          destName: 'sensevoice.onnx',
-          localSource:
-              '$_graiai/ossicles/assets/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/model.int8.onnx',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/joiner.int8.onnx',
         ),
         ModelFile(
-          destName: 'sensevoice-tokens.txt',
+          destName: 'parakeet-tdt-0.6b-v2-tokens.txt',
           localSource:
-              '$_graiai/ossicles/assets/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/tokens.txt',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/tokens.txt',
         ),
       ],
     ),
@@ -201,29 +189,6 @@ class ModelDownloadService extends ChangeNotifier {
           destName: 'medasr-tokens.txt',
           localSource:
               '$_graiai/ossicles/assets/models/sherpa-onnx-medasr-ctc-en-int8-2025-12-25/tokens.txt',
-        ),
-      ],
-    ),
-    ModelInfo(
-      id: 'conversation-ner',
-      displayName: 'Conversation NER',
-      description: 'Clinical entity extraction (BioClinical-ModernBERT)',
-      files: [
-        ModelFile(
-          destName: 'conversation-ner.onnx',
-          localSource: '$_graiai/lens/ner_v2_model/model.onnx',
-        ),
-        ModelFile(
-          destName: 'conversation-ner.onnx.data',
-          localSource: '$_graiai/lens/ner_v2_model/model.onnx.data',
-        ),
-        ModelFile(
-          destName: 'conversation-ner-tokenizer.json',
-          localSource: '$_graiai/lens/ner_v2_model/tokenizer.json',
-        ),
-        ModelFile(
-          destName: 'conversation-ner-id2label.json',
-          localSource: '$_graiai/lens/ner_v2_model/id2label.json',
         ),
       ],
     ),

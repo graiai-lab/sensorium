@@ -16,22 +16,24 @@ class AsrModelPaths {
     return _basePath!;
   }
 
-  // --- Conversation mode: whisper-distil + sensevoice ROVER fusion ---
+  // --- Conversation mode: Parakeet-TDT 0.6B v2 solo ---
+  // sherpa-onnx nemo_transducer bundle: encoder + decoder + joiner + tokens.
+  // Replaced whisper-distil + sensevoice ROVER fusion (2026-04-20).
+  // Malleus decided Parakeet solo 13.76% WER beats the fusion complexity
+  // trade-off (0.71pp worse than 13.05% fused, but half the compute and
+  // one model instead of two).
 
-  static Future<String> get whisperDistilEncoder async =>
-      '${await basePath}/whisper-distil-v3.5-encoder.onnx';
+  static Future<String> get parakeetEncoder async =>
+      '${await basePath}/parakeet-tdt-0.6b-v2-encoder.int8.onnx';
 
-  static Future<String> get whisperDistilDecoder async =>
-      '${await basePath}/whisper-distil-v3.5-decoder.onnx';
+  static Future<String> get parakeetDecoder async =>
+      '${await basePath}/parakeet-tdt-0.6b-v2-decoder.int8.onnx';
 
-  static Future<String> get whisperDistilTokens async =>
-      '${await basePath}/whisper-distil-v3.5-tokens.txt';
+  static Future<String> get parakeetJoiner async =>
+      '${await basePath}/parakeet-tdt-0.6b-v2-joiner.int8.onnx';
 
-  static Future<String> get sensevoiceModel async =>
-      '${await basePath}/sensevoice.onnx';
-
-  static Future<String> get sensevoiceTokens async =>
-      '${await basePath}/sensevoice-tokens.txt';
+  static Future<String> get parakeetTokens async =>
+      '${await basePath}/parakeet-tdt-0.6b-v2-tokens.txt';
 
   // --- Dictation mode: MedASR solo ---
 
@@ -49,19 +51,7 @@ class AsrModelPaths {
   static Future<String> get speakerEmbeddingModel async =>
       '${await basePath}/speaker-embedding.onnx';
 
-  // --- NER models ---
-
-  static Future<String> get conversationNerModel async =>
-      '${await basePath}/conversation-ner.onnx';
-
-  static Future<String> get conversationNerTokenizer async =>
-      '${await basePath}/conversation-ner-tokenizer.json';
-
-  static Future<String> get conversationNerLabels async =>
-      '${await basePath}/conversation-ner-id2label.json';
-
-  static Future<String> get conversationNerCrf async =>
-      '${await basePath}/conversation-ner-crf.json';
+  // --- MDM NER (only NER in production; runs AFTER note generation) ---
 
   static Future<String> get mdmNerModel async =>
       '${await basePath}/mdm-ner.onnx';
@@ -76,10 +66,9 @@ class AsrModelPaths {
   static Future<Map<String, bool>> checkAvailability() async {
     final base = await basePath;
     return {
-      'whisper-distil': File('$base/whisper-distil-v3.5-encoder.onnx').existsSync(),
-      'sensevoice': File('$base/sensevoice.onnx').existsSync(),
+      'parakeet':
+          File('$base/parakeet-tdt-0.6b-v2-encoder.int8.onnx').existsSync(),
       'medasr': File('$base/medasr.onnx').existsSync(),
-      'conversation-ner': File('$base/conversation-ner.onnx').existsSync(),
       'mdm-ner': File('$base/mdm-ner.onnx').existsSync(),
       'speaker-diarization':
           File('$base/speaker-embedding.onnx').existsSync(),
