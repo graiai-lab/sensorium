@@ -2,42 +2,64 @@
 
 ## Vision
 
-Sensorium is an on-device Flutter application that captures clinical conversations, extracts structured medical entities, generates clinical notes, and provides MDM billing level feedback. Everything runs locally — no cloud APIs.
+Sensorium is an on-device Flutter application that captures clinical conversations, generates clinical notes, and provides MDM billing level feedback. Everything runs locally — no cloud APIs.
 
 ## Application Workflow
 
 ### Two Modes
 
-**Conversation mode** (full pipeline): Doctor-patient conversation is recorded, transcribed, entities extracted, note generated, and billing feedback provided.
+**Conversation mode**: Doctor-patient conversation is recorded, transcribed, a clinical note is generated directly from the transcript, and billing feedback is provided on the note.
 
-**Dictation mode** (partial pipeline): Doctor dictates directly into a note editor, then billing feedback is provided on the note.
+**Dictation mode**: Doctor dictates directly into a note editor, then billing feedback is provided on the note.
 
 ### Conversation Mode — Step by Step
 
 1. **Audio capture**: Microphone → VAD segments speech into utterances. Pre-roll buffer (200ms) captures utterance starts. Force-flushes at 10 seconds.
 2. **Dual-pass ASR**: Each VAD segment is sent to whisper-distil AND sensevoice in parallel. Both produce text independently.
 3. **ROVER fusion**: Two transcriptions are aligned word-by-word via DP (with medical synonym awareness), then confidence-weighted voting picks the best word per slot. Weights: 55/45 whisper-distil/sensevoice. Result: a single fused transcript.
-4. **Conversation NER**: Full transcript → BPE tokenize (512 max) → BioClinical-ModernBERT ONNX → BIO decode → `List<ClinicalEntity>` with type and assertion.
-5. **Entity formatting**: Entities bucketed into SOAP groups: Patient Reports, Clinical Data, Conditions, Plans/Actions.
-6. **LLM note generation**: Formatted entities (+ optional previous SOAP note) → prompt → Gemma 3n E4B streams a SOAP note. Repetition detection every 15 tokens; looping triggers silence + trim.
-7. **MDM NER**: Generated SOAP note → BPE tokenize (4096 max) → second BioClinical-ModernBERT ONNX → `List<MdmEntity>` (PROBLEM/DATA/RISK with severity levels).
-8. **MDM billing level**: CMS 2021 rules — highest severity per category, overall = median of three (2-of-3 rule). Levels: Straightforward → Low → Moderate → High.
-9. **MDM feedback**: Educational only — identifies weak categories, suggests documentation improvements. Never suggests changing the note.
+4. **Note generation (NoteGenerationService)**: Transcript → Gemma 4 E4B via flutter_gemma → clinical note. Routes by transcript length:
+   - **≤ 17KB** (≈ 5000 tokens): single-pass note-type prompt, tokens stream directly into the note editor.
+   - **> 17KB**: map-reduce. TranscriptChunker splits the transcript at speaker-turn boundaries into ~15KB chunks; each chunk is summarized into a partial note (silently); all partials are consolidated by a merge prompt (final merge streams into the editor).
+   - **With previousNote** (follow-up, daily SOAP, multi-day inpatient): after today's note is generated, a prior-note-merge prompt combines it with the previous note using section-aware precedence (today wins on conflict; prior persists when today is silent). Final stream is the merged current-state note.
+   - Repetition detection every 15 tokens; looping triggers silence + trim.
+   - Conversation NER is **not** used — direct transcript → Gemma was found to beat the entity-intermediated pipeline (tested and rejected 2026-03-26).
+5. **MDM NER**: Generated clinical note → BPE tokenize (4096 max) → BioClinical-ModernBERT ONNX → `List<MdmEntity>` (PROBLEM/DATA/RISK with severity levels).
+6. **MDM billing level**: CMS 2021 rules — highest severity per category, overall = median of three (2-of-3 rule). Levels: Straightforward → Low → Moderate → High.
+7. **MDM feedback**: Educational only — identifies weak categories, suggests documentation improvements. Never suggests changing the note.
 
 ### Dictation Mode — Step by Step
 
 1. **Audio capture**: Same VAD pipeline.
 2. **Single-pass ASR**: MedASR only (no fusion — MedASR dominates dictation, ROVER hurts).
 3. **Note editor**: Recognized text appended to note. Clinician edits manually.
-4. **Steps 7–9**: Same MDM pipeline on the dictated note.
+4. **Steps 5–7**: Same MDM pipeline on the dictated note.
+
+### Note Types
+
+`NoteType` enum covers six note genres, each mapped to a tailored single-pass prompt in `ClinicalPrompts` (used for the single-pass branch and inside the map-reduce chunk prompt which shares grounding/thoroughness/style rules):
+
+| Note type | Use case | Distinguishing sections |
+|---|---|---|
+| `outpatientFollowup` (default) | Established outpatient f/u | CC, HPI, ROS, PMH, Meds, SH, FH, PE, A, P |
+| `outpatientInitial` | New patient establishing care | Adds PSH, Allergies; comprehensive history |
+| `erInitial` | ED encounter | Adds ED Course, MDM (differential), Disposition |
+| `admissionHp` | Inpatient admission H&P | Adds PSH, Allergies, Admission Labs/Imaging |
+| `inpatientSoap` | Daily hospital progress note | SOAP format, change-focused, skips static history |
+| `consultSpecialty` | Specialty consultation | Reason for Consult, Relevant PMH/SH/FH/Meds, Impression, Recommendations |
 
 ### Multi-Day Encounters
 
-For hospital patients across multiple days, the prompt includes the previous day's SOAP note. Gemma carries forward unchanged sections and updates only sections with new entity information. NoteMerger handles section-level merging.
+For hospital patients across multiple days (and for outpatient follow-ups with a prior clinic note), the prior note is passed as `previousNote` to `NoteGenerationService.generateFromTranscript`. A prior-note-merge prompt then combines today's freshly-generated note with the prior note using section-aware precedence rules:
+
+- **Subjective/Objective**: today wins entirely (interval content).
+- **Assessment/Plan**: accumulate problems and plan items; today's assessment for each problem, combined plan items from today + prior unless today explicitly resolves or replaces.
+- **Medications / PMH / PSH / SH / FH / Allergies**: accumulate (historical, only grow). Meds in prior but silent today are treated as ongoing.
+
+This matches standard EHR "copy forward + edit" practice.
 
 ### User Interaction Flow
 
-HomeScreen → pick Conversation or Dictation → EncounterScreen → Record (toggle) → [conversation only: Extract → Generate] → MDM → Save
+HomeScreen → pick Conversation or Dictation → EncounterScreen → Record (toggle) → [conversation only: Generate] → MDM → Save
 
 Each step is a manual button press — no automatic chaining. The user controls progression through the pipeline.
 
@@ -46,15 +68,17 @@ Each step is a manual button press — no automatic chaining. The user controls 
 ```
 Audio → VAD → ASR (dual-pass ROVER or single-pass MedASR)
   → Transcript
-  → Conversation NER (BioClinical-ModernBERT + CRF, 152 labels)
-  → Clinical entities (SYMPTOM, MEDICATION, CONDITION, etc. with assertions)
-  → Entity formatting (grouped into SOAP-relevant buckets)
-  → LLM note generation (Gemma 3n E4B via flutter_gemma)
-  → Clinical SOAP note
+  → NoteGenerationService:
+       - TranscriptChunker.needsMapReduce → route single-pass vs map-reduce
+       - ClinicalPrompts.<noteType> or chunkNote + mergeChunks → today's note
+       - (if previousNote given) ClinicalPrompts.mergeWithPrior → final current-state note
+  → Clinical note (streamed token-by-token to the editor during the final stage)
   → MDM NER (BioClinical-ModernBERT + CRF, 21 labels)
   → MDM entities (PROBLEM/DATA/RISK with severity levels)
   → MDM billing level feedback (Straightforward/Low/Moderate/High)
 ```
+
+Prompt content is a direct port of the `thalamus/prompt_iteration/` v6 prompts, which were iterated and validated on real VA outpatient transcripts (15–70 KB) and multi-day hospitalization test cases. See thalamus project memory for the iteration history.
 
 ---
 
