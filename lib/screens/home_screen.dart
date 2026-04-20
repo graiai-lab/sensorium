@@ -71,6 +71,13 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           IconButton(
+            tooltip: 'Gemma ASR test (dev)',
+            icon: const Icon(Icons.mic_external_on),
+            onPressed: () async {
+              await Navigator.of(context).pushNamed('/gemma-asr-test');
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () async {
               await Navigator.of(context).pushNamed('/settings');

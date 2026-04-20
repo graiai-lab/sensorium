@@ -31,3 +31,6 @@ linux/flutter/
 
 # Session-local diagnostic logs (adb logcat + flutter run output)
 debug_logs/
+
+# Flutter profiling artifacts
+*.profraw

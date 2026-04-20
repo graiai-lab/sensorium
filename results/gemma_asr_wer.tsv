@@ -1,0 +1,5 @@
+clip	dur_s	wall_s	rtf	wer	n_hyp	n_ref	ref_prefix_words
+primock57 (30s, phone GP)	30	7.67	0.256	0.4681	66	94	93
+nazmulkazi (30s, psychiatric)	30	7.83	0.261	0.0745	101	94	93
+figshare-osce (30s, OSCE exam)	30	5.89	0.196	0.2200	52	50	50
+figshare-osce (60s, OSCE exam)	60	11.85	0.198	0.2400	106	100	100

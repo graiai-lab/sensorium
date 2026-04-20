@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:sensorium/screens/gemma_asr_test_screen.dart';
 import 'package:sensorium/screens/home_screen.dart';
 import 'package:sensorium/screens/settings_screen.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
@@ -43,6 +44,7 @@ class SensoriumApp extends StatelessWidget {
       routes: {
         '/': (_) => const HomeScreen(),
         '/settings': (_) => const SettingsScreen(),
+        '/gemma-asr-test': (_) => const GemmaAsrTestScreen(),
       },
     );
   }
