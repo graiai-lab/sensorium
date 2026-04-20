@@ -88,10 +88,14 @@ class LlmService extends ChangeNotifier {
         _activeChat = null;
       }
 
+      // Clinical notes demand reproducible output: same transcript -> same
+      // note, modulo small ASR variations. temperature 0.1 on top of
+      // flutter_gemma's default topK=1 gives near-greedy decoding. Do NOT
+      // raise temperature or topK without an explicit product reason — we
+      // verified on-device that higher values (0.7, 40) shift note style
+      // run-to-run even on near-identical transcripts.
       chat = await _model!.createChat(
-        temperature: 0.7,
-        topK: 40,
-        topP: 0.95,
+        temperature: 0.1,
         modelType: ModelType.gemmaIt,
       );
       _activeChat = chat;

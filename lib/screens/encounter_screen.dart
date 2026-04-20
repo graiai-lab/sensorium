@@ -42,6 +42,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
   late final NoteGenerationService _noteGenService;
   final NoteService _noteService = NoteService();
 
+  // Note-type selection for generation. Persists for the encounter.
+  // Default follow-up is the most common clinic use case.
+  NoteType _noteType = NoteType.outpatientFollowup;
+
   // UI state
   final Stopwatch _durationTimer = Stopwatch();
   Timer? _durationTick;
@@ -62,6 +66,14 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
       _conversationAsr.addListener(_onAsrUpdate);
       _dictationAsr.addListener(_onAsrUpdate);
+
+      // Pre-warm ASR so first Record press is instant. Parakeet encoder
+      // is ~650MB — loading during idle time is better than mid-user-action.
+      if (widget.mode == EncounterMode.conversation) {
+        unawaited(_conversationAsr.initialize());
+      } else {
+        unawaited(_dictationAsr.initialize());
+      }
     }
     unawaited(_modelManager.checkModelExists());
   }
@@ -230,7 +242,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
     // Intermediate stages run silently; we stream only the FINAL stage.
     final buffer = StringBuffer();
     await _noteGenService
-        .generateFromTranscript(transcript, previousNote: previousNote)
+        .generateFromTranscript(
+          transcript,
+          previousNote: previousNote,
+          noteType: _noteType,
+        )
         .forEach((token) {
       buffer.write(token);
       _noteService.replaceNote(buffer.toString());
@@ -334,6 +350,9 @@ class _EncounterScreenState extends State<EncounterScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(isConversation ? 'Conversation' : 'Dictation'),
+        actions: [
+          if (isConversation) _buildNoteTypeMenu(),
+        ],
       ),
       body: Column(
         children: [
@@ -454,6 +473,53 @@ class _EncounterScreenState extends State<EncounterScreen> {
       tooltip: label,
       visualDensity: VisualDensity.compact,
       constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+    );
+  }
+
+  /// Short labels for each note type. Shown in the AppBar chip and menu.
+  static const Map<NoteType, String> _noteTypeLabels = {
+    NoteType.outpatientFollowup: 'Follow-up',
+    NoteType.outpatientInitial: 'New patient',
+    NoteType.erInitial: 'ED',
+    NoteType.admissionHp: 'Admission H&P',
+    NoteType.inpatientSoap: 'Inpatient SOAP',
+    NoteType.consultSpecialty: 'Consult',
+  };
+
+  Widget _buildNoteTypeMenu() {
+    return PopupMenuButton<NoteType>(
+      tooltip: 'Note type for generation',
+      initialValue: _noteType,
+      onSelected: (type) => setState(() => _noteType = type),
+      itemBuilder: (_) => NoteType.values
+          .map((t) => PopupMenuItem<NoteType>(
+                value: t,
+                child: Row(
+                  children: [
+                    Icon(
+                      t == _noteType
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_unchecked,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(_noteTypeLabels[t] ?? t.name),
+                  ],
+                ),
+              ))
+          .toList(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            Text(
+              _noteTypeLabels[_noteType] ?? _noteType.name,
+              style: const TextStyle(fontSize: 14),
+            ),
+            const Icon(Icons.arrow_drop_down, size: 20),
+          ],
+        ),
+      ),
     );
   }
 
