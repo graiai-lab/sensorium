@@ -2,7 +2,193 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sensorium/services/llm/clinical_prompts.dart';
 
 void main() {
-  group('ClinicalPrompts.updateSoap (transcript-based)', () {
+  // -----------------------------------------------------------------
+  // v6 note-type prompts (ported from thalamus/prompt_iteration).
+  // -----------------------------------------------------------------
+
+  group('ClinicalPrompts.outpatientFollowup', () {
+    test('includes transcript and v6 grounding + thoroughness rules', () {
+      const transcript = 'DOCTOR: How are you?\nPATIENT: Better.';
+      final prompt = ClinicalPrompts.outpatientFollowup(transcript);
+
+      expect(prompt, contains(transcript));
+      expect(prompt, contains('GROUNDING RULES'));
+      expect(prompt, contains('THOROUGHNESS RULES'));
+      expect(prompt, contains('synthesize a 1-2 sentence CC'));
+      expect(prompt, contains('Past Medical History must reflect conditions'));
+      expect(prompt, contains('Chief Complaint (CC)'));
+      expect(prompt, contains('Plan'));
+    });
+
+    test('lists all 10 expected sections', () {
+      final prompt = ClinicalPrompts.outpatientFollowup('x');
+      for (final section in [
+        'Chief Complaint (CC)',
+        'History of Present Illness (HPI)',
+        'Review of Systems (ROS)',
+        'Past Medical History (PMH)',
+        'Medications',
+        'Social History (SH)',
+        'Family History (FH)',
+        'Physical Exam (PE)',
+        'Assessment',
+        'Plan',
+      ]) {
+        expect(prompt, contains(section));
+      }
+    });
+  });
+
+  group('ClinicalPrompts.outpatientInitial', () {
+    test('includes PSH and Allergies sections for initial visit', () {
+      final prompt = ClinicalPrompts.outpatientInitial('transcript text');
+      expect(prompt, contains('Past Surgical History (PSH)'));
+      expect(prompt, contains('Allergies'));
+      expect(prompt, contains('comprehensive initial visit note'));
+      expect(prompt, contains('transcript text'));
+    });
+  });
+
+  group('ClinicalPrompts.erInitial', () {
+    test('includes ED-specific sections', () {
+      final prompt = ClinicalPrompts.erInitial('ED transcript');
+      expect(prompt, contains('ED Course'));
+      expect(prompt, contains('Medical Decision Making (MDM)'));
+      expect(prompt, contains('Disposition'));
+    });
+  });
+
+  group('ClinicalPrompts.admissionHp', () {
+    test('includes H&P-specific sections', () {
+      final prompt = ClinicalPrompts.admissionHp('admission transcript');
+      expect(prompt, contains('Past Surgical History (PSH)'));
+      expect(prompt, contains('Admission Labs / Imaging'));
+      expect(prompt, contains('Review of Systems (ROS)'));
+      expect(prompt, contains('comprehensive H&P note'));
+    });
+  });
+
+  group('ClinicalPrompts.inpatientSoap', () {
+    test('uses SOAP structure, change-focused', () {
+      final prompt = ClinicalPrompts.inpatientSoap('daily transcript');
+      expect(prompt, contains('Subjective (S)'));
+      expect(prompt, contains('Objective (O)'));
+      expect(prompt, contains('Assessment and Plan (A/P)'));
+      expect(prompt, contains('CHANGE-FOCUSED'));
+      expect(prompt, contains('Do NOT re-document static history'));
+    });
+  });
+
+  group('ClinicalPrompts.consultSpecialty', () {
+    test('includes consult-specific sections with SH/FH fix', () {
+      final prompt = ClinicalPrompts.consultSpecialty('consult transcript');
+      expect(prompt, contains('Reason for Consult'));
+      expect(prompt, contains('Relevant Past Medical History'));
+      expect(prompt, contains('Relevant Social History'));
+      expect(prompt, contains('Relevant Family History'));
+      expect(prompt, contains('Impression'));
+      expect(prompt, contains('Recommendations'));
+    });
+  });
+
+  // -----------------------------------------------------------------
+  // Map-reduce prompts (chunk + merge).
+  // -----------------------------------------------------------------
+
+  group('ClinicalPrompts.chunkNote', () {
+    test('includes chunk index, total, and content', () {
+      final prompt = ClinicalPrompts.chunkNote(
+        chunkIdx: 2,
+        totalChunks: 4,
+        chunk: 'PATIENT: Symptom update.',
+      );
+
+      expect(prompt, contains('chunk 2 of 4'));
+      expect(prompt, contains('PATIENT: Symptom update.'));
+      expect(prompt, contains('Omit the CC section'));
+      expect(prompt, contains('GROUNDING RULES'));
+    });
+  });
+
+  group('ClinicalPrompts.formatPartialNotesBlock', () {
+    test('labels partials with chronological order markers', () {
+      final block = ClinicalPrompts.formatPartialNotesBlock([
+        '## HPI\nFirst content.',
+        '## HPI\nMiddle content.',
+        '## Plan\nLast content.',
+      ]);
+
+      expect(block, contains('### Partial 1 of 3 (first)'));
+      expect(block, contains('### Partial 2 of 3 (chunk 2 of 3)'));
+      expect(block, contains('### Partial 3 of 3 (last)'));
+      expect(block, contains('First content.'));
+      expect(block, contains('Middle content.'));
+      expect(block, contains('Last content.'));
+    });
+  });
+
+  group('ClinicalPrompts.mergeChunks', () {
+    test('includes XML structure and partials block', () {
+      final block =
+          ClinicalPrompts.formatPartialNotesBlock(['p1', 'p2', 'p3']);
+      final prompt =
+          ClinicalPrompts.mergeChunks(totalChunks: 3, partialNotesBlock: block);
+
+      expect(prompt, contains('<task>'));
+      expect(prompt, contains('<grounding>'));
+      expect(prompt, contains('<chief_complaint>'));
+      expect(prompt, contains('<partial_notes>'));
+      expect(prompt, contains(block));
+      expect(prompt, contains('partial 1 = earliest, partial 3 = final'));
+    });
+  });
+
+  // -----------------------------------------------------------------
+  // Prior-note merge.
+  // -----------------------------------------------------------------
+
+  group('ClinicalPrompts.mergeWithPrior', () {
+    test('labels prior notes with recency and includes all content', () {
+      final prompt = ClinicalPrompts.mergeWithPrior(
+        todayNote: '## Subjective\nToday.',
+        priorNotes: ['## Plan\nYesterday.', '## Plan\nDay before.'],
+      );
+
+      expect(prompt, contains('Today.'));
+      expect(prompt, contains('Yesterday.'));
+      expect(prompt, contains('Day before.'));
+      expect(prompt, contains('### Prior note 1 of 2 (most recent)'));
+      expect(prompt, contains('### Prior note 2 of 2 (oldest)'));
+      expect(prompt, contains('<today_note>'));
+      expect(prompt, contains('<prior_notes>'));
+    });
+
+    test('single prior note labeled most recent', () {
+      final prompt = ClinicalPrompts.mergeWithPrior(
+        todayNote: 'today',
+        priorNotes: ['yesterday'],
+      );
+      expect(prompt, contains('### Prior note 1 of 1 (most recent)'));
+    });
+
+    test('merge rules explicitly distinguish S/O vs A/P vs Meds/PMH', () {
+      final prompt = ClinicalPrompts.mergeWithPrior(
+        todayNote: 'today',
+        priorNotes: ['yesterday'],
+      );
+      expect(prompt, contains("Use TODAY'S subjective entirely"));
+      expect(prompt, contains("Use TODAY'S objective entirely"));
+      expect(prompt, contains('ACCUMULATE problems and plan items'));
+      expect(prompt, contains('Medications: ACCUMULATE'));
+      expect(prompt, contains('ACCUMULATE. These are historical'));
+    });
+  });
+
+  // -----------------------------------------------------------------
+  // Legacy prompts (kept for caller compatibility during migration).
+  // -----------------------------------------------------------------
+
+  group('ClinicalPrompts.updateSoap (legacy)', () {
     test('includes previous note and conversation', () {
       const previousNote = 'SUBJECTIVE: Patient stable.';
       const conversation = 'DOCTOR: How are you?\nPATIENT: Better today.';
@@ -17,12 +203,11 @@ void main() {
 
     test('instructs not to infer diagnoses from medications', () {
       final prompt = ClinicalPrompts.updateSoap('note', 'conversation');
-
       expect(prompt, contains('Do not infer diagnoses from medications'));
     });
   });
 
-  group('ClinicalPrompts.initialSoap', () {
+  group('ClinicalPrompts.initialSoap (legacy)', () {
     test('includes admission note and conversation', () {
       const admission = 'HPI: 65yo M with chest pain.';
       const conversation = 'DOCTOR: Any new symptoms?';
