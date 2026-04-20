@@ -4,10 +4,16 @@
 /// Entity extraction was tested and rejected (2026-03-26) -- direct transcript
 /// input beat the entity-based pipeline. See sensorium/CLAUDE.md.
 ///
-/// Content is a direct port of thalamus/prompt_iteration/ v6 prompts, which
+/// Content is a direct port of thalamus/prompt_iteration/ v9 prompts, which
 /// were iterated and validated end-to-end on real VA and multi-day
 /// hospitalization transcripts. See memory/thalamus_prompt_iteration.md for
 /// the full iteration history.
+///
+/// v9 (2026-04-20) supersedes v6: adds an emphatic OUTPUT RULES block that
+/// bans "Not documented" placeholders, reframes the section list as a palette
+/// (not a checklist), and embeds a one-shot example of a correctly-short
+/// note that OMITS unused sections. Motivation: v6 on-device runs produced
+/// notes padded with six "Not documented" sections on short encounters.
 ///
 /// Architecture:
 ///   - Six single-pass note-type prompts (outpatient follow-up, outpatient
@@ -19,8 +25,7 @@
 ///     (precedence: today wins on conflict, prior persists when today silent).
 class ClinicalPrompts {
   // ---------------------------------------------------------------
-  // Shared grounding and thoroughness text (ported from v6 prompts).
-  // Kept as a single string to keep the per-note-type prompts in sync.
+  // Shared rule blocks (ported from thalamus v9).
   // ---------------------------------------------------------------
   static const String _groundingRules = '''
 GROUNDING RULES (do not violate):
@@ -47,12 +52,31 @@ STYLE RULES:
 - Skip redaction markers (@@, @@@) -- do not include them in prose.
 ''';
 
+  static const String _sectionSpecificRules = '''
+SECTION-SPECIFIC RULES:
+- Physical Exam (PE): emit ONLY if the clinician stated actual findings (e.g., "lungs clear to auscultation", "abdomen soft non-tender", "no edema", "regular rate and rhythm"). Do NOT emit PE because the clinician merely offered/attempted an exam without documenting findings (e.g., "let me feel your pulse", "let me listen" with no stated finding).
+- Review of Systems (ROS): emit ONLY if the clinician or patient explicitly discussed symptoms by system. Do NOT list body systems just to fill the section. Include each system only with its stated content.
+''';
+
+  /// Common OUTPUT RULES block (the #1 change in v9 — bans placeholder fills).
+  static String _outputRules(String alwaysInclude) {
+    return '''
+OUTPUT RULES (critical -- follow exactly):
+- ALWAYS include $alwaysInclude. Synthesize if needed.
+- For EVERY other section listed above: OMIT THE HEADING ENTIRELY if the transcript has no information for that section. Do not write an empty heading. Do not write a heading followed by a placeholder.
+- NEVER write "Not documented", "None discussed", "None reported", "N/A", "Unremarkable", "Not assessed", "Not applicable", "Not performed", or any similar placeholder as the content of a section -- if that is all you would write, OMIT THE HEADING instead.
+- NEVER list body systems, subtopics, or categories inside a section just to mark them "Not documented" (e.g., do NOT write "Integumentary: Not documented" inside ROS). Only list subtopics with actual stated content.
+- Only emit a section because the transcript supports it, never because it appears on the list above.
+- Each section heading appears at most once. Preserve the order above.
+''';
+  }
+
   // ---------------------------------------------------------------
   // Six single-pass note-type prompts (for transcripts <= ~17KB).
   // Each returns a fully-formed prompt string ready for createChat.
   // ---------------------------------------------------------------
 
-  /// Outpatient follow-up visit (compact_v6 equivalent).
+  /// Outpatient follow-up visit (compact_v9 equivalent).
   /// Most common clinic use case; the default when no explicit type is set.
   static String outpatientFollowup(String transcript) {
     return '''
@@ -63,19 +87,42 @@ $_groundingRules
 
 $_thoroughnessRules
 $_styleRules
+$_sectionSpecificRules
 
-Include a section only if the transcript has information for it. EXCEPTION: always include Chief Complaint. Each section heading may appear at most once:
+Available sections (palette -- emit only the ones with actual transcript content):
 
-1. Chief Complaint (CC)
-2. History of Present Illness (HPI)
-3. Review of Systems (ROS)
-4. Past Medical History (PMH)
-5. Medications
-6. Social History (SH)
-7. Family History (FH)
-8. Physical Exam (PE)
-9. Assessment
-10. Plan
+## Chief Complaint (CC)
+## History of Present Illness (HPI)
+## Review of Systems (ROS)
+## Past Medical History (PMH)
+## Medications
+## Social History (SH)
+## Family History (FH)
+## Physical Exam (PE)
+## Assessment
+## Plan
+
+${_outputRules('`## Chief Complaint (CC)`')}
+
+EXAMPLE of a correctly-short note from a brief encounter (transcript not shown):
+
+## Chief Complaint (CC)
+Follow-up for hypertension and stable knee pain.
+
+## History of Present Illness (HPI)
+Blood pressure has been running in the 130s-140s at home on Lisinopril 20mg daily. Right knee pain is unchanged from prior visits and managed with over-the-counter ibuprofen as needed.
+
+## Medications
+Lisinopril 20mg daily.
+
+## Assessment
+1. Hypertension -- reasonably controlled on current regimen.
+2. Chronic right knee pain -- stable.
+
+## Plan
+Continue Lisinopril. Recheck BP in 3 months. Continue ibuprofen PRN for knee pain.
+
+In the example above there is NO Review of Systems, Past Medical History, Social History, Family History, or Physical Exam heading -- the encounter did not cover those, so they are OMITTED ENTIRELY rather than emitted with a placeholder. Your note should do the same: include only sections with transcript content.
 
 Transcript:
 
@@ -83,7 +130,7 @@ Transcript:
 $transcript
 ```
 
-Generate the clinical note using ## Markdown headers for each included section:''';
+Generate the clinical note using ## Markdown headers. Emit ONLY sections with actual transcript content (CC is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Initial clinic visit (establishing care, comprehensive history).
@@ -98,22 +145,48 @@ $_thoroughnessRules
 $_styleRules
 - Include diagnosis year for PMH/PSH items if mentioned.
 - Past Surgical History: list prior surgeries with year if stated.
-- Allergies: document with reaction type if stated. Write "No known drug allergies" only if explicitly stated.
+- Allergies: document with reaction type if stated. Write "No known drug allergies" ONLY if explicitly stated.
 
-Include these sections (each heading at most once; omit section if no info):
+$_sectionSpecificRules
 
-1. Chief Complaint (CC)
-2. History of Present Illness (HPI)
-3. Past Medical History (PMH)
-4. Past Surgical History (PSH)
-5. Medications
-6. Allergies
-7. Social History (SH)
-8. Family History (FH)
-9. Review of Systems (ROS)
-10. Physical Exam (PE)
-11. Assessment
-12. Plan
+Available sections (palette -- emit only the ones with actual transcript content):
+
+## Chief Complaint (CC)
+## History of Present Illness (HPI)
+## Past Medical History (PMH)
+## Past Surgical History (PSH)
+## Medications
+## Allergies
+## Social History (SH)
+## Family History (FH)
+## Review of Systems (ROS)
+## Physical Exam (PE)
+## Assessment
+## Plan
+
+${_outputRules('`## Chief Complaint (CC)`')}
+
+EXAMPLE of a correctly-short note from a brief new-patient encounter (transcript not shown):
+
+## Chief Complaint (CC)
+New-patient visit to establish care. Patient requests evaluation for chronic back pain.
+
+## History of Present Illness (HPI)
+The patient has had low back pain for approximately eight years. Pain is worse with prolonged sitting and improves with walking. Managed with over-the-counter naproxen as needed.
+
+## Past Medical History (PMH)
+Chronic low back pain.
+
+## Medications
+Naproxen 220mg PRN.
+
+## Assessment
+1. Chronic mechanical low back pain.
+
+## Plan
+Continue naproxen as needed. Physical therapy referral. Return in 3 months or sooner if symptoms worsen.
+
+Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS, PE) would have been empty or a placeholder -- so they are omitted entirely. Your note should do the same.
 
 Transcript:
 
@@ -121,7 +194,7 @@ Transcript:
 $transcript
 ```
 
-Generate the initial visit note using ## Markdown headers for each section:''';
+Generate the initial visit note using ## Markdown headers. Emit ONLY sections with actual transcript content (CC is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Initial ED visit (triage-to-disposition structure).
@@ -131,26 +204,50 @@ You are an emergency medicine clinician writing an ED note. Convert the ED encou
 
 $_groundingRules
 - Chief Complaint: synthesize the presenting complaint in 1-2 sentences.
+- Social History: only if relevant to the presentation (e.g., tobacco/alcohol use for a chest pain patient).
 
 $_thoroughnessRules
 $_styleRules
 - ED Course: summarize interventions, workup (labs/imaging/consults), response to treatment. Chronological if the encounter spans time.
-- Medical Decision Making: 1-2 sentences on differential considered, how workup ruled in/out, and rationale for disposition.
+- Medical Decision Making (MDM): 1-2 sentences on differential considered, how workup ruled in/out, and rationale for disposition. Emit only if the clinician articulated a differential or rationale beyond what is in Assessment.
 - Disposition: admit (with location/service), discharge (with instructions), transfer, observation, or other. Include follow-up timing.
 
-Include these sections (each heading at most once; omit section if no info):
+$_sectionSpecificRules
 
-1. Chief Complaint (CC)
-2. History of Present Illness (HPI)
-3. Past Medical History (PMH)
-4. Medications
-5. Allergies
-6. Social History (SH)
-7. Physical Exam (PE)
-8. ED Course
-9. Medical Decision Making (MDM)
-10. Assessment
-11. Disposition
+Available sections (palette -- emit only the ones with actual transcript content):
+
+## Chief Complaint (CC)
+## History of Present Illness (HPI)
+## Past Medical History (PMH)
+## Medications
+## Allergies
+## Social History (SH)
+## Physical Exam (PE)
+## ED Course
+## Medical Decision Making (MDM)
+## Assessment
+## Disposition
+
+${_outputRules('`## Chief Complaint (CC)`')}
+
+EXAMPLE of a correctly-short ED note from a brief encounter (transcript not shown):
+
+## Chief Complaint (CC)
+Right ankle injury after a fall while walking on uneven pavement.
+
+## History of Present Illness (HPI)
+The patient rolled the right ankle inversion-style while walking home approximately one hour prior. Able to ambulate with pain. Denies numbness, tingling, or other injuries.
+
+## Physical Exam (PE)
+Right ankle with mild lateral swelling, tender over the ATFL, no bony tenderness, intact distal neurovascular status.
+
+## Assessment
+1. Right lateral ankle sprain, grade I.
+
+## Disposition
+Discharge home. RICE instructions, ibuprofen PRN, crutches as needed. Follow up with primary care if not improved in one week.
+
+Sections NOT emitted in the example (PMH, Medications, Allergies, SH, ED Course, MDM) were not addressed by the encounter, so they are omitted entirely. Your note should do the same.
 
 Transcript:
 
@@ -158,10 +255,10 @@ Transcript:
 $transcript
 ```
 
-Generate the ED note using ## Markdown headers for each section:''';
+Generate the ED note using ## Markdown headers. Emit ONLY sections with actual transcript content (CC is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
-  /// Admission History and Physical (comprehensive H&P).
+  /// Admission History and Physical (comprehensive H&P note).
   static String admissionHp(String transcript) {
     return '''
 You are a medical resident writing an admission History and Physical. Convert the admission encounter below into a comprehensive H&P note.
@@ -173,24 +270,55 @@ $_thoroughnessRules
 $_styleRules
 - Past Surgical History: prior surgeries with year if stated.
 - Allergies: with reaction type if stated.
-- Physical Exam: document only findings explicitly stated. Organize by system (General, HEENT, CV, Pulmonary, Abdomen, Extremities, Neuro, Skin).
+- Physical Exam: when multiple systems are documented, organize by system (General, HEENT, CV, Pulmonary, Abdomen, Extremities, Neuro, Skin).
 - Admission Labs / Imaging: include only results explicitly stated in the encounter.
 
-Include these sections (each heading at most once; omit section if no info):
+$_sectionSpecificRules
 
-1. Chief Complaint (CC)
-2. History of Present Illness (HPI)
-3. Past Medical History (PMH)
-4. Past Surgical History (PSH)
-5. Medications
-6. Allergies
-7. Social History (SH)
-8. Family History (FH)
-9. Review of Systems (ROS)
-10. Physical Exam (PE)
-11. Admission Labs / Imaging
-12. Assessment
-13. Plan
+Available sections (palette -- emit only the ones with actual transcript content):
+
+## Chief Complaint (CC)
+## History of Present Illness (HPI)
+## Past Medical History (PMH)
+## Past Surgical History (PSH)
+## Medications
+## Allergies
+## Social History (SH)
+## Family History (FH)
+## Review of Systems (ROS)
+## Physical Exam (PE)
+## Admission Labs / Imaging
+## Assessment
+## Plan
+
+${_outputRules('`## Chief Complaint (CC)`')}
+
+EXAMPLE of a correctly-short admission H&P from a brief admit encounter (transcript not shown):
+
+## Chief Complaint (CC)
+Admission for intravenous antibiotics for cellulitis of the right lower extremity.
+
+## History of Present Illness (HPI)
+The patient presented with a three-day history of progressive redness, warmth, and swelling of the right lower extremity, not improved on oral cephalexin started two days ago by the primary care clinician. No fever at home; denies trauma or insect bite.
+
+## Past Medical History (PMH)
+Type 2 diabetes mellitus.
+
+## Medications
+Cephalexin 500mg QID (started two days ago).
+
+## Physical Exam (PE)
+Right lower extremity with erythema extending from mid-shin to knee, warm, tender, no fluctuance, intact distal pulses.
+
+## Assessment
+1. Cellulitis of the right lower extremity, not responsive to oral therapy.
+2. Type 2 diabetes mellitus.
+
+## Plan
+1. Admit to medicine. IV cefazolin. Mark the erythema border and reassess in 24 hours.
+2. Diabetes: hold home regimen while NPO for procedures; sliding-scale insulin.
+
+Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS, Admission Labs / Imaging) were not addressed, so they are omitted entirely. Your note should do the same.
 
 Transcript:
 
@@ -198,7 +326,7 @@ Transcript:
 $transcript
 ```
 
-Generate the admission H&P using ## Markdown headers for each section:''';
+Generate the admission H&P using ## Markdown headers. Emit ONLY sections with actual transcript content (CC is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Inpatient daily SOAP (change-focused progress note).
@@ -224,11 +352,28 @@ STYLE RULES:
 - Skip redaction markers (@@, @@@).
 - Medications: only mention if started, stopped, or adjusted today. Name specifically.
 
-Include these sections (each heading at most once):
+Available sections (palette -- emit only the ones with actual transcript content):
 
-1. Subjective (S)
-2. Objective (O)
-3. Assessment and Plan (A/P) -- by numbered problem
+## Subjective (S)
+## Objective (O)
+## Assessment and Plan (A/P)
+
+${_outputRules('`## Subjective (S)` and `## Assessment and Plan (A/P)`')}
+
+EXAMPLE of a correctly-short daily SOAP note from a brief encounter (transcript not shown):
+
+## Subjective (S)
+Overnight uneventful. Patient reports improved shortness of breath, ambulated in hallway this morning without difficulty. Denies chest pain or new symptoms.
+
+## Assessment and Plan (A/P)
+1. Acute heart failure exacerbation -- improving on IV diuresis.
+   - Continue IV furosemide 40mg BID.
+   - Transition to oral tomorrow if trajectory holds.
+   - Monitor daily weights and I/Os.
+2. Chronic kidney disease -- stable.
+   - Continue to monitor creatinine.
+
+The example omits `## Objective (O)` because the encounter did not include vitals, I/Os, or exam findings today. Your note should do the same -- omit any of the three sections that lack transcript content.
 
 Transcript:
 
@@ -236,7 +381,7 @@ Transcript:
 $transcript
 ```
 
-Generate the daily SOAP note using ## Markdown headers:''';
+Generate the daily SOAP note using ## Markdown headers. Emit ONLY sections with actual transcript content (Subjective and Assessment and Plan are always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Specialty consultation note (focused H&P by specialty).
@@ -247,31 +392,64 @@ You are a specialty consultant writing a consultation note. Convert the consult 
 $_groundingRules
 - Reason for Consult: 1 sentence -- the specific question being asked of the specialty service.
 - Relevant PMH: conditions the patient HAS or HAD that bear on the specialty question, as explicitly stated. Do not list all conditions.
+- Relevant Medications: only those relevant to the specialty evaluation.
+- Focused Physical Exam: by relevant system only.
 
 $_thoroughnessRules
+- Include PRIOR WORKUP relevant to the consult question: prior labs, imaging, specialist visits, procedures performed or ruled out.
 
-STYLE RULES:
+$_styleRules
 - HPI: focused on findings relevant to the specialty question. Include relevant prior evaluations for this issue.
-- Focused Physical Exam: by relevant system only.
 - Impression: specialty-specific differential diagnosis and most likely cause.
 - Recommendations: numbered list of specific actionable recommendations for the primary team.
 - Put living situation, occupation, substance use, relationship/support context in Relevant Social History, not PMH.
 - Put family medical and psychiatric history in Relevant Family History, not PMH.
-- Use standard clinical abbreviations.
-- Skip redaction markers (@@, @@@).
 
-Include these sections (each heading at most once; omit sections with no relevant info):
+SECTION-SPECIFIC RULES:
+- Focused Physical Exam: emit ONLY if the consultant stated actual findings relevant to the specialty question. Do NOT emit because an exam was attempted without findings.
 
-1. Reason for Consult
-2. History of Present Illness (HPI)
-3. Relevant Past Medical History
-4. Relevant Medications
-5. Relevant Social History
-6. Relevant Family History
-7. Focused Physical Exam
-8. Pertinent Labs / Imaging / Studies
-9. Impression
-10. Recommendations
+Available sections (palette -- emit only the ones with actual transcript content):
+
+## Reason for Consult
+## History of Present Illness (HPI)
+## Relevant Past Medical History
+## Relevant Medications
+## Relevant Social History
+## Relevant Family History
+## Focused Physical Exam
+## Pertinent Labs / Imaging / Studies
+## Impression
+## Recommendations
+
+${_outputRules('`## Reason for Consult`, `## Impression`, and `## Recommendations`')}
+
+EXAMPLE of a correctly-short consult note from a brief encounter (transcript not shown):
+
+## Reason for Consult
+Cardiology consultation requested for new-onset atrial fibrillation with rapid ventricular response in a patient admitted for community-acquired pneumonia.
+
+## History of Present Illness (HPI)
+The patient has been in atrial fibrillation since admission two days ago, with ventricular rates in the 130s-140s despite initial IV metoprolol. Reports occasional palpitations but denies chest pain, syncope, or worsening dyspnea beyond baseline pneumonia symptoms.
+
+## Relevant Past Medical History
+Hypertension. Type 2 diabetes mellitus.
+
+## Relevant Medications
+Metoprolol IV (titrated during admission).
+
+## Pertinent Labs / Imaging / Studies
+TSH normal. Electrolytes within normal limits. Echocardiogram pending.
+
+## Impression
+Likely new-onset atrial fibrillation triggered by acute infection; rate control incompletely achieved on IV metoprolol.
+
+## Recommendations
+1. Transition to oral metoprolol 50mg BID; titrate as tolerated.
+2. Obtain TTE to assess structural heart disease.
+3. Consider anticoagulation once CHADS-VASc is calculated (likely >=2).
+4. Reassess rhythm after pneumonia treatment complete.
+
+Sections NOT emitted (Relevant Social History, Relevant Family History, Focused Physical Exam) were not discussed relative to the consult question. Your note should do the same -- include only sections that have transcript content relevant to the consult.
 
 Transcript:
 
@@ -279,7 +457,7 @@ Transcript:
 $transcript
 ```
 
-Generate the consultation note using ## Markdown headers:''';
+Generate the consultation note using ## Markdown headers. Emit ONLY sections with actual transcript content (Reason for Consult, Impression, and Recommendations are always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   // ---------------------------------------------------------------
@@ -316,17 +494,24 @@ STYLE RULES:
 - Use clinical abbreviations (HTN, DM, HF, GERD, BPH, COPD).
 - Skip redaction markers (@@, @@@).
 
-Include a section only if this chunk has information for it. Omit Chief Complaint (handled in merge). Each section heading may appear at most once:
+Available sections (palette -- emit only the ones with content from this chunk; omit CC entirely, it is synthesized in the merge step):
 
-1. History of Present Illness (HPI)
-2. Review of Systems (ROS)
-3. Past Medical History (PMH)
-4. Medications
-5. Social History (SH)
-6. Family History (FH)
-7. Physical Exam (PE)
-8. Assessment
-9. Plan
+## History of Present Illness (HPI)
+## Review of Systems (ROS)
+## Past Medical History (PMH)
+## Medications
+## Social History (SH)
+## Family History (FH)
+## Physical Exam (PE)
+## Assessment
+## Plan
+
+OUTPUT RULES (critical -- follow exactly):
+- OMIT Chief Complaint entirely (CC is synthesized by the merge step).
+- For EVERY other section listed above: OMIT THE HEADING ENTIRELY if this chunk has no information for that section. Do not write an empty heading. Do not write a heading followed by a placeholder.
+- NEVER write "Not documented", "None discussed", "None reported", "N/A", "Unremarkable", "Not assessed", "Not applicable", "Not performed", or any similar placeholder -- if that is all you would write for a section, OMIT THE HEADING instead.
+- A short chunk may produce only 1-2 headings -- that is fine. Do not pad with empty sections.
+- Each section heading appears at most once. Preserve the order above.
 
 Transcript chunk:
 
@@ -376,25 +561,32 @@ Synthesize a 1-2 sentence Chief Complaint capturing the visit's primary driver (
 </style>
 
 <sections>
-Include a section only if at least one partial has information for it. EXCEPTION: always include Chief Complaint.
+Available sections (palette -- emit only the ones with content in at least one partial):
 
-1. Chief Complaint (CC)
-2. History of Present Illness (HPI)
-3. Review of Systems (ROS)
-4. Past Medical History (PMH)
-5. Medications
-6. Social History (SH)
-7. Family History (FH)
-8. Physical Exam (PE)
-9. Assessment
-10. Plan
+## Chief Complaint (CC)
+## History of Present Illness (HPI)
+## Review of Systems (ROS)
+## Past Medical History (PMH)
+## Medications
+## Social History (SH)
+## Family History (FH)
+## Physical Exam (PE)
+## Assessment
+## Plan
 </sections>
+
+<output_rules>
+- ALWAYS include `## Chief Complaint (CC)` (synthesize from the partials -- see chief_complaint above).
+- For EVERY other section: OMIT THE HEADING ENTIRELY if no partial has content for that section. Do not write an empty heading, or a heading followed by a placeholder.
+- NEVER write "Not documented", "None discussed", "N/A", "Unremarkable", or any similar placeholder as section content -- OMIT THE HEADING instead.
+- Each section heading at most once. Preserve the order above.
+</output_rules>
 
 <partial_notes>
 $partialNotesBlock
 </partial_notes>
 
-Generate the merged final clinical note using ## Markdown headers:''';
+Generate the merged final clinical note using ## Markdown headers. Emit ONLY sections with content from the partials (CC is always synthesized). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Format a list of partial notes into the block expected by [mergeChunks].
@@ -470,6 +662,11 @@ Past Medical History / Past Surgical History / Allergies / Social History / Fami
 - Each section heading at most once in the final output.
 </grounding>
 
+<output_rules>
+- For any section: OMIT THE HEADING ENTIRELY if neither today's note nor any prior note has content for it. Do not write an empty heading.
+- NEVER write "Not documented", "None discussed", "N/A", "Unremarkable", or any similar placeholder as section content -- OMIT the heading instead.
+</output_rules>
+
 <today_note>
 ${todayNote.trim()}
 </today_note>
@@ -482,7 +679,7 @@ $priorNotesBlock
 Use the section set of today's note. If today's note uses SOAP headers (Subjective / Objective / Assessment and Plan), keep SOAP. If today's note uses full H&P headers (CC / HPI / PMH / ...), keep full H&P. Do NOT change the note's genre to match the prior notes.
 </output_genre>
 
-Generate the merged complete current-state note using ## Markdown headers:''';
+Generate the merged complete current-state note using ## Markdown headers. Emit ONLY sections with content. Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   // ---------------------------------------------------------------

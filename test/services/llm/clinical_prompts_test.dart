@@ -3,11 +3,13 @@ import 'package:sensorium/services/llm/clinical_prompts.dart';
 
 void main() {
   // -----------------------------------------------------------------
-  // v6 note-type prompts (ported from thalamus/prompt_iteration).
+  // v9 note-type prompts (ported from thalamus/prompt_iteration).
+  // v9 adds OUTPUT RULES banning "Not documented" placeholders and a
+  // one-shot example of a correctly-short note that omits unused sections.
   // -----------------------------------------------------------------
 
   group('ClinicalPrompts.outpatientFollowup', () {
-    test('includes transcript and v6 grounding + thoroughness rules', () {
+    test('includes transcript and v9 grounding + thoroughness rules', () {
       const transcript = 'DOCTOR: How are you?\nPATIENT: Better.';
       final prompt = ClinicalPrompts.outpatientFollowup(transcript);
 
@@ -20,7 +22,7 @@ void main() {
       expect(prompt, contains('Plan'));
     });
 
-    test('lists all 10 expected sections', () {
+    test('lists all 10 sections as palette entries', () {
       final prompt = ClinicalPrompts.outpatientFollowup('x');
       for (final section in [
         'Chief Complaint (CC)',
@@ -36,6 +38,25 @@ void main() {
       ]) {
         expect(prompt, contains(section));
       }
+    });
+
+    test('OUTPUT RULES ban placeholder fills', () {
+      final prompt = ClinicalPrompts.outpatientFollowup('x');
+      expect(prompt, contains('OUTPUT RULES'));
+      expect(prompt, contains('OMIT THE HEADING'));
+      expect(prompt, contains('NEVER write "Not documented"'));
+    });
+
+    test('includes one-shot example showing omitted sections', () {
+      final prompt = ClinicalPrompts.outpatientFollowup('x');
+      expect(prompt, contains('EXAMPLE of a correctly-short note'));
+      expect(
+        prompt,
+        contains(
+          'there is NO Review of Systems, Past Medical History, Social '
+          'History, Family History, or Physical Exam heading',
+        ),
+      );
     });
   });
 
@@ -108,6 +129,17 @@ void main() {
       expect(prompt, contains('Omit the CC section'));
       expect(prompt, contains('GROUNDING RULES'));
     });
+
+    test('OUTPUT RULES ban placeholder fills in partials', () {
+      final prompt = ClinicalPrompts.chunkNote(
+        chunkIdx: 1,
+        totalChunks: 2,
+        chunk: 'c',
+      );
+      expect(prompt, contains('OUTPUT RULES'));
+      expect(prompt, contains('NEVER write "Not documented"'));
+      expect(prompt, contains('OMIT Chief Complaint entirely'));
+    });
   });
 
   group('ClinicalPrompts.formatPartialNotesBlock', () {
@@ -148,6 +180,15 @@ void main() {
   // -----------------------------------------------------------------
 
   group('ClinicalPrompts.mergeWithPrior', () {
+    test('OUTPUT RULES ban placeholder fills in merged note', () {
+      final prompt = ClinicalPrompts.mergeWithPrior(
+        todayNote: 't',
+        priorNotes: ['p'],
+      );
+      expect(prompt, contains('<output_rules>'));
+      expect(prompt, contains('NEVER write "Not documented"'));
+    });
+
     test('labels prior notes with recency and includes all content', () {
       final prompt = ClinicalPrompts.mergeWithPrior(
         todayNote: '## Subjective\nToday.',
