@@ -8,11 +8,10 @@ import 'package:sensorium/models/transcription_segment.dart';
 import 'package:sensorium/services/asr/conversation_asr_service.dart';
 import 'package:sensorium/services/asr/dictation_asr_service.dart';
 import 'package:sensorium/services/audio/audio_capture_service.dart';
-import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
+import 'package:sensorium/services/llm/note_generation_service.dart';
 import 'package:sensorium/services/ner/mdm_ner_service.dart';
-import 'package:sensorium/services/note/note_merger.dart';
 import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/widgets/mdm_panel.dart';
 import 'package:sensorium/widgets/note_editor.dart';
@@ -40,6 +39,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
   final MdmNerService _mdmNer = MdmNerService();
   final ModelManager _modelManager = ModelManager();
   late final LlmService _llmService;
+  late final NoteGenerationService _noteGenService;
   final NoteService _noteService = NoteService();
 
   // UI state
@@ -52,6 +52,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
     super.initState();
     _encounter = Encounter(mode: widget.mode);
     _llmService = LlmService(_modelManager);
+    _noteGenService = NoteGenerationService(_llmService);
 
     if (!widget.isDemo) {
       _audioCapture.attachServices(
@@ -221,36 +222,28 @@ class _EncounterScreenState extends State<EncounterScreen> {
     }
 
     final transcript = _encounter.transcriptText;
-    final prompt = _noteService.currentNote.isEmpty
-        ? ClinicalPrompts.initialSoap('', transcript)
-        : ClinicalPrompts.updateSoap(_noteService.currentNote, transcript);
-
-    // Save existing note for merge after generation completes
     final existingNote = _noteService.currentNote;
+    final previousNote = existingNote.trim().isEmpty ? null : existingNote;
 
+    // NoteGenerationService routes by length (<=17KB -> single-pass, > 17KB
+    // -> map-reduce) and does LLM-based merge with previousNote if given.
+    // Intermediate stages run silently; we stream only the FINAL stage.
     final buffer = StringBuffer();
-    await for (final token in _llmService.generateStream(prompt)) {
+    await _noteGenService
+        .generateFromTranscript(transcript, previousNote: previousNote)
+        .forEach((token) {
       buffer.write(token);
-      // During streaming, always replace — don't merge partial output
       _noteService.replaceNote(buffer.toString());
-      setState(() {});
-    }
+      if (mounted) setState(() {});
+    });
 
     var finalNote = buffer.toString();
     if (_llmService.repetitionDetected) {
       finalNote = LlmService.trimRepetition(finalNote);
     }
+    _noteService.replaceNote(finalNote);
 
-    // If there was an existing note, merge the complete generation
-    if (existingNote.isNotEmpty) {
-      _noteService.replaceNote(
-        NoteMerger.merge(existingNote, finalNote),
-      );
-    } else {
-      _noteService.replaceNote(finalNote);
-    }
-
-    setState(() => _encounter.isGeneratingNote = false);
+    if (mounted) setState(() => _encounter.isGeneratingNote = false);
   }
 
   Future<void> _analyzeMdm() async {
