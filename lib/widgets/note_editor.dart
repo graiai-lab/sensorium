@@ -33,8 +33,7 @@ class NoteEditorState extends State<NoteEditor> {
   int? _tentativeStart;
   int? _tentativeEnd;
 
-  bool get _hasTentative =>
-      _tentativeStart != null && _tentativeEnd != null;
+  bool get _hasTentative => _tentativeStart != null && _tentativeEnd != null;
 
   /// Whether the user is currently focused on the editor (actively editing).
   bool get isUserEditing => _userEditing;
@@ -81,9 +80,8 @@ class NoteEditorState extends State<NoteEditor> {
     final baseText = stripped.text;
     final insertAt = stripped.position;
 
-    final newText = baseText.substring(0, insertAt) +
-        text +
-        baseText.substring(insertAt);
+    final newText =
+        baseText.substring(0, insertAt) + text + baseText.substring(insertAt);
     final newStart = insertAt;
     final newEnd = insertAt + text.length;
 
@@ -108,9 +106,8 @@ class NoteEditorState extends State<NoteEditor> {
     final baseText = stripped.text;
     final insertAt = stripped.position;
 
-    final newText = baseText.substring(0, insertAt) +
-        text +
-        baseText.substring(insertAt);
+    final newText =
+        baseText.substring(0, insertAt) + text + baseText.substring(insertAt);
     final cursorAt = insertAt + text.length;
 
     _controller

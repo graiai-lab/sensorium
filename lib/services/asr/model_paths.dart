@@ -66,12 +66,12 @@ class AsrModelPaths {
   static Future<Map<String, bool>> checkAvailability() async {
     final base = await basePath;
     return {
-      'parakeet':
-          File('$base/parakeet-tdt-0.6b-v2-encoder.int8.onnx').existsSync(),
+      'parakeet': File(
+        '$base/parakeet-tdt-0.6b-v2-encoder.int8.onnx',
+      ).existsSync(),
       'medasr': File('$base/medasr.onnx').existsSync(),
       'mdm-ner': File('$base/mdm-ner.onnx').existsSync(),
-      'speaker-diarization':
-          File('$base/speaker-embedding.onnx').existsSync(),
+      'speaker-diarization': File('$base/speaker-embedding.onnx').existsSync(),
     };
   }
 }

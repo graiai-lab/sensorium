@@ -55,10 +55,10 @@ class MdmNerService extends ChangeNotifier {
       _statusMessage = 'Ready';
       notifyListeners();
       return true;
-    // Catch Object, not Exception, because FFI failures surface as
-    // Error subclasses (ArgumentError from DynamicLibrary.open,
-    // LateInitializationError, etc.) that bypass `on Exception`.
-    // ignore: avoid_catches_without_on_clauses
+      // Catch Object, not Exception, because FFI failures surface as
+      // Error subclasses (ArgumentError from DynamicLibrary.open,
+      // LateInitializationError, etc.) that bypass `on Exception`.
+      // ignore: avoid_catches_without_on_clauses
     } catch (e, st) {
       _statusMessage = 'Init failed: $e';
       debugPrint('MDM NER init failed: $e\n$st');
@@ -101,12 +101,16 @@ class MdmNerService extends ChangeNotifier {
       );
 
       // Convert to MdmEntity list and compute billing level
-      final mdmEntities = annotated.map((ae) => MdmEntity(
-        text: ae.text,
-        type: MdmEntity.typeFromBioLabel('B-${ae.type}_${ae.subtype}'),
-        startOffset: ae.startChar,
-        endOffset: ae.endChar,
-      )).toList();
+      final mdmEntities = annotated
+          .map(
+            (ae) => MdmEntity(
+              text: ae.text,
+              type: MdmEntity.typeFromBioLabel('B-${ae.type}_${ae.subtype}'),
+              startOffset: ae.startChar,
+              endOffset: ae.endChar,
+            ),
+          )
+          .toList();
 
       return MdmResult.fromEntities(mdmEntities);
     } on Exception catch (e) {
@@ -125,23 +129,18 @@ class MdmNerService extends ChangeNotifier {
       return BioDecoder.mdm();
     }
 
-    final crf =
-        jsonDecode(crfFile.readAsStringSync())
-            as Map<String, dynamic>;
+    final crf = jsonDecode(crfFile.readAsStringSync()) as Map<String, dynamic>;
     final transitions = (crf['transitions'] as List)
         .map(
-          (row) => (row as List)
-              .map((v) => (v as num).toDouble())
-              .toList(),
+          (row) => (row as List).map((v) => (v as num).toDouble()).toList(),
         )
         .toList();
     final startTransitions = (crf['start_transitions'] as List)
         .map((v) => (v as num).toDouble())
         .toList();
-    final endTransitions =
-        (crf['end_transitions'] as List)
-            .map((v) => (v as num).toDouble())
-            .toList();
+    final endTransitions = (crf['end_transitions'] as List)
+        .map((v) => (v as num).toDouble())
+        .toList();
     debugPrint(
       'MDM CRF loaded: '
       '${transitions.length}x${transitions[0].length}',

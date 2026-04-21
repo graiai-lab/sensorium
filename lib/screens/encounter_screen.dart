@@ -76,8 +76,9 @@ class _EncounterScreenState extends State<EncounterScreen> {
         unawaited(_conversationAsr.initialize());
       } else {
         unawaited(_dictationAsr.initialize());
-        _partialSub =
-            _dictationAsr.partialTextStream.listen(_onDictationPartial);
+        _partialSub = _dictationAsr.partialTextStream.listen(
+          _onDictationPartial,
+        );
       }
     }
     unawaited(_modelManager.checkModelExists());
@@ -112,8 +113,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
         final segment = _dictationAsr.consumeLastSegment();
         if (segment.isNotEmpty) {
           final editorState = _noteEditorKey.currentState;
-          final prefix =
-              _noteService.currentNote.isNotEmpty ? ' ' : '';
+          final prefix = _noteService.currentNote.isNotEmpty ? ' ' : '';
           if (editorState != null) {
             editorState.commitTentative('$prefix$segment');
           } else {
@@ -162,14 +162,15 @@ class _EncounterScreenState extends State<EncounterScreen> {
           _encounter.isRecording = false;
           if (_encounter.mode == EncounterMode.conversation) {
             const text = DemoFixtures.conversationTranscript;
-            final seg = TranscriptionSegment(
-              startTime: Duration.zero,
-              endTime: const Duration(minutes: 10),
-              initialText: text,
-            )
-              ..completeStream1()
-              ..setFusedText(text, 1)
-              ..finalize();
+            final seg =
+                TranscriptionSegment(
+                    startTime: Duration.zero,
+                    endTime: const Duration(minutes: 10),
+                    initialText: text,
+                  )
+                  ..completeStream1()
+                  ..setFusedText(text, 1)
+                  ..finalize();
             _encounter.segments
               ..clear()
               ..add(seg);
@@ -239,7 +240,6 @@ class _EncounterScreenState extends State<EncounterScreen> {
     }
   }
 
-
   Future<void> _generateNote() async {
     if (_modelManager.status == ModelStatus.notDownloaded ||
         _modelManager.status == ModelStatus.error) {
@@ -287,10 +287,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
           noteType: _noteType,
         )
         .forEach((token) {
-      buffer.write(token);
-      _noteService.replaceNote(buffer.toString());
-      if (mounted) setState(() {});
-    });
+          buffer.write(token);
+          _noteService.replaceNote(buffer.toString());
+          if (mounted) setState(() {});
+        });
 
     var finalNote = buffer.toString();
     if (_llmService.repetitionDetected) {
@@ -491,9 +491,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
             isAnalyzingMdm: _encounter.isAnalyzingMdm,
             duration: _durationTimer.elapsed,
             isRecording: _encounter.isRecording,
-            onTap: _encounter.mdmResult != null
-                ? _showMdmBottomSheet
-                : null,
+            onTap: _encounter.mdmResult != null ? _showMdmBottomSheet : null,
           ),
         ],
       ),
@@ -531,21 +529,23 @@ class _EncounterScreenState extends State<EncounterScreen> {
       initialValue: _noteType,
       onSelected: (type) => setState(() => _noteType = type),
       itemBuilder: (_) => NoteType.values
-          .map((t) => PopupMenuItem<NoteType>(
-                value: t,
-                child: Row(
-                  children: [
-                    Icon(
-                      t == _noteType
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_unchecked,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(_noteTypeLabels[t] ?? t.name),
-                  ],
-                ),
-              ))
+          .map(
+            (t) => PopupMenuItem<NoteType>(
+              value: t,
+              child: Row(
+                children: [
+                  Icon(
+                    t == _noteType
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(_noteTypeLabels[t] ?? t.name),
+                ],
+              ),
+            ),
+          )
           .toList(),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -614,16 +614,14 @@ class _EncounterScreenState extends State<EncounterScreen> {
           ..._buildSegmentWidgets(),
 
         // Divider between transcript and note
-        if (_noteService.currentNote.isNotEmpty ||
-            _encounter.isGeneratingNote)
+        if (_noteService.currentNote.isNotEmpty || _encounter.isGeneratingNote)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Divider(height: 1),
           ),
 
         // Note editor
-        if (_noteService.currentNote.isNotEmpty ||
-            _encounter.isGeneratingNote)
+        if (_noteService.currentNote.isNotEmpty || _encounter.isGeneratingNote)
           SizedBox(
             height: 400,
             child: ListenableBuilder(

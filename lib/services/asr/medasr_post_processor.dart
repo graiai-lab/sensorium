@@ -25,8 +25,7 @@ class MedasrPostProcessor {
   // Handles two cases, preserving any trailing {period} token:
   //   "text."            → "text"            (auto-period only)
   //   "text. {period}"   → "text{period}"    (keep user's token)
-  static final _trailingAutoPeriod =
-      RegExp(r'\.\s*(\{period\})?\s*$');
+  static final _trailingAutoPeriod = RegExp(r'\.\s*(\{period\})?\s*$');
   static final _remainingTokens = RegExp(r'\{[a-z_]+\}');
   static final _fillers = RegExp(r'\buh\b|\bum\b');
   static final _unintelligible = RegExp(
@@ -84,7 +83,8 @@ class MedasrPostProcessor {
 
     // 8. Capitalize first letter if at note start or after sentence end
     if (result.isNotEmpty) {
-      final shouldCapitalize = previousText.isEmpty ||
+      final shouldCapitalize =
+          previousText.isEmpty ||
           previousText.endsWith('. ') ||
           previousText.endsWith('.\n') ||
           previousText.endsWith('? ') ||

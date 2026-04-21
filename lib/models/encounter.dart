@@ -51,8 +51,8 @@ class Encounter {
   Encounter({
     String? id,
     required this.mode,
-  })  : id = id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-        startTime = DateTime.now();
+  }) : id = id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+       startTime = DateTime.now();
 
   /// Format entities into SOAP-relevant buckets for prompt construction.
   ///

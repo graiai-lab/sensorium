@@ -113,7 +113,8 @@ void main() {
       expect(
         feedback.suggestions,
         isEmpty,
-        reason: 'No suggestions needed when all '
+        reason:
+            'No suggestions needed when all '
             'categories are at or above overall',
       );
     });

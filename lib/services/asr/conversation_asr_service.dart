@@ -108,8 +108,10 @@ class ConversationAsrService extends ChangeNotifier {
     Duration endTime,
   ) async {
     final durationS = audioSamples.length / 16000;
-    debugPrint('processSegment: ${audioSamples.length} samples '
-        '(${durationS.toStringAsFixed(1)}s)');
+    debugPrint(
+      'processSegment: ${audioSamples.length} samples '
+      '(${durationS.toStringAsFixed(1)}s)',
+    );
 
     _isProcessing = true;
     notifyListeners();

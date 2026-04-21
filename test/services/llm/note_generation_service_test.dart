@@ -7,8 +7,8 @@ import 'package:sensorium/services/llm/note_generation_service.dart';
 /// map-reduce routing is triggered. ~22KB with explicit speaker boundaries.
 String _longTranscript() =>
     'DOCTOR\nlong utterance with filler content here\n\n'
-            'PATIENT\nlong reply with filler words\n\n' *
-        500;
+        'PATIENT\nlong reply with filler words\n\n' *
+    500;
 
 /// Fake LlmService for unit-testing NoteGenerationService. Overrides the two
 /// LLM dispatch methods to return configurable text without loading a real
@@ -87,8 +87,7 @@ void main() {
         expect(
           fake.streamedFromPrompts.first,
           contains(entry.value),
-          reason:
-              'Note type ${entry.key} should use fragment "${entry.value}"',
+          reason: 'Note type ${entry.key} should use fragment "${entry.value}"',
         );
       }
     });
@@ -156,34 +155,35 @@ void main() {
       expect(buf.toString().trim(), equals('MERGED FROM CHUNKS'));
     });
 
-    test('long transcript with prior: chunks silent, prior-merge streams',
-        () async {
-      final long = _longTranscript();
-      final fake = FakeLlmService()
-        ..response = (p) {
-          if (p.contains('<today_note>')) return 'PRIOR-MERGED FINAL';
-          if (p.contains('<task>Merge')) return 'CHUNK-MERGED TODAY';
-          return 'CHUNK PARTIAL';
-        };
-      final svc = NoteGenerationService(fake);
+    test(
+      'long transcript with prior: chunks silent, prior-merge streams',
+      () async {
+        final long = _longTranscript();
+        final fake = FakeLlmService()
+          ..response = (p) {
+            if (p.contains('<today_note>')) return 'PRIOR-MERGED FINAL';
+            if (p.contains('<task>Merge')) return 'CHUNK-MERGED TODAY';
+            return 'CHUNK PARTIAL';
+          };
+        final svc = NoteGenerationService(fake);
 
-      final buf = StringBuffer();
-      await svc
-          .generateFromTranscript(long, previousNote: 'prior note')
-          .forEach(buf.write);
+        final buf = StringBuffer();
+        await svc
+            .generateFromTranscript(long, previousNote: 'prior note')
+            .forEach(buf.write);
 
-      // N chunks + 1 merge = N+1 silent. 1 streamed (prior-merge).
-      expect(fake.generatedFromPrompts.length, greaterThanOrEqualTo(3));
-      expect(fake.streamedFromPrompts, hasLength(1));
-      expect(fake.streamedFromPrompts.first, contains('<today_note>'));
-      expect(fake.streamedFromPrompts.first, contains('CHUNK-MERGED TODAY'));
-      expect(buf.toString().trim(), equals('PRIOR-MERGED FINAL'));
-    });
+        // N chunks + 1 merge = N+1 silent. 1 streamed (prior-merge).
+        expect(fake.generatedFromPrompts.length, greaterThanOrEqualTo(3));
+        expect(fake.streamedFromPrompts, hasLength(1));
+        expect(fake.streamedFromPrompts.first, contains('<today_note>'));
+        expect(fake.streamedFromPrompts.first, contains('CHUNK-MERGED TODAY'));
+        expect(buf.toString().trim(), equals('PRIOR-MERGED FINAL'));
+      },
+    );
   });
 
   group('NoteGenerationService progress reporting', () {
-    test('notifies listeners with progress status during generation',
-        () async {
+    test('notifies listeners with progress status during generation', () async {
       final fake = FakeLlmService();
       final svc = NoteGenerationService(fake);
 

@@ -597,8 +597,8 @@ Generate the merged final clinical note using ## Markdown headers. Emit ONLY sec
       final label = i == 0
           ? 'first'
           : i == n - 1
-              ? 'last'
-              : 'chunk ${i + 1} of $n';
+          ? 'last'
+          : 'chunk ${i + 1} of $n';
       buf
         ..writeln('### Partial ${i + 1} of $n ($label)')
         ..writeln(partials[i].trim())
@@ -627,8 +627,8 @@ Generate the merged final clinical note using ## Markdown headers. Emit ONLY sec
       final label = i == 0
           ? 'most recent'
           : i == n - 1
-              ? 'oldest'
-              : 'prior #${i + 1}';
+          ? 'oldest'
+          : 'prior #${i + 1}';
       buf
         ..writeln('### Prior note ${i + 1} of $n ($label)')
         ..writeln(priorNotes[i].trim())

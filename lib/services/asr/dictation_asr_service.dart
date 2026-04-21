@@ -96,8 +96,10 @@ class DictationAsrService extends ChangeNotifier {
   Future<void> processSegment(Float32List samples) async {
     if (!_isInitialized || _recognizer == null) return;
     if (samples.length < _minSamples) {
-      debugPrint('Dictation: skipping short segment '
-          '(${samples.length} samples)');
+      debugPrint(
+        'Dictation: skipping short segment '
+        '(${samples.length} samples)',
+      );
       return;
     }
 

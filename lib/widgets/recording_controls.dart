@@ -35,9 +35,7 @@ class RecordingControls extends StatelessWidget {
             ),
           ],
           selected: {mode},
-          onSelectionChanged: isRecording
-              ? null
-              : (selected) => onToggleMode(),
+          onSelectionChanged: isRecording ? null : (selected) => onToggleMode(),
           style: const ButtonStyle(
             visualDensity: VisualDensity.compact,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -49,9 +47,7 @@ class RecordingControls extends StatelessWidget {
         FilledButton.icon(
           onPressed: isProcessing ? null : onToggleRecording,
           icon: Icon(
-            isRecording
-                ? Icons.stop
-                : Icons.fiber_manual_record,
+            isRecording ? Icons.stop : Icons.fiber_manual_record,
             size: 18,
           ),
           label: Text(

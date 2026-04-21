@@ -44,14 +44,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _startNewEncounter(EncounterMode mode) {
     unawaited(
-      Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder: (_) => EncounterScreen(
-            mode: mode,
-            isDemo: _settingsService.isDemoMode,
-          ),
-        ),
-      ).then((_) => _loadEncounters()),
+      Navigator.of(context)
+          .push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => EncounterScreen(
+                mode: mode,
+                isDemo: _settingsService.isDemoMode,
+              ),
+            ),
+          )
+          .then((_) => _loadEncounters()),
     );
   }
 

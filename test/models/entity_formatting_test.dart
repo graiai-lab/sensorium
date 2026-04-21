@@ -12,14 +12,14 @@ void main() {
     test('puts symptoms in Patient Reports section', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'headache',
-          type: ClinicalEntityType.symptom,
-          assertion: 'present',
-          startOffset: 0,
-          endOffset: 8,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'headache',
+            type: ClinicalEntityType.symptom,
+            assertion: 'present',
+            startOffset: 0,
+            endOffset: 8,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, contains('Patient Reports:'));
       expect(result, contains('- headache'));
@@ -28,14 +28,14 @@ void main() {
     test('puts absent symptoms as "Denies" in Patient Reports', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'chest pain',
-          type: ClinicalEntityType.symptom,
-          assertion: 'absent',
-          startOffset: 0,
-          endOffset: 10,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'chest pain',
+            type: ClinicalEntityType.symptom,
+            assertion: 'absent',
+            startOffset: 0,
+            endOffset: 10,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, contains('Patient Reports:'));
       expect(result, contains('- Denies chest pain'));
@@ -44,14 +44,14 @@ void main() {
     test('puts historical assertions as "(history of)"', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'stroke',
-          type: ClinicalEntityType.condition,
-          assertion: 'historical',
-          startOffset: 0,
-          endOffset: 6,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'stroke',
+            type: ClinicalEntityType.condition,
+            assertion: 'historical',
+            startOffset: 0,
+            endOffset: 6,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, contains('(history of) stroke'));
     });
@@ -59,14 +59,14 @@ void main() {
     test('puts findings in Clinical Data section', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'lungs clear bilaterally',
-          type: ClinicalEntityType.finding,
-          assertion: 'present',
-          startOffset: 0,
-          endOffset: 23,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'lungs clear bilaterally',
+            type: ClinicalEntityType.finding,
+            assertion: 'present',
+            startOffset: 0,
+            endOffset: 23,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, contains('Clinical Data:'));
       expect(result, contains('- lungs clear bilaterally'));
@@ -75,14 +75,14 @@ void main() {
     test('puts tests in Clinical Data section', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'EEG',
-          type: ClinicalEntityType.test,
-          assertion: 'present',
-          startOffset: 0,
-          endOffset: 3,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'EEG',
+            type: ClinicalEntityType.test,
+            assertion: 'present',
+            startOffset: 0,
+            endOffset: 3,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, contains('Clinical Data:'));
       expect(result, contains('- EEG'));
@@ -91,14 +91,14 @@ void main() {
     test('puts conditions in Conditions section', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'pneumonia',
-          type: ClinicalEntityType.condition,
-          assertion: 'present',
-          startOffset: 0,
-          endOffset: 9,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'pneumonia',
+            type: ClinicalEntityType.condition,
+            assertion: 'present',
+            startOffset: 0,
+            endOffset: 9,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, contains('Conditions:'));
       expect(result, contains('- pneumonia'));
@@ -107,14 +107,14 @@ void main() {
     test('excludes absent conditions from Conditions section', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'diabetes',
-          type: ClinicalEntityType.condition,
-          assertion: 'absent',
-          startOffset: 0,
-          endOffset: 8,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'diabetes',
+            type: ClinicalEntityType.condition,
+            assertion: 'absent',
+            startOffset: 0,
+            endOffset: 8,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, isNot(contains('Conditions:')));
     });
@@ -122,14 +122,14 @@ void main() {
     test('puts plan items in Plans/Actions section', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'increase Carbatrol to 300mg BID',
-          type: ClinicalEntityType.planItem,
-          assertion: 'present',
-          startOffset: 0,
-          endOffset: 31,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'increase Carbatrol to 300mg BID',
+            type: ClinicalEntityType.planItem,
+            assertion: 'present',
+            startOffset: 0,
+            endOffset: 31,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, contains('Plans/Actions:'));
       expect(result, contains('- increase Carbatrol to 300mg BID'));
@@ -138,14 +138,14 @@ void main() {
     test('puts allergies in Patient Reports section', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'penicillin',
-          type: ClinicalEntityType.allergy,
-          assertion: 'present',
-          startOffset: 0,
-          endOffset: 10,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'penicillin',
+            type: ClinicalEntityType.allergy,
+            assertion: 'present',
+            startOffset: 0,
+            endOffset: 10,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, contains('Patient Reports:'));
       expect(result, contains('Allergy: penicillin'));
@@ -154,14 +154,14 @@ void main() {
     test('puts family history in Patient Reports section', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'diabetes',
-          type: ClinicalEntityType.familyHistory,
-          assertion: 'family',
-          startOffset: 0,
-          endOffset: 8,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'diabetes',
+            type: ClinicalEntityType.familyHistory,
+            assertion: 'family',
+            startOffset: 0,
+            endOffset: 8,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, contains('Patient Reports:'));
       expect(result, contains('Family Hx: diabetes'));
@@ -170,14 +170,14 @@ void main() {
     test('puts medications in Clinical Data section', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'lisinopril 20mg',
-          type: ClinicalEntityType.medication,
-          assertion: 'present',
-          startOffset: 0,
-          endOffset: 15,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'lisinopril 20mg',
+            type: ClinicalEntityType.medication,
+            assertion: 'present',
+            startOffset: 0,
+            endOffset: 15,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, contains('Clinical Data:'));
       expect(result, contains('Medication: lisinopril 20mg'));
@@ -186,14 +186,14 @@ void main() {
     test('puts social history in Patient Reports section', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'non-smoker',
-          type: ClinicalEntityType.socialHistory,
-          assertion: 'present',
-          startOffset: 0,
-          endOffset: 10,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'non-smoker',
+            type: ClinicalEntityType.socialHistory,
+            assertion: 'present',
+            startOffset: 0,
+            endOffset: 10,
+          ),
+        ];
       final result = encounter.formattedEntities;
       expect(result, contains('Patient Reports:'));
       expect(result, contains('- non-smoker'));
@@ -202,35 +202,35 @@ void main() {
     test('groups multiple entity types into correct sections', () {
       final encounter = Encounter(mode: EncounterMode.conversation)
         ..entities = [
-        const ClinicalEntity(
-          text: 'fatigue',
-          type: ClinicalEntityType.symptom,
-          assertion: 'present',
-          startOffset: 0,
-          endOffset: 7,
-        ),
-        const ClinicalEntity(
-          text: 'CBC',
-          type: ClinicalEntityType.test,
-          assertion: 'present',
-          startOffset: 10,
-          endOffset: 13,
-        ),
-        const ClinicalEntity(
-          text: 'anemia',
-          type: ClinicalEntityType.condition,
-          assertion: 'present',
-          startOffset: 20,
-          endOffset: 26,
-        ),
-        const ClinicalEntity(
-          text: 'start iron supplements',
-          type: ClinicalEntityType.planItem,
-          assertion: 'present',
-          startOffset: 30,
-          endOffset: 52,
-        ),
-      ];
+          const ClinicalEntity(
+            text: 'fatigue',
+            type: ClinicalEntityType.symptom,
+            assertion: 'present',
+            startOffset: 0,
+            endOffset: 7,
+          ),
+          const ClinicalEntity(
+            text: 'CBC',
+            type: ClinicalEntityType.test,
+            assertion: 'present',
+            startOffset: 10,
+            endOffset: 13,
+          ),
+          const ClinicalEntity(
+            text: 'anemia',
+            type: ClinicalEntityType.condition,
+            assertion: 'present',
+            startOffset: 20,
+            endOffset: 26,
+          ),
+          const ClinicalEntity(
+            text: 'start iron supplements',
+            type: ClinicalEntityType.planItem,
+            assertion: 'present',
+            startOffset: 30,
+            endOffset: 52,
+          ),
+        ];
       final result = encounter.formattedEntities;
 
       // All four sections should appear

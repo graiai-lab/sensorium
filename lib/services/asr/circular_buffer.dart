@@ -69,8 +69,10 @@ class CircularBuffer {
     while (sourceIndex < samples.length && written < capacity) {
       final remainingInBuffer = capacity - _writeIndex;
       final remainingToWrite = samples.length - sourceIndex;
-      final chunkSize =
-          min(min(remainingInBuffer, remainingToWrite), capacity - written);
+      final chunkSize = min(
+        min(remainingInBuffer, remainingToWrite),
+        capacity - written,
+      );
 
       for (var i = 0; i < chunkSize; i++) {
         _buffer[_writeIndex + i] = samples[sourceIndex + i];
@@ -113,8 +115,7 @@ class CircularBuffer {
         _preRollBuffer![i] = _preRollBuffer![i + shiftAmount];
       }
       for (var i = 0; i < samples.length; i++) {
-        _preRollBuffer![_preRollSamples - shiftAmount + i] =
-            samples[i];
+        _preRollBuffer![_preRollSamples - shiftAmount + i] = samples[i];
       }
     }
   }
@@ -128,8 +129,10 @@ class CircularBuffer {
   bool addPostRollSamples(List<double> samples) {
     if (!_collectingPostRoll || _postRollBuffer == null) return false;
 
-    final samplesToAdd =
-        min(samples.length, _postRollSamples - _postRollCollected);
+    final samplesToAdd = min(
+      samples.length,
+      _postRollSamples - _postRollCollected,
+    );
 
     for (var i = 0; i < samplesToAdd; i++) {
       _postRollBuffer![_postRollCollected + i] = samples[i];
@@ -209,7 +212,11 @@ class CircularBuffer {
       result
         ..setRange(0, firstChunkSize, _buffer, _readIndex)
         ..setRange(
-            firstChunkSize, firstChunkSize + secondChunkSize, _buffer, 0);
+          firstChunkSize,
+          firstChunkSize + secondChunkSize,
+          _buffer,
+          0,
+        );
     }
 
     _totalSamplesRead += _size;

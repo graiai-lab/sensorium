@@ -93,8 +93,9 @@ class NoteService extends ChangeNotifier {
       }
     }
 
-    encounters.sort((a, b) =>
-        (b['startTime'] as String).compareTo(a['startTime'] as String));
+    encounters.sort(
+      (a, b) => (b['startTime'] as String).compareTo(a['startTime'] as String),
+    );
     return encounters;
   }
 

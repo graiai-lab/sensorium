@@ -30,12 +30,11 @@ class MdmFeedback {
   });
 
   factory MdmFeedback.fromResult(MdmResult result) {
-    final problemCount =
-        result.entities.where((e) => e.category == 'PROBLEM').length;
-    final dataCount =
-        result.entities.where((e) => e.category == 'DATA').length;
-    final riskCount =
-        result.entities.where((e) => e.category == 'RISK').length;
+    final problemCount = result.entities
+        .where((e) => e.category == 'PROBLEM')
+        .length;
+    final dataCount = result.entities.where((e) => e.category == 'DATA').length;
+    final riskCount = result.entities.where((e) => e.category == 'RISK').length;
 
     final problemSummary =
         '${result.problemLevel.name} ($problemCount entities)';

@@ -161,10 +161,11 @@ void main() {
 
   group('ClinicalPrompts.mergeChunks', () {
     test('includes XML structure and partials block', () {
-      final block =
-          ClinicalPrompts.formatPartialNotesBlock(['p1', 'p2', 'p3']);
-      final prompt =
-          ClinicalPrompts.mergeChunks(totalChunks: 3, partialNotesBlock: block);
+      final block = ClinicalPrompts.formatPartialNotesBlock(['p1', 'p2', 'p3']);
+      final prompt = ClinicalPrompts.mergeChunks(
+        totalChunks: 3,
+        partialNotesBlock: block,
+      );
 
       expect(prompt, contains('<task>'));
       expect(prompt, contains('<grounding>'));

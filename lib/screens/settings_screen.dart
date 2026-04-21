@@ -119,12 +119,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final (icon, color) = switch (status) {
           ModelStatus.downloaded ||
           ModelStatus.loading ||
-          ModelStatus.ready =>
-            (Icons.check_circle, Colors.green),
+          ModelStatus.ready => (Icons.check_circle, Colors.green),
           ModelStatus.downloading => (Icons.downloading, Colors.blue),
           ModelStatus.error => (Icons.error, Colors.red),
-          ModelStatus.notDownloaded =>
-            (Icons.cloud_download, Colors.orange),
+          ModelStatus.notDownloaded => (Icons.cloud_download, Colors.orange),
         };
 
         return ListTile(
@@ -158,20 +156,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
           trailing: switch (status) {
             ModelStatus.downloaded ||
             ModelStatus.loading ||
-            ModelStatus.ready =>
-              TextButton(
-                onPressed: _confirmGemmaUninstall,
-                child: const Text('Remove'),
-              ),
+            ModelStatus.ready => TextButton(
+              onPressed: _confirmGemmaUninstall,
+              child: const Text('Remove'),
+            ),
             ModelStatus.downloading => Text('$progress%'),
             ModelStatus.error => IconButton(
-                icon: const Icon(Icons.refresh),
-                onPressed: _modelManager.downloadModel,
-              ),
+              icon: const Icon(Icons.refresh),
+              onPressed: _modelManager.downloadModel,
+            ),
             ModelStatus.notDownloaded => FilledButton.tonal(
-                onPressed: _modelManager.downloadModel,
-                child: const Text('Install'),
-              ),
+              onPressed: _modelManager.downloadModel,
+              child: const Text('Install'),
+            ),
           },
         );
       },
@@ -179,26 +176,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _confirmGemmaUninstall() {
-    unawaited(showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Remove Gemma 3n E4B?'),
-        content: const Text('You can reinstall it later.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              unawaited(_modelManager.deleteModel());
-            },
-            child: const Text('Remove'),
-          ),
-        ],
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Remove Gemma 3n E4B?'),
+          content: const Text('You can reinstall it later.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                unawaited(_modelManager.deleteModel());
+              },
+              child: const Text('Remove'),
+            ),
+          ],
+        ),
       ),
-    ));
+    );
   }
 
   Widget _buildModelTile(ModelInfo model) {
@@ -240,43 +239,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       trailing: switch (status) {
         DownloadStatus.installed => TextButton(
-            onPressed: () => _confirmUninstall(model),
-            child: const Text('Remove'),
-          ),
+          onPressed: () => _confirmUninstall(model),
+          child: const Text('Remove'),
+        ),
         DownloadStatus.downloading => Text('$progress%'),
         DownloadStatus.error => IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () => _downloadService.install(model.id),
-          ),
+          icon: const Icon(Icons.refresh),
+          onPressed: () => _downloadService.install(model.id),
+        ),
         DownloadStatus.notInstalled => FilledButton.tonal(
-            onPressed: () => _downloadService.install(model.id),
-            child: const Text('Install'),
-          ),
+          onPressed: () => _downloadService.install(model.id),
+          child: const Text('Install'),
+        ),
       },
     );
   }
 
   void _confirmUninstall(ModelInfo model) {
-    unawaited(showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Remove ${model.displayName}?'),
-        content: const Text('You can reinstall it later.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              unawaited(_downloadService.uninstall(model.id));
-            },
-            child: const Text('Remove'),
-          ),
-        ],
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text('Remove ${model.displayName}?'),
+          content: const Text('You can reinstall it later.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                unawaited(_downloadService.uninstall(model.id));
+              },
+              child: const Text('Remove'),
+            ),
+          ],
+        ),
       ),
-    ));
+    );
   }
 }
 

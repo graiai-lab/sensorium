@@ -65,8 +65,9 @@ class ModelDownloadService extends ChangeNotifier {
       final allPresent = model.files.every(
         (f) => File('$modelsDir/${f.destName}').existsSync(),
       );
-      _statuses[model.id] =
-          allPresent ? DownloadStatus.installed : DownloadStatus.notInstalled;
+      _statuses[model.id] = allPresent
+          ? DownloadStatus.installed
+          : DownloadStatus.notInstalled;
     }
     notifyListeners();
   }

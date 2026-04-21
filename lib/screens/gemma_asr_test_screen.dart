@@ -155,7 +155,8 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
     try {
       await chat.addQueryChunk(
         Message(
-          text: 'Transcribe the following medical consultation '
+          text:
+              'Transcribe the following medical consultation '
               'verbatim, including all spoken words and fillers.',
           audioBytes: wav,
           isUser: true,
@@ -251,8 +252,10 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
       sb
         ..writeln('=== ${r.clip.label} ===')
         ..writeln('  audio: ${r.clip.durationS}s')
-        ..writeln('  wall:  ${r.wallMs / 1000.0} s '
-            '(RTF ${r.rtf.toStringAsFixed(2)})');
+        ..writeln(
+          '  wall:  ${r.wallMs / 1000.0} s '
+          '(RTF ${r.rtf.toStringAsFixed(2)})',
+        );
       if (r.error != null) {
         sb.writeln('  ERROR: ${r.error}');
       } else {
@@ -292,11 +295,13 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: _modelReady || _modelLoading ? null : _loadModel,
-                    child: Text(_modelReady
-                        ? 'Model loaded'
-                        : _modelLoading
-                            ? 'Loading…'
-                            : 'Load Gemma (audio)'),
+                    child: Text(
+                      _modelReady
+                          ? 'Model loaded'
+                          : _modelLoading
+                          ? 'Loading…'
+                          : 'Load Gemma (audio)',
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -317,8 +322,14 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
                   label: const Text('Copy all results'),
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(_copyText.substring(
-                          0, _copyText.length.clamp(0, 400)))),
+                      SnackBar(
+                        content: Text(
+                          _copyText.substring(
+                            0,
+                            _copyText.length.clamp(0, 400),
+                          ),
+                        ),
+                      ),
                     );
                     // User can also long-press result text to copy.
                   },
@@ -335,9 +346,10 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(r.clip.label,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            r.clip.label,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             'audio=${r.clip.durationS}s  '
@@ -346,12 +358,14 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
                           ),
                           const SizedBox(height: 4),
                           if (r.error != null)
-                            Text('ERROR: ${r.error}',
-                                style: const TextStyle(color: Colors.red))
+                            Text(
+                              'ERROR: ${r.error}',
+                              style: const TextStyle(color: Colors.red),
+                            )
                           else
-                            SelectableText(r.transcript.isEmpty
-                                ? '(empty)'
-                                : r.transcript),
+                            SelectableText(
+                              r.transcript.isEmpty ? '(empty)' : r.transcript,
+                            ),
                         ],
                       ),
                     ),

@@ -42,24 +42,24 @@ class TranscriptionSegment {
     required this.startTime,
     required this.endTime,
     String? initialText,
-  })  : id = id ?? _generateId(),
-        timestamp = DateTime.now(),
-        _stream1Text = initialText ?? '',
-        _stream2Text = '',
-        _fusedText = '',
-        _stream1Confidences = [],
-        _stream2Confidences = [],
-        _isFusionComplete = false,
-        _isStream1Complete = false,
-        _isStream2Complete = false,
-        _isFinalized = false,
-        _hasSafetyWarning = false,
-        _fusionConfidence = 0.0,
-        _isPotentialHallucination = false,
-        speakerId = null,
-        _hasMedicalTerms = false,
-        _hasDosageInfo = false,
-        _hasHighAlertMedication = false;
+  }) : id = id ?? _generateId(),
+       timestamp = DateTime.now(),
+       _stream1Text = initialText ?? '',
+       _stream2Text = '',
+       _fusedText = '',
+       _stream1Confidences = [],
+       _stream2Confidences = [],
+       _isFusionComplete = false,
+       _isStream1Complete = false,
+       _isStream2Complete = false,
+       _isFinalized = false,
+       _hasSafetyWarning = false,
+       _fusionConfidence = 0.0,
+       _isPotentialHallucination = false,
+       speakerId = null,
+       _hasMedicalTerms = false,
+       _hasDosageInfo = false,
+       _hasHighAlertMedication = false;
 
   // Getters
   String get stream1Text => _stream1Text;
@@ -164,14 +164,23 @@ class TranscriptionSegment {
       }
     }
 
-    if (RegExp(r'\d+\.?\d*\s*(mg|mcg|ml|cc|units?|IU|mEq|g|kg|L)')
-        .hasMatch(text)) {
+    if (RegExp(
+      r'\d+\.?\d*\s*(mg|mcg|ml|cc|units?|IU|mEq|g|kg|L)',
+    ).hasMatch(text)) {
       _hasDosageInfo = true;
     }
 
     final highAlertMeds = [
-      'insulin', 'heparin', 'warfarin', 'morphine', 'fentanyl',
-      'oxycodone', 'hydromorphone', 'chemotherapy', 'potassium', 'epinephrine',
+      'insulin',
+      'heparin',
+      'warfarin',
+      'morphine',
+      'fentanyl',
+      'oxycodone',
+      'hydromorphone',
+      'chemotherapy',
+      'potassium',
+      'epinephrine',
     ];
 
     for (final med in highAlertMeds) {
@@ -191,8 +200,12 @@ class TranscriptionSegment {
     }
 
     final criticalPatterns = [
-      'critical', 'emergency', 'urgent', 'stat',
-      'immediately', 'life.?threatening',
+      'critical',
+      'emergency',
+      'urgent',
+      'stat',
+      'immediately',
+      'life.?threatening',
     ];
 
     for (final pattern in criticalPatterns) {
@@ -223,42 +236,42 @@ class TranscriptionSegment {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'timestamp': timestamp.toIso8601String(),
-        'startTime': startTime.inMilliseconds,
-        'endTime': endTime.inMilliseconds,
-        'stream1Text': _stream1Text,
-        'stream2Text': _stream2Text,
-        'fusedText': _fusedText,
-        'confidence': _fusionConfidence,
-        'speakerId': speakerId,
-        'isComplete': isComplete,
-        'isFusionComplete': _isFusionComplete,
-        'isFinalized': _isFinalized,
-        'hasSafetyWarning': _hasSafetyWarning,
-        'isPotentialHallucination': _isPotentialHallucination,
-      };
+    'id': id,
+    'timestamp': timestamp.toIso8601String(),
+    'startTime': startTime.inMilliseconds,
+    'endTime': endTime.inMilliseconds,
+    'stream1Text': _stream1Text,
+    'stream2Text': _stream2Text,
+    'fusedText': _fusedText,
+    'confidence': _fusionConfidence,
+    'speakerId': speakerId,
+    'isComplete': isComplete,
+    'isFusionComplete': _isFusionComplete,
+    'isFinalized': _isFinalized,
+    'hasSafetyWarning': _hasSafetyWarning,
+    'isPotentialHallucination': _isPotentialHallucination,
+  };
 
   factory TranscriptionSegment.fromJson(Map<String, dynamic> json) {
-    final segment = TranscriptionSegment(
-      id: json['id'] as String,
-      startTime: Duration(milliseconds: json['startTime'] as int),
-      endTime: Duration(milliseconds: json['endTime'] as int),
-      initialText: (json['fusedText'] ?? json['stream1Text']) as String,
-    )
-      .._stream1Text = (json['stream1Text'] as String?) ?? ''
-      .._stream2Text = (json['stream2Text'] as String?) ?? ''
-      .._fusedText = (json['fusedText'] as String?) ?? ''
-      .._fusionConfidence =
-          ((json['confidence'] as num?) ?? 0.0).toDouble()
-      .._isStream1Complete = (json['isComplete'] as bool?) ?? false
-      .._isStream2Complete = (json['isComplete'] as bool?) ?? false
-      .._isFusionComplete = (json['isFusionComplete'] as bool?) ?? false
-      .._isFinalized = (json['isFinalized'] as bool?) ?? false
-      .._hasSafetyWarning = (json['hasSafetyWarning'] as bool?) ?? false
-      ..speakerId = json['speakerId'] as int?
-      .._isPotentialHallucination =
-          (json['isPotentialHallucination'] as bool?) ?? false;
+    final segment =
+        TranscriptionSegment(
+            id: json['id'] as String,
+            startTime: Duration(milliseconds: json['startTime'] as int),
+            endTime: Duration(milliseconds: json['endTime'] as int),
+            initialText: (json['fusedText'] ?? json['stream1Text']) as String,
+          )
+          .._stream1Text = (json['stream1Text'] as String?) ?? ''
+          .._stream2Text = (json['stream2Text'] as String?) ?? ''
+          .._fusedText = (json['fusedText'] as String?) ?? ''
+          .._fusionConfidence = ((json['confidence'] as num?) ?? 0.0).toDouble()
+          .._isStream1Complete = (json['isComplete'] as bool?) ?? false
+          .._isStream2Complete = (json['isComplete'] as bool?) ?? false
+          .._isFusionComplete = (json['isFusionComplete'] as bool?) ?? false
+          .._isFinalized = (json['isFinalized'] as bool?) ?? false
+          .._hasSafetyWarning = (json['hasSafetyWarning'] as bool?) ?? false
+          ..speakerId = json['speakerId'] as int?
+          .._isPotentialHallucination =
+              (json['isPotentialHallucination'] as bool?) ?? false;
 
     return segment;
   }

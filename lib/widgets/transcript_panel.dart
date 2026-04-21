@@ -45,20 +45,20 @@ class TranscriptPanel extends StatelessWidget {
     super.key,
     String transcript = '',
     this.isRecording = false,
-  })  : segments = transcript.isEmpty
-            ? []
-            : [
-                TranscriptionSegment(
-                  startTime: Duration.zero,
-                  endTime: Duration.zero,
-                  initialText: transcript,
-                )
-                  ..completeStream1()
-                  ..setFusedText(transcript, 1)
-                  ..finalize(),
-              ],
-        speakerNames = const {},
-        onSpeakerTap = null;
+  }) : segments = transcript.isEmpty
+           ? []
+           : [
+               TranscriptionSegment(
+                   startTime: Duration.zero,
+                   endTime: Duration.zero,
+                   initialText: transcript,
+                 )
+                 ..completeStream1()
+                 ..setFusedText(transcript, 1)
+                 ..finalize(),
+             ],
+       speakerNames = const {},
+       onSpeakerTap = null;
 
   /// Segment-based constructor.
   const TranscriptPanel.fromSegments({

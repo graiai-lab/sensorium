@@ -40,19 +40,21 @@ void main() {
       await sub.cancel();
     });
 
-    test('processPreview is a no-op for samples below the 0.5s floor',
-        () async {
-      final received = <String>[];
-      final sub = service.partialTextStream.listen(received.add);
+    test(
+      'processPreview is a no-op for samples below the 0.5s floor',
+      () async {
+        final received = <String>[];
+        final sub = service.partialTextStream.listen(received.add);
 
-      // 0.25s — below the 8000-sample encoder minimum.
-      final samples = Float32List(4000);
-      await service.processPreview(samples);
+        // 0.25s — below the 8000-sample encoder minimum.
+        final samples = Float32List(4000);
+        await service.processPreview(samples);
 
-      await Future<void>.delayed(Duration.zero);
-      expect(received, isEmpty);
-      await sub.cancel();
-    });
+        await Future<void>.delayed(Duration.zero);
+        expect(received, isEmpty);
+        await sub.cancel();
+      },
+    );
 
     test('clearPreview emits an empty string to subscribers', () async {
       final received = <String>[];

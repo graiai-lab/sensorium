@@ -66,8 +66,8 @@ class ModelManager extends ChangeNotifier {
     // Check for ANY .litertlm file (supports swapping models via deploy script)
     try {
       final files = appDir.listSync().whereType<File>().where(
-            (f) => f.path.endsWith('.litertlm'),
-          );
+        (f) => f.path.endsWith('.litertlm'),
+      );
       if (files.isNotEmpty) {
         debugPrint('Found local model: ${files.first.path}');
         return files.first.path;
@@ -100,14 +100,17 @@ class ModelManager extends ChangeNotifier {
         const hfToken = String.fromEnvironment('HF_TOKEN');
         debugPrint('Downloading from: $defaultModelUrl');
         await FlutterGemma.installModel(
-          modelType: ModelType.gemmaIt,
-        ).fromNetwork(
-          defaultModelUrl,
-          token: hfToken.isNotEmpty ? hfToken : null,
-        ).withProgress((progress) {
-          _downloadProgress = progress;
-          notifyListeners();
-        }).install();
+              modelType: ModelType.gemmaIt,
+            )
+            .fromNetwork(
+              defaultModelUrl,
+              token: hfToken.isNotEmpty ? hfToken : null,
+            )
+            .withProgress((progress) {
+              _downloadProgress = progress;
+              notifyListeners();
+            })
+            .install();
       }
 
       _status = ModelStatus.downloaded;

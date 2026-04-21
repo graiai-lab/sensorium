@@ -4,7 +4,8 @@ import 'package:sensorium/services/llm/llm_service.dart';
 void main() {
   group('LlmService.trimRepetition', () {
     test('returns original text when no repetition', () {
-      const text = 'SUBJECTIVE: Patient reports headache.\n'
+      const text =
+          'SUBJECTIVE: Patient reports headache.\n'
           'OBJECTIVE: Vitals stable.\n'
           'ASSESSMENT: 1. Migraine.\n'
           'PLAN: 1. Ibuprofen PRN.';
@@ -13,7 +14,8 @@ void main() {
     });
 
     test('trims text when tail repeats earlier content', () {
-      const original = 'SUBJECTIVE: Patient reports headache and nausea. '
+      const original =
+          'SUBJECTIVE: Patient reports headache and nausea. '
           'She states the headache started yesterday. ';
       // Simulate repetition: the model repeats the same sentence
       const repeated =

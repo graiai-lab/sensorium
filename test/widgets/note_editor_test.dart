@@ -10,7 +10,7 @@ void main() {
   /// Pumps a NoteEditor and returns the state handle + a mutable record
   /// of the last onChanged payload.
   Future<(NoteEditorState, ValueNotifier<String?>, GlobalKey<NoteEditorState>)>
-      pumpEditor(
+  pumpEditor(
     WidgetTester tester, {
     String initial = '',
   }) async {
@@ -47,8 +47,9 @@ void main() {
       expect(lastChanged.value, isNull);
     });
 
-    testWidgets('consecutive setTentative calls replace prior tentative',
-        (tester) async {
+    testWidgets('consecutive setTentative calls replace prior tentative', (
+      tester,
+    ) async {
       final (state, _, _) = await pumpEditor(tester);
 
       state.setTentative('first preview');
@@ -93,36 +94,42 @@ void main() {
     });
 
     testWidgets(
-        'clearTentative removes tentative text without firing onChanged',
-        (tester) async {
+      'clearTentative removes tentative text without firing onChanged',
+      (tester) async {
+        final (state, lastChanged, _) = await pumpEditor(
+          tester,
+          initial: 'note',
+        );
+
+        state.setTentative(' preview tail');
+        await tester.pump();
+        state.clearTentative();
+        await tester.pump();
+
+        final textField = tester.widget<TextField>(find.byType(TextField));
+        expect(textField.controller!.text, 'note');
+        expect(textField.controller!.value.composing, TextRange.empty);
+        // onChanged must not fire — tentative was never committed content.
+        expect(lastChanged.value, isNull);
+      },
+    );
+
+    testWidgets('clearTentative is a no-op when no tentative is active', (
+      tester,
+    ) async {
       final (state, lastChanged, _) = await pumpEditor(tester, initial: 'note');
 
-      state.setTentative(' preview tail');
-      await tester.pump();
       state.clearTentative();
       await tester.pump();
 
       final textField = tester.widget<TextField>(find.byType(TextField));
       expect(textField.controller!.text, 'note');
-      expect(textField.controller!.value.composing, TextRange.empty);
-      // onChanged must not fire — tentative was never committed content.
       expect(lastChanged.value, isNull);
     });
 
-    testWidgets('clearTentative is a no-op when no tentative is active',
-        (tester) async {
-      final (state, lastChanged, _) = await pumpEditor(tester, initial: 'note');
-
-      state.clearTentative();
-      await tester.pump();
-
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.controller!.text, 'note');
-      expect(lastChanged.value, isNull);
-    });
-
-    testWidgets('commit after commit appends (tentative markers cleared)',
-        (tester) async {
+    testWidgets('commit after commit appends (tentative markers cleared)', (
+      tester,
+    ) async {
       final (state, lastChanged, _) = await pumpEditor(tester);
 
       state.commitTentative('first.');
@@ -136,47 +143,49 @@ void main() {
     });
 
     testWidgets(
-        'setTentative after commit inserts at cursor (post-commit position)',
-        (tester) async {
-      final (state, _, _) = await pumpEditor(tester);
+      'setTentative after commit inserts at cursor (post-commit position)',
+      (tester) async {
+        final (state, _, _) = await pumpEditor(tester);
 
-      state.commitTentative('committed.');
-      await tester.pump();
-      state.setTentative(' preview');
-      await tester.pump();
+        state.commitTentative('committed.');
+        await tester.pump();
+        state.setTentative(' preview');
+        await tester.pump();
 
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.controller!.text, 'committed. preview');
-      expect(
-        textField.controller!.value.composing,
-        const TextRange(start: 10, end: 18),
-      );
-    });
+        final textField = tester.widget<TextField>(find.byType(TextField));
+        expect(textField.controller!.text, 'committed. preview');
+        expect(
+          textField.controller!.value.composing,
+          const TextRange(start: 10, end: 18),
+        );
+      },
+    );
 
     testWidgets(
-        'initialText updates from parent do not clobber tentative content',
-        (tester) async {
-      final key = GlobalKey<NoteEditorState>();
-      var parentText = 'base';
-      Widget build() => MaterialApp(
-            home: Scaffold(
-              body: NoteEditor(
-                key: key,
-                initialText: parentText,
-                onChanged: (s) => parentText = s,
-              ),
+      'initialText updates from parent do not clobber tentative content',
+      (tester) async {
+        final key = GlobalKey<NoteEditorState>();
+        var parentText = 'base';
+        Widget build() => MaterialApp(
+          home: Scaffold(
+            body: NoteEditor(
+              key: key,
+              initialText: parentText,
+              onChanged: (s) => parentText = s,
             ),
-          );
+          ),
+        );
 
-      await tester.pumpWidget(build());
-      key.currentState!.setTentative(' preview');
-      await tester.pump();
+        await tester.pumpWidget(build());
+        key.currentState!.setTentative(' preview');
+        await tester.pump();
 
-      // Parent rebuilds with same initialText ('base'); didUpdateWidget
-      // should NOT strip the tentative preview from the controller.
-      await tester.pumpWidget(build());
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.controller!.text, 'base preview');
-    });
+        // Parent rebuilds with same initialText ('base'); didUpdateWidget
+        // should NOT strip the tentative preview from the controller.
+        await tester.pumpWidget(build());
+        final textField = tester.widget<TextField>(find.byType(TextField));
+        expect(textField.controller!.text, 'base preview');
+      },
+    );
   });
 }

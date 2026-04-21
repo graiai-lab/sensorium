@@ -10,18 +10,22 @@ void main() {
 
   group('MdmPanel', () {
     testWidgets('shows spinner when analyzing', (tester) async {
-      await tester.pumpWidget(wrapInApp(
-        const MdmPanel(isAnalyzing: true),
-      ));
+      await tester.pumpWidget(
+        wrapInApp(
+          const MdmPanel(isAnalyzing: true),
+        ),
+      );
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.text('Analyzing note for MDM level...'), findsOneWidget);
     });
 
     testWidgets('shows placeholder when no result', (tester) async {
-      await tester.pumpWidget(wrapInApp(
-        const MdmPanel(),
-      ));
+      await tester.pumpWidget(
+        wrapInApp(
+          const MdmPanel(),
+        ),
+      );
 
       expect(find.textContaining('Analyze MDM'), findsOneWidget);
     });
@@ -48,9 +52,11 @@ void main() {
         ),
       ]);
 
-      await tester.pumpWidget(wrapInApp(
-        MdmPanel(result: result),
-      ));
+      await tester.pumpWidget(
+        wrapInApp(
+          MdmPanel(result: result),
+        ),
+      );
 
       // Overall level
       expect(find.text('Moderate MDM'), findsOneWidget);
@@ -61,8 +67,9 @@ void main() {
       expect(find.text('Risk'), findsOneWidget);
     });
 
-    testWidgets('shows feedback suggestions when categories are weak',
-        (tester) async {
+    testWidgets('shows feedback suggestions when categories are weak', (
+      tester,
+    ) async {
       final result = MdmResult.fromEntities([
         const MdmEntity(
           text: 'pneumonia',
@@ -73,19 +80,28 @@ void main() {
         // No DATA, no RISK — both should get suggestions
       ]);
 
-      await tester.pumpWidget(wrapInApp(
-        MdmPanel(result: result),
-      ));
+      await tester.pumpWidget(
+        wrapInApp(
+          MdmPanel(result: result),
+        ),
+      );
 
       // Should show feedback suggestions about weak areas
-      expect(find.textContaining('tests ordered'), findsOneWidget,
-          reason: 'Should show DATA improvement suggestion');
-      expect(find.textContaining('management decisions'), findsOneWidget,
-          reason: 'Should show RISK improvement suggestion');
+      expect(
+        find.textContaining('tests ordered'),
+        findsOneWidget,
+        reason: 'Should show DATA improvement suggestion',
+      );
+      expect(
+        find.textContaining('management decisions'),
+        findsOneWidget,
+        reason: 'Should show RISK improvement suggestion',
+      );
     });
 
-    testWidgets('shows no suggestions when all categories are strong',
-        (tester) async {
+    testWidgets('shows no suggestions when all categories are strong', (
+      tester,
+    ) async {
       final result = MdmResult.fromEntities([
         const MdmEntity(
           text: 'CHF exacerbation',
@@ -107,9 +123,11 @@ void main() {
         ),
       ]);
 
-      await tester.pumpWidget(wrapInApp(
-        MdmPanel(result: result),
-      ));
+      await tester.pumpWidget(
+        wrapInApp(
+          MdmPanel(result: result),
+        ),
+      );
 
       // No suggestions needed
       expect(find.textContaining('tests ordered'), findsNothing);
@@ -126,9 +144,11 @@ void main() {
         ),
       ]);
 
-      await tester.pumpWidget(wrapInApp(
-        MdmPanel(result: result),
-      ));
+      await tester.pumpWidget(
+        wrapInApp(
+          MdmPanel(result: result),
+        ),
+      );
 
       expect(find.textContaining('Educational feedback only'), findsOneWidget);
     });

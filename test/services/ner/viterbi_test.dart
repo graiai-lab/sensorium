@@ -36,8 +36,7 @@ void main() {
 
     test('Viterbi corrects impossible transitions that argmax allows', () {
       // Transitions that forbid O → I-ENT (must go through B-ENT first)
-      final transitions =
-          List.generate(3, (_) => List<double>.filled(3, 0));
+      final transitions = List.generate(3, (_) => List<double>.filled(3, 0));
       transitions[0][2] = -100.0; // O → I-ENT: forbidden
       transitions[1][2] = 5.0; // B-ENT → I-ENT: encouraged
       transitions[2][2] = 5.0; // I-ENT → I-ENT: encouraged

@@ -59,7 +59,8 @@ void main() {
         expect(
           chunks[i].startsWith('DOCTOR') || chunks[i].startsWith('PATIENT'),
           isTrue,
-          reason: 'Chunk $i should start at a speaker-turn boundary; starts '
+          reason:
+              'Chunk $i should start at a speaker-turn boundary; starts '
               'with: ${chunks[i].substring(0, 40)}',
         );
       }

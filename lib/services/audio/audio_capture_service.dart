@@ -54,8 +54,9 @@ class AudioCaptureService extends ChangeNotifier {
   bool _permissionsGranted = false;
 
   // Segment accumulation — audio always flows here, never gated.
-  final CircularBuffer _preRollBuffer =
-      CircularBuffer(capacity: _preRollSamples);
+  final CircularBuffer _preRollBuffer = CircularBuffer(
+    capacity: _preRollSamples,
+  );
   final List<double> _currentSegmentAudio = [];
   bool _isInUtterance = false;
   int _totalSamplesProcessed = 0;
@@ -169,8 +170,10 @@ class AudioCaptureService extends ChangeNotifier {
     });
 
     notifyListeners();
-    debugPrint('Audio capture started in ${_mode.name} mode '
-        '(voiceRecognition source, no DSP, no VAD gating)');
+    debugPrint(
+      'Audio capture started in ${_mode.name} mode '
+      '(voiceRecognition source, no DSP, no VAD gating)',
+    );
   }
 
   /// Stop recording.
@@ -197,8 +200,10 @@ class AudioCaptureService extends ChangeNotifier {
 
     await _recorder.stop();
 
-    debugPrint('Audio capture stopped '
-        '(raw bytes: $_rawBytesReceived, segments: $_segmentsCommitted)');
+    debugPrint(
+      'Audio capture stopped '
+      '(raw bytes: $_rawBytesReceived, segments: $_segmentsCommitted)',
+    );
     notifyListeners();
   }
 
@@ -262,8 +267,7 @@ class AudioCaptureService extends ChangeNotifier {
 
     final segmentAudio = Float32List.fromList(_currentSegmentAudio);
     final startTime = Duration(
-      microseconds:
-          (_segmentStartSample * 1000000 / _sampleRate).round(),
+      microseconds: (_segmentStartSample * 1000000 / _sampleRate).round(),
     );
     final endTime = Duration(
       microseconds: (_totalSamplesProcessed * 1000000 / _sampleRate).round(),

@@ -86,13 +86,13 @@ class ClinicalEntity {
   }
 
   Map<String, dynamic> toJson() => {
-        'text': text,
-        'type': typeLabel,
-        'assertion': assertion,
-        'start': startOffset,
-        'end': endOffset,
-        'confidence': confidence,
-      };
+    'text': text,
+    'type': typeLabel,
+    'assertion': assertion,
+    'start': startOffset,
+    'end': endOffset,
+    'confidence': confidence,
+  };
 
   @override
   String toString() =>

@@ -65,9 +65,9 @@ class MdmPanel extends StatelessWidget {
                 Text(
                   '${result!.levelName} MDM',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: _levelColor(result!.overallLevel),
-                      ),
+                    fontWeight: FontWeight.bold,
+                    color: _levelColor(result!.overallLevel),
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -135,27 +135,32 @@ class MdmPanel extends StatelessWidget {
 
     return [
       const SizedBox(height: 12),
-      ...feedback.suggestions.map((suggestion) => Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.lightbulb_outline,
-                    size: 16, color: Colors.orange.shade700),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    suggestion,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade700,
-                      height: 1.4,
-                    ),
+      ...feedback.suggestions.map(
+        (suggestion) => Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.lightbulb_outline,
+                size: 16,
+                color: Colors.orange.shade700,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  suggestion,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade700,
+                    height: 1.4,
                   ),
                 ),
-              ],
-            ),
-          )),
+              ),
+            ],
+          ),
+        ),
+      ),
     ];
   }
 

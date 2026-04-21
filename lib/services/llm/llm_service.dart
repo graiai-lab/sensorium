@@ -103,10 +103,12 @@ class LlmService extends ChangeNotifier {
       _debugInfo = 'Chat session created, sending query...';
       notifyListeners();
 
-      await chat.addQueryChunk(Message.text(
-        text: prompt,
-        isUser: true,
-      ));
+      await chat.addQueryChunk(
+        Message.text(
+          text: prompt,
+          isUser: true,
+        ),
+      );
 
       _debugInfo = 'Query sent, streaming response...';
       notifyListeners();

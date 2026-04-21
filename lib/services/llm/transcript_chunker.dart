@@ -29,8 +29,10 @@ class TranscriptChunker {
     if (text.trim().isEmpty) return [];
     if (text.length <= targetChunkChars) return [text];
 
-    final n = ((text.length + targetChunkChars - 1) ~/ targetChunkChars)
-        .clamp(2, 1 << 20);
+    final n = ((text.length + targetChunkChars - 1) ~/ targetChunkChars).clamp(
+      2,
+      1 << 20,
+    );
     final idealSize = text.length ~/ n;
 
     final chunks = <String>[];

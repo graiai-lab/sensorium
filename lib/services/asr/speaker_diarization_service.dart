@@ -236,8 +236,7 @@ class SpeakerDiarizationService {
     _lastAssignedId = null;
   }
 
-  static Float32List _copy(Float32List src) =>
-      Float32List.fromList(src);
+  static Float32List _copy(Float32List src) => Float32List.fromList(src);
 
   static Float32List _meanEmbedding(
     List<Float32List> embs,

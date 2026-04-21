@@ -92,8 +92,7 @@ class NoteGenerationService extends ChangeNotifier {
 
         for (var i = 0; i < chunks.length; i++) {
           if (_stopRequested) return;
-          _progressStatus =
-              'Processing chunk ${i + 1} of ${chunks.length}...';
+          _progressStatus = 'Processing chunk ${i + 1} of ${chunks.length}...';
           notifyListeners();
           final chunkPrompt = ClinicalPrompts.chunkNote(
             chunkIdx: i + 1,
@@ -108,8 +107,7 @@ class NoteGenerationService extends ChangeNotifier {
         notifyListeners();
         final mergePrompt = ClinicalPrompts.mergeChunks(
           totalChunks: chunks.length,
-          partialNotesBlock:
-              ClinicalPrompts.formatPartialNotesBlock(partials),
+          partialNotesBlock: ClinicalPrompts.formatPartialNotesBlock(partials),
         );
 
         if (!hasPrior) {

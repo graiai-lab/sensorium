@@ -20,61 +20,65 @@ void main() {
   const tokenizerPath = '$modelDir/tokenizer.json';
   const libPath = '/home/grey/dev/graiai/lens/dart/liblens_ort.so';
 
-  final modelsAvailable = File(modelPath).existsSync() &&
+  final modelsAvailable =
+      File(modelPath).existsSync() &&
       File(tokenizerPath).existsSync() &&
       File(libPath).existsSync();
 
-  group('MDM NER via lens/dart',
-      skip: modelsAvailable ? null : 'Model files not found', () {
-    late OrtBridge ort;
-    late BpeTokenizer tokenizer;
-    late BioDecoder decoder;
-    late int sessionHandle;
+  group(
+    'MDM NER via lens/dart',
+    skip: modelsAvailable ? null : 'Model files not found',
+    () {
+      late OrtBridge ort;
+      late BpeTokenizer tokenizer;
+      late BioDecoder decoder;
+      late int sessionHandle;
 
-    setUpAll(() {
-      ort = OrtBridge(libPath: libPath)
-        ..init();
-      sessionHandle = ort.createSession(modelPath, 2);
-      tokenizer = BpeTokenizer.fromFile(tokenizerPath);
-      decoder = BioDecoder.mdm(); // standard 21-label mapping
-    });
+      setUpAll(() {
+        ort = OrtBridge(libPath: libPath)..init();
+        sessionHandle = ort.createSession(modelPath, 2);
+        tokenizer = BpeTokenizer.fromFile(tokenizerPath);
+        decoder = BioDecoder.mdm(); // standard 21-label mapping
+      });
 
-    tearDownAll(() {
-      ort
-        ..releaseSession(sessionHandle)
-        ..cleanup();
-    });
+      tearDownAll(() {
+        ort
+          ..releaseSession(sessionHandle)
+          ..cleanup();
+      });
 
-    List<AnnotatedEntity> runMdmNer(String text) {
-      final encoded = tokenizer.encode(text, maxLength: 4096);
-      final logits = ort.run(
-        sessionHandle,
-        encoded.inputIds,
-        encoded.attentionMask,
-        numLabels: 21,
-      );
-      return decoder.decode(
-        logits: logits,
-        seqLen: encoded.inputIds.length,
-        numLabels: 21,
-        tokenOffsets: encoded.offsets,
-        originalText: text,
-      );
-    }
+      List<AnnotatedEntity> runMdmNer(String text) {
+        final encoded = tokenizer.encode(text, maxLength: 4096);
+        final logits = ort.run(
+          sessionHandle,
+          encoded.inputIds,
+          encoded.attentionMask,
+          numLabels: 21,
+        );
+        return decoder.decode(
+          logits: logits,
+          seqLen: encoded.inputIds.length,
+          numLabels: 21,
+          tokenOffsets: encoded.offsets,
+          originalText: text,
+        );
+      }
 
-    List<MdmEntity> toMdmEntities(List<AnnotatedEntity> annotated) {
-      return annotated
-          .map((ae) => MdmEntity(
+      List<MdmEntity> toMdmEntities(List<AnnotatedEntity> annotated) {
+        return annotated
+            .map(
+              (ae) => MdmEntity(
                 text: ae.text,
                 type: MdmEntity.typeFromBioLabel('B-${ae.type}_${ae.subtype}'),
                 startOffset: ae.startChar,
                 endOffset: ae.endChar,
-              ))
-          .toList();
-    }
+              ),
+            )
+            .toList();
+      }
 
-    test('extracts MDM entities from a SOAP note', () {
-      const soapNote = '''
+      test('extracts MDM entities from a SOAP note', () {
+        const soapNote = '''
 SUBJECTIVE:
 Patient reports feeling less stressed today. Reports no further seizures since admission. States she slept poorly last night due to discomfort from the neck collar. Appetite is fair.
 
@@ -95,25 +99,29 @@ PLAN:
 3. Continue to manage hypertension and dyslipidemia with current medications.
 Disposition: Continue inpatient stay for at least 24 hours.''';
 
-      final annotated = runMdmNer(soapNote);
+        final annotated = runMdmNer(soapNote);
 
-      expect(annotated, isNotEmpty, reason: 'Should extract MDM entities');
+        expect(annotated, isNotEmpty, reason: 'Should extract MDM entities');
 
-      // Check entity types are valid MDM categories
-      final categories = annotated.map((e) => e.type).toSet();
-      // Should find at least PROBLEM entities in this note
-      expect(categories, contains('PROBLEM'),
-          reason: 'Should find PROBLEM entities in a note with seizures, '
-              'sleep apnea, and hypertension');
+        // Check entity types are valid MDM categories
+        final categories = annotated.map((e) => e.type).toSet();
+        // Should find at least PROBLEM entities in this note
+        expect(
+          categories,
+          contains('PROBLEM'),
+          reason:
+              'Should find PROBLEM entities in a note with seizures, '
+              'sleep apnea, and hypertension',
+        );
 
-      for (final e in annotated) {
-        // ignore: avoid_print, integration test output for manual inspection, integration test output for manual inspection
-        print('  [${e.type}:${e.subtype}] "${e.text}"');
-      }
-    });
+        for (final e in annotated) {
+          // ignore: avoid_print, integration test output for manual inspection, integration test output for manual inspection
+          print('  [${e.type}:${e.subtype}] "${e.text}"');
+        }
+      });
 
-    test('produces valid MdmResult from annotated note', () {
-      const soapNote = '''
+      test('produces valid MdmResult from annotated note', () {
+        const soapNote = '''
 ASSESSMENT:
 1. Pneumonia requiring IV antibiotics and hospitalization.
 2. Acute kidney injury - creatinine trending up.
@@ -122,60 +130,66 @@ PLAN:
 1. Continue vancomycin. Obtain blood cultures. Monitor respiratory status.
 2. IV fluids. Repeat BMP in AM. Nephrology consult if no improvement.''';
 
-      final annotated = runMdmNer(soapNote);
-      final mdmEntities = toMdmEntities(annotated);
-      final result = MdmResult.fromEntities(mdmEntities);
+        final annotated = runMdmNer(soapNote);
+        final mdmEntities = toMdmEntities(annotated);
+        final result = MdmResult.fromEntities(mdmEntities);
 
-      // Should compute a billing level
-      expect(result.overallLevel, isNotNull);
-      expect(
-        result.overallLevel.index,
-        greaterThanOrEqualTo(0),
-        reason: 'Should produce a valid MDM level',
-      );
+        // Should compute a billing level
+        expect(result.overallLevel, isNotNull);
+        expect(
+          result.overallLevel.index,
+          greaterThanOrEqualTo(0),
+          reason: 'Should produce a valid MDM level',
+        );
 
-      final problemCount = result.entities
-          .where((e) => e.category == 'PROBLEM')
-          .length;
-      final dataCount = result.entities
-          .where((e) => e.category == 'DATA')
-          .length;
-      final riskCount = result.entities
-          .where((e) => e.category == 'RISK')
-          .length;
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  Problem: ${result.problemLevel.name} '
-          '($problemCount entities)');
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  Data: ${result.dataLevel.name} '
-          '($dataCount entities)');
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  Risk: ${result.riskLevel.name} '
-          '($riskCount entities)');
-      // ignore: avoid_print, integration test output for manual inspection
-      print('  Overall: ${result.levelName}');
-    });
+        final problemCount = result.entities
+            .where((e) => e.category == 'PROBLEM')
+            .length;
+        final dataCount = result.entities
+            .where((e) => e.category == 'DATA')
+            .length;
+        final riskCount = result.entities
+            .where((e) => e.category == 'RISK')
+            .length;
+        // ignore: avoid_print, integration test output for manual inspection
+        print(
+          '  Problem: ${result.problemLevel.name} '
+          '($problemCount entities)',
+        );
+        // ignore: avoid_print, integration test output for manual inspection
+        print(
+          '  Data: ${result.dataLevel.name} '
+          '($dataCount entities)',
+        );
+        // ignore: avoid_print, integration test output for manual inspection
+        print(
+          '  Risk: ${result.riskLevel.name} '
+          '($riskCount entities)',
+        );
+        // ignore: avoid_print, integration test output for manual inspection
+        print('  Overall: ${result.levelName}');
+      });
 
-    test('returns empty entities for empty text', () {
-      final annotated = runMdmNer('');
-      expect(annotated, isEmpty);
-    });
+      test('returns empty entities for empty text', () {
+        final annotated = runMdmNer('');
+        expect(annotated, isEmpty);
+      });
 
-    test('entity offsets are valid', () {
-      const note =
-          'Patient has diabetes mellitus type 2, '
-          'well controlled on metformin.';
-      final annotated = runMdmNer(note);
+      test('entity offsets are valid', () {
+        const note =
+            'Patient has diabetes mellitus type 2, '
+            'well controlled on metformin.';
+        final annotated = runMdmNer(note);
 
-      for (final e in annotated) {
-        expect(e.startChar, greaterThanOrEqualTo(0));
-        expect(e.endChar, lessThanOrEqualTo(note.length));
-        expect(e.startChar, lessThan(e.endChar));
-      }
-    });
+        for (final e in annotated) {
+          expect(e.startChar, greaterThanOrEqualTo(0));
+          expect(e.endChar, lessThanOrEqualTo(note.length));
+          expect(e.startChar, lessThan(e.endChar));
+        }
+      });
 
-    test('entity types are valid MDM categories', () {
-      const note = '''
+      test('entity types are valid MDM categories', () {
+        const note = '''
 ASSESSMENT:
 1. CHF exacerbation - volume overloaded.
 2. Atrial fibrillation - rate controlled.
@@ -184,31 +198,41 @@ PLAN:
 1. IV furosemide 40mg BID. Daily weights. Strict I&Os.
 2. Continue metoprolol. INR check in AM.''';
 
-      final annotated = runMdmNer(note);
+        final annotated = runMdmNer(note);
 
-      const validTypes = {'PROBLEM', 'DATA', 'RISK'};
-      for (final e in annotated) {
-        expect(validTypes, contains(e.type),
-            reason: 'Entity "${e.text}" has type "${e.type}" '
-                'which is not a valid MDM category');
-      }
-    });
+        const validTypes = {'PROBLEM', 'DATA', 'RISK'};
+        for (final e in annotated) {
+          expect(
+            validTypes,
+            contains(e.type),
+            reason:
+                'Entity "${e.text}" has type "${e.type}" '
+                'which is not a valid MDM category',
+          );
+        }
+      });
 
-    test('entity subtypes match model label scheme', () {
-      const note = 'Chest pain, rule out ACS. '
-          'Troponins ordered. Admit to telemetry.';
-      final annotated = runMdmNer(note);
+      test('entity subtypes match model label scheme', () {
+        const note =
+            'Chest pain, rule out ACS. '
+            'Troponins ordered. Admit to telemetry.';
+        final annotated = runMdmNer(note);
 
-      const validSubtypes = {
-        'MINIMAL', 'LOW', 'MODERATE', 'HIGH', // PROBLEM
-        'CAT1', 'CAT2', 'CAT3', // DATA
-      };
+        const validSubtypes = {
+          'MINIMAL', 'LOW', 'MODERATE', 'HIGH', // PROBLEM
+          'CAT1', 'CAT2', 'CAT3', // DATA
+        };
 
-      for (final e in annotated) {
-        expect(validSubtypes, contains(e.subtype),
-            reason: 'Entity "${e.text}" has subtype "${e.subtype}" '
-                'which is not in the model label scheme');
-      }
-    });
-  });
+        for (final e in annotated) {
+          expect(
+            validSubtypes,
+            contains(e.subtype),
+            reason:
+                'Entity "${e.text}" has subtype "${e.subtype}" '
+                'which is not in the model label scheme',
+          );
+        }
+      });
+    },
+  );
 }
