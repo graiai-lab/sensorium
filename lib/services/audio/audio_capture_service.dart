@@ -27,11 +27,18 @@ class AudioCaptureService extends ChangeNotifier {
   static const int _sampleRate = 16000;
   static const int _preRollMs = 500;
   static const int _preRollSamples = (_sampleRate * _preRollMs) ~/ 1000;
-  // Force-flush segments longer than this to avoid decode timeouts / ANR.
-  static const int _maxSegmentSeconds = 10;
+  // Force-flush in-flight utterances longer than this to bound preview
+  // decode time. Previews keep the UI "live" between VAD boundaries, so
+  // the ceiling exists only to cap decode latency, not UX lag.
+  static const int _maxSegmentSeconds = 20;
   static const int _maxSegmentSamples = _sampleRate * _maxSegmentSeconds;
+  // On force-flush, retain this much of the tail audio as the head of the
+  // next segment so MedASR has context continuity across the split.
+  static const int _forceFlushOverlapSamples = (_sampleRate * 3) ~/ 2;
   // MedASR subsampler crashes on segments < 0.5s; mirror that here.
   static const int _minSegmentSamples = 8000;
+  // How often to emit a preview decode while in an utterance.
+  static const int _previewIntervalMs = 1200;
 
   final AudioRecorder _recorder = AudioRecorder();
   late final VadHandler _vadHandler;
@@ -62,6 +69,10 @@ class AudioCaptureService extends ChangeNotifier {
   StreamSubscription<Uint8List>? _rawStreamSub;
   StreamSubscription<void>? _onSpeechStartSub;
   StreamSubscription<List<double>>? _onSpeechEndSub;
+
+  // Periodic preview timer (dictation mode only — conversation mode's
+  // batch-per-segment UX doesn't use partial hypotheses).
+  Timer? _previewTimer;
 
   bool get isRecording => _isRecording;
 
@@ -168,6 +179,7 @@ class AudioCaptureService extends ChangeNotifier {
 
     _isRecording = false;
     _isInUtterance = false;
+    _stopPreviewTimer();
 
     // Flush any pending audio as a final segment.
     if (_currentSegmentAudio.length >= _minSegmentSamples) {
@@ -199,10 +211,13 @@ class AudioCaptureService extends ChangeNotifier {
 
     if (_isInUtterance) {
       _currentSegmentAudio.addAll(samples);
-      // Force-flush if segment grew too long (decode ANR guard).
+      // Force-flush if segment grew too long (decode ANR guard). In
+      // practice Silero VAD segments before this triggers for natural
+      // clinical dictation; this is a safety net for continuous-sound
+      // runs longer than _maxSegmentSeconds.
       if (_currentSegmentAudio.length >= _maxSegmentSamples) {
-        debugPrint('Force-flushing segment at ${_maxSegmentSeconds}s');
-        _flushCurrentSegment();
+        debugPrint('Force-flushing at ${_maxSegmentSeconds}s ceiling');
+        _flushCurrentSegment(retainOverlap: true);
         // Stay in-utterance — VAD hasn't declared end yet.
         _segmentStartSample = _totalSamplesProcessed;
       }
@@ -224,16 +239,22 @@ class AudioCaptureService extends ChangeNotifier {
     if (preRoll.isNotEmpty) {
       _currentSegmentAudio.addAll(preRoll);
     }
+
+    _startPreviewTimer();
   }
 
   void _handleSpeechEnd() {
     debugPrint('Speech ended (${_currentSegmentAudio.length} samples)');
     _isInUtterance = false;
+    _stopPreviewTimer();
     _flushCurrentSegment();
   }
 
-  /// Commit accumulated audio as a segment.
-  void _flushCurrentSegment() {
+  /// Commit accumulated audio as a segment. If [retainOverlap] is true
+  /// (force-flush path), keep the trailing [_forceFlushOverlapSamples]
+  /// samples in the buffer as context for the next segment. Otherwise
+  /// the buffer is cleared (normal VAD end-of-speech path).
+  void _flushCurrentSegment({bool retainOverlap = false}) {
     if (_currentSegmentAudio.length < _minSegmentSamples) {
       _currentSegmentAudio.clear();
       return;
@@ -258,7 +279,41 @@ class AudioCaptureService extends ChangeNotifier {
       unawaited(_dictationAsr?.processSegment(segmentAudio));
     }
 
-    _currentSegmentAudio.clear();
+    if (retainOverlap &&
+        _currentSegmentAudio.length > _forceFlushOverlapSamples) {
+      final overlapStart =
+          _currentSegmentAudio.length - _forceFlushOverlapSamples;
+      final overlap = _currentSegmentAudio.sublist(overlapStart);
+      _currentSegmentAudio
+        ..clear()
+        ..addAll(overlap);
+    } else {
+      _currentSegmentAudio.clear();
+    }
+  }
+
+  // --- Preview timer ---
+
+  void _startPreviewTimer() {
+    if (_mode != EncounterMode.dictation) return;
+    if (_dictationAsr == null) return;
+    _previewTimer?.cancel();
+    _previewTimer = Timer.periodic(
+      const Duration(milliseconds: _previewIntervalMs),
+      _emitPreview,
+    );
+  }
+
+  void _stopPreviewTimer() {
+    _previewTimer?.cancel();
+    _previewTimer = null;
+  }
+
+  void _emitPreview(Timer _) {
+    if (!_isInUtterance) return;
+    if (_currentSegmentAudio.length < _minSegmentSamples) return;
+    final snapshot = Float32List.fromList(_currentSegmentAudio);
+    unawaited(_dictationAsr?.processPreview(snapshot));
   }
 
   /// Convert little-endian signed 16-bit PCM to normalized float32 samples.

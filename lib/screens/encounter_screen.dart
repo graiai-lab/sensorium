@@ -51,6 +51,9 @@ class _EncounterScreenState extends State<EncounterScreen> {
   Timer? _durationTick;
   final GlobalKey<NoteEditorState> _noteEditorKey = GlobalKey();
 
+  // Partial-hypothesis preview stream subscription (dictation only).
+  StreamSubscription<String>? _partialSub;
+
   @override
   void initState() {
     super.initState();
@@ -73,6 +76,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
         unawaited(_conversationAsr.initialize());
       } else {
         unawaited(_dictationAsr.initialize());
+        _partialSub =
+            _dictationAsr.partialTextStream.listen(_onDictationPartial);
       }
     }
     unawaited(_modelManager.checkModelExists());
@@ -81,6 +86,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
   @override
   void dispose() {
     if (!widget.isDemo) {
+      unawaited(_partialSub?.cancel());
+      _partialSub = null;
       _conversationAsr.removeListener(_onAsrUpdate);
       _dictationAsr.removeListener(_onAsrUpdate);
       _audioCapture.dispose();
@@ -108,7 +115,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
           final prefix =
               _noteService.currentNote.isNotEmpty ? ' ' : '';
           if (editorState != null) {
-            editorState.insertAtCursor('$prefix$segment');
+            editorState.commitTentative('$prefix$segment');
           } else {
             _noteService.setNote(
               '${_noteService.currentNote}$prefix$segment',
@@ -117,6 +124,31 @@ class _EncounterScreenState extends State<EncounterScreen> {
         }
       }
     });
+  }
+
+  /// Called when MedASR emits a preview of the in-flight utterance.
+  /// Empty string means "clear the current preview" (from clearPreview).
+  void _onDictationPartial(String text) {
+    if (!mounted) return;
+    final editorState = _noteEditorKey.currentState;
+    if (editorState == null) return;
+    if (editorState.isUserEditing) return;
+
+    if (text.isEmpty) {
+      editorState.clearTentative();
+      return;
+    }
+    final prefix = _noteService.currentNote.isNotEmpty ? ' ' : '';
+    editorState.setTentative('$prefix$text');
+  }
+
+  /// Called when the note editor gains or loses focus. On focus gain
+  /// (user wants to edit), cancel any in-flight preview so the editor
+  /// doesn't fight the user's cursor.
+  void _onNoteEditorFocus(bool focused) {
+    if (focused) {
+      _dictationAsr.clearPreview();
+    }
   }
 
   Future<void> _toggleRecording() async {
@@ -621,6 +653,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
           canUndo: _noteService.canUndo,
           onChanged: _noteService.setNote,
           onUndo: _noteService.undo,
+          onFocusChanged: _onNoteEditorFocus,
         ),
       ),
     );

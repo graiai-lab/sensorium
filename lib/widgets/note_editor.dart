@@ -5,6 +5,7 @@ class NoteEditor extends StatefulWidget {
   final String initialText;
   final bool isGenerating;
   final ValueChanged<String> onChanged;
+  final ValueChanged<bool>? onFocusChanged;
   final VoidCallback? onUndo;
   final bool canUndo;
 
@@ -13,6 +14,7 @@ class NoteEditor extends StatefulWidget {
     required this.initialText,
     this.isGenerating = false,
     required this.onChanged,
+    this.onFocusChanged,
     this.onUndo,
     this.canUndo = false,
   });
@@ -24,6 +26,18 @@ class NoteEditor extends StatefulWidget {
 class NoteEditorState extends State<NoteEditor> {
   late TextEditingController _controller;
   bool _userEditing = false;
+
+  // Range occupied by tentative (preview) text. Null when no preview
+  // is present. The range is a half-open [start, end) interval into
+  // `_controller.text`.
+  int? _tentativeStart;
+  int? _tentativeEnd;
+
+  bool get _hasTentative =>
+      _tentativeStart != null && _tentativeEnd != null;
+
+  /// Whether the user is currently focused on the editor (actively editing).
+  bool get isUserEditing => _userEditing;
 
   /// Insert text at the current cursor position (or replace
   /// the current selection). If no cursor is active, appends.
@@ -55,6 +69,109 @@ class NoteEditorState extends State<NoteEditor> {
     }
   }
 
+  /// Place tentative (preview) text at the current cursor position.
+  /// Rendered as a composing range (underline) to signal it's not yet
+  /// committed. Subsequent calls replace the previous tentative text.
+  /// No-op while the user is focused on the editor.
+  /// Does NOT fire onChanged — tentative is not note content.
+  void setTentative(String text) {
+    if (_userEditing) return;
+
+    final stripped = _stripTentativeText();
+    final baseText = stripped.text;
+    final insertAt = stripped.position;
+
+    final newText = baseText.substring(0, insertAt) +
+        text +
+        baseText.substring(insertAt);
+    final newStart = insertAt;
+    final newEnd = insertAt + text.length;
+
+    _controller
+      ..removeListener(_onTextChanged)
+      ..value = TextEditingValue(
+        text: newText,
+        selection: TextSelection.collapsed(offset: newEnd),
+        composing: TextRange(start: newStart, end: newEnd),
+      )
+      ..addListener(_onTextChanged);
+
+    _tentativeStart = newStart;
+    _tentativeEnd = newEnd;
+  }
+
+  /// Replace the current tentative range (if any) with finalized [text],
+  /// clearing the composing state. Fires onChanged. If no tentative is
+  /// active, inserts [text] at the current cursor (fallback to insert).
+  void commitTentative(String text) {
+    final stripped = _stripTentativeText();
+    final baseText = stripped.text;
+    final insertAt = stripped.position;
+
+    final newText = baseText.substring(0, insertAt) +
+        text +
+        baseText.substring(insertAt);
+    final cursorAt = insertAt + text.length;
+
+    _controller
+      ..removeListener(_onTextChanged)
+      ..value = TextEditingValue(
+        text: newText,
+        selection: TextSelection.collapsed(offset: cursorAt),
+      )
+      ..addListener(_onTextChanged);
+
+    _tentativeStart = null;
+    _tentativeEnd = null;
+    widget.onChanged(newText);
+  }
+
+  /// Remove any tentative text from the editor and clear composing.
+  /// Does not fire onChanged (tentative was never committed content).
+  void clearTentative() {
+    if (!_hasTentative) return;
+
+    final stripped = _stripTentativeText();
+    final baseText = stripped.text;
+    final cursorAt = stripped.position;
+
+    _controller
+      ..removeListener(_onTextChanged)
+      ..value = TextEditingValue(
+        text: baseText,
+        selection: TextSelection.collapsed(offset: cursorAt),
+      )
+      ..addListener(_onTextChanged);
+
+    _tentativeStart = null;
+    _tentativeEnd = null;
+  }
+
+  /// If a valid tentative range exists, returns the text with the
+  /// tentative substring removed and the position where it was.
+  /// Otherwise returns the current text and the cursor position
+  /// (or end-of-text if no valid cursor). Used by set/commit/clear
+  /// so each operates on a clean base regardless of prior state.
+  _StrippedText _stripTentativeText() {
+    final current = _controller.text;
+    final start = _tentativeStart;
+    final end = _tentativeEnd;
+    if (start != null &&
+        end != null &&
+        start >= 0 &&
+        end <= current.length &&
+        start <= end) {
+      final before = current.substring(0, start);
+      final after = current.substring(end);
+      return _StrippedText('$before$after', start);
+    }
+    final selection = _controller.selection;
+    final cursorAt = (selection.isValid && selection.start >= 0)
+        ? selection.start
+        : current.length;
+    return _StrippedText(current, cursorAt);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -65,7 +182,12 @@ class NoteEditorState extends State<NoteEditor> {
   @override
   void didUpdateWidget(NoteEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_userEditing && widget.initialText != _controller.text) {
+    // Skip sync while the user is editing or while tentative text is
+    // in the controller (the base text matches initialText but the
+    // controller also holds the preview substring).
+    if (!_userEditing &&
+        !_hasTentative &&
+        widget.initialText != _controller.text) {
       _controller
         ..removeListener(_onTextChanged)
         ..text = widget.initialText
@@ -128,6 +250,10 @@ class NoteEditorState extends State<NoteEditor> {
             child: Focus(
               onFocusChange: (focused) {
                 setState(() => _userEditing = focused);
+                if (focused && _hasTentative) {
+                  clearTentative();
+                }
+                widget.onFocusChanged?.call(focused);
               },
               child: TextField(
                 controller: _controller,
@@ -152,4 +278,10 @@ class NoteEditorState extends State<NoteEditor> {
       ],
     );
   }
+}
+
+class _StrippedText {
+  final String text;
+  final int position;
+  const _StrippedText(this.text, this.position);
 }
