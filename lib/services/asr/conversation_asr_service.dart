@@ -19,6 +19,11 @@ class ConversationAsrService extends ChangeNotifier {
   final SpeakerDiarizationService _diarization = SpeakerDiarizationService();
 
   bool _isInitialized = false;
+  // Cached future from an in-flight initialize() so repeated callers wait
+  // for the same init instead of racing with parallel model loads (which
+  // leak OfflineRecognizers and silently drop early audio). See
+  // EncounterScreen initState pre-warm + _toggleRecording double-tap.
+  Future<bool>? _initFuture;
   bool _isProcessing = false;
   String _transcript = '';
   String _statusMessage = '';
@@ -32,7 +37,15 @@ class ConversationAsrService extends ChangeNotifier {
   String get statusMessage => _statusMessage;
   List<TranscriptionSegment> get segments => List.unmodifiable(_segments);
 
-  Future<bool> initialize() async {
+  Future<bool> initialize() {
+    if (_isInitialized) return Future.value(true);
+    // Return the in-flight future if one exists; do NOT start a parallel
+    // init. Parakeet encoder load is ~650MB and running it twice leaks
+    // OfflineRecognizers and corrupts any audio processed during overlap.
+    return _initFuture ??= _initializeOnce();
+  }
+
+  Future<bool> _initializeOnce() async {
     try {
       _statusMessage = 'Loading Parakeet-TDT...';
       notifyListeners();
@@ -82,6 +95,7 @@ class ConversationAsrService extends ChangeNotifier {
       debugPrint('ASR init error: $e');
       debugPrint('Stack: $stack');
       _statusMessage = 'Init failed: $e';
+      _initFuture = null; // allow retry after failure
       notifyListeners();
       return false;
     }
@@ -158,6 +172,44 @@ class ConversationAsrService extends ChangeNotifier {
     _segmentCounter = 0;
     _transcript = '';
     _isProcessing = false;
+    _diarization.resetEncounter();
+    notifyListeners();
+  }
+
+  /// Re-cluster every segment into K=2 speakers using the stored embeddings.
+  /// Call when the clinician hits Stop. Updates `segment.speakerId` for
+  /// every segment that had an embedding extracted during recording; null
+  /// segments (too short for reliable embedding) inherit from the nearest
+  /// non-null predecessor.
+  ///
+  /// This is the authoritative speaker attribution for the encounter —
+  /// the online per-chunk labels shown during recording are a best-effort
+  /// live feedback; the offline k-means sees all segments together and
+  /// assigns them more reliably.
+  void finalizeDiarization() {
+    if (!_diarization.isInitialized) return;
+    if (_segments.isEmpty) return;
+
+    final labels = _diarization.kmeansK2();
+    if (labels.length != _segments.length) {
+      debugPrint(
+        'finalizeDiarization: label count (${labels.length}) '
+        '!= segment count (${_segments.length}); skipping',
+      );
+      return;
+    }
+
+    int? lastNonNull;
+    for (var i = 0; i < _segments.length; i++) {
+      final lbl = labels[i];
+      if (lbl != null) {
+        _segments[i].speakerId = lbl;
+        lastNonNull = lbl;
+      } else if (lastNonNull != null) {
+        _segments[i].speakerId = lastNonNull;
+      }
+    }
+    _updateTranscript();
     notifyListeners();
   }
 

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:sensorium/models/transcription_segment.dart';
 
 /// Speaker color palette — distinct muted colors for up to 6 speakers.
+/// Kept available for any future speaker-ID-aware UI; current transcript
+/// display uses [alternatingSegmentColor] instead.
 const List<MaterialColor> _speakerColors = [
   Colors.blue,
   Colors.green,
@@ -15,6 +17,18 @@ const List<MaterialColor> _speakerColors = [
 
 Color speakerColor(int speakerId) =>
     _speakerColors[speakerId % _speakerColors.length];
+
+/// Two-color alternation for VAD-segment display. Since we intentionally
+/// don't display speaker IDs (diarization was unreliable and not used by
+/// the pipeline anyway), this just flips between two easy-to-distinguish
+/// colors so adjacent turns are visually separable.
+const List<MaterialColor> _alternatingColors = [
+  Colors.blue,
+  Colors.green,
+];
+
+Color alternatingSegmentColor(int index) =>
+    _alternatingColors[index % _alternatingColors.length];
 
 /// Displays the live transcript from ASR processing.
 ///
@@ -72,67 +86,40 @@ class TranscriptPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final segment in segments) _buildSegment(context, segment),
+        for (var i = 0; i < segments.length; i++)
+          _buildSegment(context, segments[i], i),
       ],
     );
   }
 
-  Widget _buildSegment(BuildContext context, TranscriptionSegment segment) {
+  /// Render a segment with color picked by VAD-segment index (alternates
+  /// between colors in the palette). Speaker-ID labels are intentionally
+  /// not shown — TitanNet-based diarization proved unreliable on
+  /// conversational medical audio and speaker IDs never reach the note
+  /// pipeline anyway. The color-per-segment convention honestly shows
+  /// turn-taking without claiming speaker identity.
+  Widget _buildSegment(
+    BuildContext context,
+    TranscriptionSegment segment,
+    int index,
+  ) {
     final text = segment.displayText;
     if (text.isEmpty) return const SizedBox.shrink();
 
-    final speakerId = segment.speakerId;
-    final label = speakerId != null
-        ? speakerNames[speakerId] ?? 'S${speakerId + 1}'
-        : null;
-    final color =
-        speakerId != null ? speakerColor(speakerId) : Colors.black87;
-
-    final textWidget = _FusionShimmer(
-      isPending: segment.isFusionPending,
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 13,
-          height: 1.5,
-          color: speakerId != null
-              ? color.withValues(alpha: 0.85)
-              : Colors.black87,
-        ),
-      ),
-    );
-
-    if (label == null) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: textWidget,
-      );
-    }
+    final color = alternatingSegmentColor(index);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GestureDetector(
-            onTap: onSpeakerTap != null
-                ? () => onSpeakerTap!(speakerId!)
-                : null,
-            child: Container(
-              width: 32,
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                '$label:',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-            ),
+      child: _FusionShimmer(
+        isPending: segment.isFusionPending,
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.5,
+            color: color.withValues(alpha: 0.9),
           ),
-          Expanded(child: textWidget),
-        ],
+        ),
       ),
     );
   }

@@ -153,33 +153,37 @@ class _EncounterScreenState extends State<EncounterScreen> {
       await _audioCapture.stopRecording();
       _durationTimer.stop();
       _durationTick?.cancel();
+      // Offline diarization intentionally not invoked — UI now colors by
+      // VAD-segment index, not by speaker ID. Diarization code remains in
+      // place for future use (e.g., if we want to prefix transcript with
+      // speaker tags before feeding Gemma) but is inert for now.
       setState(() => _encounter.isRecording = false);
     } else {
       try {
+        // Single source of truth: initState kicks off initialize(); we
+        // await the cached future here. Returns immediately if pre-warm
+        // already finished, waits if user hit Record before pre-warm
+        // completed, or retries if the previous attempt failed.
         if (_encounter.mode == EncounterMode.conversation) {
-          if (!_conversationAsr.isInitialized) {
-            final ok = await _conversationAsr.initialize();
-            if (!ok && mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'ASR init failed: '
-                    '${_conversationAsr.statusMessage}',
-                  ),
+          final ok = await _conversationAsr.initialize();
+          if (!ok && mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'ASR init failed: '
+                  '${_conversationAsr.statusMessage}',
                 ),
-              );
-              return;
-            }
+              ),
+            );
+            return;
           }
         } else {
-          if (!_dictationAsr.isInitialized) {
-            final ok = await _dictationAsr.initialize();
-            if (!ok && mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Dictation ASR init failed')),
-              );
-              return;
-            }
+          final ok = await _dictationAsr.initialize();
+          if (!ok && mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Dictation ASR init failed')),
+            );
+            return;
           }
         }
 
@@ -187,7 +191,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
         _durationTimer.start();
         _durationTick = Timer.periodic(
           const Duration(seconds: 1),
-          (_) => setState(() {}),
+          (_) {
+            if (!mounted) return;
+            setState(() {});
+          },
         );
         setState(() => _encounter.isRecording = true);
       } on Exception catch (e) {
@@ -523,56 +530,38 @@ class _EncounterScreenState extends State<EncounterScreen> {
     );
   }
 
-  /// Build individual segment widgets for the transcript.
+  /// Build transcript segment widgets.
+  ///
+  /// **Speaker attribution is intentionally NOT displayed** as of 2026-04-20.
+  /// TitanNet-based diarization ran at ~80% accuracy on conversational
+  /// medical audio — not reliable enough to label in a clinical context,
+  /// and speaker IDs never reach the note-generation pipeline anyway.
+  /// Instead, we alternate colors per VAD segment. This honestly shows
+  /// turn-taking (a new segment = silence gap detected) without claiming
+  /// speaker identity.
   List<Widget> _buildSegmentWidgets() {
-    return _encounter.segments.map((segment) {
+    final widgets = <Widget>[];
+    for (var i = 0; i < _encounter.segments.length; i++) {
+      final segment = _encounter.segments[i];
       final text = segment.displayText;
-      if (text.isEmpty) return const SizedBox.shrink();
+      if (text.isEmpty) continue;
 
-      final speakerId = segment.speakerId;
-      if (speakerId == null) {
-        return Padding(
+      final color = alternatingSegmentColor(i);
+      widgets.add(
+        Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Text(
             text,
-            style: const TextStyle(fontSize: 13, height: 1.5),
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.5,
+              color: color.withValues(alpha: 0.9),
+            ),
           ),
-        );
-      }
-
-      final label = _encounter.speakerLabel(speakerId);
-      final color = speakerColor(speakerId);
-
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 32,
-              child: Text(
-                '$label:',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-            ),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.5,
-                  color: color.withValues(alpha: 0.85),
-                ),
-              ),
-            ),
-          ],
         ),
       );
-    }).toList();
+    }
+    return widgets;
   }
 
   /// Conversation layout: single scrollable area with transcript + note.
