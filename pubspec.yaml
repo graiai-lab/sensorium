@@ -13,7 +13,6 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_gemma: ^0.13.0
-  flutter_markdown: ^0.7.0
   http: ^1.2.0
   lens:
     path: ../lens/dart
