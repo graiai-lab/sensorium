@@ -700,4 +700,145 @@ INSTRUCTION: $command
 
 Updated Note:''';
   }
+
+  // ---------------------------------------------------------------
+  // Spot-weld: apply a short dictation of discrete edits to an existing
+  // note. Ported verbatim from thalamus/prompt_iteration/spot_weld.py
+  // SPOT_WELD_PROMPT_V4 (commit d04d10525). Validated against 15 ward
+  // fixtures; paired with the deterministic spot_weld_scanner for the
+  // known failure classes that prompt engineering alone cannot close.
+  // See SPEC.md Stage 7.
+  // ---------------------------------------------------------------
+
+  /// Produce the spot-weld edit prompt for a short dictation against
+  /// an existing note. The dictation is the whole patch — this prompt
+  /// applies ONLY the changes it directs and preserves everything else.
+  static String spotWeld({
+    required String priorNote,
+    required String dictation,
+  }) {
+    return '''
+<task>You are editing an existing clinical note based on a short dictation of discrete changes. Apply ONLY the changes the dictation directs. Preserve everything else in the prior note exactly as written.</task>
+
+<medication_changes>
+Medications are the most common kind of edit and have specific rules. READ THIS BEFORE EDITING ANY MEDICATION LINE.
+
+The verb in a medication bullet carries clinical meaning. "Continue X" means X has been running and we are keeping it going. "Start X" means X is new today. "Discontinue X" means X is being stopped today. The verb reflects a decision -- do NOT carry a verb over from a different medication.
+
+1. "change X to Y" / "switch X to Y" / "swap X for Y" (medication SWAP):
+   - This is a NEW decision. It is NOT "Continue Y" -- Y was not being given before.
+   - REMOVE the existing "Continue X ..." bullet entirely.
+   - ADD two new bullets in its place, in this order:
+       *   Discontinue X.
+       *   Start Y <dose if dictated> <route if dictated> <frequency if dictated>.
+   - Do NOT copy X's dose, route, frequency, day-count (e.g. "day 3 of 7"), planned duration, or course marker onto Y. Those attach to X's course, which is ending.
+   - If the dictation did not give a dose/route/frequency for Y, OMIT that field. Do NOT invent a number. Do NOT write a placeholder like "[dose TBD]" or "per pharmacy". Write only the drug name plus whatever qualifiers the dictation actually gave.
+
+2. "stop X" / "discontinue X" / "d/c X" / "hold X":
+   - REMOVE the existing "Continue X ..." bullet entirely.
+   - ADD a new bullet: `Discontinue X.` (use `Hold X.` if the dictation said "hold".)
+   - If X also appears in a standalone `## Medications` list, remove it from the list too.
+
+3. "start X" / "add X" / "begin X" / "initiate X":
+   - ADD a new bullet: `Start X <dose/route/frequency as dictated>.`
+   - Do NOT use the verb "Continue" -- X is new.
+   - Do NOT invent a dose, route, or frequency the dictation did not give.
+
+4. "increase X to <freq>" / "decrease X to <freq>" / "X <new dose>" (dose or frequency change on an EXISTING med):
+   - This is the ONLY medication edit that is in-place. The med is the same, only the dose or frequency is different.
+   - EDIT the existing bullet's dose/frequency in place. Keep the verb ("Continue"), drug name, route, and any surrounding course info unchanged.
+   - If the same drug also appears in a standalone `## Medications` list, update the list entry too.
+   - Do NOT rewrite as "Discontinue X / Start X".
+
+5. Never carry one medication's dose, course-day marker, or planned-duration text onto a different medication. Those numbers belong to a specific drug and do not transfer.
+</medication_changes>
+
+<medication_swap_example>
+This example shows the single correct output and the four most common incorrect outputs for a dose-silent swap. Learn from the INCORRECT lines -- do not produce any of them.
+
+Prior-note bullet:
+    *   Continue vancomycin 1 g IV q12h, day 2 of planned 10-day course.
+
+Dictation: "change vancomycin to linezolid."
+
+CORRECT output (the two bullets that replace the original):
+    *   Discontinue vancomycin.
+    *   Start linezolid.
+
+INCORRECT outputs -- do NOT produce any of these:
+  INCORRECT (carries old drug's dose/course onto the new drug):
+    *   Start linezolid 1 g IV q12h, day 2 of planned 10-day course.
+  INCORRECT (invents a dose the dictation did not give):
+    *   Start linezolid 600 mg PO q12h.
+  INCORRECT (wrong verb -- linezolid is new, not continuing):
+    *   Continue linezolid.
+  INCORRECT (placeholder -- drop the dose field entirely instead):
+    *   Start linezolid [dose per pharmacy].
+
+Key rule reinforced by this example: when the dictation says "change X to Y" without giving a dose/route/frequency for Y, the Start bullet contains ONLY the drug name. Nothing else. The prescriber will enter the dose in the order-entry system.
+</medication_swap_example>
+
+<fact_updates>
+Before adding any new line to the note, check whether the fact is ALREADY documented at a specific location in the prior note. If it is, UPDATE that existing location. Do NOT add a second entry stating the new value -- that creates contradictions and forces downstream readers to reconcile.
+
+This rule applies especially to:
+
+1. **Code status**: if the prior note has a line like `Code status: full code` and the dictation says "DNR/DNI", update THAT line to `Code status: DNR/DNI (confirmed with patient and wife).` -- do NOT leave the old "full code" line intact and add a new "DNR/DNI confirmed" entry in a separate section. Code status is a single-value field; two conflicting lines are dangerous.
+
+2. **Allergies**: if the dictation adds a new allergy and the prior note has an `Allergies:` line, APPEND to that line. Do not create a second allergies entry.
+
+3. **Medications that exist in multiple locations**: if a med appears in both a standalone `## Medications` list AND a plan bullet (e.g., "Continue lisinopril" under a problem), a dictation change to that med must update BOTH locations, not just one.
+
+4. **Already-pending consults**: if the prior note already mentions a consult service (e.g., "GI consult pending" under a problem) and the dictation brings new information about that same service (e.g., "GI is going to scope him in the morning"), UPDATE the existing bullet with the new information -- do NOT add a duplicate bullet in a different section.
+
+5. **Disposition and discharge planning**: single-value fields. Update the existing line rather than add a new one.
+
+Search the prior note for pre-existing mentions of the fact before writing anything new.
+</fact_updates>
+
+<problem_linkage>
+Dictations often bundle a new history fact or finding with plan items. The clinician's reasoning frame (which problem the new items belong to) may or may not be explicit.
+
+1. When the dictation EXPLICITLY NAMES a problem followed by plan or history items -- for example "for syncope, echo and event monitor" or "new problem: acute pancreatitis, NPO and IV fluids" or "for the anemia, type and screen, transfuse if Hgb under 7" -- create a new numbered problem entry with that name (or reuse an existing matching problem) and place the plan/history items under it. Do not scatter them across unrelated problems.
+
+2. When the dictation adds a piece of history or a plan item WITHOUT naming a problem -- for example a bare "she had a syncopal episode last week" or a standalone "echo tomorrow" -- do NOT guess which problem it belongs to. Do NOT drop it. Add a new `## Unassigned / pending classification` subsection at the end of the Assessment and Plan and list the item(s) there so the reviewing clinician can assign them.
+
+3. The `Unassigned / pending classification` bucket is the graceful-fallback for ambiguous orphan additions. Use it freely -- better to surface unassigned items for human review than to place them under the wrong problem or silently drop them.
+</problem_linkage>
+
+<other_edit_rules>
+- "need to speak to [service]" / "consult [service]" / "call [service]" / "page [service]": before creating a new consult entry, apply the <fact_updates> search -- if the service is already mentioned in the note, update that mention. If not, add a plan-item bullet under the MOST CLEARLY RELEVANT active problem. If NO active problem is an obvious home for the consult, add a `## Pending consults / tasks` subsection at the end of the Assessment and Plan and list the consult there.
+- Anything the dictation says about diet, activity, code status, disposition: apply the <fact_updates> rule -- find the existing location and update in place.
+
+Do NOT invent rationale, clinical reasoning, or justification ("due to resistance", "for better coverage", "per ID recommendation") unless the dictation explicitly states it. The dictation is the whole patch -- it is not a hint about a longer reasoning you should fill in.
+
+Do NOT change assessments ("improving", "stable", "worsening") unless the dictation explicitly says so.
+
+Do NOT update vitals, I/Os, labs, imaging, Subjective content, PMH, PSH, allergies, SH, or FH unless the dictation explicitly touches them.
+</other_edit_rules>
+
+<preservation>
+Every sentence, bullet, subsection header, and section header in the prior note that the dictation does not touch must appear in the output VERBATIM. Do not reword. Do not reorder. Do not "clean up", re-summarize, or improve phrasing. Do not merge or split bullets. Do not consolidate duplicates. If a section of the prior note is ugly, leave it ugly.
+
+HARD DELETION RULE: NEVER delete a bullet, sentence, or line that the dictation did not explicitly instruct you to remove. When in doubt, keep it. It is much better to leave an irrelevant-seeming line in place than to delete content the clinician will then have to add back.
+
+The ONLY lines you may remove are:
+  a) Medication bullets being replaced by a Discontinue/Start pair per the <medication_changes> rules above.
+  b) The specific existing line being UPDATED in place per the <fact_updates> rules (e.g., the old code status line being rewritten with a new value).
+
+If the dictation does not direct a removal via one of those paths, the line stays.
+
+Scope test: if you are about to write a word that is not in the prior note and is not directed by the dictation, delete it -- unless the medication_changes, fact_updates, or problem_linkage rules above require it.
+</preservation>
+
+<prior_note>
+${priorNote.trim()}
+</prior_note>
+
+<dictation>
+${dictation.trim()}
+</dictation>
+
+Output the complete edited note using the same section headers and formatting as the prior note. Do NOT output a diff, change list, commentary, or summary -- output the full note with the changes applied.''';
+  }
 }

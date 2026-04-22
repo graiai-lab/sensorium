@@ -242,4 +242,70 @@ void main() {
       expect(prompt, contains('INSTRUCTION: $command'));
     });
   });
+
+  group('ClinicalPrompts.spotWeld', () {
+    // v4 verbatim port from thalamus/prompt_iteration/spot_weld.py.
+    // See SPEC.md Stage 7. Tests assert structural shape only.
+
+    test('embeds priorNote and dictation inside XML markers', () {
+      const priorNote = '## Plan\n- Continue Miralax 17 g PO daily.';
+      const dictation = 'increase miralax to twice a day.';
+
+      final prompt = ClinicalPrompts.spotWeld(
+        priorNote: priorNote,
+        dictation: dictation,
+      );
+
+      expect(prompt, contains('<prior_note>\n$priorNote\n</prior_note>'));
+      expect(prompt, contains('<dictation>\n$dictation\n</dictation>'));
+    });
+
+    test('includes all four v4 rule blocks', () {
+      final prompt = ClinicalPrompts.spotWeld(
+        priorNote: 'x',
+        dictation: 'y',
+      );
+
+      // Block-opening tags must all be present — v4 adds fact_updates
+      // and problem_linkage on top of v3's medication_changes block.
+      expect(prompt, contains('<medication_changes>'));
+      expect(prompt, contains('<medication_swap_example>'));
+      expect(prompt, contains('<fact_updates>'));
+      expect(prompt, contains('<problem_linkage>'));
+      expect(prompt, contains('<preservation>'));
+    });
+
+    test('includes the dose-silent swap one-shot (vancomycin/linezolid)', () {
+      final prompt = ClinicalPrompts.spotWeld(
+        priorNote: 'x',
+        dictation: 'y',
+      );
+
+      expect(prompt, contains('Continue vancomycin 1 g IV q12h'));
+      expect(prompt, contains('Discontinue vancomycin.'));
+      expect(prompt, contains('Start linezolid.'));
+    });
+
+    test('trims whitespace on inputs', () {
+      final prompt = ClinicalPrompts.spotWeld(
+        priorNote: '   ## Plan   \n',
+        dictation: '  do X.  \n',
+      );
+
+      expect(prompt, contains('<prior_note>\n## Plan\n</prior_note>'));
+      expect(prompt, contains('<dictation>\ndo X.\n</dictation>'));
+    });
+
+    test('forbids output meta-commentary in the closing instruction', () {
+      final prompt = ClinicalPrompts.spotWeld(
+        priorNote: 'x',
+        dictation: 'y',
+      );
+
+      expect(
+        prompt,
+        contains('Do NOT output a diff, change list, commentary, or summary'),
+      );
+    });
+  });
 }
