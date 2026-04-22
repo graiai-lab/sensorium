@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:sensorium/services/asr/isolated_offline_recognizer.dart';
 import 'package:sensorium/services/asr/medasr_post_processor.dart';
 import 'package:sensorium/services/asr/model_paths.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
@@ -12,10 +13,11 @@ import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 /// than other models that fusion contaminates the output.
 ///
 /// Audio is segmented by the AudioCaptureService's VAD, then each segment
-/// is batch-recognized by MedASR. Text is appended after each segment
-/// with a small delay (~segment duration).
+/// is batch-recognized by MedASR on a worker isolate (so commit decode
+/// never blocks the main Dart isolate). Text is appended after each
+/// segment with a small delay (~segment duration + ~1ms port round-trip).
 class DictationAsrService extends ChangeNotifier {
-  sherpa.OfflineRecognizer? _recognizer;
+  IsolatedOfflineRecognizer? _worker;
   bool _isInitialized = false;
   Future<bool>? _initFuture;
   bool _isProcessing = false;
@@ -29,7 +31,7 @@ class DictationAsrService extends ChangeNotifier {
   String _lastSegmentText = '';
   bool _previewInFlight = false;
 
-  bool get isInitialized => _isInitialized;
+  bool get isInitialized => _isInitialized && (_worker?.isAlive ?? false);
   bool get isProcessing => _isProcessing;
   String get currentText => _text.toString();
   String get statusMessage => _statusMessage;
@@ -50,7 +52,9 @@ class DictationAsrService extends ChangeNotifier {
   }
 
   Future<bool> initialize() {
-    if (_isInitialized) return Future.value(true);
+    if (_isInitialized && (_worker?.isAlive ?? false)) {
+      return Future.value(true);
+    }
     // Idempotent: parallel callers (pre-warm + lazy) share the same load.
     return _initFuture ??= _initializeOnce();
   }
@@ -60,29 +64,30 @@ class DictationAsrService extends ChangeNotifier {
       _statusMessage = 'Loading MedASR...';
       notifyListeners();
 
+      // Resolve model paths on main — path_provider needs platform
+      // channels, which background isolates don't get by default.
       final modelPath = await AsrModelPaths.medasrModel;
       final tokensPath = await AsrModelPaths.medasrTokens;
 
-      debugPrint('Dictation ASR init: provider=cpu');
-      _recognizer = sherpa.OfflineRecognizer(
-        sherpa.OfflineRecognizerConfig(
-          model: sherpa.OfflineModelConfig(
-            medasr: sherpa.OfflineMedAsrCtcModelConfig(
-              model: modelPath,
-            ),
-            tokens: tokensPath,
-            numThreads: 2,
-          ),
+      debugPrint('Dictation ASR init: worker isolate, provider=cpu');
+      _worker = IsolatedOfflineRecognizer(
+        initPayload: MedasrInitPayload(
+          modelPath: modelPath,
+          tokensPath: tokensPath,
         ),
+        handleBuilder: buildMedasrHandle,
+        displayName: 'MedASR',
       );
+      await _worker!.spawn();
 
       _isInitialized = true;
       _statusMessage = 'Ready';
       notifyListeners();
       return true;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       _statusMessage = 'Init failed: $e';
       _initFuture = null; // allow retry on next attempt
+      _isInitialized = false;
       notifyListeners();
       return false;
     }
@@ -94,7 +99,7 @@ class DictationAsrService extends ChangeNotifier {
 
   /// Recognize a VAD-segmented audio chunk and append the result.
   Future<void> processSegment(Float32List samples) async {
-    if (!_isInitialized || _recognizer == null) return;
+    if (!isInitialized || _worker == null) return;
     if (samples.length < _minSamples) {
       debugPrint(
         'Dictation: skipping short segment '
@@ -107,16 +112,11 @@ class DictationAsrService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final stream = _recognizer!.createStream()
-        ..acceptWaveform(samples: samples, sampleRate: 16000);
-      _recognizer!.decode(stream);
-      final result = _recognizer!.getResult(stream);
-      stream.free();
-
-      debugPrint('MEDASR RAW: "${result.text}"');
-      if (result.text.isNotEmpty) {
+      final rawText = await _worker!.decode(samples);
+      debugPrint('MEDASR RAW: "$rawText"');
+      if (rawText.isNotEmpty) {
         _lastSegmentText = _postProcessor.process(
-          result.text.trim(),
+          rawText.trim(),
           previousText: _text.toString(),
         );
         debugPrint('MEDASR FORMATTED: "$_lastSegmentText"');
@@ -126,7 +126,7 @@ class DictationAsrService extends ChangeNotifier {
           _textController.add(currentText);
         }
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
       debugPrint('Dictation ASR error: $e');
     } finally {
       _isProcessing = false;
@@ -141,33 +141,28 @@ class DictationAsrService extends ChangeNotifier {
   /// Dropped if a preview is already in flight, if a commit decode is
   /// running, or if [samples] is too short for the MedASR encoder.
   // Measured RTF on OnePlus 15 (CPU provider): 0.013-0.035 across 1.7-16s
-  // audio buffers. A 20s buffer decodes in ~300ms, well under the 1200ms
-  // preview interval, so the main-isolate block at commit time is the
-  // only latency we can't amortize away with the current architecture.
+  // audio buffers. A 20s buffer decodes in ~300ms. Worker isolate adds
+  // ~1ms port round-trip on top — imperceptible.
   Future<void> processPreview(Float32List samples) async {
-    if (!_isInitialized || _recognizer == null) return;
+    if (!isInitialized || _worker == null) return;
     if (_previewInFlight || _isProcessing) return;
     if (samples.length < _minSamples) return;
 
     _previewInFlight = true;
     try {
-      final stream = _recognizer!.createStream()
-        ..acceptWaveform(samples: samples, sampleRate: 16000);
-      _recognizer!.decode(stream);
-      final result = _recognizer!.getResult(stream);
-      stream.free();
+      final rawText = await _worker!.decode(samples);
 
-      if (result.text.isEmpty) {
+      if (rawText.isEmpty) {
         _partialTextController.add('');
         return;
       }
 
       final formatted = _postProcessor.process(
-        result.text.trim(),
+        rawText.trim(),
         previousText: _text.toString(),
       );
       _partialTextController.add(formatted);
-    } on Exception catch (e) {
+    } on Object catch (e) {
       debugPrint('Dictation preview error: $e');
     } finally {
       _previewInFlight = false;
@@ -194,9 +189,72 @@ class DictationAsrService extends ChangeNotifier {
 
   @override
   void dispose() {
-    _recognizer?.free();
+    unawaited(_worker?.dispose());
+    _worker = null;
+    _isInitialized = false;
     unawaited(_textController.close());
     unawaited(_partialTextController.close());
     super.dispose();
+  }
+}
+
+// =============================================================
+// Worker-side: MedASR handle + builder + init payload.
+// These must be top-level so Isolate.spawn can transfer them.
+// =============================================================
+
+/// Init payload for the MedASR worker. Paths resolved on main;
+/// sherpa recognizer is constructed on the worker side from these
+/// strings via [buildMedasrHandle].
+@visibleForTesting
+class MedasrInitPayload extends IsolatedRecognizerInitPayload {
+  const MedasrInitPayload({
+    required this.modelPath,
+    required this.tokensPath,
+    this.numThreads = 2,
+  });
+
+  final String modelPath;
+  final String tokensPath;
+  final int numThreads;
+}
+
+/// Top-level [HandleBuilder] that constructs a sherpa OfflineRecognizer
+/// for MedASR on the worker isolate. Called inside the worker during
+/// [IsolatedOfflineRecognizer.spawn].
+@visibleForTesting
+RecognizerHandle buildMedasrHandle(IsolatedRecognizerInitPayload payload) {
+  final p = payload as MedasrInitPayload;
+  final recognizer = sherpa.OfflineRecognizer(
+    sherpa.OfflineRecognizerConfig(
+      model: sherpa.OfflineModelConfig(
+        medasr: sherpa.OfflineMedAsrCtcModelConfig(
+          model: p.modelPath,
+        ),
+        tokens: p.tokensPath,
+        numThreads: p.numThreads,
+      ),
+    ),
+  );
+  return _MedasrHandle(recognizer);
+}
+
+class _MedasrHandle implements RecognizerHandle {
+  _MedasrHandle(this._recognizer);
+  final sherpa.OfflineRecognizer _recognizer;
+
+  @override
+  String decode(Float32List samples) {
+    final stream = _recognizer.createStream()
+      ..acceptWaveform(samples: samples, sampleRate: 16000);
+    _recognizer.decode(stream);
+    final result = _recognizer.getResult(stream);
+    stream.free();
+    return result.text;
+  }
+
+  @override
+  void dispose() {
+    _recognizer.free();
   }
 }
