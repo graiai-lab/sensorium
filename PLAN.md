@@ -38,6 +38,18 @@ Full pipeline proven on device (March 2026). All core phases complete. Remaining
 - [x] **8.1** Wire NER auto-init, MDM button in dictation layout
 - [x] **8.2** MdmPanel shows MdmFeedback suggestions — 6 widget tests
 
+### Phase 9: Spot-Weld Edit (in progress)
+Bring the thalamus spot-weld experiment into sensorium as an optional edit layer on generated notes. Four deterministic scanners catch known Gemma failure modes; the clinician reviews each diff hunk before committing.
+
+- [ ] **9.1** Port `spot_weld_scanner.py` to Dart. Four scanners (dropped_dictation, dose_sanity, duplicate_service, contradiction). Pure string manipulation, no Flutter deps. Unit tests against all 15 ward_N_vN fixtures from thalamus; zero false positives required.
+- [ ] **9.2** Add `ClinicalPrompts.spotWeld(priorNote, dictation)` with v4 prompt verbatim from thalamus. One unit test confirming the output shape (contains prior_note and dictation at the right markers).
+- [ ] **9.3** Build `SpotWeldService` composing LlmService.generate + scanner + diff. Service-level test using a fake generator (constructor injection of a `Future<String> Function(String)`).
+- [ ] **9.4** Build `SpotWeldReviewSheet` widget with per-hunk accept/reject + scanner-finding overlays. Widget tests for each of the 4 finding classes and the all-clean case.
+- [ ] **9.5** EncounterScreen integration: text-dictation entry point (modal to type dictation), opens review sheet, commits accepted hunks to NoteService. No voice capture yet — voice integration is a future phase after DictationAsrService refactor lands.
+- [ ] **9.6** On-device smoke test (may be blocked if no device connected; flag the result).
+
+Gates: each subtask commits on green (flutter test + flutter analyze clean) before proceeding to the next. If a phase reveals a design issue, pause and update SPEC.md.
+
 ## Known Cleanup
 - Gemma adds "Explanation of Changes" to notes — needs trimming
 - Model activation on app restart — needs automatic re-initialization

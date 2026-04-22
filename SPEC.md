@@ -371,6 +371,86 @@ Then it should show the overall level without gap warnings
 
 ---
 
+## Stage 7: Spot-Weld Edit (Optional)
+
+**Input**: existing generated note + short dictation describing discrete edits
+**Output**: edited note + per-hunk diff + scanner findings, surfaced for clinician review
+
+Spot-weld is an **optional** edit layer that runs AFTER a note is generated (via any of the Stage 3 paths). It is not part of the canonical pipeline. The clinician invokes it explicitly when they want to apply a few targeted changes to an existing note — e.g., walking out of a patient room and dictating "Increase miralax to BID, change Zosyn to meropenem, need to speak to ID."
+
+### Contract
+
+```
+Input:
+  - priorNote: String (the existing note being edited)
+  - dictation: String (the short dictation of edits, typically ≤200 chars)
+
+Output: SpotWeldEditResult
+  - editedNote: String (prior note with edits applied)
+  - hunks: List<DiffHunk> (contiguous runs of changed lines, each with prior+edited content)
+  - findings: List<ScannerFinding> (warnings from the 4 deterministic scanners)
+```
+
+### Scanner Findings (4 types)
+
+Ported verbatim from `thalamus/prompt_iteration/spot_weld_scanner.py` (validated against all 15 ward_N_vN test fixtures, zero false positives):
+
+1. **dropped_dictation** — a comma/and-separated chunk of the dictation is not reflected in the edited note's added content. Warning.
+2. **dose_sanity** — the dictation directed a frequency change for an existing medication without giving a new numeric dose, but the edited bullet's dose number differs from the prior note's dose number. Warning.
+3. **duplicate_service** — a consult service name (GI, ID, IR, cardiology, etc.) now appears in more distinct sections than in the prior note. Info.
+4. **contradiction** — Code status / Allergies lines appear more than once, OR DNR/DNI coexists with "full code" anywhere in the note. Warning.
+
+### Model & Prompt
+
+Same Gemma 4 E4B via flutter_gemma as Stage 3. Prompt is `ClinicalPrompts.spotWeld(priorNote, dictation)`, ported unchanged from `thalamus/prompt_iteration/spot_weld.py` `SPOT_WELD_PROMPT_V4`. Includes rule blocks for medication changes, fact updates, problem linkage, and hardened preservation.
+
+### Behaviors
+
+```
+Given a prior ward SOAP note and a dictation "Increase miralax to BID, change Zosyn to meropenem, need to speak to ID"
+When spot-weld runs
+Then the edited note has Miralax frequency changed to BID (dose unchanged)
+And Zosyn is replaced with `Discontinue Zosyn.` + `Start meropenem.`
+And a `Consult ID.` bullet is added (under the relevant problem or an Unassigned section)
+And all other untouched sections are byte-identical to the prior note
+
+Given a dictation with a frequency word but no new dose
+When the edited note's medication bullet shows a different dose from the prior
+Then the scanner flags dose_sanity with severity=warning
+And the review UI surfaces the flag to the clinician
+
+Given an edited note where "Code status: full code" AND "Code status: DNR/DNI" both appear
+When the scanner runs
+Then it flags contradiction with severity=warning
+
+Given a dictation chunk like "transfuse one unit of packed cells"
+When the edited note has no line containing "transfuse" in the added content
+Then the scanner flags dropped_dictation with severity=warning
+```
+
+### Review UI Contract
+
+- The clinician sees the diff as a list of hunks, each with BEFORE / AFTER content.
+- Hunks flagged by the scanner display a severity-colored banner with the finding message.
+- The clinician can accept or reject each hunk individually.
+- Accepting all hunks commits the edited note to `NoteService`. Any rejected hunks are reverted to the prior-note content.
+- Opting out of spot-weld entirely restores the prior note.
+
+### Current Location
+
+- `lib/services/note_editing/spot_weld_scanner.dart` — 4 deterministic scanners (Dart port)
+- `lib/services/note_editing/spot_weld_service.dart` — composes Gemma call + scanner + diff
+- `lib/services/note_editing/diff.dart` — simple line-based diff → hunks
+- `lib/widgets/spot_weld_review_sheet.dart` — modal review UI with per-hunk accept/reject
+
+### Non-Goals
+
+- Voice-dictation capture integration. Initial version takes typed text; voice integration defers until the concurrent DictationAsrService refactor lands.
+- Auto-apply. Spot-weld always routes through clinician review before committing.
+- Multiple edit passes. Each spot-weld run is independent; no accumulation across dictations.
+
+---
+
 ## Integration: Full Pipeline
 
 ### Behaviors
