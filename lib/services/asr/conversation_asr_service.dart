@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:sensorium/models/transcription_segment.dart';
+import 'package:sensorium/services/asr/isolated_offline_recognizer.dart';
 import 'package:sensorium/services/asr/model_paths.dart';
 import 'package:sensorium/services/asr/speaker_diarization_service.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
@@ -14,8 +15,13 @@ String get _provider => Platform.isAndroid ? 'nnapi' : 'cpu';
 /// Replaced whisper-distil + sensevoice ROVER fusion (2026-04-20).
 /// Malleus experiment showed Parakeet solo (13.76% WER) within 0.71pp of
 /// the fused (13.05%) at half the compute and a single model to load.
+///
+/// Parakeet decode runs on a worker isolate so the main Dart isolate
+/// stays unblocked for the ~200-400ms per-segment decode. Speaker
+/// diarization runs on main after the decode returns — short work,
+/// not worth the protocol surface to move.
 class ConversationAsrService extends ChangeNotifier {
-  sherpa.OfflineRecognizer? _parakeetRecognizer;
+  IsolatedOfflineRecognizer? _worker;
   final SpeakerDiarizationService _diarization = SpeakerDiarizationService();
 
   bool _isInitialized = false;
@@ -31,14 +37,17 @@ class ConversationAsrService extends ChangeNotifier {
   final List<TranscriptionSegment> _segments = [];
   int _segmentCounter = 0;
 
-  bool get isInitialized => _isInitialized;
+  bool get isInitialized =>
+      _isInitialized && (_worker?.isAlive ?? false);
   bool get isProcessing => _isProcessing;
   String get transcript => _transcript;
   String get statusMessage => _statusMessage;
   List<TranscriptionSegment> get segments => List.unmodifiable(_segments);
 
   Future<bool> initialize() {
-    if (_isInitialized) return Future.value(true);
+    if (_isInitialized && (_worker?.isAlive ?? false)) {
+      return Future.value(true);
+    }
     // Return the in-flight future if one exists; do NOT start a parallel
     // init. Parakeet encoder load is ~650MB and running it twice leaks
     // OfflineRecognizers and corrupts any audio processed during overlap.
@@ -49,9 +58,12 @@ class ConversationAsrService extends ChangeNotifier {
     try {
       _statusMessage = 'Loading Parakeet-TDT...';
       notifyListeners();
-      // Yield to let UI update before blocking FFI call
+      // Yield so the UI can paint "Loading..." before we hand off to
+      // the worker for the (multi-hundred-ms) model construction.
       await Future<void>.delayed(Duration.zero);
 
+      // Resolve paths on main — path_provider needs platform channels,
+      // which background isolates don't get by default.
       final encoder = await AsrModelPaths.parakeetEncoder;
       final decoder = await AsrModelPaths.parakeetDecoder;
       final joiner = await AsrModelPaths.parakeetJoiner;
@@ -60,25 +72,23 @@ class ConversationAsrService extends ChangeNotifier {
       debugPrint('ASR init: decoder=$decoder');
       debugPrint('ASR init: joiner=$joiner');
       debugPrint('ASR init: tokens=$tokens');
-      debugPrint('ASR init: provider=$_provider');
+      debugPrint('ASR init: provider=$_provider (worker isolate)');
 
-      _parakeetRecognizer = sherpa.OfflineRecognizer(
-        sherpa.OfflineRecognizerConfig(
-          model: sherpa.OfflineModelConfig(
-            transducer: sherpa.OfflineTransducerModelConfig(
-              encoder: encoder,
-              decoder: decoder,
-              joiner: joiner,
-            ),
-            tokens: tokens,
-            modelType: 'nemo_transducer',
-            numThreads: 2,
-            provider: _provider,
-          ),
+      _worker = IsolatedOfflineRecognizer(
+        initPayload: ParakeetInitPayload(
+          encoderPath: encoder,
+          decoderPath: decoder,
+          joinerPath: joiner,
+          tokensPath: tokens,
+          provider: _provider,
         ),
+        handleBuilder: buildParakeetHandle,
+        displayName: 'Parakeet',
       );
+      await _worker!.spawn();
 
-      // Speaker diarization is optional — don't block ASR if unavailable
+      // Speaker diarization is optional — don't block ASR if unavailable.
+      // Runs on main isolate (short per-call, not a UX pain point).
       final availability = await AsrModelPaths.checkAvailability();
       if (availability['speaker-diarization'] ?? false) {
         _statusMessage = 'Loading speaker models...';
@@ -91,11 +101,12 @@ class ConversationAsrService extends ChangeNotifier {
       _statusMessage = 'Ready';
       notifyListeners();
       return true;
-    } on Exception catch (e, stack) {
+    } on Object catch (e, stack) {
       debugPrint('ASR init error: $e');
       debugPrint('Stack: $stack');
       _statusMessage = 'Init failed: $e';
       _initFuture = null; // allow retry after failure
+      _isInitialized = false;
       notifyListeners();
       return false;
     }
@@ -126,8 +137,11 @@ class ConversationAsrService extends ChangeNotifier {
     _segments.add(segment);
 
     try {
-      // Run ASR + diarization in parallel
-      final asrFuture = _recognizeWithParakeet(audioSamples);
+      // Kick off decode on the worker; diarization (on main, cheap) can
+      // run in parallel while we await the worker's response.
+      final asrFuture = _worker == null
+          ? Future<String>.value('')
+          : _worker!.decode(audioSamples);
 
       if (_diarization.isInitialized) {
         segment.speakerId = _diarization.assignSpeaker(audioSamples);
@@ -140,7 +154,7 @@ class ConversationAsrService extends ChangeNotifier {
         ..setFusedText(text, 0.85)
         ..finalize();
       _updateTranscript();
-    } on Exception catch (e) {
+    } on Object catch (e) {
       debugPrint('Segment processing error: $e');
       segment.finalize();
     }
@@ -148,16 +162,6 @@ class ConversationAsrService extends ChangeNotifier {
     _isProcessing = false;
     notifyListeners();
     return segment;
-  }
-
-  Future<String> _recognizeWithParakeet(Float32List samples) async {
-    if (_parakeetRecognizer == null) return '';
-    final stream = _parakeetRecognizer!.createStream()
-      ..acceptWaveform(samples: samples, sampleRate: 16000);
-    _parakeetRecognizer!.decode(stream);
-    final result = _parakeetRecognizer!.getResult(stream);
-    stream.free();
-    return result.text;
   }
 
   void _updateTranscript() {
@@ -217,8 +221,82 @@ class ConversationAsrService extends ChangeNotifier {
 
   @override
   void dispose() {
-    _parakeetRecognizer?.free();
+    unawaited(_worker?.dispose());
+    _worker = null;
+    _isInitialized = false;
     _diarization.dispose();
     super.dispose();
+  }
+}
+
+// =============================================================
+// Worker-side: Parakeet handle + builder + init payload.
+// All top-level so Isolate.spawn can transfer them.
+// =============================================================
+
+/// Init payload for the Parakeet worker. Paths resolved on main;
+/// sherpa recognizer is constructed on the worker side from these
+/// strings via [buildParakeetHandle].
+@visibleForTesting
+class ParakeetInitPayload extends IsolatedRecognizerInitPayload {
+  const ParakeetInitPayload({
+    required this.encoderPath,
+    required this.decoderPath,
+    required this.joinerPath,
+    required this.tokensPath,
+    required this.provider,
+    this.numThreads = 2,
+  });
+
+  final String encoderPath;
+  final String decoderPath;
+  final String joinerPath;
+  final String tokensPath;
+  final String provider;
+  final int numThreads;
+}
+
+/// Top-level [HandleBuilder] that constructs a sherpa OfflineRecognizer
+/// for Parakeet-TDT on the worker isolate.
+@visibleForTesting
+RecognizerHandle buildParakeetHandle(
+  IsolatedRecognizerInitPayload payload,
+) {
+  final p = payload as ParakeetInitPayload;
+  final recognizer = sherpa.OfflineRecognizer(
+    sherpa.OfflineRecognizerConfig(
+      model: sherpa.OfflineModelConfig(
+        transducer: sherpa.OfflineTransducerModelConfig(
+          encoder: p.encoderPath,
+          decoder: p.decoderPath,
+          joiner: p.joinerPath,
+        ),
+        tokens: p.tokensPath,
+        modelType: 'nemo_transducer',
+        numThreads: p.numThreads,
+        provider: p.provider,
+      ),
+    ),
+  );
+  return _ParakeetHandle(recognizer);
+}
+
+class _ParakeetHandle implements RecognizerHandle {
+  _ParakeetHandle(this._recognizer);
+  final sherpa.OfflineRecognizer _recognizer;
+
+  @override
+  String decode(Float32List samples) {
+    final stream = _recognizer.createStream()
+      ..acceptWaveform(samples: samples, sampleRate: 16000);
+    _recognizer.decode(stream);
+    final result = _recognizer.getResult(stream);
+    stream.free();
+    return result.text;
+  }
+
+  @override
+  void dispose() {
+    _recognizer.free();
   }
 }
