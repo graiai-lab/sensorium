@@ -91,6 +91,23 @@ void main() {
         );
       });
 
+      test('replaces {new line} (space variant emitted by MedASR)', () {
+        // MedASR occasionally emits the token with a space inside the
+        // braces. Observed on-device 2026-04-22 — must be handled the
+        // same way as {newline}.
+        expect(
+          processor.process('line one {new line} line two'),
+          'Line one\nline two',
+        );
+      });
+
+      test('replaces {new_line} (underscore variant)', () {
+        expect(
+          processor.process('line one {new_line} line two'),
+          'Line one\nline two',
+        );
+      });
+
       test('handles multiple tokens in one segment', () {
         expect(
           processor.process(

@@ -262,6 +262,10 @@ class ParakeetInitPayload extends IsolatedRecognizerInitPayload {
 RecognizerHandle buildParakeetHandle(
   IsolatedRecognizerInitPayload payload,
 ) {
+  // sherpa-onnx FFI bindings are per-isolate static state. The worker
+  // isolate has fresh Dart VM state, so we must call initBindings()
+  // here before constructing any sherpa runtime object.
+  sherpa.initBindings();
   final p = payload as ParakeetInitPayload;
   final recognizer = sherpa.OfflineRecognizer(
     sherpa.OfflineRecognizerConfig(

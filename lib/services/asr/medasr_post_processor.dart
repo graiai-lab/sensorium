@@ -8,12 +8,14 @@ class MedasrPostProcessor {
   const MedasrPostProcessor();
 
   // Pre-compiled regexes for performance (called per segment).
+  // The newline token has three observed variants from MedASR output:
+  // {newline}, {new_line}, and {new line} (with a space). Handle all.
   static final _punctuationTokens = {
     RegExp(r'\s*\{colon\}\s*'): ': ',
     RegExp(r'\s*\{comma\}\s*'): ', ',
     RegExp(r'\s*\{period\}\s*'): '. ',
     RegExp(r'\s*\{hyphen\}\s*'): '-',
-    RegExp(r'\s*\{newline\}\s*'): '\n',
+    RegExp(r'\s*\{new[ _]?line\}\s*'): '\n',
   };
   // MedASR was trained on punctuated clinical text and auto-terminates
   // utterances with a period. Dictation requires clinician verbal control
@@ -26,7 +28,10 @@ class MedasrPostProcessor {
   //   "text."            → "text"            (auto-period only)
   //   "text. {period}"   → "text{period}"    (keep user's token)
   static final _trailingAutoPeriod = RegExp(r'\.\s*(\{period\})?\s*$');
-  static final _remainingTokens = RegExp(r'\{[a-z_]+\}');
+  // Catches any unknown braced token. Includes spaces inside braces so
+  // tokens like {new word} (which MedASR sometimes emits) are cleaned
+  // rather than leaking into the note.
+  static final _remainingTokens = RegExp(r'\{[a-z_ ]+\}');
   static final _fillers = RegExp(r'\buh\b|\bum\b');
   static final _unintelligible = RegExp(
     r'\b(echo intelligible|unintelligible|inaudible)\b',

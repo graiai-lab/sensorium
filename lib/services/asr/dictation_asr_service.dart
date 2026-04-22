@@ -84,7 +84,9 @@ class DictationAsrService extends ChangeNotifier {
       _statusMessage = 'Ready';
       notifyListeners();
       return true;
-    } on Object catch (e) {
+    } on Object catch (e, stack) {
+      debugPrint('Dictation ASR init error: $e');
+      debugPrint('Stack: $stack');
       _statusMessage = 'Init failed: $e';
       _initFuture = null; // allow retry on next attempt
       _isInitialized = false;
@@ -224,6 +226,11 @@ class MedasrInitPayload extends IsolatedRecognizerInitPayload {
 /// [IsolatedOfflineRecognizer.spawn].
 @visibleForTesting
 RecognizerHandle buildMedasrHandle(IsolatedRecognizerInitPayload payload) {
+  // sherpa-onnx FFI bindings are per-isolate static state. The worker
+  // isolate has fresh Dart VM state, so we must call initBindings()
+  // here before constructing any sherpa runtime object — the call in
+  // main.dart only initializes the main isolate's bindings.
+  sherpa.initBindings();
   final p = payload as MedasrInitPayload;
   final recognizer = sherpa.OfflineRecognizer(
     sherpa.OfflineRecognizerConfig(

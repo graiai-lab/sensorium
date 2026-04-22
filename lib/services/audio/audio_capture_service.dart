@@ -32,9 +32,6 @@ class AudioCaptureService extends ChangeNotifier {
   // the ceiling exists only to cap decode latency, not UX lag.
   static const int _maxSegmentSeconds = 20;
   static const int _maxSegmentSamples = _sampleRate * _maxSegmentSeconds;
-  // On force-flush, retain this much of the tail audio as the head of the
-  // next segment so MedASR has context continuity across the split.
-  static const int _forceFlushOverlapSamples = (_sampleRate * 3) ~/ 2;
   // MedASR subsampler crashes on segments < 0.5s; mirror that here.
   static const int _minSegmentSamples = 8000;
   // How often to emit a preview decode while in an utterance.
@@ -222,7 +219,7 @@ class AudioCaptureService extends ChangeNotifier {
       // runs longer than _maxSegmentSeconds.
       if (_currentSegmentAudio.length >= _maxSegmentSamples) {
         debugPrint('Force-flushing at ${_maxSegmentSeconds}s ceiling');
-        _flushCurrentSegment(retainOverlap: true);
+        _flushCurrentSegment();
         // Stay in-utterance — VAD hasn't declared end yet.
         _segmentStartSample = _totalSamplesProcessed;
       }
@@ -255,11 +252,17 @@ class AudioCaptureService extends ChangeNotifier {
     _flushCurrentSegment();
   }
 
-  /// Commit accumulated audio as a segment. If [retainOverlap] is true
-  /// (force-flush path), keep the trailing [_forceFlushOverlapSamples]
-  /// samples in the buffer as context for the next segment. Otherwise
-  /// the buffer is cleared (normal VAD end-of-speech path).
-  void _flushCurrentSegment({bool retainOverlap = false}) {
+  /// Commit accumulated audio as a segment. Called on VAD end-of-speech
+  /// and on force-flush (20s ceiling). In both cases the buffer is
+  /// cleared afterward — we do NOT retain overlap audio. An earlier
+  /// design retained 1.5s as acoustic context for the next segment's
+  /// decoder, but since MedASR decodes the overlap twice (once at the
+  /// tail of segment N, once at the head of N+1), the resulting text
+  /// visibly duplicates across the splice. The residual risk of a mid-
+  /// word split at the 20s boundary is acceptable because force-flush
+  /// almost never fires in real clinical dictation (Silero VAD segments
+  /// well before 20s of continuous speech).
+  void _flushCurrentSegment() {
     if (_currentSegmentAudio.length < _minSegmentSamples) {
       _currentSegmentAudio.clear();
       return;
@@ -283,17 +286,7 @@ class AudioCaptureService extends ChangeNotifier {
       unawaited(_dictationAsr?.processSegment(segmentAudio));
     }
 
-    if (retainOverlap &&
-        _currentSegmentAudio.length > _forceFlushOverlapSamples) {
-      final overlapStart =
-          _currentSegmentAudio.length - _forceFlushOverlapSamples;
-      final overlap = _currentSegmentAudio.sublist(overlapStart);
-      _currentSegmentAudio
-        ..clear()
-        ..addAll(overlap);
-    } else {
-      _currentSegmentAudio.clear();
-    }
+    _currentSegmentAudio.clear();
   }
 
   // --- Preview timer ---
