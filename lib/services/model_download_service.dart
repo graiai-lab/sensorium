@@ -194,6 +194,23 @@ class ModelDownloadService extends ChangeNotifier {
       ],
     ),
     ModelInfo(
+      id: 'paraformer-en',
+      displayName: 'Paraformer-EN',
+      description: 'Conversation fusion corrector (negation/numeric)',
+      files: [
+        ModelFile(
+          destName: 'paraformer-en.int8.onnx',
+          localSource:
+              '$_graiai/ossicles/assets/models/sherpa-onnx-paraformer-en-2024-03-09/model.int8.onnx',
+        ),
+        ModelFile(
+          destName: 'paraformer-en-tokens.txt',
+          localSource:
+              '$_graiai/ossicles/assets/models/sherpa-onnx-paraformer-en-2024-03-09/tokens.txt',
+        ),
+      ],
+    ),
+    ModelInfo(
       id: 'mdm-ner',
       displayName: 'MDM NER',
       description: 'MDM billing analysis (educational)',

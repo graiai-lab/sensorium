@@ -78,7 +78,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // ASR Models
           const _SectionHeader('ASR Models'),
           for (final model in ModelDownloadService.models.where(
-            (m) => ['parakeet', 'medasr'].contains(m.id),
+            (m) => ['parakeet', 'medasr', 'paraformer-en'].contains(m.id),
           ))
             _buildModelTile(model),
 

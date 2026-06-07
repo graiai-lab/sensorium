@@ -36,12 +36,23 @@ class AsrModelPaths {
       '${await basePath}/parakeet-tdt-0.6b-v2-tokens.txt';
 
   // --- Dictation mode: MedASR solo ---
+  // Also reused in conversation mode as the drug-fusion corrector.
 
   static Future<String> get medasrModel async =>
       '${await basePath}/medasr.onnx';
 
   static Future<String> get medasrTokens async =>
       '${await basePath}/medasr-tokens.txt';
+
+  // --- Conversation fusion corrector: paraformer-en ---
+  // Runs alongside Parakeet + MedASR; supplies negation/numeric corrections.
+  // sherpa-onnx OfflineParaformer single model + tokens.
+
+  static Future<String> get paraformerEnModel async =>
+      '${await basePath}/paraformer-en.int8.onnx';
+
+  static Future<String> get paraformerEnTokens async =>
+      '${await basePath}/paraformer-en-tokens.txt';
 
   // --- Speaker diarization ---
 
@@ -70,6 +81,7 @@ class AsrModelPaths {
         '$base/parakeet-tdt-0.6b-v2-encoder.int8.onnx',
       ).existsSync(),
       'medasr': File('$base/medasr.onnx').existsSync(),
+      'paraformer-en': File('$base/paraformer-en.int8.onnx').existsSync(),
       'mdm-ner': File('$base/mdm-ner.onnx').existsSync(),
       'speaker-diarization': File('$base/speaker-embedding.onnx').existsSync(),
     };

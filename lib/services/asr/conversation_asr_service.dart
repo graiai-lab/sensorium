@@ -3,6 +3,10 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:sensorium/models/transcription_segment.dart';
+import 'package:sensorium/services/asr/dictation_asr_service.dart'
+    show MedasrInitPayload, buildMedasrHandle;
+import 'package:sensorium/services/asr/fusion/drug_vocab.dart';
+import 'package:sensorium/services/asr/fusion/transcript_fusion.dart';
 import 'package:sensorium/services/asr/isolated_offline_recognizer.dart';
 import 'package:sensorium/services/asr/model_paths.dart';
 import 'package:sensorium/services/asr/speaker_diarization_service.dart';
@@ -10,18 +14,20 @@ import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 String get _provider => Platform.isAndroid ? 'nnapi' : 'cpu';
 
-/// Conversation ASR service using Parakeet-TDT 0.6B v2 solo.
+/// Conversation ASR service: Parakeet-TDT primary, corrected per chunk by
+/// MedASR (drug names) and paraformer-en (negation/numeric) via the fusion
+/// ported from the ossicles R&D (see lib/services/asr/fusion/).
 ///
-/// Replaced whisper-distil + sensevoice ROVER fusion (2026-04-20).
-/// Malleus experiment showed Parakeet solo (13.76% WER) within 0.71pp of
-/// the fused (13.05%) at half the compute and a single model to load.
-///
-/// Parakeet decode runs on a worker isolate so the main Dart isolate
-/// stays unblocked for the ~200-400ms per-segment decode. Speaker
-/// diarization runs on main after the decode returns — short work,
-/// not worth the protocol surface to move.
+/// Each VAD chunk is decoded by all three models concurrently (separate
+/// worker isolates) and fused before display, so the transcript shown to the
+/// clinician is the fused result. The correctors are optional: if MedASR or
+/// paraformer-en is not installed, fusion degrades gracefully to Parakeet
+/// solo. Speaker diarization runs on main while the decodes are in flight.
 class ConversationAsrService extends ChangeNotifier {
   IsolatedOfflineRecognizer? _worker;
+  IsolatedOfflineRecognizer? _medasrWorker;
+  IsolatedOfflineRecognizer? _paraformerWorker;
+  DrugVocab? _drugVocab;
   final SpeakerDiarizationService _diarization = SpeakerDiarizationService();
 
   bool _isInitialized = false;
@@ -87,9 +93,43 @@ class ConversationAsrService extends ChangeNotifier {
       );
       await _worker!.spawn();
 
+      final availability = await AsrModelPaths.checkAvailability();
+
+      // Fusion correctors run on their own worker isolates alongside Parakeet.
+      // Both optional — fusion degrades to Parakeet solo if either is absent.
+      if (availability['medasr'] ?? false) {
+        _statusMessage = 'Loading MedASR (fusion)...';
+        notifyListeners();
+        await Future<void>.delayed(Duration.zero);
+        _medasrWorker = IsolatedOfflineRecognizer(
+          initPayload: MedasrInitPayload(
+            modelPath: await AsrModelPaths.medasrModel,
+            tokensPath: await AsrModelPaths.medasrTokens,
+          ),
+          handleBuilder: buildMedasrHandle,
+          displayName: 'MedASR(fusion)',
+        );
+        await _medasrWorker!.spawn();
+      }
+      if (availability['paraformer-en'] ?? false) {
+        _statusMessage = 'Loading paraformer-en (fusion)...';
+        notifyListeners();
+        await Future<void>.delayed(Duration.zero);
+        _paraformerWorker = IsolatedOfflineRecognizer(
+          initPayload: ParaformerInitPayload(
+            modelPath: await AsrModelPaths.paraformerEnModel,
+            tokensPath: await AsrModelPaths.paraformerEnTokens,
+          ),
+          handleBuilder: buildParaformerHandle,
+          displayName: 'Paraformer(fusion)',
+        );
+        await _paraformerWorker!.spawn();
+      }
+      // Drug vocab is a bundled asset; load once for fuseAll.
+      _drugVocab = await DrugVocab.load();
+
       // Speaker diarization is optional — don't block ASR if unavailable.
       // Runs on main isolate (short per-call, not a UX pain point).
-      final availability = await AsrModelPaths.checkAvailability();
       if (availability['speaker-diarization'] ?? false) {
         _statusMessage = 'Loading speaker models...';
         notifyListeners();
@@ -137,21 +177,39 @@ class ConversationAsrService extends ChangeNotifier {
     _segments.add(segment);
 
     try {
-      // Kick off decode on the worker; diarization (on main, cheap) can
-      // run in parallel while we await the worker's response.
-      final asrFuture = _worker == null
-          ? Future<String>.value('')
-          : _worker!.decode(audioSamples);
+      // Decode the same audio with every available model concurrently
+      // (separate worker isolates). Diarization (on main, cheap) runs while
+      // the decodes are in flight.
+      final parakeetFut =
+          _worker?.decode(audioSamples) ?? Future<String>.value('');
+      final medasrFut =
+          _medasrWorker?.decode(audioSamples) ?? Future<String>.value('');
+      final paraformerFut =
+          _paraformerWorker?.decode(audioSamples) ?? Future<String>.value('');
 
       if (_diarization.isInitialized) {
         segment.speakerId = _diarization.assignSpeaker(audioSamples);
       }
 
-      final text = await asrFuture;
-      debugPrint('PARAKEET: $text');
+      final results =
+          await Future.wait([parakeetFut, medasrFut, paraformerFut]);
+      final parakeetText = results[0];
+      final medasrText = results[1];
+      final paraformerText = results[2];
+      debugPrint('PARAKEET: $parakeetText');
+      debugPrint('MEDASR: $medasrText');
+      debugPrint('PARAFORMER: $paraformerText');
+
+      // Fuse per chunk: drug correction (MedASR) + negation/numeric inserts
+      // (MedASR + paraformer-en). Falls back to Parakeet if vocab is unloaded.
+      final vocab = _drugVocab;
+      final fused = vocab == null
+          ? parakeetText
+          : fuseAll(parakeetText, medasrText, paraformerText, vocab);
+      if (fused != parakeetText) debugPrint('FUSED: $fused');
 
       segment
-        ..setFusedText(text, 0.85)
+        ..setFusedText(fused, 0.85)
         ..finalize();
       _updateTranscript();
     } on Object catch (e) {
@@ -222,7 +280,11 @@ class ConversationAsrService extends ChangeNotifier {
   @override
   void dispose() {
     unawaited(_worker?.dispose());
+    unawaited(_medasrWorker?.dispose());
+    unawaited(_paraformerWorker?.dispose());
     _worker = null;
+    _medasrWorker = null;
+    _paraformerWorker = null;
     _isInitialized = false;
     _diarization.dispose();
     super.dispose();
@@ -287,6 +349,65 @@ RecognizerHandle buildParakeetHandle(
 
 class _ParakeetHandle implements RecognizerHandle {
   _ParakeetHandle(this._recognizer);
+  final sherpa.OfflineRecognizer _recognizer;
+
+  @override
+  String decode(Float32List samples) {
+    final stream = _recognizer.createStream()
+      ..acceptWaveform(samples: samples, sampleRate: 16000);
+    _recognizer.decode(stream);
+    final result = _recognizer.getResult(stream);
+    stream.free();
+    return result.text;
+  }
+
+  @override
+  void dispose() {
+    _recognizer.free();
+  }
+}
+
+// =============================================================
+// Worker-side: paraformer-en fusion corrector (negation/numeric).
+// =============================================================
+
+/// Init payload for the paraformer-en fusion worker.
+class ParaformerInitPayload extends IsolatedRecognizerInitPayload {
+  const ParaformerInitPayload({
+    required this.modelPath,
+    required this.tokensPath,
+    this.numThreads = 2,
+  });
+
+  final String modelPath;
+  final String tokensPath;
+  final int numThreads;
+}
+
+/// Top-level [HandleBuilder] constructing a sherpa OfflineRecognizer for
+/// paraformer-en on the worker isolate.
+RecognizerHandle buildParaformerHandle(
+  IsolatedRecognizerInitPayload payload,
+) {
+  // sherpa-onnx FFI bindings are per-isolate static state — must init here.
+  sherpa.initBindings();
+  final p = payload as ParaformerInitPayload;
+  final recognizer = sherpa.OfflineRecognizer(
+    sherpa.OfflineRecognizerConfig(
+      model: sherpa.OfflineModelConfig(
+        paraformer: sherpa.OfflineParaformerModelConfig(
+          model: p.modelPath,
+        ),
+        tokens: p.tokensPath,
+        numThreads: p.numThreads,
+      ),
+    ),
+  );
+  return _ParaformerHandle(recognizer);
+}
+
+class _ParaformerHandle implements RecognizerHandle {
+  _ParaformerHandle(this._recognizer);
   final sherpa.OfflineRecognizer _recognizer;
 
   @override

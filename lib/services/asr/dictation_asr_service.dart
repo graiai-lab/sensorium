@@ -207,8 +207,8 @@ class DictationAsrService extends ChangeNotifier {
 
 /// Init payload for the MedASR worker. Paths resolved on main;
 /// sherpa recognizer is constructed on the worker side from these
-/// strings via [buildMedasrHandle].
-@visibleForTesting
+/// strings via [buildMedasrHandle]. Used by DictationAsrService and, for
+/// drug fusion, by ConversationAsrService.
 class MedasrInitPayload extends IsolatedRecognizerInitPayload {
   const MedasrInitPayload({
     required this.modelPath,
@@ -224,7 +224,6 @@ class MedasrInitPayload extends IsolatedRecognizerInitPayload {
 /// Top-level [HandleBuilder] that constructs a sherpa OfflineRecognizer
 /// for MedASR on the worker isolate. Called inside the worker during
 /// [IsolatedOfflineRecognizer.spawn].
-@visibleForTesting
 RecognizerHandle buildMedasrHandle(IsolatedRecognizerInitPayload payload) {
   // sherpa-onnx FFI bindings are per-isolate static state. The worker
   // isolate has fresh Dart VM state, so we must call initBindings()

@@ -1,0 +1,14 @@
+{"ref": "a b c", "hyp": "a x c", "ops": [["equal", 0, 1, 0, 1], ["replace", 1, 2, 1, 2], ["equal", 2, 3, 2, 3]]}
+{"ref": "a b c", "hyp": "a c", "ops": [["equal", 0, 1, 0, 1], ["delete", 1, 2, 1, 1], ["equal", 2, 3, 1, 2]]}
+{"ref": "a c", "hyp": "a b c", "ops": [["equal", 0, 1, 0, 1], ["insert", 1, 1, 1, 2], ["equal", 1, 2, 2, 3]]}
+{"ref": "a b", "hyp": "b a", "ops": [["insert", 0, 0, 0, 1], ["equal", 0, 1, 1, 2], ["delete", 1, 2, 2, 2]]}
+{"ref": "a a a", "hyp": "a a", "ops": [["equal", 0, 2, 0, 2], ["delete", 2, 3, 2, 2]]}
+{"ref": "x a b y", "hyp": "x a a b y", "ops": [["equal", 0, 2, 0, 2], ["insert", 2, 2, 2, 3], ["equal", 2, 4, 3, 5]]}
+{"ref": "the cat", "hyp": "the big cat", "ops": [["equal", 0, 1, 0, 1], ["insert", 1, 1, 1, 2], ["equal", 1, 2, 2, 3]]}
+{"ref": "no five", "hyp": "no no five", "ops": [["equal", 0, 1, 0, 1], ["insert", 1, 1, 1, 2], ["equal", 1, 2, 2, 3]]}
+{"ref": "", "hyp": "hello world", "ops": [["insert", 0, 0, 0, 2]]}
+{"ref": "hello world", "hyp": "", "ops": [["delete", 0, 2, 0, 0]]}
+{"ref": "the patient is not allergic", "hyp": "the patient is allergic", "ops": [["equal", 0, 3, 0, 3], ["delete", 3, 4, 3, 3], ["equal", 4, 5, 3, 4]]}
+{"ref": "take it five times", "hyp": "take it 5 times", "ops": [["equal", 0, 2, 0, 2], ["replace", 2, 3, 2, 3], ["equal", 3, 4, 3, 4]]}
+{"ref": "patient takes clonopin daily", "hyp": "patient takes new line klonopin daily", "ops": [["equal", 0, 2, 0, 2], ["insert", 2, 2, 2, 4], ["replace", 2, 3, 4, 5], ["equal", 3, 4, 5, 6]]}
+{"ref": "cholesterol rizubastatin and lesidopril", "hyp": "cholesterol uh uh rosuvastatin and", "ops": [["equal", 0, 1, 0, 1], ["insert", 1, 1, 1, 3], ["replace", 1, 2, 3, 4], ["equal", 2, 3, 4, 5], ["delete", 3, 4, 5, 5]]}
