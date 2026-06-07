@@ -34,3 +34,6 @@ debug_logs/
 
 # Flutter profiling artifacts
 *.profraw
+
+# Demo scripts / recording assets (local only)
+demo/
