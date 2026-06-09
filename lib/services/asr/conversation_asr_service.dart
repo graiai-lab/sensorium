@@ -9,7 +9,6 @@ import 'package:sensorium/services/asr/fusion/drug_vocab.dart';
 import 'package:sensorium/services/asr/fusion/transcript_fusion.dart';
 import 'package:sensorium/services/asr/isolated_offline_recognizer.dart';
 import 'package:sensorium/services/asr/model_paths.dart';
-import 'package:sensorium/services/asr/speaker_diarization_service.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 String get _provider => Platform.isAndroid ? 'nnapi' : 'cpu';
@@ -28,7 +27,6 @@ class ConversationAsrService extends ChangeNotifier {
   IsolatedOfflineRecognizer? _medasrWorker;
   IsolatedOfflineRecognizer? _paraformerWorker;
   DrugVocab? _drugVocab;
-  final SpeakerDiarizationService _diarization = SpeakerDiarizationService();
 
   bool _isInitialized = false;
   // Cached future from an in-flight initialize() so repeated callers wait
@@ -61,11 +59,12 @@ class ConversationAsrService extends ChangeNotifier {
   }
 
   Future<bool> _initializeOnce() async {
+    final total = Stopwatch()..start();
     try {
-      _statusMessage = 'Loading Parakeet-TDT...';
+      _statusMessage = 'Loading ASR models...';
       notifyListeners();
       // Yield so the UI can paint "Loading..." before we hand off to
-      // the worker for the (multi-hundred-ms) model construction.
+      // the workers for the (multi-hundred-ms) model construction.
       await Future<void>.delayed(Duration.zero);
 
       // Resolve paths on main — path_provider needs platform channels,
@@ -74,10 +73,7 @@ class ConversationAsrService extends ChangeNotifier {
       final decoder = await AsrModelPaths.parakeetDecoder;
       final joiner = await AsrModelPaths.parakeetJoiner;
       final tokens = await AsrModelPaths.parakeetTokens;
-      debugPrint('ASR init: encoder=$encoder');
-      debugPrint('ASR init: decoder=$decoder');
-      debugPrint('ASR init: joiner=$joiner');
-      debugPrint('ASR init: tokens=$tokens');
+      final availability = await AsrModelPaths.checkAvailability();
       debugPrint('ASR init: provider=$_provider (worker isolate)');
 
       _worker = IsolatedOfflineRecognizer(
@@ -91,16 +87,10 @@ class ConversationAsrService extends ChangeNotifier {
         handleBuilder: buildParakeetHandle,
         displayName: 'Parakeet',
       );
-      await _worker!.spawn();
-
-      final availability = await AsrModelPaths.checkAvailability();
 
       // Fusion correctors run on their own worker isolates alongside Parakeet.
       // Both optional — fusion degrades to Parakeet solo if either is absent.
       if (availability['medasr'] ?? false) {
-        _statusMessage = 'Loading MedASR (fusion)...';
-        notifyListeners();
-        await Future<void>.delayed(Duration.zero);
         _medasrWorker = IsolatedOfflineRecognizer(
           initPayload: MedasrInitPayload(
             modelPath: await AsrModelPaths.medasrModel,
@@ -109,12 +99,8 @@ class ConversationAsrService extends ChangeNotifier {
           handleBuilder: buildMedasrHandle,
           displayName: 'MedASR(fusion)',
         );
-        await _medasrWorker!.spawn();
       }
       if (availability['paraformer-en'] ?? false) {
-        _statusMessage = 'Loading paraformer-en (fusion)...';
-        notifyListeners();
-        await Future<void>.delayed(Duration.zero);
         _paraformerWorker = IsolatedOfflineRecognizer(
           initPayload: ParaformerInitPayload(
             modelPath: await AsrModelPaths.paraformerEnModel,
@@ -123,22 +109,37 @@ class ConversationAsrService extends ChangeNotifier {
           handleBuilder: buildParaformerHandle,
           displayName: 'Paraformer(fusion)',
         );
-        await _paraformerWorker!.spawn();
       }
-      // Drug vocab is a bundled asset; load once for fuseAll.
-      _drugVocab = await DrugVocab.load();
 
-      // Speaker diarization is optional — don't block ASR if unavailable.
-      // Runs on main isolate (short per-call, not a UX pain point).
-      if (availability['speaker-diarization'] ?? false) {
-        _statusMessage = 'Loading speaker models...';
-        notifyListeners();
-        await Future<void>.delayed(Duration.zero);
-        await _diarization.initialize();
+      // Spawn all recognizer isolates CONCURRENTLY. They are independent;
+      // spawning them serially made the first record tap wait on ~1GB of
+      // back-to-back model loads. Each spawn is timed so the breakdown lands
+      // in logcat (`ASR spawn <name>: <ms>ms`) — data, not a guess, about
+      // where init time actually goes (e.g. NNAPI graph compilation).
+      Future<void> timedSpawn(IsolatedOfflineRecognizer w, String name) async {
+        final t = Stopwatch()..start();
+        await w.spawn();
+        debugPrint('ASR spawn $name: ${t.elapsedMilliseconds}ms');
       }
+
+      _statusMessage = 'Loading ASR models...';
+      notifyListeners();
+      await Future<void>.delayed(Duration.zero);
+      await Future.wait([
+        timedSpawn(_worker!, 'parakeet'),
+        if (_medasrWorker != null) timedSpawn(_medasrWorker!, 'medasr'),
+        if (_paraformerWorker != null)
+          timedSpawn(_paraformerWorker!, 'paraformer'),
+      ]);
+
+      // Drug vocab is a bundled asset; load once for fuseAll.
+      final vsw = Stopwatch()..start();
+      _drugVocab = await DrugVocab.load();
+      debugPrint('ASR load drugVocab: ${vsw.elapsedMilliseconds}ms');
 
       _isInitialized = true;
       _statusMessage = 'Ready';
+      debugPrint('ASR init TOTAL: ${total.elapsedMilliseconds}ms');
       notifyListeners();
       return true;
     } on Object catch (e, stack) {
@@ -178,18 +179,13 @@ class ConversationAsrService extends ChangeNotifier {
 
     try {
       // Decode the same audio with every available model concurrently
-      // (separate worker isolates). Diarization (on main, cheap) runs while
-      // the decodes are in flight.
+      // (separate worker isolates).
       final parakeetFut =
           _worker?.decode(audioSamples) ?? Future<String>.value('');
       final medasrFut =
           _medasrWorker?.decode(audioSamples) ?? Future<String>.value('');
       final paraformerFut =
           _paraformerWorker?.decode(audioSamples) ?? Future<String>.value('');
-
-      if (_diarization.isInitialized) {
-        segment.speakerId = _diarization.assignSpeaker(audioSamples);
-      }
 
       final results =
           await Future.wait([parakeetFut, medasrFut, paraformerFut]);
@@ -236,44 +232,6 @@ class ConversationAsrService extends ChangeNotifier {
     _segmentCounter = 0;
     _transcript = '';
     _isProcessing = false;
-    _diarization.resetEncounter();
-    notifyListeners();
-  }
-
-  /// Re-cluster every segment into K=2 speakers using the stored embeddings.
-  /// Call when the clinician hits Stop. Updates `segment.speakerId` for
-  /// every segment that had an embedding extracted during recording; null
-  /// segments (too short for reliable embedding) inherit from the nearest
-  /// non-null predecessor.
-  ///
-  /// This is the authoritative speaker attribution for the encounter —
-  /// the online per-chunk labels shown during recording are a best-effort
-  /// live feedback; the offline k-means sees all segments together and
-  /// assigns them more reliably.
-  void finalizeDiarization() {
-    if (!_diarization.isInitialized) return;
-    if (_segments.isEmpty) return;
-
-    final labels = _diarization.kmeansK2();
-    if (labels.length != _segments.length) {
-      debugPrint(
-        'finalizeDiarization: label count (${labels.length}) '
-        '!= segment count (${_segments.length}); skipping',
-      );
-      return;
-    }
-
-    int? lastNonNull;
-    for (var i = 0; i < _segments.length; i++) {
-      final lbl = labels[i];
-      if (lbl != null) {
-        _segments[i].speakerId = lbl;
-        lastNonNull = lbl;
-      } else if (lastNonNull != null) {
-        _segments[i].speakerId = lastNonNull;
-      }
-    }
-    _updateTranscript();
     notifyListeners();
   }
 
@@ -286,7 +244,6 @@ class ConversationAsrService extends ChangeNotifier {
     _medasrWorker = null;
     _paraformerWorker = null;
     _isInitialized = false;
-    _diarization.dispose();
     super.dispose();
   }
 }

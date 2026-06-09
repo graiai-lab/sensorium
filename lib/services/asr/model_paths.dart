@@ -54,14 +54,6 @@ class AsrModelPaths {
   static Future<String> get paraformerEnTokens async =>
       '${await basePath}/paraformer-en-tokens.txt';
 
-  // --- Speaker diarization ---
-
-  static Future<String> get speakerSegmentationModel async =>
-      '${await basePath}/speaker-segmentation.onnx';
-
-  static Future<String> get speakerEmbeddingModel async =>
-      '${await basePath}/speaker-embedding.onnx';
-
   // --- MDM NER (only NER in production; runs AFTER note generation) ---
 
   static Future<String> get mdmNerModel async =>
@@ -83,7 +75,6 @@ class AsrModelPaths {
       'medasr': File('$base/medasr.onnx').existsSync(),
       'paraformer-en': File('$base/paraformer-en.int8.onnx').existsSync(),
       'mdm-ner': File('$base/mdm-ner.onnx').existsSync(),
-      'speaker-diarization': File('$base/speaker-embedding.onnx').existsSync(),
     };
   }
 }
