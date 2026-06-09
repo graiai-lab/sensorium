@@ -54,6 +54,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
   // Partial-hypothesis preview stream subscription (dictation only).
   StreamSubscription<String>? _partialSub;
 
+  // Conversation transcript auto-scroll: keep the newest segment pinned to
+  // the bottom as it grows, unless the clinician has scrolled up to read
+  // earlier text (then we leave their position alone).
+  final ScrollController _conversationScroll = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -96,13 +101,30 @@ class _EncounterScreenState extends State<EncounterScreen> {
       _dictationAsr.dispose();
     }
     _durationTick?.cancel();
+    _conversationScroll.dispose();
     _mdmNer.dispose();
     _llmService.dispose();
     super.dispose();
   }
 
+  /// Whether the transcript list is scrolled to (or near) the bottom.
+  /// Defaults to true before first layout so initial segments pin down.
+  bool _conversationAtBottom() {
+    if (!_conversationScroll.hasClients) return true;
+    final pos = _conversationScroll.position;
+    return pos.pixels >= pos.maxScrollExtent - 48;
+  }
+
+  void _scrollConversationToBottom() {
+    if (!_conversationScroll.hasClients) return;
+    _conversationScroll.jumpTo(_conversationScroll.position.maxScrollExtent);
+  }
+
   void _onAsrUpdate() {
     if (!mounted) return;
+    // Capture stick-to-bottom intent BEFORE the rebuild grows the list.
+    final stickToBottom = _encounter.mode == EncounterMode.conversation &&
+        _conversationAtBottom();
     setState(() {
       if (_encounter.mode == EncounterMode.conversation) {
         // Sync segments from ASR service
@@ -124,6 +146,13 @@ class _EncounterScreenState extends State<EncounterScreen> {
         }
       }
     });
+    // After the rebuilt (taller) list lays out, re-pin to the bottom so the
+    // newest transcript stays visible — unless the clinician had scrolled up.
+    if (stickToBottom) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scrollConversationToBottom();
+      });
+    }
   }
 
   /// Called when MedASR emits a preview of the in-flight utterance.
@@ -599,6 +628,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
   /// Conversation layout: single scrollable area with transcript + note.
   Widget _buildConversationLayout() {
     return ListView(
+      controller: _conversationScroll,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       children: [
         // Transcript
