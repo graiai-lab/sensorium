@@ -83,22 +83,30 @@ class ModelDownloadService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      for (var i = 0; i < model.files.length; i++) {
+      final fileCount = model.files.length;
+      for (var i = 0; i < fileCount; i++) {
         final file = model.files[i];
         final destPath = '$modelsDir/${file.destName}';
 
         if (file.localSource != null && File(file.localSource!).existsSync()) {
-          // Copy from local workspace
+          // Copy from local workspace (desktop dev path)
           await _copyFile(file.localSource!, destPath);
+          _progress[modelId] = ((i + 1) * 100 / fileCount).round();
+          notifyListeners();
         } else if (file.url != null) {
-          // Download from URL
-          await _downloadFile(file.url!, destPath);
+          // Stream-download from URL, reporting byte-level progress so large
+          // files (e.g. the 229MB paraformer-en model) don't appear frozen.
+          await _downloadFile(
+            file.url!,
+            destPath,
+            onProgress: (fraction) {
+              _progress[modelId] = ((i + fraction) * 100 / fileCount).round();
+              notifyListeners();
+            },
+          );
         } else {
           throw Exception('No source for ${file.destName}');
         }
-
-        _progress[modelId] = ((i + 1) * 100 / model.files.length).round();
-        notifyListeners();
       }
 
       _statuses[modelId] = DownloadStatus.installed;
@@ -136,12 +144,34 @@ class ModelDownloadService extends ChangeNotifier {
     await src.copy(dest);
   }
 
-  Future<void> _downloadFile(String url, String dest) async {
-    final response = await http.get(Uri.parse(url));
-    if (response.statusCode != 200) {
-      throw Exception('HTTP ${response.statusCode} downloading $url');
+  Future<void> _downloadFile(
+    String url,
+    String dest, {
+    void Function(double fraction)? onProgress,
+  }) async {
+    final client = http.Client();
+    try {
+      final request = http.Request('GET', Uri.parse(url));
+      final response = await client.send(request);
+      if (response.statusCode != 200) {
+        throw Exception('HTTP ${response.statusCode} downloading $url');
+      }
+
+      final total = response.contentLength ?? 0;
+      var received = 0;
+      final sink = File(dest).openWrite();
+      try {
+        await response.stream.forEach((chunk) {
+          sink.add(chunk);
+          received += chunk.length;
+          if (total > 0) onProgress?.call(received / total);
+        });
+      } finally {
+        await sink.close();
+      }
+    } finally {
+      client.close();
     }
-    await File(dest).writeAsBytes(response.bodyBytes);
   }
 
   // --- Model Registry ---
@@ -202,11 +232,19 @@ class ModelDownloadService extends ChangeNotifier {
           destName: 'paraformer-en.int8.onnx',
           localSource:
               '$_graiai/ossicles/assets/models/sherpa-onnx-paraformer-en-2024-03-09/model.int8.onnx',
+          url:
+              'https://huggingface.co/csukuangfj/'
+              'sherpa-onnx-paraformer-en-2024-03-09/resolve/main/'
+              'model.int8.onnx',
         ),
         ModelFile(
           destName: 'paraformer-en-tokens.txt',
           localSource:
               '$_graiai/ossicles/assets/models/sherpa-onnx-paraformer-en-2024-03-09/tokens.txt',
+          url:
+              'https://huggingface.co/csukuangfj/'
+              'sherpa-onnx-paraformer-en-2024-03-09/resolve/main/'
+              'tokens.txt',
         ),
       ],
     ),
@@ -226,20 +264,6 @@ class ModelDownloadService extends ChangeNotifier {
         ModelFile(
           destName: 'mdm-ner-tokenizer.json',
           localSource: '$_graiai/lens/server/models/tokenizer.json',
-        ),
-      ],
-    ),
-    ModelInfo(
-      id: 'speaker-diarization',
-      displayName: 'Speaker Diarization',
-      description: 'Speaker identification (TitanNet-Large)',
-      files: [
-        ModelFile(
-          destName: 'speaker-embedding.onnx',
-          localSource: '/tmp/nemo_en_titanet_large.onnx',
-          url:
-              'https://github.com/k2-fsa/sherpa-onnx/releases/download/'
-              'speaker-recongition-models/nemo_en_titanet_large.onnx',
         ),
       ],
     ),
