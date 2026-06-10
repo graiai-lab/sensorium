@@ -91,7 +91,7 @@ void main() {
       final file = File('test/services/asr/fusion/chunk_fixtures.jsonl');
       final lines =
           file.readAsLinesSync().where((l) => l.trim().isNotEmpty).toList();
-      expect(lines.length, 7);
+      expect(lines.length, 9);
 
       for (final line in lines) {
         final rec = jsonDecode(line) as Map<String, dynamic>;
@@ -138,6 +138,58 @@ void main() {
         fuseLabel('noop_clean'),
         'the patient reports mild chest pain today',
       );
+      // v4: span pollution — only the drug sub-span is corrected, the adjacent
+      // word ("tablet") stays Parakeet's; v3 would have failed the whole span.
+      expect(fuseLabel('drug_span_pollution'), contains('lisinopril'));
+      expect(fuseLabel('drug_span_pollution'), isNot(contains('lysinoprol')));
+      expect(fuseLabel('drug_span_pollution'), contains('tablet'));
+      // v4 G1: inflection-only difference must NOT be substituted.
+      expect(fuseLabel('drug_inflection_noop'), contains('tylenols'));
+    });
+
+    test('v4 guards block clinically wrong substitutions', () {
+      // G1 inflection identity: "tylenols" must not become "tylenol".
+      expect(
+        fuseAll(
+          'i took a couple tylenols this morning',
+          'i took a couple tylenol this morning',
+          'i took a couple tylenols this morning',
+          vocab,
+        ),
+        contains('tylenols'),
+      );
+      // asthma must never be "corrected" to aspirin (acoustic gate rejects,
+      // anchor ratio 0.5 also rejects).
+      final asthma = fuseAll(
+        'she has asthma and uses an inhaler',
+        'she has aspirin and uses an inhaler',
+        'she has asthma and uses an inhaler',
+        vocab,
+      );
+      expect(asthma, contains('asthma'));
+      expect(asthma, isNot(contains('aspirin')));
+      // G3 already-present: parakeet already has the drug verbatim next to a
+      // noisy region; fusion must not duplicate it.
+      final present = fuseAll(
+        'take the lisinopril every single day',
+        'take lisinopril every single day',
+        'take the lisinopril every single day',
+        vocab,
+      );
+      expect('lisinopril'.allMatches(present).length, 1);
+    });
+
+    test('v4 refines drug span out of a merged substitute (span pollution)',
+        () {
+      // Parakeet merges the drug with an adjacent error; v4 must recover the
+      // drug alone without dragging MedASR's other rewording in.
+      final fused = fuseAll(
+        'patient takes lysinoprol tablet daily',
+        'patient takes lisinopril tablets daily',
+        'patient takes lysinoprol tablet daily',
+        vocab,
+      );
+      expect(fused, 'patient takes lisinopril tablet daily');
     });
 
     test('MedASR control tokens do not leak into the fused transcript', () {

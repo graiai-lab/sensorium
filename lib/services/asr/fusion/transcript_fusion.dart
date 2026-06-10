@@ -107,16 +107,142 @@ bool _isAnchor(AlignChunk? chunk, int minWords) =>
     chunk.type == AlignType.equal &&
     chunk.refWords >= minWords;
 
-/// Drug fusion: Parakeet primary corrected by MedASR against the drug [vocab].
-/// Ports `measure_targeted_fusion_v3.fuse` (acoustic + anchor substitution and
-/// anchored insertion). [maxAnchorEditRatio] null matches the shipped run.
+/// Refined sub-spans may be at most this many words longer than the matched
+/// vocab phrase. Bounds the search and rejects degenerate long-span matches.
+/// Matches `measure_targeted_fusion_v4.SUBSPAN_EXTRA_WORDS`.
+const int _subspanExtraWords = 2;
+
+String _joinKey(String s) =>
+    s.replaceAll(' ', '').replaceAll('-', '').toLowerCase();
+
+/// A located vocab phrase on the MedASR side of a region.
+typedef _VocabHit = ({int start, int end, String phrase});
+
+/// All greedy-longest, left-to-right, non-overlapping vocab phrases within
+/// `words[start:end]`. Ports `measure_targeted_fusion_v4.find_vocab_phrases`.
+List<_VocabHit> _findVocabPhrases(
+  List<String> words,
+  int start,
+  int end,
+  Set<String> vocab,
+  int maxN,
+) {
+  final found = <_VocabHit>[];
+  var s = start;
+  while (s < end) {
+    _VocabHit? hit;
+    final limit = maxN < end - s ? maxN : end - s;
+    for (var n = limit; n >= 1; n--) {
+      final phrase = words.sublist(s, s + n).join(' ');
+      if (vocab.contains(phrase)) {
+        hit = (start: s, end: s + n, phrase: phrase);
+        break;
+      }
+    }
+    if (hit != null) {
+      found.add(hit);
+      s = hit.end;
+    } else {
+      s++;
+    }
+  }
+  return found;
+}
+
+/// Best contiguous sub-span of [pWords] (the error region) matching [phrase] by
+/// joined character edit distance. Only sub-spans whose every word index is in
+/// [allowed] are considered, and at most [maxWords] long. Tie-break (matches
+/// Python's `key = (dist, abs(lenDiff), i)`): lower distance, then smaller
+/// length difference, then earliest start. Ports `v4.best_subspan`.
+({int i, int j, int dist, int maxLen})? _bestSubspan(
+  List<String> pWords,
+  Set<int> allowed,
+  String phrase,
+  int maxWords,
+) {
+  final target = _joinKey(phrase);
+  var has = false;
+  var bestDist = 0;
+  var bestLenDiff = 0;
+  var bestI = 0;
+  var bestJ = 0;
+  var bestMaxLen = 0;
+  for (var i = 0; i < pWords.length; i++) {
+    if (!allowed.contains(i)) continue;
+    final jMax = pWords.length < i + maxWords ? pWords.length : i + maxWords;
+    for (var j = i + 1; j <= jMax; j++) {
+      if (!allowed.contains(j - 1)) break;
+      final joined = _joinKey(pWords.sublist(i, j).join());
+      final dist = levenshtein(joined, target);
+      final maxLen =
+          joined.length > target.length ? joined.length : target.length;
+      final lenDiff = (joined.length - target.length).abs();
+      final better = !has ||
+          dist < bestDist ||
+          (dist == bestDist && lenDiff < bestLenDiff) ||
+          (dist == bestDist && lenDiff == bestLenDiff && i < bestI);
+      if (better) {
+        has = true;
+        bestDist = dist;
+        bestLenDiff = lenDiff;
+        bestI = i;
+        bestJ = j;
+        bestMaxLen = maxLen;
+      }
+    }
+  }
+  if (!has) return null;
+  return (i: bestI, j: bestJ, dist: bestDist, maxLen: bestMaxLen);
+}
+
+/// G1: parakeet already said the drug modulo trailing s/es inflection.
+/// Ports `v4.inflection_identity`.
+bool _inflectionIdentity(String pSpan, String phrase) {
+  final a = _joinKey(pSpan);
+  final b = _joinKey(phrase);
+  return a == b ||
+      a == '${b}s' ||
+      b == '${a}s' ||
+      a == '${b}es' ||
+      b == '${a}es';
+}
+
+/// Whether [phraseWords] appears as a contiguous word sequence in [words].
+bool _phrasePresent(List<String> words, List<String> phraseWords) {
+  final n = phraseWords.length;
+  if (n == 0 || words.length < n) return false;
+  for (var k = 0; k + n <= words.length; k++) {
+    var match = true;
+    for (var t = 0; t < n; t++) {
+      if (words[k + t] != phraseWords[t]) {
+        match = false;
+        break;
+      }
+    }
+    if (match) return true;
+  }
+  return false;
+}
+
+/// Drug fusion (v4): Parakeet primary corrected by MedASR against the drug
+/// [vocab], using error-REGION span refinement. Ports
+/// `measure_targeted_fusion_v4.fuse_v4`.
+///
+/// Instead of gating on whatever raw alignment chunk jiwer produced (whose
+/// boundaries are arbitrary w.r.t. the drug word), v4 groups the alignment into
+/// error regions bounded by >=[minAnchor]-word equal runs, finds the vocab
+/// phrase on the MedASR side, refines to the best-matching Parakeet sub-span,
+/// gates on THAT pair, and replaces only that sub-span. Guards G1 (inflection
+/// identity), G2 (positional locality), G3 (already-present) prevent the
+/// over-firing the chunk-granularity v3 path was prone to. [maxAnchorEditRatio]
+/// caps the anchor (non-acoustic) path; 0.5 matches the measured v4 run.
 String fuseDrugs(
   String parakeetText,
   String medasrText,
   Set<String> vocab,
   int maxN, {
   int minAnchor = 2,
-  double? maxAnchorEditRatio,
+  double? maxAnchorEditRatio = 0.5,
 }) {
   final p = _words(parakeetText);
   final m = _words(medasrText);
@@ -125,48 +251,152 @@ String fuseDrugs(
   if (m.isEmpty) return parakeetText;
 
   final chunks = alignWords(p, m);
-  final fused = <String>[];
 
-  for (var i = 0; i < chunks.length; i++) {
-    final c = chunks[i];
-    switch (c.type) {
-      case AlignType.equal:
-        fused.addAll(p.sublist(c.refStart, c.refEnd));
-      case AlignType.delete:
-        fused.addAll(p.sublist(c.refStart, c.refEnd));
-      case AlignType.substitute:
-        final phrase =
-            findLongestVocabPhrase(m, c.hypStart, c.hypEnd, vocab, maxN);
-        if (phrase == null) {
-          fused.addAll(p.sublist(c.refStart, c.refEnd));
-          continue;
-        }
-        final pSpan = p.sublist(c.refStart, c.refEnd).join(' ');
-        final ac = acousticSimilar(pSpan, phrase);
-        final prev = i > 0 ? chunks[i - 1] : null;
-        final next = i + 1 < chunks.length ? chunks[i + 1] : null;
-        final hasAnchor =
-            _isAnchor(prev, minAnchor) && _isAnchor(next, minAnchor);
-        if (ac.similar) {
-          fused.addAll(m.sublist(c.hypStart, c.hypEnd));
-        } else if (hasAnchor &&
-            (maxAnchorEditRatio == null ||
-                (ac.maxLen > 0 &&
-                    ac.dist / ac.maxLen <= maxAnchorEditRatio))) {
-          fused.addAll(m.sublist(c.hypStart, c.hypEnd));
-        } else {
-          fused.addAll(p.sublist(c.refStart, c.refEnd));
-        }
-      case AlignType.insert:
-        final phrase =
-            findLongestVocabPhrase(m, c.hypStart, c.hypEnd, vocab, maxN);
-        if (phrase == null) continue;
-        final prev = i > 0 ? chunks[i - 1] : null;
-        final next = i + 1 < chunks.length ? chunks[i + 1] : null;
-        if (_isAnchor(prev, minAnchor) && _isAnchor(next, minAnchor)) {
-          fused.addAll(m.sublist(c.hypStart, c.hypEnd));
-        }
+  bool isAnchorChunk(AlignChunk c) =>
+      c.type == AlignType.equal && c.refWords >= minAnchor;
+
+  // Group: anchor chunks stand alone; maximal runs of non-anchor chunks form
+  // error regions (short equal runs that can't anchor get absorbed).
+  final groups = <({bool isRegion, List<AlignChunk> chunks})>[];
+  for (final c in chunks) {
+    if (isAnchorChunk(c)) {
+      groups.add((isRegion: false, chunks: <AlignChunk>[c]));
+    } else if (groups.isNotEmpty && groups.last.isRegion) {
+      groups.last.chunks.add(c);
+    } else {
+      groups.add((isRegion: true, chunks: <AlignChunk>[c]));
     }
+  }
+
+  final fused = <String>[];
+  for (var gi = 0; gi < groups.length; gi++) {
+    final group = groups[gi];
+    if (!group.isRegion) {
+      final c = group.chunks.first;
+      fused.addAll(p.sublist(c.refStart, c.refEnd));
+      continue;
+    }
+
+    final pStart = group.chunks.first.refStart;
+    final pEnd = group.chunks.last.refEnd;
+    final mStart = group.chunks.first.hypStart;
+    final mEnd = group.chunks.last.hypEnd;
+    final regionP = p.sublist(pStart, pEnd);
+
+    // Region-relative parakeet indices eligible for replacement: words jiwer
+    // did NOT mark equal (absorbed short equal runs stay verbatim).
+    final allowed = <int>{};
+    for (final c in group.chunks) {
+      if (c.type != AlignType.equal) {
+        for (var k = c.refStart; k < c.refEnd; k++) {
+          allowed.add(k - pStart);
+        }
+      }
+    }
+
+    final prevAnchored = gi > 0 && !groups[gi - 1].isRegion;
+    final nextAnchored = gi + 1 < groups.length && !groups[gi + 1].isRegion;
+    final hasAnchor = prevAnchored && nextAnchored;
+
+    // Bounding-anchor words, used by the already-present guard (G3).
+    final anchorWords = <String>[];
+    if (prevAnchored) {
+      final c = groups[gi - 1].chunks.first;
+      anchorWords.addAll(p.sublist(c.refStart, c.refEnd));
+    }
+    if (nextAnchored) {
+      final c = groups[gi + 1].chunks.first;
+      anchorWords.addAll(p.sublist(c.refStart, c.refEnd));
+    }
+
+    final phrases = _findVocabPhrases(m, mStart, mEnd, vocab, maxN);
+    final claims = <({int i, int j, String phrase})>[];
+
+    for (final ph in phrases) {
+      final phraseWords = ph.phrase.split(' ');
+      final nPhraseWords = phraseWords.length;
+
+      // G3: parakeet already has this drug verbatim in the region or a bounding
+      // anchor — never move or duplicate it.
+      if (_phrasePresent(regionP, phraseWords) ||
+          _phrasePresent(anchorWords, phraseWords)) {
+        continue;
+      }
+
+      if (regionP.isNotEmpty && allowed.isNotEmpty) {
+        // G2: positional locality. Map the phrase's MedASR indices through its
+        // chunk(s) to an estimated Parakeet range, then only search sub-spans
+        // near it.
+        int? lo;
+        int? hi;
+        for (final c in group.chunks) {
+          final hs = c.hypStart;
+          final he = c.hypEnd;
+          if (he <= ph.start || hs >= ph.end) continue;
+          final rlen = c.refEnd - c.refStart;
+          final hlen = he - hs;
+          int cLo;
+          int cHi;
+          if (hlen > 0 && rlen > 0) {
+            final a = (ph.start > hs ? ph.start : hs) - hs;
+            final b = (ph.end < he ? ph.end : he) - hs;
+            cLo = c.refStart + (a * rlen) ~/ hlen;
+            cHi = c.refStart + (b * rlen + hlen - 1) ~/ hlen;
+          } else {
+            cLo = c.refStart;
+            cHi = c.refStart;
+          }
+          lo = lo == null ? cLo : (cLo < lo ? cLo : lo);
+          hi = hi == null ? cHi : (cHi > hi ? cHi : hi);
+        }
+        if (lo == null || hi == null) continue;
+        final window = nPhraseWords + 3;
+        final local = <int>{};
+        for (final k in allowed) {
+          if (lo - pStart - window <= k && k < hi - pStart + window) {
+            local.add(k);
+          }
+        }
+        if (local.isEmpty) continue;
+
+        final found = _bestSubspan(
+          regionP,
+          local,
+          ph.phrase,
+          nPhraseWords + _subspanExtraWords,
+        );
+        if (found == null) continue;
+        final pSpanText = regionP.sublist(found.i, found.j).join(' ');
+
+        // G1: same drug modulo inflection — leave parakeet alone.
+        if (_inflectionIdentity(pSpanText, ph.phrase)) continue;
+
+        final ac = acousticSimilar(pSpanText, ph.phrase);
+        final ratio = found.maxLen > 0 ? found.dist / found.maxLen : 1.0;
+        final fire = ac.similar ||
+            (hasAnchor &&
+                (maxAnchorEditRatio == null || ratio <= maxAnchorEditRatio));
+        if (!fire) continue;
+        claims.add((i: found.i, j: found.j, phrase: ph.phrase));
+        allowed.removeWhere((k) => k >= found.i && k < found.j);
+      } else if (regionP.isEmpty) {
+        // Pure insert region: anchored insert of the phrase only.
+        if (hasAnchor) {
+          claims.add((i: 0, j: 0, phrase: ph.phrase));
+        }
+      }
+    }
+
+    // Emit region: parakeet words with claimed sub-spans replaced.
+    claims.sort((a, b) => a.i.compareTo(b.i));
+    var pos = 0;
+    for (final cl in claims) {
+      fused
+        ..addAll(regionP.sublist(pos, cl.i))
+        ..addAll(cl.phrase.split(' '));
+      pos = pos > cl.j ? pos : cl.j;
+    }
+    fused.addAll(regionP.sublist(pos));
   }
   return fused.join(' ');
 }
