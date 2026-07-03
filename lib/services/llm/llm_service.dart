@@ -20,15 +20,27 @@ class LlmService extends ChangeNotifier {
   String get debugInfo => _debugInfo;
   bool get repetitionDetected => _repetitionDetected;
 
-  Future<bool> loadModel() async {
+  Future<bool> loadModel({
+    PreferredBackend backend = PreferredBackend.cpu,
+  }) async {
     modelManager.setStatus(ModelStatus.loading);
 
     try {
+      // Default CPU (clinical-safety fix). The on-device GPU (Adreno) backend
+      // silently corrupts numbers in generated notes via digit duplication
+      // (e.g. 152/94 -> 1520/94, "ibuprofen 600" -> 60000, "30 days" -> 300),
+      // measured at ~47% of real mid-size clinical encounters with frequent
+      // x10/x100 dose magnitude errors. It is GPU-backend-specific and
+      // deterministic per input; CPU is clean on the identical prompt+model,
+      // and it persists in the latest flutter_gemma/LiteRT-LM (not a version
+      // bug). NPU cannot load this model. See the investigation evidence in
+      // fusion_debug/gpu_number_corruption_evidence/FINDINGS.md. Backend stays
+      // parameterized (default CPU) so benchmarks can still exercise GPU.
       _model = await FlutterGemma.getActiveModel(
         maxTokens: 8192,
-        preferredBackend: PreferredBackend.gpu,
+        preferredBackend: backend,
       );
-      _debugInfo = 'Model loaded (GPU backend, 8192 ctx)';
+      _debugInfo = 'Model loaded ($backend, 8192 ctx)';
       modelManager.setStatus(ModelStatus.ready);
       notifyListeners();
       return true;
