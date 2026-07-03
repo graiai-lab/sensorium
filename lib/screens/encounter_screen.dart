@@ -13,6 +13,7 @@ import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
 import 'package:sensorium/services/ner/mdm_ner_service.dart';
 import 'package:sensorium/services/note/note_service.dart';
+import 'package:sensorium/services/note/number_consistency_guard.dart';
 import 'package:sensorium/widgets/mdm_panel.dart';
 import 'package:sensorium/widgets/note_editor.dart';
 import 'package:sensorium/widgets/status_bar.dart';
@@ -41,6 +42,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
   late final LlmService _llmService;
   late final NoteGenerationService _noteGenService;
   final NoteService _noteService = NoteService();
+
+  /// Suspected number corruptions in the current note (see
+  /// NumberConsistencyGuard). Surfaced as a review banner; never auto-applied.
+  List<NumberFlag> _numberFlags = <NumberFlag>[];
 
   // Note-type selection for generation. Persists for the encounter.
   // Default follow-up is the most common clinic use case.
@@ -282,7 +287,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
       return;
     }
 
-    setState(() => _encounter.isGeneratingNote = true);
+    setState(() {
+      _encounter.isGeneratingNote = true;
+      _numberFlags = <NumberFlag>[];
+    });
 
     // Auto-load model if downloaded but not yet loaded
     if (_modelManager.status == ModelStatus.downloaded) {
@@ -327,7 +335,16 @@ class _EncounterScreenState extends State<EncounterScreen> {
     }
     _noteService.replaceNote(finalNote);
 
-    if (mounted) setState(() => _encounter.isGeneratingNote = false);
+    // Post-generation safety check: flag any numbers that look like the
+    // GPU digit-duplication corruption (e.g. a dose stated as 10x/100x).
+    final flags = NumberConsistencyGuard.check(transcript, finalNote);
+
+    if (mounted) {
+      setState(() {
+        _encounter.isGeneratingNote = false;
+        _numberFlags = flags;
+      });
+    }
   }
 
   Future<void> _analyzeMdm() async {
@@ -650,6 +667,9 @@ class _EncounterScreenState extends State<EncounterScreen> {
             child: Divider(height: 1),
           ),
 
+        // Number-corruption review banner (if any suspected).
+        _buildNumberWarning(),
+
         // Note editor
         if (_noteService.currentNote.isNotEmpty || _encounter.isGeneratingNote)
           SizedBox(
@@ -669,20 +689,68 @@ class _EncounterScreenState extends State<EncounterScreen> {
     );
   }
 
-  /// Dictation layout: note editor only.
+  /// A review banner listing numbers that look like the GPU digit-duplication
+  /// corruption. Advisory only — the clinician decides; nothing is auto-edited.
+  Widget _buildNumberWarning() {
+    if (_numberFlags.isEmpty) return const SizedBox.shrink();
+    final items = _numberFlags
+        .map((f) => '${f.noteValue} (likely ${f.suggested})')
+        .join(', ');
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.amber.shade100,
+        border: Border.all(color: Colors.amber.shade700),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_rounded, color: Colors.amber.shade900),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Check these numbers against the transcript',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.amber.shade900,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(items, style: TextStyle(color: Colors.brown.shade900)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Dictation layout: note editor (with number-review banner above).
   Widget _buildDictationLayout() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-      child: ListenableBuilder(
-        listenable: _noteService,
-        builder: (context, _) => NoteEditor(
-          key: _noteEditorKey,
-          initialText: _noteService.currentNote,
-          canUndo: _noteService.canUndo,
-          onChanged: _noteService.setNote,
-          onUndo: _noteService.undo,
-          onFocusChanged: _onNoteEditorFocus,
-        ),
+      child: Column(
+        children: [
+          _buildNumberWarning(),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _noteService,
+              builder: (context, _) => NoteEditor(
+                key: _noteEditorKey,
+                initialText: _noteService.currentNote,
+                canUndo: _noteService.canUndo,
+                onChanged: _noteService.setNote,
+                onUndo: _noteService.undo,
+                onFocusChanged: _onNoteEditorFocus,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
