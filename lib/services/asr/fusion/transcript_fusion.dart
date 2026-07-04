@@ -431,6 +431,163 @@ String fuseDrugs(
   return fused.join(' ');
 }
 
+/// Token-preserving drug fusion: identical error-region / guard / acoustic
+/// logic to [fuseDrugs], but aligns and matches on token keys while emitting
+/// Parakeet's ORIGINAL surface forms (with corrected drug spans replaced by the
+/// canonical vocab phrase). Preserves decimals, casing, and punctuation.
+List<FusionToken> fuseDrugsTokens(
+  List<FusionToken> p,
+  List<FusionToken> m,
+  Set<String> vocab,
+  int maxN, {
+  int minAnchor = 2,
+  double? maxAnchorEditRatio = 0.5,
+}) {
+  if (p.isEmpty && m.isEmpty) return <FusionToken>[];
+  if (p.isEmpty) return List.of(m);
+  if (m.isEmpty) return List.of(p);
+
+  final pKey = [for (final t in p) t.key];
+  final mKey = [for (final t in m) t.key];
+  final chunks = alignWords(pKey, mKey);
+
+  bool isAnchorChunk(AlignChunk c) =>
+      c.type == AlignType.equal && c.refWords >= minAnchor;
+
+  final groups = <({bool isRegion, List<AlignChunk> chunks})>[];
+  for (final c in chunks) {
+    if (isAnchorChunk(c)) {
+      groups.add((isRegion: false, chunks: <AlignChunk>[c]));
+    } else if (groups.isNotEmpty && groups.last.isRegion) {
+      groups.last.chunks.add(c);
+    } else {
+      groups.add((isRegion: true, chunks: <AlignChunk>[c]));
+    }
+  }
+
+  final fused = <FusionToken>[];
+  for (var gi = 0; gi < groups.length; gi++) {
+    final group = groups[gi];
+    if (!group.isRegion) {
+      final c = group.chunks.first;
+      fused.addAll(p.sublist(c.refStart, c.refEnd));
+      continue;
+    }
+
+    final pStart = group.chunks.first.refStart;
+    final pEnd = group.chunks.last.refEnd;
+    final mStart = group.chunks.first.hypStart;
+    final mEnd = group.chunks.last.hypEnd;
+    final regionPKey = pKey.sublist(pStart, pEnd); // matching
+    final regionPOrig = p.sublist(pStart, pEnd); // emitting
+
+    final allowed = <int>{};
+    for (final c in group.chunks) {
+      if (c.type != AlignType.equal) {
+        for (var k = c.refStart; k < c.refEnd; k++) {
+          allowed.add(k - pStart);
+        }
+      }
+    }
+
+    final prevAnchored = gi > 0 && !groups[gi - 1].isRegion;
+    final nextAnchored = gi + 1 < groups.length && !groups[gi + 1].isRegion;
+    final hasAnchor = prevAnchored && nextAnchored;
+
+    final anchorKeys = <String>[];
+    if (prevAnchored) {
+      final c = groups[gi - 1].chunks.first;
+      anchorKeys.addAll(pKey.sublist(c.refStart, c.refEnd));
+    }
+    if (nextAnchored) {
+      final c = groups[gi + 1].chunks.first;
+      anchorKeys.addAll(pKey.sublist(c.refStart, c.refEnd));
+    }
+
+    final phrases = _findVocabPhrases(mKey, mStart, mEnd, vocab, maxN);
+    final claims = <({int i, int j, String phrase})>[];
+
+    for (final ph in phrases) {
+      final phraseWords = ph.phrase.split(' ');
+      final nPhraseWords = phraseWords.length;
+
+      if (_phrasePresent(regionPKey, phraseWords) ||
+          _phrasePresent(anchorKeys, phraseWords)) {
+        continue;
+      }
+
+      if (regionPKey.isNotEmpty && allowed.isNotEmpty) {
+        int? lo;
+        int? hi;
+        for (final c in group.chunks) {
+          final hs = c.hypStart;
+          final he = c.hypEnd;
+          if (he <= ph.start || hs >= ph.end) continue;
+          final rlen = c.refEnd - c.refStart;
+          final hlen = he - hs;
+          int cLo;
+          int cHi;
+          if (hlen > 0 && rlen > 0) {
+            final a = (ph.start > hs ? ph.start : hs) - hs;
+            final b = (ph.end < he ? ph.end : he) - hs;
+            cLo = c.refStart + (a * rlen) ~/ hlen;
+            cHi = c.refStart + (b * rlen + hlen - 1) ~/ hlen;
+          } else {
+            cLo = c.refStart;
+            cHi = c.refStart;
+          }
+          lo = lo == null ? cLo : (cLo < lo ? cLo : lo);
+          hi = hi == null ? cHi : (cHi > hi ? cHi : hi);
+        }
+        if (lo == null || hi == null) continue;
+        final window = nPhraseWords + 3;
+        final local = <int>{};
+        for (final k in allowed) {
+          if (lo - pStart - window <= k && k < hi - pStart + window) {
+            local.add(k);
+          }
+        }
+        if (local.isEmpty) continue;
+
+        final found = _bestSubspan(
+          regionPKey,
+          local,
+          ph.phrase,
+          nPhraseWords + _subspanExtraWords,
+        );
+        if (found == null) continue;
+        final pSpanText = regionPKey.sublist(found.i, found.j).join(' ');
+
+        if (_inflectionIdentity(pSpanText, ph.phrase)) continue;
+
+        final ac = acousticSimilar(pSpanText, ph.phrase);
+        final ratio = found.maxLen > 0 ? found.dist / found.maxLen : 1.0;
+        final fire = ac.similar ||
+            (hasAnchor &&
+                (maxAnchorEditRatio == null || ratio <= maxAnchorEditRatio));
+        if (!fire) continue;
+        claims.add((i: found.i, j: found.j, phrase: ph.phrase));
+        allowed.removeWhere((k) => k >= found.i && k < found.j);
+      } else if (regionPKey.isEmpty) {
+        if (hasAnchor) {
+          claims.add((i: 0, j: 0, phrase: ph.phrase));
+        }
+      }
+    }
+
+    claims.sort((a, b) => a.i.compareTo(b.i));
+    var pos = 0;
+    for (final cl in claims) {
+      fused
+        ..addAll(regionPOrig.sublist(pos, cl.i))
+        ..addAll(cl.phrase.split(' ').map((w) => FusionToken(w, tokenKey(w))));
+      pos = pos > cl.j ? pos : cl.j;
+    }
+    fused.addAll(regionPOrig.sublist(pos));
+  }
+  return fused;
+}
+
 /// Single-secondary structural fusion: anchored insert-only of negation/numeric
 /// tokens the secondary supplies but Parakeet lacks. Ports
 /// `fuse_structural_single`.

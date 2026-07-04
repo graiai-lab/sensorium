@@ -206,6 +206,22 @@ void main() {
       expect(fused, isNot(contains('new')));
       expect(fused, isNot(contains('line')));
     });
+
+    test('token drug fusion corrects the drug but keeps decimal + casing', () {
+      // Same acoustic drug correction as the string path, but a decimal (3.2)
+      // and an uppercase abbreviation (TSH) in the same utterance survive
+      // instead of being flattened to "3 2" / "tsh".
+      final out = fuseDrugsTokens(
+        tokenize('Patient takes lysinoprol and TSH was 3.2 today'),
+        tokenize('patient takes lisinopril and tsh was 3.2 today'),
+        vocab.terms,
+        vocab.maxN,
+      ).map((t) => t.text).join(' ');
+      expect(out, contains('lisinopril'));
+      expect(out, isNot(contains('lysinoprol')));
+      expect(out, contains('3.2'));
+      expect(out, contains('TSH'));
+    });
   });
 
   group('token-preserving structural fusion', () {
