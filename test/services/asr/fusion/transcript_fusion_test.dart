@@ -206,5 +206,104 @@ void main() {
       expect(fused, isNot(contains('new')));
       expect(fused, isNot(contains('line')));
     });
+
+    test('fuseAllText makes the same fusion decisions as fuseAll (parity)', () {
+      // The token path must correct exactly what the Python-parity string path
+      // corrects. On the (punctuation-free) golden fixtures the only difference
+      // the token path could introduce is formatting, so normalize() of the
+      // token output must equal the string output byte-for-byte.
+      final file = File('test/services/asr/fusion/chunk_fixtures.jsonl');
+      for (final line in file.readAsLinesSync()) {
+        if (line.trim().isEmpty) continue;
+        final r = jsonDecode(line) as Map<String, dynamic>;
+        final tokenText = fuseAllText(
+          r['parakeet'] as String,
+          r['medasr'] as String,
+          r['paraformer'] as String,
+          vocab,
+        );
+        expect(
+          normalize(tokenText),
+          r['fused'] as String,
+          reason: 'token path diverged from string fusion on ${r['label']}',
+        );
+      }
+    });
+
+    test('fuseAllText preserves decimals, slash, casing while correcting drug',
+        () {
+      // Full three-model pipeline on a realistic utterance: Parakeet has the
+      // rich form (BP 152/94, LDL 6.2, TSH 3.2, misspelled drug); the token
+      // path corrects the drug and keeps every number/format intact, where the
+      // string fuseAll would emit "152 94", "6 2", "3 2", "tsh".
+      final out = fuseAllText(
+        'BP 152/94 and LDL 6.2, takes lysinoprol, TSH 3.2 today',
+        'bp 152/94 and ldl 6.2 takes lisinopril tsh 3.2 today',
+        'bp 152/94 and ldl 6.2 takes lisinopril tsh 3.2 today',
+        vocab,
+      );
+      expect(out, contains('152/94'));
+      expect(out, contains('6.2'));
+      expect(out, contains('3.2'));
+      expect(out, contains('TSH'));
+      expect(out, contains('lisinopril'));
+      expect(out, isNot(contains('lysinoprol')));
+    });
+
+    test('token drug fusion corrects the drug but keeps decimal + casing', () {
+      // Same acoustic drug correction as the string path, but a decimal (3.2)
+      // and an uppercase abbreviation (TSH) in the same utterance survive
+      // instead of being flattened to "3 2" / "tsh".
+      final out = fuseDrugsTokens(
+        tokenize('Patient takes lysinoprol and TSH was 3.2 today'),
+        tokenize('patient takes lisinopril and tsh was 3.2 today'),
+        vocab.terms,
+        vocab.maxN,
+      ).map((t) => t.text).join(' ');
+      expect(out, contains('lisinopril'));
+      expect(out, isNot(contains('lysinoprol')));
+      expect(out, contains('3.2'));
+      expect(out, contains('TSH'));
+    });
+  });
+
+  group('token-preserving structural fusion', () {
+    // Emit original surface forms while aligning/inserting on keys. Proves the
+    // per-token-key approach preserves decimals, casing, and punctuation the
+    // WER-style normalize() would flatten. See the normalization spec doc.
+    String fuse(String primary, String secondary) =>
+        fuseStructuralSingleTokens(tokenize(primary), tokenize(secondary))
+            .map((t) => t.text)
+            .join(' ');
+
+    test('tokenKey keeps internal punctuation but trims edges', () {
+      expect(tokenKey('3.2,'), '3.2'); // decimal kept, trailing comma trimmed
+      expect(tokenKey('152/94'), '152/94'); // BP slash kept
+      expect(tokenKey('Celsius.'), 'celsius'); // case-folded, period trimmed
+      expect(tokenKey("don't"), "don't"); // internal apostrophe kept
+    });
+
+    test('preserves decimals, casing, and punctuation with no insertion', () {
+      expect(
+        fuse('Your TSH was 3.2, so the dose looks fine.',
+            'your tsh was 3.2 so the dose looks fine'),
+        'Your TSH was 3.2, so the dose looks fine.',
+      );
+    });
+
+    test('keeps a blood-pressure slash and a decimal intact', () {
+      expect(
+        fuse('BP 152/94 and LDL 6.2 today', 'bp 152/94 and ldl 6.2 today'),
+        'BP 152/94 and LDL 6.2 today',
+      );
+    });
+
+    test('inserts a missed negation while preserving primary formatting', () {
+      expect(
+        fuse('Patient is allergic to Penicillin.',
+            'patient is not allergic to penicillin'),
+        'Patient is not allergic to Penicillin.',
+      );
+    });
   });
 }
