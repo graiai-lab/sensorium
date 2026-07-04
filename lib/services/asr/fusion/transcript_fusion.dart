@@ -27,6 +27,36 @@ List<String> _words(String text) {
   return t.isEmpty ? <String>[] : t.split(_whitespace);
 }
 
+/// A word token carrying its original surface form ([text]) and a normalized
+/// comparison [key]. Fusion aligns and matches on [key] but emits the
+/// transcript from [text], so decimals ("3.2"), casing, and punctuation the ASR
+/// produced survive instead of being flattened by the WER-style [normalize].
+/// See ASR_TRANSCRIPT_NORMALIZATION_SPEC.md.
+class FusionToken {
+  const FusionToken(this.text, this.key);
+
+  /// Original surface form, e.g. `3.2`, `Celsius.`, `152/94`.
+  final String text;
+
+  /// Normalized comparison key, e.g. `3.2`, `celsius`, `152/94`.
+  final String key;
+}
+
+/// Leading/trailing non-word characters (sentence punctuation, quotes,
+/// brackets). Internal punctuation (decimals, slashes, hyphens, apostrophes) is
+/// kept, so `3.2` and `32` stay distinct keys.
+final RegExp _edgePunct = RegExp(r'^[^\w]+|[^\w]+$');
+
+/// Normalized comparison key for one word: lowercase with leading/trailing
+/// non-word characters trimmed. Unlike [normalize] it never splits a token, so
+/// `3.2` stays one token (key `3.2`) rather than two (`3`, `2`).
+String tokenKey(String word) => word.toLowerCase().replaceAll(_edgePunct, '');
+
+/// Splits [text] into [FusionToken]s (whitespace-delimited; original form +
+/// key). One input word maps to exactly one token.
+List<FusionToken> tokenize(String text) =>
+    _words(text).map((w) => FusionToken(w, tokenKey(w))).toList();
+
 /// Levenshtein edit distance between two strings (character level).
 int levenshtein(String a, String b) {
   if (a.isEmpty) return b.length;
@@ -439,6 +469,47 @@ String fuseStructuralSingle(
     }
   }
   return fused.join(' ');
+}
+
+/// Token-preserving structural fusion: the same anchored, insert-only
+/// negation/numeric logic as [fuseStructuralSingle], but it aligns and matches
+/// on token keys while emitting the primary's ORIGINAL surface forms — so the
+/// conversation transcript keeps its decimals, casing, and punctuation. Never
+/// substitutes or deletes primary words (insert-only).
+List<FusionToken> fuseStructuralSingleTokens(
+  List<FusionToken> primary,
+  List<FusionToken> secondary, {
+  int minAnchor = 2,
+}) {
+  if (primary.isEmpty) return List.of(secondary);
+  if (secondary.isEmpty) return List.of(primary);
+
+  final chunks = alignWords(
+    [for (final t in primary) t.key],
+    [for (final t in secondary) t.key],
+  );
+  final fused = <FusionToken>[];
+  for (var i = 0; i < chunks.length; i++) {
+    final c = chunks[i];
+    switch (c.type) {
+      case AlignType.equal:
+      case AlignType.delete:
+      case AlignType.substitute:
+        fused.addAll(primary.sublist(c.refStart, c.refEnd));
+      case AlignType.insert:
+        final prev = i > 0 ? chunks[i - 1] : null;
+        final next = i + 1 < chunks.length ? chunks[i + 1] : null;
+        if (!(_isAnchor(prev, minAnchor) && _isAnchor(next, minAnchor))) {
+          continue;
+        }
+        for (final t in secondary.sublist(c.hypStart, c.hypEnd)) {
+          if (negationTokens.contains(t.key) || isNumericToken(t.key)) {
+            fused.add(t);
+          }
+        }
+    }
+  }
+  return fused;
 }
 
 /// Chains [fuseStructuralSingle] over each secondary, feeding the fused output

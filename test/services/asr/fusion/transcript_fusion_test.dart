@@ -207,4 +207,44 @@ void main() {
       expect(fused, isNot(contains('line')));
     });
   });
+
+  group('token-preserving structural fusion', () {
+    // Emit original surface forms while aligning/inserting on keys. Proves the
+    // per-token-key approach preserves decimals, casing, and punctuation the
+    // WER-style normalize() would flatten. See the normalization spec doc.
+    String fuse(String primary, String secondary) =>
+        fuseStructuralSingleTokens(tokenize(primary), tokenize(secondary))
+            .map((t) => t.text)
+            .join(' ');
+
+    test('tokenKey keeps internal punctuation but trims edges', () {
+      expect(tokenKey('3.2,'), '3.2'); // decimal kept, trailing comma trimmed
+      expect(tokenKey('152/94'), '152/94'); // BP slash kept
+      expect(tokenKey('Celsius.'), 'celsius'); // case-folded, period trimmed
+      expect(tokenKey("don't"), "don't"); // internal apostrophe kept
+    });
+
+    test('preserves decimals, casing, and punctuation with no insertion', () {
+      expect(
+        fuse('Your TSH was 3.2, so the dose looks fine.',
+            'your tsh was 3.2 so the dose looks fine'),
+        'Your TSH was 3.2, so the dose looks fine.',
+      );
+    });
+
+    test('keeps a blood-pressure slash and a decimal intact', () {
+      expect(
+        fuse('BP 152/94 and LDL 6.2 today', 'bp 152/94 and ldl 6.2 today'),
+        'BP 152/94 and LDL 6.2 today',
+      );
+    });
+
+    test('inserts a missed negation while preserving primary formatting', () {
+      expect(
+        fuse('Patient is allergic to Penicillin.',
+            'patient is not allergic to penicillin'),
+        'Patient is not allergic to Penicillin.',
+      );
+    });
+  });
 }
