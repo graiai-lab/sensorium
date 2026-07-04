@@ -132,7 +132,7 @@ class ConversationAsrService extends ChangeNotifier {
           timedSpawn(_paraformerWorker!, 'paraformer'),
       ]);
 
-      // Drug vocab is a bundled asset; load once for fuseAll.
+      // Drug vocab is a bundled asset; load once for fuseAllText.
       final vsw = Stopwatch()..start();
       _drugVocab = await DrugVocab.load();
       debugPrint('ASR load drugVocab: ${vsw.elapsedMilliseconds}ms');
@@ -197,11 +197,14 @@ class ConversationAsrService extends ChangeNotifier {
       debugPrint('PARAFORMER: $paraformerText');
 
       // Fuse per chunk: drug correction (MedASR) + negation/numeric inserts
-      // (MedASR + paraformer-en). Falls back to Parakeet if vocab is unloaded.
+      // (MedASR + paraformer-en). fuseAllText makes the same fusion decisions
+      // as the Python-parity fuseAll but preserves Parakeet's decimals ("3.2"),
+      // slashes ("152/94"), casing, and punctuation instead of flattening them.
+      // Falls back to Parakeet (already rich) if vocab is unloaded.
       final vocab = _drugVocab;
       final fused = vocab == null
           ? parakeetText
-          : fuseAll(parakeetText, medasrText, paraformerText, vocab);
+          : fuseAllText(parakeetText, medasrText, paraformerText, vocab);
       if (fused != parakeetText) debugPrint('FUSED: $fused');
 
       segment

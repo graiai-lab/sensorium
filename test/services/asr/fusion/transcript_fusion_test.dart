@@ -207,6 +207,49 @@ void main() {
       expect(fused, isNot(contains('line')));
     });
 
+    test('fuseAllText makes the same fusion decisions as fuseAll (parity)', () {
+      // The token path must correct exactly what the Python-parity string path
+      // corrects. On the (punctuation-free) golden fixtures the only difference
+      // the token path could introduce is formatting, so normalize() of the
+      // token output must equal the string output byte-for-byte.
+      final file = File('test/services/asr/fusion/chunk_fixtures.jsonl');
+      for (final line in file.readAsLinesSync()) {
+        if (line.trim().isEmpty) continue;
+        final r = jsonDecode(line) as Map<String, dynamic>;
+        final tokenText = fuseAllText(
+          r['parakeet'] as String,
+          r['medasr'] as String,
+          r['paraformer'] as String,
+          vocab,
+        );
+        expect(
+          normalize(tokenText),
+          r['fused'] as String,
+          reason: 'token path diverged from string fusion on ${r['label']}',
+        );
+      }
+    });
+
+    test('fuseAllText preserves decimals, slash, casing while correcting drug',
+        () {
+      // Full three-model pipeline on a realistic utterance: Parakeet has the
+      // rich form (BP 152/94, LDL 6.2, TSH 3.2, misspelled drug); the token
+      // path corrects the drug and keeps every number/format intact, where the
+      // string fuseAll would emit "152 94", "6 2", "3 2", "tsh".
+      final out = fuseAllText(
+        'BP 152/94 and LDL 6.2, takes lysinoprol, TSH 3.2 today',
+        'bp 152/94 and ldl 6.2 takes lisinopril tsh 3.2 today',
+        'bp 152/94 and ldl 6.2 takes lisinopril tsh 3.2 today',
+        vocab,
+      );
+      expect(out, contains('152/94'));
+      expect(out, contains('6.2'));
+      expect(out, contains('3.2'));
+      expect(out, contains('TSH'));
+      expect(out, contains('lisinopril'));
+      expect(out, isNot(contains('lysinoprol')));
+    });
+
     test('token drug fusion corrects the drug but keeps decimal + casing', () {
       // Same acoustic drug correction as the string path, but a decimal (3.2)
       // and an uppercase abbreviation (TSH) in the same utterance survive

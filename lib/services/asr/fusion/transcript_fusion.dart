@@ -699,3 +699,50 @@ String fuseAll(
   final drugFused = fuseDrugs(p, m, vocab.terms, vocab.maxN);
   return fuseStructural(drugFused, [m, f]);
 }
+
+/// Chains [fuseStructuralSingleTokens] over each secondary, feeding the fused
+/// tokens forward. Token-preserving analogue of [fuseStructural].
+List<FusionToken> fuseStructuralTokens(
+  List<FusionToken> primary,
+  List<List<FusionToken>> secondaries, {
+  int minAnchor = 2,
+}) {
+  var fused = primary;
+  for (final sec in secondaries) {
+    if (sec.isEmpty) continue;
+    fused = fuseStructuralSingleTokens(fused, sec, minAnchor: minAnchor);
+  }
+  return fused;
+}
+
+/// Token-preserving full fusion: same pipeline and fusion decisions as
+/// [fuseAll] (drug correction from MedASR, then negation/numeric inserts from
+/// MedASR + paraformer-en), but it tokenizes the ORIGINAL model outputs and
+/// matches on per-token keys, so the returned tokens keep Parakeet's decimals
+/// ("3.2"), casing, and punctuation. `normalize` of the joined result equals
+/// [fuseAll] on the same inputs — the fusion is identical, only formatting is
+/// preserved. Use [fuseAllText] for the displayed transcript.
+List<FusionToken> fuseAllTokens(
+  String parakeet,
+  String medasr,
+  String paraformer,
+  DrugVocab vocab,
+) {
+  final p = tokenize(parakeet);
+  final m = tokenize(medasr);
+  final f = tokenize(paraformer);
+  final drugFused = fuseDrugsTokens(p, m, vocab.terms, vocab.maxN);
+  return fuseStructuralTokens(drugFused, [m, f]);
+}
+
+/// Convenience wrapper over [fuseAllTokens] returning the joined, formatting-
+/// preserving transcript string for display.
+String fuseAllText(
+  String parakeet,
+  String medasr,
+  String paraformer,
+  DrugVocab vocab,
+) =>
+    fuseAllTokens(parakeet, medasr, paraformer, vocab)
+        .map((t) => t.text)
+        .join(' ');
