@@ -1,7 +1,25 @@
 # ASR Transcript Normalization — Design Note
 
-**Status:** proposed (not yet implemented). Captures the decision + rationale
-before changing the conversation fusion output path.
+**Status:** IMPLEMENTED on `fix/asr-transcript-normalization` (commits
+`64c7d84` → `cc091be`). Captures the decision + rationale for changing the
+conversation fusion output path.
+
+**Implementation (as built):** `FusionToken` (`text` + normalized `key`),
+`tokenize()`, `tokenKey()` (lowercase + trim *edge* punctuation, keep internal
+so `3.2` stays one token). Token-preserving `fuseDrugsTokens`,
+`fuseStructuralSingleTokens`/`fuseStructuralTokens`, and `fuseAllTokens` mirror
+the string functions but align/match on keys and emit original tokens.
+`fuseAllText` is the display wrapper; `ConversationAsrService` now calls it.
+The string `fuseAll` stays as the Python-parity reference.
+
+**Validation:** a golden test asserts `normalize(fuseAllText(...)) ==
+fuseAll(...)` on all 9 chunk fixtures (identical fusion decisions, only
+formatting preserved). Replayed all 41 real demo chunks
+(`fusion_debug/repro_chunks.tsv`): 41/41 parity with current `fuseAll`, 41/41
+formatting recovered. The 4 chunks whose stored `final_fused` column differed
+were stale (pre-v4-drug-fix) — current `fuseAll` already corrects them. The
+`TSH ... 3.2` case now renders `And your TSH was 3.2, so that dose looks fine.`
+instead of `and your tsh was 3 2 so that dose looks fine`. Full suite 260 pass.
 
 ## Problem
 
