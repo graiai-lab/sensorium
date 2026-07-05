@@ -131,16 +131,35 @@ class MdmResult {
     );
   }
 
+  /// Problems level per CMS/AMA 2021+ guidelines — count/combination based,
+  /// NOT the single most-severe problem. Confirmed against detailed_mdm.md and
+  /// an external coding review (see MDM_LEVEL_LOGIC_REVIEW.md).
+  ///
+  /// - High: 1+ chronic illness with severe exacerbation, OR a problem posing a
+  ///   threat to life/bodily function (PROBLEM_HIGH).
+  /// - Moderate: 1+ chronic illness with exacerbation / undiagnosed new problem
+  ///   / acute illness with systemic symptoms (PROBLEM_MODERATE), OR
+  ///   **2+ stable chronic illnesses** (2+ PROBLEM_LOW).
+  /// - Low: 1 stable chronic illness / acute uncomplicated (1 PROBLEM_LOW), OR
+  ///   2+ self-limited/minor problems (2+ PROBLEM_MINIMAL).
+  /// - Straightforward: a single self-limited/minor problem.
+  ///
+  /// The "2+ stable chronic = Moderate" count rule is the key correction over
+  /// the old max-severity logic, which undercoded multi-chronic patients to Low
+  /// and made the overall level hostage to one problem's severity tag.
   static MdmLevel _determineProblemLevel(List<MdmEntity> problems) {
-    if (problems.any((e) => e.type == MdmEntityType.problemHigh)) {
-      return MdmLevel.high;
-    }
-    if (problems.any((e) => e.type == MdmEntityType.problemModerate)) {
-      return MdmLevel.moderate;
-    }
-    if (problems.any((e) => e.type == MdmEntityType.problemLow)) {
-      return MdmLevel.low;
-    }
+    final high =
+        problems.where((e) => e.type == MdmEntityType.problemHigh).length;
+    final moderate =
+        problems.where((e) => e.type == MdmEntityType.problemModerate).length;
+    final low =
+        problems.where((e) => e.type == MdmEntityType.problemLow).length;
+    final minimal =
+        problems.where((e) => e.type == MdmEntityType.problemMinimal).length;
+
+    if (high >= 1) return MdmLevel.high;
+    if (moderate >= 1 || low >= 2) return MdmLevel.moderate;
+    if (low >= 1 || minimal >= 2) return MdmLevel.low;
     return MdmLevel.straightforward;
   }
 
