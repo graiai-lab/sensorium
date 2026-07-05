@@ -5,6 +5,9 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "third_party/**"
+    # Frozen evidence copies from the 2026-06-24 GPU number-corruption
+    # investigation — archived artifacts, not maintained code.
+    - "fusion_debug/**"
 
 linter:
   rules:
