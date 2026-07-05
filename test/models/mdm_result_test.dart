@@ -213,4 +213,84 @@ void main() {
       expect(result.dataLevel, equals(MdmLevel.high));
     });
   });
+
+  group('MdmResult problem level — CMS 2021 count/combination rules', () {
+    // Problems is count-based, not max-severity. Rules confirmed against
+    // detailed_mdm.md + external coding review (MDM_LEVEL_LOGIC_REVIEW.md).
+    MdmEntity problem(MdmEntityType type) =>
+        MdmEntity(text: 'p', type: type, startOffset: 0, endOffset: 1);
+
+    test('2+ stable chronic illnesses (2+ PROBLEM_LOW) = Moderate', () {
+      final r = MdmResult.fromEntities([
+        problem(MdmEntityType.problemLow),
+        problem(MdmEntityType.problemLow),
+      ]);
+      expect(r.problemLevel, MdmLevel.moderate);
+    });
+
+    test('1 stable chronic illness (1 PROBLEM_LOW) = Low', () {
+      final r = MdmResult.fromEntities([problem(MdmEntityType.problemLow)]);
+      expect(r.problemLevel, MdmLevel.low);
+    });
+
+    test('any PROBLEM_MODERATE = Moderate', () {
+      final r =
+          MdmResult.fromEntities([problem(MdmEntityType.problemModerate)]);
+      expect(r.problemLevel, MdmLevel.moderate);
+    });
+
+    test('2+ self-limited/minor problems (2+ PROBLEM_MINIMAL) = Low', () {
+      final r = MdmResult.fromEntities([
+        problem(MdmEntityType.problemMinimal),
+        problem(MdmEntityType.problemMinimal),
+      ]);
+      expect(r.problemLevel, MdmLevel.low);
+    });
+
+    test('a single self-limited/minor problem (PROBLEM_MINIMAL) = '
+        'Straightforward', () {
+      final r =
+          MdmResult.fromEntities([problem(MdmEntityType.problemMinimal)]);
+      expect(r.problemLevel, MdmLevel.straightforward);
+    });
+
+    test('any PROBLEM_HIGH = High even alongside lower problems (regression)',
+        () {
+      final r = MdmResult.fromEntities([
+        problem(MdmEntityType.problemLow),
+        problem(MdmEntityType.problemHigh),
+      ]);
+      expect(r.problemLevel, MdmLevel.high);
+    });
+
+    test('multi-chronic follow-up is a STABLE Moderate (real demo scenario)',
+        () {
+      // 4 stable chronic illnesses + reviewed labs + prescription drug mgmt.
+      // Old max-severity logic undercoded this to Low (and flipped when one
+      // problem happened to be tagged MODERATE); count rule makes it Moderate
+      // every run: Problems Moderate (2+ stable chronic) + Risk Moderate = 2/3.
+      final entities = <MdmEntity>[
+        for (var i = 0; i < 4; i++) problem(MdmEntityType.problemLow),
+        for (var i = 0; i < 3; i++)
+          const MdmEntity(
+            text: 'lab',
+            type: MdmEntityType.dataCat1,
+            startOffset: 0,
+            endOffset: 3,
+          ),
+        for (var i = 0; i < 4; i++)
+          const MdmEntity(
+            text: 'continue med',
+            type: MdmEntityType.riskModerate,
+            startOffset: 0,
+            endOffset: 12,
+          ),
+      ];
+      final r = MdmResult.fromEntities(entities);
+      expect(r.problemLevel, MdmLevel.moderate);
+      expect(r.dataLevel, MdmLevel.low);
+      expect(r.riskLevel, MdmLevel.moderate);
+      expect(r.overallLevel, MdmLevel.moderate);
+    });
+  });
 }
