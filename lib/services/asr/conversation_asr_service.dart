@@ -41,6 +41,11 @@ class ConversationAsrService extends ChangeNotifier {
   final List<TranscriptionSegment> _segments = [];
   int _segmentCounter = 0;
 
+  /// Invoked after each segment is fused and finalized, with the raw
+  /// per-model hypotheses attached (segment.rawHypotheses). Used by the
+  /// encounter screen to stream debug captures to disk as they happen.
+  void Function(TranscriptionSegment segment)? onSegmentCaptured;
+
   bool get isInitialized =>
       _isInitialized && (_worker?.isAlive ?? false);
   bool get isProcessing => _isProcessing;
@@ -207,13 +212,22 @@ class ConversationAsrService extends ChangeNotifier {
           : fuseAllText(parakeetText, medasrText, paraformerText, vocab);
       if (fused != parakeetText) debugPrint('FUSED: $fused');
 
+      // Keep the raw fusion inputs on the segment so the fused transcript
+      // can be debugged (and re-fused offline) after the fact.
       segment
+        ..rawHypotheses = {
+          'parakeet': parakeetText,
+          'medasr': medasrText,
+          'paraformer-en': paraformerText,
+        }
         ..setFusedText(fused, 0.85)
         ..finalize();
       _updateTranscript();
+      onSegmentCaptured?.call(segment);
     } on Object catch (e) {
       debugPrint('Segment processing error: $e');
       segment.finalize();
+      onSegmentCaptured?.call(segment);
     }
 
     _isProcessing = false;

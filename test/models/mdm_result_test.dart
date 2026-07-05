@@ -293,4 +293,44 @@ void main() {
       expect(r.overallLevel, MdmLevel.moderate);
     });
   });
+
+  group('MdmResult JSON serialization', () {
+    test('round-trips entities and all pillar levels', () {
+      const entities = [
+        MdmEntity(
+          text: 'uncontrolled diabetes',
+          type: MdmEntityType.problemModerate,
+          startOffset: 5,
+          endOffset: 26,
+          confidence: 0.9,
+        ),
+        MdmEntity(
+          text: 'CBC ordered',
+          type: MdmEntityType.dataCat1,
+          startOffset: 30,
+          endOffset: 41,
+        ),
+        MdmEntity(
+          text: 'prescription management',
+          type: MdmEntityType.riskModerate,
+          startOffset: 50,
+          endOffset: 73,
+        ),
+      ];
+      final result = MdmResult.fromEntities(entities);
+
+      final restored = MdmResult.fromJson(result.toJson());
+
+      expect(restored.entities, hasLength(3));
+      expect(restored.entities[0].text, 'uncontrolled diabetes');
+      expect(restored.entities[0].type, MdmEntityType.problemModerate);
+      expect(restored.entities[0].startOffset, 5);
+      expect(restored.entities[0].endOffset, 26);
+      expect(restored.entities[0].confidence, closeTo(0.9, 1e-9));
+      expect(restored.problemLevel, result.problemLevel);
+      expect(restored.dataLevel, result.dataLevel);
+      expect(restored.riskLevel, result.riskLevel);
+      expect(restored.overallLevel, result.overallLevel);
+    });
+  });
 }

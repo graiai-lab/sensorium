@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/transcript_chunker.dart';
@@ -39,6 +40,14 @@ class NoteGenerationService extends ChangeNotifier {
   String get currentOutput => _outputBuffer.toString();
   bool get isGenerating => _isGenerating;
 
+  NoteGenerationCapture? _lastCapture;
+
+  /// Full-fidelity capture of the most recent generation run: every prompt
+  /// sent, every intermediate partial, and the raw streamed output. The
+  /// encounter screen attaches the final trimmed note + number flags and
+  /// persists it with the encounter.
+  NoteGenerationCapture? get lastCapture => _lastCapture;
+
   void stopGeneration() {
     _stopRequested = true;
     llmService.stopGeneration();
@@ -65,6 +74,14 @@ class NoteGenerationService extends ChangeNotifier {
     _progressStatus = 'Preparing...';
     notifyListeners();
 
+    final capture = NoteGenerationCapture(
+      noteType: noteType.name,
+      transcript: transcript,
+      previousNote: previousNote,
+    );
+    _lastCapture = capture;
+    final captureTimer = Stopwatch()..start();
+
     try {
       final hasPrior = previousNote != null && previousNote.trim().isNotEmpty;
       String todayNote;
@@ -72,6 +89,7 @@ class NoteGenerationService extends ChangeNotifier {
       if (!TranscriptChunker.needsMapReduce(transcript)) {
         // --- Single-pass path ----------------------------------------
         final prompt = _buildNoteTypePrompt(noteType, transcript);
+        capture.singlePassPrompt = prompt;
 
         if (!hasPrior) {
           // Single-pass with no prior = the generation IS the final stream.
@@ -85,8 +103,10 @@ class NoteGenerationService extends ChangeNotifier {
         _progressStatus = 'Generating note from conversation...';
         notifyListeners();
         todayNote = _trimIfNeeded(await llmService.generate(prompt));
+        capture.todayNote = todayNote;
       } else {
         // --- Map-reduce path -----------------------------------------
+        capture.usedMapReduce = true;
         final chunks = TranscriptChunker.split(transcript);
         final partials = <String>[];
 
@@ -99,7 +119,10 @@ class NoteGenerationService extends ChangeNotifier {
             totalChunks: chunks.length,
             chunk: chunks[i],
           );
-          partials.add(_trimIfNeeded(await llmService.generate(chunkPrompt)));
+          capture.chunkPrompts.add(chunkPrompt);
+          final partial = _trimIfNeeded(await llmService.generate(chunkPrompt));
+          partials.add(partial);
+          capture.chunkPartials.add(partial);
         }
 
         if (_stopRequested) return;
@@ -109,6 +132,7 @@ class NoteGenerationService extends ChangeNotifier {
           totalChunks: chunks.length,
           partialNotesBlock: ClinicalPrompts.formatPartialNotesBlock(partials),
         );
+        capture.mergePrompt = mergePrompt;
 
         if (!hasPrior) {
           // Map-reduce with no prior = merge output IS the final stream.
@@ -117,6 +141,7 @@ class NoteGenerationService extends ChangeNotifier {
         }
 
         todayNote = _trimIfNeeded(await llmService.generate(mergePrompt));
+        capture.todayNote = todayNote;
       }
 
       // --- Prior-merge stage (only reached if hasPrior) ---------------
@@ -127,8 +152,14 @@ class NoteGenerationService extends ChangeNotifier {
         todayNote: todayNote,
         priorNotes: [previousNote],
       );
+      capture.priorMergePrompt = priorMergePrompt;
       yield* _streamToOutput(priorMergePrompt);
     } finally {
+      capture
+        ..rawStreamedOutput = _outputBuffer.toString()
+        ..repetitionDetected = llmService.repetitionDetected
+        ..cancelled = _stopRequested
+        ..durationMs = captureTimer.elapsedMilliseconds;
       _isGenerating = false;
       _stopRequested = false;
       if (_progressStatus != 'Cancelled') {

@@ -22,6 +22,13 @@ class TranscriptionSegment {
   // Speaker attribution
   int? speakerId;
 
+  /// Raw per-model ASR hypotheses for this segment, keyed by model name
+  /// (e.g. 'parakeet', 'medasr', 'paraformer-en'). Captured before fusion
+  /// so the fusion inputs can be debugged after the fact; persisted with
+  /// the encounter. Empty when the segment predates capture (old saves)
+  /// or was injected (demo fixtures).
+  Map<String, String> rawHypotheses = {};
+
   // Processing flags
   bool _isStream1Complete;
   bool _isStream2Complete;
@@ -250,6 +257,7 @@ class TranscriptionSegment {
     'isFinalized': _isFinalized,
     'hasSafetyWarning': _hasSafetyWarning,
     'isPotentialHallucination': _isPotentialHallucination,
+    'rawHypotheses': rawHypotheses,
   };
 
   factory TranscriptionSegment.fromJson(Map<String, dynamic> json) {
@@ -271,7 +279,10 @@ class TranscriptionSegment {
           .._hasSafetyWarning = (json['hasSafetyWarning'] as bool?) ?? false
           ..speakerId = json['speakerId'] as int?
           .._isPotentialHallucination =
-              (json['isPotentialHallucination'] as bool?) ?? false;
+              (json['isPotentialHallucination'] as bool?) ?? false
+          ..rawHypotheses =
+              ((json['rawHypotheses'] as Map<String, dynamic>?) ?? {})
+                  .cast<String, String>();
 
     return segment;
   }

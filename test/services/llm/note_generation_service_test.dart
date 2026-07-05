@@ -224,4 +224,54 @@ void main() {
       );
     });
   });
+
+  group('generation capture (debug storage)', () {
+    test('single-pass run captures prompt and raw output', () async {
+      final fake = FakeLlmService()..response = (p) => 'CC: test.';
+      final svc = NoteGenerationService(fake);
+
+      await svc.generateFromTranscript('short transcript').drain<void>();
+
+      final capture = svc.lastCapture;
+      expect(capture, isNotNull);
+      expect(capture!.noteType, 'outpatientFollowup');
+      expect(capture.transcript, 'short transcript');
+      expect(capture.usedMapReduce, isFalse);
+      expect(capture.singlePassPrompt, contains('short transcript'));
+      expect(capture.chunkPrompts, isEmpty);
+      expect(capture.rawStreamedOutput.trim(), 'CC: test.');
+      expect(capture.cancelled, isFalse);
+    });
+
+    test('map-reduce run captures every chunk prompt and partial', () async {
+      final long = _longTranscript();
+      final fake = FakeLlmService()..response = (p) => 'PARTIAL NOTE';
+      final svc = NoteGenerationService(fake);
+
+      await svc.generateFromTranscript(long).drain<void>();
+
+      final capture = svc.lastCapture!;
+      expect(capture.usedMapReduce, isTrue);
+      expect(capture.chunkPrompts.length, greaterThan(1));
+      expect(capture.chunkPartials.length, capture.chunkPrompts.length);
+      expect(capture.chunkPartials.first, 'PARTIAL NOTE');
+      expect(capture.mergePrompt, isNotNull);
+      expect(capture.rawStreamedOutput.trim(), 'PARTIAL NOTE');
+    });
+
+    test('prior-merge run captures todayNote and the merge prompt', () async {
+      final fake = FakeLlmService()..response = (p) => 'MERGED';
+      final svc = NoteGenerationService(fake);
+
+      await svc
+          .generateFromTranscript('short', previousNote: 'PRIOR NOTE')
+          .drain<void>();
+
+      final capture = svc.lastCapture!;
+      expect(capture.previousNote, 'PRIOR NOTE');
+      expect(capture.todayNote, 'MERGED');
+      expect(capture.priorMergePrompt, contains('PRIOR NOTE'));
+      expect(capture.rawStreamedOutput.trim(), 'MERGED');
+    });
+  });
 }

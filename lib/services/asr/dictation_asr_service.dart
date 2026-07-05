@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/asr/isolated_offline_recognizer.dart';
 import 'package:sensorium/services/asr/medasr_post_processor.dart';
 import 'package:sensorium/services/asr/model_paths.dart';
@@ -30,6 +31,11 @@ class DictationAsrService extends ChangeNotifier {
   final _partialTextController = StreamController<String>.broadcast();
   String _lastSegmentText = '';
   bool _previewInFlight = false;
+
+  /// Invoked for each committed utterance with the raw MedASR decode and
+  /// the post-processed text. Previews are NOT captured (transient
+  /// re-decodes of the same audio, not pipeline output).
+  void Function(DictationUtteranceCapture capture)? onUtteranceCaptured;
 
   bool get isInitialized => _isInitialized && (_worker?.isAlive ?? false);
   bool get isProcessing => _isProcessing;
@@ -122,6 +128,13 @@ class DictationAsrService extends ChangeNotifier {
           previousText: _text.toString(),
         );
         debugPrint('MEDASR FORMATTED: "$_lastSegmentText"');
+        onUtteranceCaptured?.call(
+          DictationUtteranceCapture(
+            rawText: rawText.trim(),
+            formattedText: _lastSegmentText,
+            audioSeconds: samples.length / 16000,
+          ),
+        );
         if (_lastSegmentText.isNotEmpty) {
           if (_text.isNotEmpty) _text.write(' ');
           _text.write(_lastSegmentText);

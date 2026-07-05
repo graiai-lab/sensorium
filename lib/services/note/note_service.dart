@@ -7,6 +7,14 @@ import 'package:sensorium/services/note/note_merger.dart';
 
 /// Manages note state, merging, and persistence.
 class NoteService extends ChangeNotifier {
+  /// [documentsDirProvider] exists for tests (inject a temp dir); production
+  /// code uses the platform documents directory.
+  NoteService({Future<Directory> Function()? documentsDirProvider})
+    : _documentsDirProvider =
+          documentsDirProvider ?? getApplicationDocumentsDirectory;
+
+  final Future<Directory> Function() _documentsDirProvider;
+
   String _currentNote = '';
   final List<String> _noteHistory = []; // for undo
 
@@ -51,9 +59,13 @@ class NoteService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Save the current encounter to disk.
+  /// Save the current encounter to disk — the full debug bundle, not just
+  /// the user-facing note. Everything the pipeline produced rides along:
+  /// per-segment raw ASR hypotheses (fusion inputs), every note-generation
+  /// run (prompts, partials, raw output, number flags), every MDM analysis
+  /// (all entities/spans/levels), and dictation raw/formatted utterances.
   Future<String> saveEncounter(Encounter encounter) async {
-    final dir = await getApplicationDocumentsDirectory();
+    final dir = await _documentsDirProvider();
     final encounterDir = Directory('${dir.path}/encounters');
     await encounterDir.create(recursive: true);
 
@@ -61,10 +73,23 @@ class NoteService extends ChangeNotifier {
     final data = {
       'id': encounter.id,
       'startTime': encounter.startTime.toIso8601String(),
+      'savedAt': DateTime.now().toIso8601String(),
       'mode': encounter.mode.name,
       'transcript': encounter.transcript,
       'note': _currentNote,
       'entities': encounter.entities.map((e) => e.toJson()).toList(),
+      'speakerNames': encounter.speakerNames.map(
+        (id, name) => MapEntry(id.toString(), name),
+      ),
+      'segments': encounter.segments.map((s) => s.toJson()).toList(),
+      'mdmResult': encounter.mdmResult?.toJson(),
+      'noteGenerations': encounter.noteGenCaptures
+          .map((c) => c.toJson())
+          .toList(),
+      'mdmAnalyses': encounter.mdmCaptures.map((c) => c.toJson()).toList(),
+      'dictationUtterances': encounter.dictationCaptures
+          .map((c) => c.toJson())
+          .toList(),
     };
 
     await file.writeAsString(jsonEncode(data));
@@ -73,7 +98,7 @@ class NoteService extends ChangeNotifier {
 
   /// Load encounter list (metadata only).
   Future<List<Map<String, dynamic>>> listEncounters() async {
-    final dir = await getApplicationDocumentsDirectory();
+    final dir = await _documentsDirProvider();
     final encounterDir = Directory('${dir.path}/encounters');
 
     if (!encounterDir.existsSync()) return [];

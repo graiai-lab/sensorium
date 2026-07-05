@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sensorium/data/demo_fixtures.dart';
 import 'package:sensorium/models/encounter.dart';
+import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/models/transcription_segment.dart';
 import 'package:sensorium/services/asr/conversation_asr_service.dart';
 import 'package:sensorium/services/asr/dictation_asr_service.dart';
 import 'package:sensorium/services/audio/audio_capture_service.dart';
+import 'package:sensorium/services/capture/pipeline_capture_log.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
@@ -43,6 +45,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
   late final NoteGenerationService _noteGenService;
   final NoteService _noteService = NoteService();
 
+  /// Incremental per-encounter debug log (JSONL sidecar). Every pipeline
+  /// event is appended as it happens so crashed/unsaved sessions can still
+  /// be debugged; the save button writes the consolidated bundle.
+  late final PipelineCaptureLog _captureLog;
+
   /// Suspected number corruptions in the current note (see
   /// NumberConsistencyGuard). Surfaced as a review banner; never auto-applied.
   List<NumberFlag> _numberFlags = <NumberFlag>[];
@@ -70,6 +77,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
     _encounter = Encounter(mode: widget.mode);
     _llmService = LlmService(_modelManager);
     _noteGenService = NoteGenerationService(_llmService);
+    _captureLog = PipelineCaptureLog(encounterId: _encounter.id);
 
     if (!widget.isDemo) {
       _audioCapture.attachServices(
@@ -79,6 +87,15 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
       _conversationAsr.addListener(_onAsrUpdate);
       _dictationAsr.addListener(_onAsrUpdate);
+
+      // Stream pipeline outputs to the debug log as they happen.
+      _conversationAsr.onSegmentCaptured = (segment) {
+        unawaited(_captureLog.log('asr_segment', segment.toJson()));
+      };
+      _dictationAsr.onUtteranceCaptured = (capture) {
+        _encounter.dictationCaptures.add(capture);
+        unawaited(_captureLog.log('dictation_utterance', capture.toJson()));
+      };
 
       // Pre-warm ASR so first Record press is instant. Parakeet encoder
       // is ~650MB — loading during idle time is better than mid-user-action.
@@ -339,6 +356,17 @@ class _EncounterScreenState extends State<EncounterScreen> {
     // GPU digit-duplication corruption (e.g. a dose stated as 10x/100x).
     final flags = NumberConsistencyGuard.check(transcript, finalNote);
 
+    // Attach the trimmed note + flags to the generation capture and keep
+    // it on the encounter so save persists the whole run for debugging.
+    final capture = _noteGenService.lastCapture;
+    if (capture != null) {
+      capture
+        ..finalNote = finalNote
+        ..numberFlags = flags;
+      _encounter.noteGenCaptures.add(capture);
+      unawaited(_captureLog.log('note_generation', capture.toJson()));
+    }
+
     if (mounted) {
       setState(() {
         _encounter.isGeneratingNote = false;
@@ -377,7 +405,22 @@ class _EncounterScreenState extends State<EncounterScreen> {
         }
       }
 
-      final result = await _mdmNer.analyzeNote(_noteService.currentNote);
+      final analyzedNote = _noteService.currentNote;
+      final mdmTimer = Stopwatch()..start();
+      final result = await _mdmNer.analyzeNote(analyzedNote);
+
+      // Persist the full analysis (all entities/spans/levels, plus the
+      // exact note text analyzed) with the encounter for debugging.
+      if (result != null) {
+        final capture = MdmAnalysisCapture(
+          analyzedNote: analyzedNote,
+          result: result,
+          durationMs: mdmTimer.elapsedMilliseconds,
+        );
+        _encounter.mdmCaptures.add(capture);
+        unawaited(_captureLog.log('mdm_analysis', capture.toJson()));
+      }
+
       if (mounted) {
         setState(() => _encounter.mdmResult = result);
       }

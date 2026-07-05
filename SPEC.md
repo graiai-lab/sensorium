@@ -78,6 +78,36 @@ Audio → VAD → ASR (dual-pass ROVER or single-pass MedASR)
   → MDM billing level feedback (Straightforward/Low/Moderate/High)
 ```
 
+### Full-Fidelity Debug Capture (demo builds store everything)
+
+Every pipeline stage's complete output is captured — not just what the UI
+shows — so any session can be debugged after the fact:
+
+- **ASR**: each conversation segment keeps its raw per-model hypotheses
+  (`TranscriptionSegment.rawHypotheses`: parakeet / medasr / paraformer-en)
+  alongside the fused text; each dictation utterance keeps raw MedASR +
+  post-processed text (`DictationUtteranceCapture`).
+- **Note generation**: every run keeps the exact transcript, every prompt
+  sent to Gemma (single-pass / chunk / merge / prior-merge), every
+  intermediate chunk partial, the raw streamed output before repetition
+  trimming, the final trimmed note, and NumberConsistencyGuard flags
+  (`NoteGenerationCapture`, one per run — regenerations accumulate).
+- **MDM**: every analysis keeps the exact note text analyzed and the full
+  result — all entities with spans/severities and all pillar levels
+  (`MdmAnalysisCapture`, one per run).
+
+Persistence is two-layer (models in `lib/models/pipeline_capture.dart`):
+
+1. **Incremental sidecar** — `PipelineCaptureLog` appends each event as a
+   flushed JSON line to `<AppDocuments>/debug_captures/<encounterId>.jsonl`
+   the moment it completes, so a crashed or unsaved session loses nothing
+   already produced. Capture I/O failures never break the pipeline.
+2. **Save bundle** — `NoteService.saveEncounter` persists the encounter JSON
+   (`<AppDocuments>/encounters/<id>.json`) with the user-facing fields PLUS
+   `segments` (incl. rawHypotheses), `noteGenerations`, `mdmAnalyses`,
+   `mdmResult`, `dictationUtterances`, `speakerNames`, and `savedAt` —
+   everything needed to replay the session, in one file.
+
 Prompt content is a direct port of the `thalamus/prompt_iteration/` v6 prompts, which were iterated and validated on real VA outpatient transcripts (15–70 KB) and multi-day hospitalization test cases. See thalamus project memory for the iteration history.
 
 ---

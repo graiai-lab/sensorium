@@ -31,11 +31,29 @@ class MdmEntity {
     this.confidence = 1.0,
   });
 
+  factory MdmEntity.fromJson(Map<String, dynamic> json) {
+    return MdmEntity(
+      text: json['text'] as String,
+      type: MdmEntityType.values.byName(json['type'] as String),
+      startOffset: json['startOffset'] as int,
+      endOffset: json['endOffset'] as int,
+      confidence: ((json['confidence'] as num?) ?? 1.0).toDouble(),
+    );
+  }
+
   String get category {
     if (type.name.startsWith('problem')) return 'PROBLEM';
     if (type.name.startsWith('data')) return 'DATA';
     return 'RISK';
   }
+
+  Map<String, dynamic> toJson() => {
+    'text': text,
+    'type': type.name,
+    'startOffset': startOffset,
+    'endOffset': endOffset,
+    'confidence': confidence,
+  };
 
   String get typeLabel => type.name;
 
@@ -92,6 +110,26 @@ class MdmResult {
     required this.riskLevel,
     required this.overallLevel,
   });
+
+  factory MdmResult.fromJson(Map<String, dynamic> json) {
+    return MdmResult(
+      entities: ((json['entities'] as List<dynamic>?) ?? [])
+          .map((e) => MdmEntity.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      problemLevel: MdmLevel.values.byName(json['problemLevel'] as String),
+      dataLevel: MdmLevel.values.byName(json['dataLevel'] as String),
+      riskLevel: MdmLevel.values.byName(json['riskLevel'] as String),
+      overallLevel: MdmLevel.values.byName(json['overallLevel'] as String),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'entities': entities.map((e) => e.toJson()).toList(),
+    'problemLevel': problemLevel.name,
+    'dataLevel': dataLevel.name,
+    'riskLevel': riskLevel.name,
+    'overallLevel': overallLevel.name,
+  };
 
   String get levelName {
     switch (overallLevel) {

@@ -38,6 +38,20 @@ class NumberFlag {
   /// A short snippet of the note line containing the flagged number.
   final String context;
 
+  factory NumberFlag.fromJson(Map<String, dynamic> json) => NumberFlag(
+    noteValue: json['noteValue'] as String,
+    suggested: json['suggested'] as String,
+    section: json['section'] as String,
+    context: json['context'] as String,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'noteValue': noteValue,
+    'suggested': suggested,
+    'section': section,
+    'context': context,
+  };
+
   @override
   String toString() =>
       'NumberFlag($noteValue -> likely $suggested, in "$section")';

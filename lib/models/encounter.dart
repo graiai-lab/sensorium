@@ -1,5 +1,6 @@
 import 'package:sensorium/models/clinical_entity.dart';
 import 'package:sensorium/models/mdm_result.dart';
+import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/models/transcription_segment.dart';
 
 /// Mode of clinical documentation.
@@ -42,6 +43,12 @@ class Encounter {
 
   // MDM analysis (educational, read-only)
   MdmResult? mdmResult;
+
+  // Full-fidelity pipeline captures for post-hoc debugging (demo mode
+  // stores everything). Persisted together with the note on save.
+  final List<NoteGenerationCapture> noteGenCaptures = [];
+  final List<MdmAnalysisCapture> mdmCaptures = [];
+  final List<DictationUtteranceCapture> dictationCaptures = [];
 
   // State flags
   bool isRecording = false;
