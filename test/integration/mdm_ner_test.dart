@@ -48,6 +48,8 @@ void main() {
       });
 
       List<AnnotatedEntity> runMdmNer(String text) {
+        // MDM model was exported at 4096 (onnx_metadata.json); match it. 512
+        // is the conversation NER only — never use it on the MDM path.
         final encoded = tokenizer.encode(text, maxLength: 4096);
         final logits = ort.run(
           sessionHandle,

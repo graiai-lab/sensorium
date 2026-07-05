@@ -25,6 +25,14 @@ class MdmNerService extends ChangeNotifier {
 
   static const int _numLabels = 21;
 
+  /// MDM model trained/exported context. The deployed model was exported at
+  /// max_length 4096 (lens/server/models/onnx_metadata.json: "max_length":
+  /// 4096) with a dynamic sequence axis. Match that: real notes (a few hundred
+  /// tokens) never truncate, and we don't feed positions beyond what the model
+  /// was trained on. NOT 512 (that's the per-utterance conversation NER) and
+  /// NOT 8192 (ModernBERT's architectural ceiling, not this model's export).
+  static const int _mdmMaxTokens = 4096;
+
   bool get isInitialized => _isInitialized;
   bool get isProcessing => _isProcessing;
   String get statusMessage => _statusMessage;
@@ -80,8 +88,12 @@ class MdmNerService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Tokenize
-      final encoded = _tokenizer!.encode(noteText, maxLength: 512);
+      // Tokenize at the MDM model's exported context (4096, dynamic axis), so
+      // full notes aren't truncated. Do NOT cap this at 512 — that value
+      // belongs to the per-utterance conversation NER (not in the production
+      // pipeline); using it here silently truncates real notes and drops
+      // Assessment/Plan entities, corrupting the billing level.
+      final encoded = _tokenizer!.encode(noteText, maxLength: _mdmMaxTokens);
 
       // Run inference
       final logits = _ort!.run(

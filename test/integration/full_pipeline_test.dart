@@ -223,6 +223,8 @@ Disposition: Continue inpatient stay.''';
       }
 
       MdmResult runMdmNer(String noteText) {
+        // MDM model was exported at 4096 (onnx_metadata.json); match it. 512
+        // is the conversation NER only — never use it on the MDM path.
         final encoded = mdmTokenizer.encode(noteText, maxLength: 4096);
         final logits = mdmOrt.run(
           mdmSession,
