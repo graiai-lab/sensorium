@@ -54,6 +54,11 @@ const char * sw_result_text(sw_ctx * c);
 void sw_cancel(sw_ctx * c);
 
 // Free the context. Only call after sw_transcribe has returned.
+// NOTE: VAD probabilities intentionally do NOT live here — whisper.cpp's
+// ggml silero v5 was measured to diverge from faster-whisper inside real
+// silence gaps (1 segment where fw cuts 4; 2026-07-06). The fw-exact
+// source is sensorium_silero_shim.h (silero v6 via the sherpa-bundled
+// ONNX Runtime).
 void sw_free(sw_ctx * c);
 
 #ifdef __cplusplus

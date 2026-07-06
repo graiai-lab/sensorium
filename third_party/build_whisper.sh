@@ -80,7 +80,7 @@ for base in libwhisper libggml libggml-base libggml-cpu; do
   cp -v "$src" "$LINUX_OUT/$soname"
 done
 
-echo "[3b/4] Building Linux shim into the vendored dir (used by desktop tests)"
+echo "[3b/4] Building Linux shims into the vendored dir (used by desktop tests)"
 cp -v "$WHISPER_SRC/include/whisper.h" "$WHISPER_SRC"/ggml/include/*.h "$HERE/whisper_native/include/" >/dev/null
 gcc -shared -fPIC -O2 -Wall -Werror \
   -I "$HERE/whisper_native/include" \
@@ -89,6 +89,16 @@ gcc -shared -fPIC -O2 -Wall -Werror \
   -L "$LINUX_OUT" -l:libwhisper.so.1 \
   "-Wl,-rpath-link,$LINUX_OUT" "-Wl,-rpath,\$ORIGIN"
 echo "  -> $LINUX_OUT/libsensorium_whisper_shim.so"
+
+# Silero VAD shim: fw-exact silero v6 probs via the sherpa-bundled ONNX
+# Runtime (dlopen'd at runtime — NO link-time ORT dependency, per the
+# lens_ort coupling rule). Independent of the whisper fork libs.
+gcc -shared -fPIC -O2 -Wall -Werror \
+  -I "$HERE/whisper_native/include" \
+  "$HERE/whisper_native/src/sensorium_silero_shim.c" \
+  -o "$LINUX_OUT/libsensorium_silero_shim.so" \
+  -ldl
+echo "  -> $LINUX_OUT/libsensorium_silero_shim.so"
 
 echo "[4/4] Pinning headers + provenance"
 mkdir -p "$INCLUDE_OUT"

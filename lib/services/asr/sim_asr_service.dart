@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/asr/isolated_whisper_transcriber.dart';
 import 'package:sensorium/services/asr/model_paths.dart';
+import 'package:sensorium/services/asr/silero_ort_vad.dart';
 import 'package:sensorium/services/asr/sim_vad_compactor.dart';
-import 'package:vad/vad.dart';
 
 /// Sim-transcription lifecycle state.
 enum SimAsrStatus {
@@ -50,8 +50,8 @@ IsolatedWhisperTranscriber _defaultTranscriberFactory(
 /// be resident at the same time.
 class SimAsrService extends ChangeNotifier {
   /// Creates the service. All dependencies are injectable for tests;
-  /// production defaults wire the vad package's silero v5 and the real
-  /// whisper handle.
+  /// production defaults wire the fw-exact silero v6 ORT shim
+  /// ([SileroOrtVad.probs]) and the real whisper handle.
   SimAsrService({
     SpeechProbsFn? probsFn,
     TranscriberFactory? transcriberFactory,
@@ -60,7 +60,7 @@ class SimAsrService extends ChangeNotifier {
   }) : _transcriberFactory = transcriberFactory ?? _defaultTranscriberFactory,
        _modelPathProvider =
            modelPathProvider ?? (() => AsrModelPaths.whisperLargeV3Q8) {
-    _compactor = SimVadCompactor(probsFn: probsFn ?? packageSileroProbs);
+    _compactor = SimVadCompactor(probsFn: probsFn ?? SileroOrtVad.probs);
   }
 
   final TranscriberFactory _transcriberFactory;
@@ -214,48 +214,6 @@ class SimAsrService extends ChangeNotifier {
   void _setStatus(SimAsrStatus s) {
     _status = s;
     notifyListeners();
-  }
-
-  /// Production probability source: the `vad` package's silero v5 at
-  /// fw's 512-sample window (same model family fw uses; the hysteresis
-  /// that consumes these is the sample-exact fw port in
-  /// [SimVadCompactor]).
-  static Future<List<double>> packageSileroProbs(Float32List audio) async {
-    final iterator = await VadIterator.create(
-      isDebug: false,
-      sampleRate: 16000,
-      frameSamples: 512,
-      // Thresholds/frames only govern the iterator's own event stream,
-      // which we ignore — we consume raw frameProcessed probabilities.
-      positiveSpeechThreshold: 0.5,
-      negativeSpeechThreshold: 0.35,
-      redemptionFrames: 8,
-      preSpeechPadFrames: 1,
-      minSpeechFrames: 3,
-      model: 'v5',
-    );
-    final probs = <double>[];
-    iterator.setVadEventCallback((event) {
-      if (event.type == VadEventType.frameProcessed &&
-          event.probabilities != null) {
-        probs.add(event.probabilities!.isSpeech);
-      }
-    });
-
-    // Feed as PCM16 bytes in whole 512-sample frames (zero-padded tail),
-    // matching fw's zero-padding of the final window.
-    final frames = (audio.length + 511) ~/ 512;
-    final bytes = Uint8List(frames * 512 * 2);
-    final bd = ByteData.sublistView(bytes);
-    for (var i = 0; i < audio.length; i++) {
-      var v = (audio[i] * 32768.0).round();
-      if (v > 32767) v = 32767;
-      if (v < -32768) v = -32768;
-      bd.setInt16(i * 2, v, Endian.little);
-    }
-    await iterator.processAudioData(bytes);
-    await iterator.release();
-    return probs;
   }
 
   @override

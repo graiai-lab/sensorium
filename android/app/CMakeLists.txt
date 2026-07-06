@@ -45,3 +45,15 @@ if(EXISTS "${WHISPER_JNILIBS_DIR}/${ANDROID_ABI}/libwhisper.so")
     target_link_libraries(sensorium_whisper_shim whisper log)
     target_compile_options(sensorium_whisper_shim PRIVATE -O2 -Wall)
 endif()
+
+# === sensorium_silero_shim (sim-mode VAD probs, SPEC Stage 8) ===
+# fw-exact silero v6 through the libonnxruntime.so that sherpa-onnx already
+# bundles in the APK. The shim dlopen()s ORT at runtime and resolves the API
+# via OrtGetApiBase (lens_ort's compatibility pattern) — NO link-time ORT
+# dependency, so the symbol-version coupling above does not apply and no
+# ABI guard is needed (dlopen simply fails cleanly where ORT is absent).
+add_library(sensorium_silero_shim SHARED
+    "${WHISPER_NATIVE_DIR}/src/sensorium_silero_shim.c")
+target_include_directories(sensorium_silero_shim PRIVATE
+    "${WHISPER_NATIVE_DIR}/include")
+target_compile_options(sensorium_silero_shim PRIVATE -O2 -Wall)

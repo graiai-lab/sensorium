@@ -122,6 +122,23 @@ if(EXISTS "${WHISPER_NATIVE_DIR}/linux/x64/libwhisper.so.1")
   list(APPEND PLUGIN_BUNDLED_LIBRARIES "$<TARGET_FILE:sensorium_whisper_shim>")
 endif()
 
+# === sensorium_silero_shim (sim-mode VAD probs, SPEC Stage 8) ===
+# fw-exact silero v6 via a runtime-dlopen'd libonnxruntime.so (sherpa's
+# bundled copy, falling back to /usr/local/lib for bare test runs) — no
+# link-time ORT dependency, so no guard on vendored libs is needed.
+add_library(sensorium_silero_shim SHARED
+  "${WHISPER_NATIVE_DIR}/src/sensorium_silero_shim.c"
+)
+target_include_directories(sensorium_silero_shim PRIVATE
+  "${WHISPER_NATIVE_DIR}/include"
+)
+target_link_libraries(sensorium_silero_shim PRIVATE dl)
+set_target_properties(sensorium_silero_shim PROPERTIES
+  INSTALL_RPATH "$ORIGIN"
+  BUILD_WITH_INSTALL_RPATH TRUE
+)
+list(APPEND PLUGIN_BUNDLED_LIBRARIES "$<TARGET_FILE:sensorium_silero_shim>")
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)

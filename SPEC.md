@@ -50,7 +50,14 @@ management, the Gemma runtime, MDM NER, and debug capture:
    timestamps with faster-whisper's hysteresis (enter 0.5 / exit sustained-low for
    2000ms / 400ms edge padding), speech chunks concatenated. This anchors whisper's
    decode windows to speech onsets (measured: window phase is worth up to 17pp WER on
-   this audio class).
+   this audio class). Probabilities come from faster-whisper's OWN silero_vad_v6.onnx
+   via `sensorium_silero_shim` (dlopen of the sherpa-bundled ONNX Runtime — the
+   lens_ort coupling rule), on a background isolate; measured bit-parity with fw's
+   probs on sim1 (max |Δ| 5e-7, zero hysteresis-threshold flips). Two alternatives
+   were measured and rejected 2026-07-06: whisper.cpp's ggml silero v5 (diverges
+   inside real silence gaps → 1 segment where fw cuts 4) and the `vad` pub package
+   (v5, ~45ms/frame on the main isolate → UI freeze; deleted half the real speech
+   on quiet RMS-0.02 audio on-device).
 3. **Batch transcription (Stage 8)**: one whisper.cpp `whisper_full` call over the
    compacted audio on a worker isolate — large-v3 q8, beam 5, cross-window context,
    DTW word-boundary seek, anti-loop guards. Sustained RTF ~0.9 on the target device:
