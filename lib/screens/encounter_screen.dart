@@ -16,6 +16,7 @@ import 'package:sensorium/services/asr/sim_asr_service.dart';
 import 'package:sensorium/services/audio/audio_capture_service.dart';
 import 'package:sensorium/services/audio/wav_reader.dart';
 import 'package:sensorium/services/capture/pipeline_capture_log.dart';
+import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
@@ -68,6 +69,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
   NoteType _noteType = NoteType.outpatientFollowup;
 
   // UI state
+  bool _isGeneratingSimFeedback = false;
   final Stopwatch _durationTimer = Stopwatch();
   Timer? _durationTick;
   final GlobalKey<NoteEditorState> _noteEditorKey = GlobalKey();
@@ -591,6 +593,12 @@ class _EncounterScreenState extends State<EncounterScreen> {
                 if (isSim) ...[
                   const SizedBox(width: 8),
                   _pipelineButton(
+                    label: 'Feedback',
+                    icon: Icons.school,
+                    isActive: _isGeneratingSimFeedback,
+                    onPressed: _generateSimFeedback,
+                  ),
+                  _pipelineButton(
                     label: 'Import WAV',
                     icon: Icons.upload_file,
                     isActive:
@@ -714,6 +722,63 @@ class _EncounterScreenState extends State<EncounterScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.message)),
         );
+      }
+    }
+  }
+
+  Future<void> _generateSimFeedback() async {
+    final transcript = widget.isDemo
+        ? _encounter.transcriptText
+        : (_simAsr.transcript.isNotEmpty
+              ? _simAsr.transcript
+              : _encounter.transcriptText);
+    if (transcript.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Transcribe a sim first.')),
+      );
+      return;
+    }
+    if (_simAsr.status == SimAsrStatus.transcribing ||
+        _simAsr.status == SimAsrStatus.loadingModel) {
+      return;
+    }
+    if (_modelManager.status == ModelStatus.notDownloaded ||
+        _modelManager.status == ModelStatus.error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('LLM model not installed. Go to Settings.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isGeneratingSimFeedback = true;
+      _encounter.simFeedback = '';
+    });
+    final prompt = ClinicalPrompts.simDebrief(transcript);
+    try {
+      // Whisper worker is guaranteed disposed here (SimAsrService disposes
+      // it at the end of every run) — Gemma can safely load.
+      await for (final token in _llmService.generateStream(prompt)) {
+        if (!mounted) return;
+        setState(() => _encounter.simFeedback += token);
+      }
+      unawaited(
+        _captureLog.log('sim_feedback', {
+          'prompt': prompt,
+          'feedback': _encounter.simFeedback,
+        }),
+      );
+    } on Object catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Feedback generation failed: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isGeneratingSimFeedback = false);
       }
     }
   }

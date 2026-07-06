@@ -38,7 +38,8 @@ void main() {
 
       final text = await s.transcribe(audioSeconds(10), source: 'import');
 
-      expect(text, 'seg one\nseg two');
+      // Lines carry [mm:ss] anchors (fake segments start at 0s and 30s).
+      expect(text, '[00:00] seg one\n[00:30] seg two');
       expect(s.status, SimAsrStatus.done);
       expect(s.transcript, text);
       expect(s.segmentsDone, 2);

@@ -150,19 +150,24 @@ class SimAsrService extends ChangeNotifier {
       await transcriber.spawn();
 
       _setStatus(SimAsrStatus.transcribing);
+      final lines = <String>[];
       final result = await transcriber.transcribe(
         compacted.samples,
         onSegment: (event) {
           _segmentsDone = event.nSegments;
           _lastT1Cs = event.t1Cs;
-          _transcript = _transcript.isEmpty
-              ? event.text.trim()
-              : '$_transcript\n${event.text.trim()}';
+          lines.add('${_mmss(event.t0Cs)} ${event.text.trim()}');
+          _transcript = lines.join('\n');
           notifyListeners();
         },
       );
 
-      _transcript = result.text.trim();
+      // Prefer the [mm:ss]-anchored line form (Stage 9's debrief prompt
+      // anchors claims to timestamps); fall back to the raw joined text
+      // if no segment events arrived.
+      if (lines.isEmpty) {
+        _transcript = result.text.trim();
+      }
       final capture = SimTranscriptionCapture(
         audioSeconds: _audioSeconds,
         compactedSeconds: _compactedSeconds,
@@ -196,6 +201,15 @@ class SimAsrService extends ChangeNotifier {
 
   /// Abort the in-flight transcription (sub-second). No-op when idle.
   void cancel() => _transcriber?.cancel();
+
+
+  /// [mm:ss] prefix from centiseconds of the compacted timeline.
+  static String _mmss(int cs) {
+    final totalSeconds = cs ~/ 100;
+    final m = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+    final sec = (totalSeconds % 60).toString().padLeft(2, '0');
+    return '[$m:$sec]';
+  }
 
   void _setStatus(SimAsrStatus s) {
     _status = s;

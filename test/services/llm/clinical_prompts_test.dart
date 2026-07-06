@@ -308,4 +308,39 @@ void main() {
       );
     });
   });
+
+  group('simDebrief', () {
+    const transcript = '[00:05] give atropine one milligram\n[00:31] pacing';
+
+    test('embeds the transcript between markers', () {
+      final prompt = ClinicalPrompts.simDebrief(transcript);
+      expect(prompt, contains('=== TRANSCRIPT ==='));
+      expect(prompt, contains(transcript));
+      expect(prompt, contains('=== END TRANSCRIPT ==='));
+    });
+
+    test('demands exactly the six calyx debrief sections', () {
+      final prompt = ClinicalPrompts.simDebrief(transcript);
+      expect(prompt, contains('CASE SUMMARY & TIMELINE'));
+      expect(prompt, contains('TASKWORK'));
+      expect(prompt, contains('TEAMWORK & COMMUNICATION'));
+      expect(prompt, contains('STRENGTHS (2-4)'));
+      expect(prompt, contains('GROWTH AREAS (2-4)'));
+      expect(prompt, contains('KEY TEACHING POINTS (2-3)'));
+      expect(prompt, contains('Output ONLY the six sections'));
+    });
+
+    test('carries the unattributed caveat and anti-fabrication rule', () {
+      final prompt = ClinicalPrompts.simDebrief(transcript);
+      expect(prompt, contains('UNATTRIBUTED'));
+      expect(
+        prompt,
+        contains('DO NOT attribute actions to specific individuals'),
+      );
+      expect(
+        prompt,
+        contains('Never invent drugs, vitals, or events'),
+      );
+    });
+  });
 }

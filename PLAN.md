@@ -88,8 +88,8 @@ Dokotela/whisper.cpp branch `dtw-seek`; validation record
 - [x] **13.4** Widget tests: sim layout extracted to presentational `SimModePanel` (EncounterScreen cannot be pumped — flutter_gemma plugin init; same reason MdmPanel is standalone) — 6 state tests (idle/transcribing+cancel/loading/error/cancelled/done+feedback); import validation covered by 6 WavReader unit tests
 
 ### Phase 14: Debrief Feedback
-- [ ] **14.1** `ClinicalPrompts.simDebrief(transcript)` — calyx six-section port, unattributed-transcript caveat, anti-fabrication rules; shape tests
-- [ ] **14.2** Feedback generation wiring (LlmService.generate streamed to feedback view; whisper-disposed-before-Gemma sequencing) + `sim_feedback` capture kind + bundle export
+- [x] **14.1** `ClinicalPrompts.simDebrief(transcript)` — calyx six-section port, unattributed-transcript caveat, anti-fabrication rules; shape tests
+- [x] **14.2** Feedback generation wiring (LlmService.generate streamed to feedback view; whisper-disposed-before-Gemma sequencing) + `sim_feedback` capture kind + bundle export
 - [ ] **14.3** On-device validation: import sim1.wav → transcript (expect WER ~38–41 band offline-scored) → feedback six sections, zero fabricated drugs
 
 ## Known Cleanup

@@ -713,6 +713,31 @@ Updated Note:''';
   /// Produce the spot-weld edit prompt for a short dictation against
   /// an existing note. The dictation is the whole patch — this prompt
   /// applies ONLY the changes it directs and preserves everything else.
+  /// Sim-mode debrief feedback prompt (SPEC Stage 9). Ported from the
+  /// calyx bakeoff (audio_direct_review/scripts, text track — 88% coverage,
+  /// zero fabrications with Gemma-4-12B; E4B = on-device tier), adapted for
+  /// an UNATTRIBUTED on-device transcript: no speaker labels exist at all,
+  /// so the attribution caveat is strengthened. Transcript lines carry
+  /// [mm:ss] prefixes (compacted-timeline) so anchoring stays possible.
+  /// Kept in the user turn — no system role (Gemma-safe).
+  static String simDebrief(String transcript) {
+    return '''
+You are a critical-care simulation debriefing assistant. You are given a transcript of a resuscitation code simulation run by a team of learners. The transcript is UNATTRIBUTED — there are no speaker labels — so DO NOT attribute actions to specific individuals. Focus on the TEAM and clinical content. Each transcript line begins with a [mm:ss] timestamp. Produce a structured debrief with exactly these six sections:
+1. CASE SUMMARY & TIMELINE (key events with [mm:ss] timestamps).
+2. TASKWORK: clinical actions, correctness vs standard ACLS/resuscitation practice, errors/omissions.
+3. TEAMWORK & COMMUNICATION: leadership, closed-loop communication, role clarity, situational awareness.
+4. STRENGTHS (2-4), specific, each anchored to a [mm:ss] + quote.
+5. GROWTH AREAS (2-4), specific and ACTIONABLE, each anchored.
+6. KEY TEACHING POINTS (2-3).
+Anchor every claim to a timestamp + evidence or omit it. Never invent drugs, vitals, or events not in the transcript. Output ONLY the six sections.
+
+=== TRANSCRIPT ===
+$transcript
+=== END TRANSCRIPT ===
+
+Write the debrief now.''';
+  }
+
   static String spotWeld({
     required String priorNote,
     required String dictation,
