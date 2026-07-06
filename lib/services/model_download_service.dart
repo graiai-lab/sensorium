@@ -249,6 +249,22 @@ class ModelDownloadService extends ChangeNotifier {
       ],
     ),
     ModelInfo(
+      id: 'whisper-large-v3-q8',
+      displayName: 'Whisper large-v3 (q8)',
+      description: 'Code/Sim mode transcription (batch, far-field)',
+      files: [
+        ModelFile(
+          destName: 'ggml-large-v3-q8_0.bin',
+          // Quantized by the fork's whisper-quantize tool (no public HF
+          // hosting for this exact artifact — ggerganov/whisper.cpp hosts
+          // no q8_0 large-v3; verified 404 on 2026-07-06). Dev flow =
+          // localSource copy / adb push; production distribution needs
+          // self-hosting before ship (open item).
+          localSource: '$_graiai/whisper.cpp/models/ggml-large-v3-q8_0.bin',
+        ),
+      ],
+    ),
+    ModelInfo(
       id: 'mdm-ner',
       displayName: 'MDM NER',
       description: 'MDM billing analysis (educational)',

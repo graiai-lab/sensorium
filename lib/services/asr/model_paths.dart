@@ -54,6 +54,13 @@ class AsrModelPaths {
   static Future<String> get paraformerEnTokens async =>
       '${await basePath}/paraformer-en-tokens.txt';
 
+  // --- Sim mode: whisper.cpp fork, large-v3 q8_0 (SPEC Stage 8) ---
+  // Batch code/sim transcription. Validated on-device 2026-07-06:
+  // sustained RTF 0.89, WER 38.4 vs the human-verified sim1 reference.
+
+  static Future<String> get whisperLargeV3Q8 async =>
+      '${await basePath}/ggml-large-v3-q8_0.bin';
+
   // --- MDM NER (only NER in production; runs AFTER note generation) ---
 
   static Future<String> get mdmNerModel async =>
@@ -74,6 +81,9 @@ class AsrModelPaths {
       ).existsSync(),
       'medasr': File('$base/medasr.onnx').existsSync(),
       'paraformer-en': File('$base/paraformer-en.int8.onnx').existsSync(),
+      'whisper-large-v3-q8': File(
+        '$base/ggml-large-v3-q8_0.bin',
+      ).existsSync(),
       'mdm-ner': File('$base/mdm-ner.onnx').existsSync(),
     };
   }

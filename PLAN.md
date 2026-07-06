@@ -63,12 +63,12 @@ Dokotela/whisper.cpp branch `dtw-seek`; validation record
 `ossicles/scripts/whisper_investigation/DTW_SEEK_PORT_RECORD.md`.
 
 ### Phase 10: Whisper Native Layer
-- [ ] **10.1** `third_party/build_whisper.sh` — build fork (android arm64 shared + linux x64), vendor 4 `.so`s + pinned headers, write VENDORED_VERSION
-- [ ] **10.2** `third_party/whisper_android/` ffiPlugin package + pubspec path dep + `abiFilters arm64-v8a`
-- [ ] **10.3** C shim (`third_party/whisper_native/src/sensorium_whisper_shim.c`): sw_init/sw_last_error/sw_transcribe/sw_result_text/sw_cancel/sw_free; wire into `android/app/CMakeLists.txt` (guarded) + `linux/CMakeLists.txt`
-- [ ] **10.4** `lib/services/asr/whisper_bindings.dart` — leaf-first loader + FFI surface; typed load-failure error
-- [ ] **10.5** `lib/services/asr/isolated_whisper_transcriber.dart` — worker isolate with progress (NativeCallable.isolateLocal → SendPort) + cancel (ctxAddr → sw_cancel from main); fake-handle tests
-- [ ] **10.6** Model registry entry (ggml-large-v3-q8_0.bin, verify HF URL, localSource dev path) + `AsrModelPaths` + `whisper_transcription_service.dart`; Linux desktop integration test (10s fixture WAV, real model, skipped when absent)
+- [x] **10.1** `third_party/build_whisper.sh` — build fork (android arm64 shared + linux x64), vendor 4 `.so`s + pinned headers, write VENDORED_VERSION
+- [x] **10.2** `third_party/whisper_android/` ffiPlugin package + pubspec path dep + `abiFilters arm64-v8a`
+- [x] **10.3** C shim (`third_party/whisper_native/src/sensorium_whisper_shim.c`): sw_init/sw_last_error/sw_transcribe/sw_result_text/sw_cancel/sw_free; wire into `android/app/CMakeLists.txt` (guarded) + `linux/CMakeLists.txt`
+- [x] **10.4** `lib/services/asr/whisper_bindings.dart` — leaf-first loader + FFI surface; typed load-failure error
+- [x] **10.5** `lib/services/asr/isolated_whisper_transcriber.dart` — worker isolate with progress (NativeCallable.isolateLocal → SendPort) + cancel (ctxAddr → sw_cancel from main); fake-handle tests
+- [x] **10.6** Model registry entry (ggml-large-v3-q8_0.bin — NO public HF hosting exists for a q8_0 large-v3, verified 404 2026-07-06: localSource dev path now, self-host before ship) + `AsrModelPaths`; Linux desktop integration test (30s OSCE fixture, real model + vendored libs through the worker isolate, near-verbatim transcript, skipped when absent). NOTE: the planned thin `whisper_transcription_service.dart` was folded into Phase 12's `SimAsrService` — a pass-through layer with no distinct responsibility.
 
 ### Phase 11: SimVadCompactor
 - [ ] **11.1** Dart port of fw silero hysteresis (enter .5 / exit 2000ms / pad 400ms) + collect_chunks concatenation
