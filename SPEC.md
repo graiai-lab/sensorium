@@ -6,17 +6,24 @@ Sensorium is an on-device Flutter application that captures clinical conversatio
 
 ## Application Workflow
 
-### Two Modes
+### Four Modes
+
+One on-device clinical audio platform, four workflows sharing capture, model
+management, the Gemma runtime, MDM NER, and debug capture:
 
 **Conversation mode**: Doctor-patient conversation is recorded, transcribed, a clinical note is generated directly from the transcript, and billing feedback is provided on the note.
 
 **Dictation mode**: Doctor dictates directly into a note editor, then billing feedback is provided on the note.
 
+**Note update (spot-weld)**: An existing note plus a short dictation of discrete changes ("increase miralax to BID, change Zosyn to meropenem") produces a clinician-reviewed diff — same dictation ASR, different Gemma prompt (Stage 7). Entered from an existing encounter's note, not a home-screen card.
+
+**Code/Sim mode**: A resuscitation-simulation session (far-field, multi-speaker) is recorded (or imported as a WAV), batch-transcribed on-device with the whisper.cpp fork (Stage 8), and a six-section debrief feedback report is generated with Gemma (Stage 9). Built for the calyx sim-debrief use case; transcript + feedback are the outputs — no SOAP note, no MDM.
+
 ### Conversation Mode — Step by Step
 
-1. **Audio capture**: Microphone → VAD segments speech into utterances. Pre-roll buffer (200ms) captures utterance starts. Force-flushes at 10 seconds.
-2. **Dual-pass ASR**: Each VAD segment is sent to whisper-distil AND sensevoice in parallel. Both produce text independently.
-3. **ROVER fusion**: Two transcriptions are aligned word-by-word via DP (with medical synonym awareness), then confidence-weighted voting picks the best word per slot. Weights: 55/45 whisper-distil/sensevoice. Result: a single fused transcript.
+1. **Audio capture**: Microphone → VAD segments speech into utterances. Pre-roll buffer (500ms) captures utterance starts. Force-flushes at 20 seconds.
+2. **Multi-pass ASR**: Each VAD segment is decoded by Parakeet-TDT-0.6b-v2 (primary) plus the MedASR and paraformer-en correctors, concurrently on their own worker isolates.
+3. **Targeted fusion (v4)**: The corrector outputs refine the Parakeet transcript only in error regions and targeted categories (drug terms via MedASR, negation/numerics via paraformer-en) — not blanket word voting. Result: a single fused transcript.
 4. **Note generation (NoteGenerationService)**: Transcript → Gemma 4 E4B via flutter_gemma → clinical note. Routes by transcript length:
    - **≤ 17KB** (≈ 5000 tokens): single-pass note-type prompt, tokens stream directly into the note editor.
    - **> 17KB**: map-reduce. TranscriptChunker splits the transcript at speaker-turn boundaries into ~15KB chunks; each chunk is summarized into a partial note (silently); all partials are consolidated by a merge prompt (final merge streams into the editor).
@@ -33,6 +40,28 @@ Sensorium is an on-device Flutter application that captures clinical conversatio
 2. **Single-pass ASR**: MedASR only (no fusion — MedASR dominates dictation, ROVER hurts).
 3. **Note editor**: Recognized text appended to note. Clinician edits manually.
 4. **Steps 5–7**: Same MDM pipeline on the dictated note.
+
+### Code/Sim Mode — Step by Step
+
+1. **Audio in**: EITHER live recording (record button + elapsed timer; continuous raw
+   16kHz mono buffer — the VAD-segment dispatch used by the other modes is bypassed)
+   OR file import (16kHz mono WAV; other formats rejected with a clear message).
+2. **VAD compaction (at stop / after import)**: `SimVadCompactor` — silero speech
+   timestamps with faster-whisper's hysteresis (enter 0.5 / exit sustained-low for
+   2000ms / 400ms edge padding), speech chunks concatenated. This anchors whisper's
+   decode windows to speech onsets (measured: window phase is worth up to 17pp WER on
+   this audio class).
+3. **Batch transcription (Stage 8)**: one whisper.cpp `whisper_full` call over the
+   compacted audio on a worker isolate — large-v3 q8, beam 5, cross-window context,
+   DTW word-boundary seek, anti-loop guards. Sustained RTF ~0.9 on the target device:
+   a 10-minute sim transcribes in ~9 minutes, with per-window progress streamed to the
+   UI. Screen stays awake for the duration.
+4. **Debrief feedback (Stage 9)**: the whisper worker is disposed, then Gemma E4B
+   generates the six-section debrief from the transcript. Streamed into a feedback view.
+5. **Save**: transcript + feedback persist in the encounter bundle; every stage feeds
+   the debug-capture sidecar.
+
+No SOAP note, no MDM, no diarization in v1 (the transcript is unattributed).
 
 ### Note Types
 
@@ -59,7 +88,9 @@ This matches standard EHR "copy forward + edit" practice.
 
 ### User Interaction Flow
 
-HomeScreen → pick Conversation or Dictation → EncounterScreen → Record (toggle) → [conversation only: Generate] → MDM → Save
+HomeScreen → pick Conversation, Dictation, or Record Code/Sim → EncounterScreen → Record (toggle) or Import (sim) → [conversation: Generate] [sim: Transcribe → Feedback] → [conversation/dictation: MDM] → Save
+
+Note update (spot-weld) is entered from an existing note ("Edit note" action), not a home card.
 
 Each step is a manual button press — no automatic chaining. The user controls progression through the pipeline.
 
@@ -76,6 +107,13 @@ Audio → VAD → ASR (dual-pass ROVER or single-pass MedASR)
   → MDM NER (BioClinical-ModernBERT + CRF, 21 labels)
   → MDM entities (PROBLEM/DATA/RISK with severity levels)
   → MDM billing level feedback (Straightforward/Low/Moderate/High)
+
+Code/Sim mode (separate branch, no note/MDM):
+Audio (live raw buffer or imported WAV)
+  → SimVadCompactor (fw-style silero compaction)
+  → whisper.cpp fork batch transcription (worker isolate, progress streamed)
+  → Transcript
+  → ClinicalPrompts.simDebrief → Gemma E4B → six-section debrief feedback
 ```
 
 ### Full-Fidelity Debug Capture (demo builds store everything)
@@ -112,7 +150,13 @@ Prompt content is a direct port of the `thalamus/prompt_iteration/` v6 prompts, 
 
 ---
 
-## Stage 1: Conversation NER
+## Stage 1: Conversation NER — ⚠️ NOT IN THE PRODUCTION PIPELINE
+
+**Status**: component reference only. Conversation NER was tested for note generation
+and REJECTED (2026-03-26) — direct transcript → Gemma beats the entity-intermediated
+pipeline on all metrics. The component and its tests exist; nothing in the production
+flow calls it. Stages 1–2 are retained here as component documentation. Do not wire
+them into note generation.
 
 **Input**: Plain text transcript (doctor-patient conversation)
 **Output**: `List<ClinicalEntity>`
@@ -481,6 +525,131 @@ Then the scanner flags dropped_dictation with severity=warning
 
 ---
 
+## Stage 8: Sim Transcription (Code/Sim mode)
+
+**Input**: 16kHz mono Float32 PCM of a full sim session (live-recorded raw buffer or imported WAV)
+**Output**: plain-text transcript + per-window progress events
+
+### Contract
+
+```
+Input:
+  - pcm: Float32List (16kHz mono, full session, up to ~15 min)
+
+Intermediate (SimVadCompactor):
+  - speech segments via silero VAD with fw hysteresis
+    (enter: prob > 0.5; exit: sustained low for 2000ms; pad 400ms; min_speech 0)
+  - compacted: Float32List (speech chunks concatenated — silence removed)
+
+Output (WhisperTranscriptionService via IsolatedWhisperTranscriber):
+  - Stream of SegmentEvent {index, t0Cs, t1Cs, text} (progress, ~1 per 30s window)
+  - Final transcript: String (segments joined by newline)
+  - Cancellable at any point (sw_cancel atomic flag → ggml abort_callback)
+```
+
+### Model & Runtime
+
+- whisper.cpp fork (Dokotela/whisper.cpp, branch `dtw-seek`) — faster-whisper parity
+  patches: DTW word-boundary window advance, compression-ratio + prompt-reset anti-loop
+  guards, callback fix. Vendored prebuilt `.so` set (whisper + 3 ggml libs, arm64-v8a)
+  + C shim (`sensorium_whisper_shim`) compiled in-app; decode params baked in the shim:
+  beam 5, en, context ON, dtw_seek ON, flash-attn OFF.
+- Model: `ggml-large-v3-q8_0.bin` (1.65GB, runtime download / adb-push localSource).
+- Measured (2026-07-06, OnePlus 15, CPU 8 threads): sustained RTF 0.89 over a full
+  10.5-min sim, 41.8°C, WER 38.4% vs human-verified reference (server recipe: 33.1%).
+  Whisper large-v3 is the ONLY viable model family on far-field code audio (full local
+  stable swept and closed 2026-07-06).
+
+### Behaviors
+
+```
+Given an imported 16kHz mono WAV of a sim session
+When sim transcription runs
+Then SimVadCompactor removes silence gaps (fw-parity boundaries on the sim1 fixture)
+And whisper produces a transcript with per-window progress events
+And the final transcript is non-empty and ordered by time
+
+Given a live recording stopped after N minutes
+When sim transcription runs
+Then the same pipeline runs on the accumulated raw buffer
+
+Given the user cancels mid-transcription
+When sw_cancel is invoked from the main isolate
+Then whisper_full aborts within ~1 second
+And the worker reports cancellation (partial transcript retained)
+
+Given a non-16kHz or non-WAV import
+When the file is validated
+Then the import is rejected with a clear error (no crash, no silent resample)
+```
+
+### Current Location (Phase 10–12)
+
+- `third_party/whisper_android/` + `third_party/whisper_native/` + `third_party/build_whisper.sh`
+- `lib/services/asr/whisper_bindings.dart`, `isolated_whisper_transcriber.dart`,
+  `whisper_transcription_service.dart`, `sim_vad_compactor.dart`
+
+### Non-Goals (v1)
+
+- Streaming transcription during capture (needs incremental decode state in the fork — v2).
+- Diarization / speaker attribution (multi-channel capture is the identified path — future).
+- Non-arm64 devices (typed load error → feature unavailable; Linux desktop supported for dev).
+
+---
+
+## Stage 9: Debrief Feedback (Code/Sim mode)
+
+**Input**: sim transcript (Stage 8 output)
+**Output**: six-section debrief feedback report (streamed markdown)
+
+### Contract
+
+```
+Input:  transcript: String (unattributed sim transcript, typically ~10KB)
+Prompt: ClinicalPrompts.simDebrief(transcript) — user-turn assembly, no system role
+Output: streamed markdown with EXACTLY six sections:
+  1. Case Summary & Timeline ([mm:ss] anchored)
+  2. Taskwork (actions vs ACLS; errors/omissions)
+  3. Teamwork & Communication
+  4. Strengths (2-4, each anchored to evidence)
+  5. Growth Areas (2-4, actionable, anchored)
+  6. Key Teaching Points (2-3)
+```
+
+### Model & Prompt
+
+Gemma 4 E4B via flutter_gemma (same LlmService as Stage 3; CPU backend — the GPU
+digit-corruption issue is disqualifying for a report full of doses and timestamps).
+Prompt ported from the calyx bakeoff (`calyx/experiments/audio_direct_review/scripts/`,
+text-feedback SYSTEM string), with the attribution caveat adapted: the on-device
+transcript is UNattributed, so the prompt instructs team-level feedback and forbids
+attributing actions to individuals. Anti-fabrication rule preserved verbatim ("anchor
+every claim to evidence or omit it; never invent drugs, vitals, or events").
+Sampling: LlmService near-greedy (temp 0.1) — intentionally diverges from the bakeoff's
+official sampling; validated on the sim1 fixture before acceptance.
+
+### Behaviors
+
+```
+Given a sim transcript containing atropine administration and pacing attempts
+When debrief feedback is generated
+Then the output contains exactly the six required sections
+And drug mentions in the feedback exist in the transcript (no fabrication)
+
+Given feedback generation follows transcription
+When the Gemma model loads
+Then the whisper worker has been disposed first (memory choreography)
+```
+
+### Non-Goals (v1)
+
+- Per-learner attribution (requires diarized/multi-channel transcript).
+- Rubric scoring / coverage metrics in-app (offline eval only).
+- 12B-quality parity — E4B is the on-device tier; server-side calyx remains the
+  full-quality path per its charter.
+
+---
+
 ## Integration: Full Pipeline
 
 ### Behaviors
@@ -488,26 +657,32 @@ Then the scanner flags dropped_dictation with severity=warning
 ```
 Given a multi-day hospital encounter with a Day 2 transcript and Day 1 SOAP note
 When the full pipeline runs
-Then conversation NER extracts entities from the Day 2 transcript
-And entities are formatted into SOAP buckets
-And Gemma generates an updated Day 2 SOAP note using entities + Day 1 note
-And MDM NER annotates the Day 2 note with billing entities
+Then Gemma generates today's note DIRECTLY from the Day 2 transcript (no NER)
+And the prior-note-merge prompt combines it with the Day 1 note
+And MDM NER annotates the merged note with billing entities
 And MDM feedback shows the billing level with gap analysis
 
-Given a dictation encounter (no conversation NER)
+Given a dictation encounter
 When the pipeline runs
 Then MDM NER runs directly on the dictated note
 And MDM feedback is shown
+
+Given a sim encounter with an imported 10-minute WAV
+When the sim pipeline runs
+Then the compacted audio is transcribed in one whisper.cpp call with progress updates
+And the debrief feedback renders six sections grounded in the transcript
+And no MDM analysis is offered
 ```
 
 ---
 
 ## Architecture Constraints
 
-- **All inference on-device**: No cloud API calls. ONNX Runtime for NER, flutter_gemma for LLM.
+- **All inference on-device**: No cloud API calls. ONNX Runtime for NER, flutter_gemma for LLM, sherpa-onnx for conversation/dictation ASR, whisper.cpp fork for sim ASR.
 - **lens/dart package**: Shared between conversation NER and MDM NER. Provides OrtBridge (FFI), BpeTokenizer, BioDecoder, LensEntityExtractor.
-- **Native library**: `liblens_ort.so` (C wrapper around ONNX Runtime C API). Reuses sherpa-onnx's bundled `libonnxruntime.so`.
-- **Model sizes**: ~600MB per NER model, ~3.4GB for Gemma Q4. Total ~4.6GB on device.
+- **Native libraries**: `liblens_ort.so` (C wrapper around ONNX Runtime C API; reuses sherpa-onnx's bundled `libonnxruntime.so`); `libwhisper.so` + ggml trio + `libsensorium_whisper_shim.so` (whisper.cpp fork, arm64-v8a, Stage 8).
+- **Model sizes**: ~600MB per NER model, ~3.4GB for Gemma Q4, 1.65GB whisper large-v3 q8 (sim mode, download-on-demand). Total ~6.3GB with sim mode installed.
+- **Memory choreography (sim mode)**: whisper worker and Gemma are never resident simultaneously — transcribe, dispose worker, then load Gemma.
 - **No CRF in ONNX**: The ONNX export uses argmax (not Viterbi CRF decode). The BioDecoder fixes orphan I- tags post-hoc.
 
 ## Boundaries

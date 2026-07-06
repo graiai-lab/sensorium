@@ -55,7 +55,13 @@ The user has been burned by scripts that ran for 11+ minutes, crashed near the e
 **NEVER propose "the fastest fix", "the cheapest fix", or any speed/cost tradeoff.** Always propose the correct, root-cause, quality solution. The user wants to ship a product they're proud of. Hacks break tomorrow and embarrass them later. Update build/training/export scripts so bugs can't recur. "For the demo" does NOT mean "ship a hack". Do NOT mention faster alternatives — let the user ask if they want one.
 
 ## What This Is
-On-device Flutter app for clinical documentation. Captures doctor-patient conversations, generates SOAP notes directly from transcripts, and provides MDM billing feedback. All inference runs locally via flutter_gemma (LLM) and ONNX Runtime (MDM NER only).
+On-device Flutter app for clinical audio — one platform, four modes (SPEC.md "Four Modes"):
+1. **Conversation** → transcript (parakeet fusion) → Gemma SOAP note → MDM billing feedback
+2. **Dictation** → live MedASR text into the note editor → MDM feedback
+3. **Note update (spot-weld)** → prior note + short dictation → clinician-reviewed diff
+4. **Code/Sim** → record/import a resuscitation sim → whisper.cpp fork batch transcript → Gemma E4B debrief feedback (Phases 10–14, in progress)
+
+All inference runs locally via sherpa-onnx + whisper.cpp fork (ASR), flutter_gemma (LLM), and ONNX Runtime (MDM NER only).
 
 **CRITICAL: NO conversation NER in the pipeline. Transcript goes DIRECTLY to Gemma. Entity extraction was tested and rejected (2026-03-26).**
 
@@ -100,9 +106,10 @@ test/              # Tests mirror lib/ structure
 ```
 
 ## Dependencies
-- `sherpa_onnx` — ASR inference (published package ^1.12.28)
+- `sherpa_onnx` — conversation/dictation ASR (path-vendored in `third_party/`, see its README)
 - `flutter_gemma` — On-device Gemma LLM
 - `lens` — Local dart package (`../lens/dart/`) for NER via ONNX Runtime FFI
+- whisper.cpp fork — sim-mode ASR (Dokotela/whisper.cpp branch `dtw-seek`; vendored prebuilts in `third_party/whisper_android/` + C shim in `third_party/whisper_native/`, built by `third_party/build_whisper.sh` — rerun it after any fork change)
 
 ## Key Architecture Decisions
 - **Base Gemma, not fine-tuned**: Fine-tuning made Gemma worse (hallucinations). Use base model with good prompts.

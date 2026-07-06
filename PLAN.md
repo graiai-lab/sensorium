@@ -1,7 +1,11 @@
 # Sensorium — Plan
 
 ## Current Status
-Full pipeline proven on device (March 2026). All core phases complete. Remaining: Gemma integration test (needs model on device), full pipeline integration tests, and cleanup.
+Full pipeline proven on device (March 2026). Core phases 1–8 complete. Active tracks:
+spot-weld UI completion (9.4–9.6) and the Code/Sim mode integration (Phases 10–14,
+planned 2026-07-06 — whisper.cpp fork port validated on-device at sustained RTF 0.89).
+Remaining debt: Gemma integration test (needs model on device), full pipeline
+integration tests, cleanup.
 
 ## Completed Phases
 
@@ -41,14 +45,52 @@ Full pipeline proven on device (March 2026). All core phases complete. Remaining
 ### Phase 9: Spot-Weld Edit (in progress)
 Bring the thalamus spot-weld experiment into sensorium as an optional edit layer on generated notes. Four deterministic scanners catch known Gemma failure modes; the clinician reviews each diff hunk before committing.
 
-- [ ] **9.1** Port `spot_weld_scanner.py` to Dart. Four scanners (dropped_dictation, dose_sanity, duplicate_service, contradiction). Pure string manipulation, no Flutter deps. Unit tests against all 15 ward_N_vN fixtures from thalamus; zero false positives required.
-- [ ] **9.2** Add `ClinicalPrompts.spotWeld(priorNote, dictation)` with v4 prompt verbatim from thalamus. One unit test confirming the output shape (contains prior_note and dictation at the right markers).
-- [ ] **9.3** Build `SpotWeldService` composing LlmService.generate + scanner + diff. Service-level test using a fake generator (constructor injection of a `Future<String> Function(String)`).
-- [ ] **9.4** Build `SpotWeldReviewSheet` widget with per-hunk accept/reject + scanner-finding overlays. Widget tests for each of the 4 finding classes and the all-clean case.
-- [ ] **9.5** EncounterScreen integration: text-dictation entry point (modal to type dictation), opens review sheet, commits accepted hunks to NoteService. No voice capture yet — voice integration is a future phase after DictationAsrService refactor lands.
+- [x] **9.1** Port `spot_weld_scanner.py` to Dart. Four scanners (dropped_dictation, dose_sanity, duplicate_service, contradiction). Pure string manipulation, no Flutter deps. Unit tests against all 15 ward_N_vN fixtures from thalamus; zero false positives required. (`456251a`)
+- [x] **9.2** Add `ClinicalPrompts.spotWeld(priorNote, dictation)` with v4 prompt verbatim from thalamus. Shape tests. (`c83fd59`)
+- [x] **9.3** Build `SpotWeldService` composing generator + scanner + diff. Service-level tests with fake generator. (`c83fd59`)
+- [ ] **9.4** Build `SpotWeldReviewSheet` widget: **clickable findings top-list** (tap scrolls to + highlights the affected hunk — UX decision 2026-07-06), per-hunk BEFORE/AFTER accept/reject. Widget tests for each of the 4 finding classes and the all-clean case, on ward fixtures.
+- [ ] **9.5** EncounterScreen integration: "Edit note" entry point (modal to type dictation), opens review sheet, commits accepted hunks to NoteService; bind `SpotWeldService.generator` to `LlmService.generate`. No voice capture yet — voice integration is a future phase.
 - [ ] **9.6** On-device smoke test (may be blocked if no device connected; flag the result).
 
 Gates: each subtask commits on green (flutter test + flutter analyze clean) before proceeding to the next. If a phase reveals a design issue, pause and update SPEC.md.
+
+## Code/Sim Mode (Phases 10–14, planned 2026-07-06)
+
+Fourth mode: record/import a code-sim session → on-device whisper.cpp batch transcription
+(Stage 8) → Gemma E4B debrief feedback (Stage 9). Full design in the approved plan
+(`~/.claude/plans/graceful-spinning-globe.md`) and SPEC.md Stages 8–9. Engine provenance:
+Dokotela/whisper.cpp branch `dtw-seek`; validation record
+`ossicles/scripts/whisper_investigation/DTW_SEEK_PORT_RECORD.md`.
+
+### Phase 10: Whisper Native Layer
+- [ ] **10.1** `third_party/build_whisper.sh` — build fork (android arm64 shared + linux x64), vendor 4 `.so`s + pinned headers, write VENDORED_VERSION
+- [ ] **10.2** `third_party/whisper_android/` ffiPlugin package + pubspec path dep + `abiFilters arm64-v8a`
+- [ ] **10.3** C shim (`third_party/whisper_native/src/sensorium_whisper_shim.c`): sw_init/sw_last_error/sw_transcribe/sw_result_text/sw_cancel/sw_free; wire into `android/app/CMakeLists.txt` (guarded) + `linux/CMakeLists.txt`
+- [ ] **10.4** `lib/services/asr/whisper_bindings.dart` — leaf-first loader + FFI surface; typed load-failure error
+- [ ] **10.5** `lib/services/asr/isolated_whisper_transcriber.dart` — worker isolate with progress (NativeCallable.isolateLocal → SendPort) + cancel (ctxAddr → sw_cancel from main); fake-handle tests
+- [ ] **10.6** Model registry entry (ggml-large-v3-q8_0.bin, verify HF URL, localSource dev path) + `AsrModelPaths` + `whisper_transcription_service.dart`; Linux desktop integration test (10s fixture WAV, real model, skipped when absent)
+
+### Phase 11: SimVadCompactor
+- [ ] **11.1** Dart port of fw silero hysteresis (enter .5 / exit 2000ms / pad 400ms) + collect_chunks concatenation
+- [ ] **11.2** Parity test vs fw sim1 boundaries fixture (±100ms per boundary, kept-duration ±0.5s) + hysteresis edge unit tests
+
+### Phase 12: SimAsrService + Mode Plumbing
+- [ ] **12.1** `EncounterMode.sim`; convert mode branch sites to exhaustive switches (audio_capture_service `_flushCurrentSegment`, encounter_screen initState/_onAsrUpdate/_toggleRecording/build, home_screen history) — grep ALL `EncounterMode.` refs
+- [ ] **12.2** Raw-accumulate capture branch (sim mode bypasses VAD-segment dispatch)
+- [ ] **12.3** `SimAsrService`: buffer → compact → whisper worker → transcript with progress notifications; whisper worker disposed after transcript
+- [ ] **12.4** Capture kind `sim_transcription` + Encounter field + saveEncounter persistence round-trip tests
+- [ ] **12.5** Demo-fixture branch (bundled short sim transcript + canned feedback)
+
+### Phase 13: Sim Screen UX
+- [ ] **13.1** Home card "Record Code/Sim"; sim layout (record + elapsed timer)
+- [ ] **13.2** Import path: file_picker dep, 16kHz mono WAV validation with clear errors
+- [ ] **13.3** Transcription progress UI + transcript view; keep-screen-on (wakelock) during transcription; foreground-service upgrade if wakelock insufficient on device
+- [ ] **13.4** Widget tests: progress states, import error states
+
+### Phase 14: Debrief Feedback
+- [ ] **14.1** `ClinicalPrompts.simDebrief(transcript)` — calyx six-section port, unattributed-transcript caveat, anti-fabrication rules; shape tests
+- [ ] **14.2** Feedback generation wiring (LlmService.generate streamed to feedback view; whisper-disposed-before-Gemma sequencing) + `sim_feedback` capture kind + bundle export
+- [ ] **14.3** On-device validation: import sim1.wav → transcript (expect WER ~38–41 band offline-scored) → feedback six sections, zero fabricated drugs
 
 ## Known Cleanup
 - Gemma adds "Explanation of Changes" to notes — needs trimming
@@ -56,4 +98,5 @@ Gates: each subtask commits on green (flutter test + flutter analyze clean) befo
 - `lens/training/convert_to_onnx.py` needs fixing (wrong export class was used for conversation NER)
 
 ## Test Summary
-77 tests across unit/integration/widget layers. Zero lint violations (very_good_analysis).
+291 tests green across 29 test files (unit/integration/widget) as of 2026-07-05.
+Zero lint violations (very_good_analysis).
