@@ -10,6 +10,7 @@ environment:
 dependencies:
   cupertino_icons: ^1.0.8
   ffi: ^2.1.0
+  file_picker: ^3.0.4
   flutter:
     sdk: flutter
   flutter_gemma: ^0.13.0
@@ -28,6 +29,7 @@ dependencies:
   sherpa_onnx_android:
     path: third_party/sherpa_onnx_android
   vad: ^0.0.6
+  wakelock_plus: ^1.6.1
   # whisper.cpp fork prebuilts for sim mode (SPEC Stage 8); ffiPlugin-only,
   # no Dart code. Rebuild artifacts with third_party/build_whisper.sh.
   whisper_android:

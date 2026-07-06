@@ -82,10 +82,10 @@ Dokotela/whisper.cpp branch `dtw-seek`; validation record
 - [x] **12.5** Demo-fixture branch (bundled short sim transcript + canned feedback)
 
 ### Phase 13: Sim Screen UX
-- [ ] **13.1** Home card "Record Code/Sim"; sim layout (record + elapsed timer)
-- [ ] **13.2** Import path: file_picker dep, 16kHz mono WAV validation with clear errors
-- [ ] **13.3** Transcription progress UI + transcript view; keep-screen-on (wakelock) during transcription; foreground-service upgrade if wakelock insufficient on device
-- [ ] **13.4** Widget tests: progress states, import error states
+- [x] **13.1** Home card "Record Code/Sim"; sim layout (record + elapsed timer)
+- [x] **13.2** Import path: file_picker dep, 16kHz mono WAV validation with clear errors
+- [x] **13.3** Transcription progress UI + transcript view; keep-screen-on (wakelock) during transcription; foreground-service upgrade if wakelock insufficient on device
+- [x] **13.4** Widget tests: sim layout extracted to presentational `SimModePanel` (EncounterScreen cannot be pumped — flutter_gemma plugin init; same reason MdmPanel is standalone) — 6 state tests (idle/transcribing+cancel/loading/error/cancelled/done+feedback); import validation covered by 6 WavReader unit tests
 
 ### Phase 14: Debrief Feedback
 - [ ] **14.1** `ClinicalPrompts.simDebrief(transcript)` — calyx six-section port, unattributed-transcript caveat, anti-fabrication rules; shape tests

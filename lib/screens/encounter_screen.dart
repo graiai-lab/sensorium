@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sensorium/data/demo_fixtures.dart';
@@ -12,6 +14,7 @@ import 'package:sensorium/services/asr/dictation_asr_service.dart';
 import 'package:sensorium/services/asr/model_paths.dart';
 import 'package:sensorium/services/asr/sim_asr_service.dart';
 import 'package:sensorium/services/audio/audio_capture_service.dart';
+import 'package:sensorium/services/audio/wav_reader.dart';
 import 'package:sensorium/services/capture/pipeline_capture_log.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
@@ -21,8 +24,10 @@ import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/services/note/number_consistency_guard.dart';
 import 'package:sensorium/widgets/mdm_panel.dart';
 import 'package:sensorium/widgets/note_editor.dart';
+import 'package:sensorium/widgets/sim_mode_panel.dart';
 import 'package:sensorium/widgets/status_bar.dart';
 import 'package:sensorium/widgets/transcript_panel.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// Main workflow screen — vertically stacked for mobile.
 class EncounterScreen extends StatefulWidget {
@@ -583,6 +588,19 @@ class _EncounterScreenState extends State<EncounterScreen> {
                   ),
                 ),
 
+                if (isSim) ...[
+                  const SizedBox(width: 8),
+                  _pipelineButton(
+                    label: 'Import WAV',
+                    icon: Icons.upload_file,
+                    isActive:
+                        _simAsr.status == SimAsrStatus.transcribing ||
+                        _simAsr.status == SimAsrStatus.loadingModel ||
+                        _simAsr.status == SimAsrStatus.compacting,
+                    onPressed: () => unawaited(_importSimAudio()),
+                  ),
+                ],
+
                 const Spacer(),
 
                 // Pipeline actions
@@ -647,6 +665,9 @@ class _EncounterScreenState extends State<EncounterScreen> {
     required String source,
   }) async {
     try {
+      // The ~RTF-0.9 native run must survive screen-off; keep the screen
+      // awake for its duration (SPEC Stage 8 / plan risk item).
+      await WakelockPlus.enable();
       final transcript = await _simAsr.transcribe(audio, source: source);
       if (transcript.isNotEmpty) {
         final seg =
@@ -671,6 +692,29 @@ class _EncounterScreenState extends State<EncounterScreen> {
           SnackBar(content: Text('Transcription failed: $e')),
         );
       }
+    } finally {
+      await WakelockPlus.disable();
+    }
+  }
+
+  Future<void> _importSimAudio() async {
+    if (_encounter.isRecording || _simAsr.status == SimAsrStatus.transcribing) {
+      return;
+    }
+    final picked = await FilePicker.platform.pickFiles();
+    final path = picked?.files.single.path;
+    if (path == null) return;
+    try {
+      final audio = WavReader.read16kMonoPcm(
+        await File(path).readAsBytes(),
+      );
+      await _runSimTranscription(audio, source: 'import');
+    } on WavFormatException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message)),
+        );
+      }
     }
   }
 
@@ -692,80 +736,19 @@ class _EncounterScreenState extends State<EncounterScreen> {
   }
 
   Widget _buildSimLayout() {
-    final status = _simAsr.status;
     final transcript = widget.isDemo
         ? _encounter.transcriptText
         : (_simAsr.transcript.isNotEmpty
               ? _simAsr.transcript
               : _encounter.transcriptText);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (status == SimAsrStatus.compacting ||
-            status == SimAsrStatus.loadingModel ||
-            status == SimAsrStatus.transcribing)
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(switch (status) {
-                        SimAsrStatus.compacting => 'Removing silence…',
-                        SimAsrStatus.loadingModel => 'Loading whisper model…',
-                        _ =>
-                          'Transcribing… '
-                              '${(_simAsr.progressFraction * 100).round()}% '
-                              '(${_simAsr.segmentsDone} segments)',
-                      }),
-                    ),
-                    TextButton(
-                      onPressed: _simAsr.cancel,
-                      child: const Text('Cancel'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                LinearProgressIndicator(
-                  value: status == SimAsrStatus.transcribing
-                      ? _simAsr.progressFraction
-                      : null,
-                ),
-              ],
-            ),
-          ),
-        if (status == SimAsrStatus.error)
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(
-              _simAsr.errorMessage,
-              style: const TextStyle(color: Colors.red),
-            ),
-          ),
-        Expanded(
-          child: transcript.isEmpty
-              ? const Center(
-                  child: Text(
-                    'Record a sim session, then stop to transcribe.',
-                  ),
-                )
-              : SingleChildScrollView(
-                  padding: const EdgeInsets.all(12),
-                  child: SelectableText(transcript),
-                ),
-        ),
-        if (_encounter.simFeedback.isNotEmpty) ...[
-          const Divider(height: 1),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(12),
-              child: SelectableText(_encounter.simFeedback),
-            ),
-          ),
-        ],
-      ],
+    return SimModePanel(
+      status: widget.isDemo ? SimAsrStatus.idle : _simAsr.status,
+      progressFraction: _simAsr.progressFraction,
+      segmentsDone: _simAsr.segmentsDone,
+      errorMessage: _simAsr.errorMessage,
+      transcript: transcript,
+      feedback: _encounter.simFeedback,
+      onCancel: _simAsr.cancel,
     );
   }
 
