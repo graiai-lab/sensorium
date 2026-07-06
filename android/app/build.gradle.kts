@@ -42,13 +42,17 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        // arm64 only: the vendored whisper.cpp fork libs are built with
-        // GGML_CPU_ARM_ARCH=armv8.7-a+dotprod+i8mm+fp16 (arm64-specific), and
-        // Play mandates 64-bit anyway. Also stops Gradle producing 32-bit/x86
-        // variants where the whisper CMake target would be absent.
-        ndk {
-            abiFilters += "arm64-v8a"
-        }
+        // ABI selection: do NOT use ndk.abiFilters here — the Flutter gradle
+        // plugin injects its own target platforms and the filter is ignored
+        // (verified 2026-07-06: a fat APK with armeabi-v7a/x86_64 shipped
+        // despite an arm64 filter). Device builds use
+        //   flutter build apk --release --target-platform android-arm64
+        // which strips Flutter's own foreign-ABI artifacts; plugin jniLibs
+        // (sherpa/lens/sqlite) still pass through multi-ABI — Play AAB
+        // splitting handles those at distribution. The vendored whisper libs
+        // are arm64-only by design; other ABIs raise
+        // WhisperUnavailableException and sim mode reports itself absent,
+        // which keeps x86_64 emulator builds working.
     }
 
     buildTypes {
