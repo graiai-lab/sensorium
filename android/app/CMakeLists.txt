@@ -24,3 +24,24 @@ add_library(lens_ort SHARED "${LENS_SRC_DIR}/lens_ort.c")
 target_include_directories(lens_ort PRIVATE "${LENS_SRC_DIR}")
 target_link_libraries(lens_ort onnxruntime)
 target_compile_options(lens_ort PRIVATE -O2 -Wall)
+
+# === sensorium_whisper_shim (sim-mode whisper.cpp fork, SPEC Stage 8) ===
+# Thin C shim over the vendored whisper.cpp fork libs (third_party/
+# whisper_android). Compiles against the PINNED headers vendored by
+# third_party/build_whisper.sh — rerun that script after any fork change so
+# header and .so stay in lockstep (whisper_full_params layout coupling).
+# Guarded so non-arm64 ABIs (x86_64 emulator) build without the sim engine.
+set(WHISPER_NATIVE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/whisper_native")
+set(WHISPER_JNILIBS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/whisper_android/android/src/main/jniLibs")
+if(EXISTS "${WHISPER_JNILIBS_DIR}/${ANDROID_ABI}/libwhisper.so")
+    add_library(whisper SHARED IMPORTED)
+    set_target_properties(whisper PROPERTIES
+        IMPORTED_LOCATION "${WHISPER_JNILIBS_DIR}/${ANDROID_ABI}/libwhisper.so")
+
+    add_library(sensorium_whisper_shim SHARED
+        "${WHISPER_NATIVE_DIR}/src/sensorium_whisper_shim.c")
+    target_include_directories(sensorium_whisper_shim PRIVATE
+        "${WHISPER_NATIVE_DIR}/include")
+    target_link_libraries(sensorium_whisper_shim whisper log)
+    target_compile_options(sensorium_whisper_shim PRIVATE -O2 -Wall)
+endif()

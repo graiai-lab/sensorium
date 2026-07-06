@@ -28,6 +28,10 @@ dependencies:
   sherpa_onnx_android:
     path: third_party/sherpa_onnx_android
   vad: ^0.0.6
+  # whisper.cpp fork prebuilts for sim mode (SPEC Stage 8); ffiPlugin-only,
+  # no Dart code. Rebuild artifacts with third_party/build_whisper.sh.
+  whisper_android:
+    path: third_party/whisper_android
 
 dependency_overrides:
   # sherpa_onnx v1.12.38 requires federated platform packages ^1.12.38 which

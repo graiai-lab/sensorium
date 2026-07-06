@@ -96,6 +96,32 @@ set_target_properties(lens_ort PROPERTIES
 )
 list(APPEND PLUGIN_BUNDLED_LIBRARIES "$<TARGET_FILE:lens_ort>")
 
+# === sensorium_whisper_shim (sim-mode whisper.cpp fork, SPEC Stage 8) ===
+# Shim over the vendored Linux builds of the whisper.cpp fork (produced by
+# third_party/build_whisper.sh). The vendored libs are installed into the
+# bundle lib/ dir below; the Dart loader opens them leaf-first by absolute
+# path, so no RUNPATH gymnastics are needed at runtime.
+set(WHISPER_NATIVE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/whisper_native")
+if(EXISTS "${WHISPER_NATIVE_DIR}/linux/x64/libwhisper.so.1")
+  add_library(sensorium_whisper_shim SHARED
+    "${WHISPER_NATIVE_DIR}/src/sensorium_whisper_shim.c"
+  )
+  target_include_directories(sensorium_whisper_shim PRIVATE
+    "${WHISPER_NATIVE_DIR}/include"
+  )
+  target_link_libraries(sensorium_whisper_shim PRIVATE
+    "${WHISPER_NATIVE_DIR}/linux/x64/libwhisper.so.1"
+  )
+  target_link_options(sensorium_whisper_shim PRIVATE
+    "-Wl,-rpath-link,${WHISPER_NATIVE_DIR}/linux/x64"
+  )
+  set_target_properties(sensorium_whisper_shim PROPERTIES
+    INSTALL_RPATH "$ORIGIN"
+    BUILD_WITH_INSTALL_RPATH TRUE
+  )
+  list(APPEND PLUGIN_BUNDLED_LIBRARIES "$<TARGET_FILE:sensorium_whisper_shim>")
+endif()
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)

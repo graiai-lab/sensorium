@@ -1,0 +1,44 @@
+// ffiPlugin library: packages the prebuilt whisper.cpp fork .so files
+// (android/src/main/jniLibs/arm64-v8a/) into the APK. No Java/Kotlin code.
+
+group = "ai.graiai.sensorium.whisper_android"
+version = "1.0"
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath("com.android.tools.build:gradle:7.3.0")
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: "com.android.library"
+
+android {
+    namespace 'ai.graiai.sensorium.whisper'
+
+    compileSdk = 34
+
+    ndkVersion = android.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        // arm64 only: the vendored libs are built with
+        // GGML_CPU_ARM_ARCH=armv8.7-a+dotprod+i8mm+fp16 (see VENDORED_VERSION).
+        minSdk = 28
+    }
+}

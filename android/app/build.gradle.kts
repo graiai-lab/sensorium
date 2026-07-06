@@ -37,6 +37,14 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // arm64 only: the vendored whisper.cpp fork libs are built with
+        // GGML_CPU_ARM_ARCH=armv8.7-a+dotprod+i8mm+fp16 (arm64-specific), and
+        // Play mandates 64-bit anyway. Also stops Gradle producing 32-bit/x86
+        // variants where the whisper CMake target would be absent.
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     buildTypes {

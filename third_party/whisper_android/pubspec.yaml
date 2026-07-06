@@ -1,0 +1,25 @@
+name: whisper_android
+
+description: >
+  Prebuilt whisper.cpp fork shared libraries (Dokotela/whisper.cpp, branch
+  dtw-seek) for sensorium's sim-mode batch transcription. ffiPlugin-only
+  package: ships jniLibs, no Dart code (bindings live in the app).
+  Rebuild artifacts with ../build_whisper.sh; provenance in VENDORED_VERSION.
+
+version: 0.0.1
+
+publish_to: none
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=2.8.1"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        ffiPlugin: true
