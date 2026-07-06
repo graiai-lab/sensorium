@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -8,6 +9,8 @@ import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/models/transcription_segment.dart';
 import 'package:sensorium/services/asr/conversation_asr_service.dart';
 import 'package:sensorium/services/asr/dictation_asr_service.dart';
+import 'package:sensorium/services/asr/model_paths.dart';
+import 'package:sensorium/services/asr/sim_asr_service.dart';
 import 'package:sensorium/services/audio/audio_capture_service.dart';
 import 'package:sensorium/services/capture/pipeline_capture_log.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
@@ -39,6 +42,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
   final AudioCaptureService _audioCapture = AudioCaptureService();
   final ConversationAsrService _conversationAsr = ConversationAsrService();
   final DictationAsrService _dictationAsr = DictationAsrService();
+  final SimAsrService _simAsr = SimAsrService();
   final MdmNerService _mdmNer = MdmNerService();
   final ModelManager _modelManager = ModelManager();
   late final LlmService _llmService;
@@ -99,13 +103,22 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
       // Pre-warm ASR so first Record press is instant. Parakeet encoder
       // is ~650MB — loading during idle time is better than mid-user-action.
-      if (widget.mode == EncounterMode.conversation) {
-        unawaited(_conversationAsr.initialize());
-      } else {
-        unawaited(_dictationAsr.initialize());
-        _partialSub = _dictationAsr.partialTextStream.listen(
-          _onDictationPartial,
-        );
+      switch (widget.mode) {
+        case EncounterMode.conversation:
+          unawaited(_conversationAsr.initialize());
+        case EncounterMode.dictation:
+          unawaited(_dictationAsr.initialize());
+          _partialSub = _dictationAsr.partialTextStream.listen(
+            _onDictationPartial,
+          );
+        case EncounterMode.sim:
+          // No pre-warm: the 1.65GB whisper model loads at transcribe time
+          // by design (memory choreography with Gemma, SPEC Stage 8).
+          _simAsr.addListener(_onSimUpdate);
+          _simAsr.onCaptured = (capture) {
+            _encounter.simCaptures.add(capture);
+            unawaited(_captureLog.log('sim_transcription', capture.toJson()));
+          };
       }
     }
     unawaited(_modelManager.checkModelExists());
@@ -118,9 +131,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
       _partialSub = null;
       _conversationAsr.removeListener(_onAsrUpdate);
       _dictationAsr.removeListener(_onAsrUpdate);
+      _simAsr.removeListener(_onSimUpdate);
       _audioCapture.dispose();
       _conversationAsr.dispose();
       _dictationAsr.dispose();
+      _simAsr.dispose();
     }
     _durationTick?.cancel();
     _conversationScroll.dispose();
@@ -211,22 +226,25 @@ class _EncounterScreenState extends State<EncounterScreen> {
         // Start demo: populate fixture data immediately
         setState(() {
           _encounter.isRecording = false;
-          if (_encounter.mode == EncounterMode.conversation) {
-            const text = DemoFixtures.conversationTranscript;
-            final seg =
-                TranscriptionSegment(
-                    startTime: Duration.zero,
-                    endTime: const Duration(minutes: 10),
-                    initialText: text,
-                  )
-                  ..completeStream1()
-                  ..setFusedText(text, 1)
-                  ..finalize();
-            _encounter.segments
-              ..clear()
-              ..add(seg);
-          } else {
-            _noteService.replaceNote(DemoFixtures.dictationNote);
+          switch (_encounter.mode) {
+            case EncounterMode.conversation:
+              const text = DemoFixtures.conversationTranscript;
+              final seg =
+                  TranscriptionSegment(
+                      startTime: Duration.zero,
+                      endTime: const Duration(minutes: 10),
+                      initialText: text,
+                    )
+                    ..completeStream1()
+                    ..setFusedText(text, 1)
+                    ..finalize();
+              _encounter.segments
+                ..clear()
+                ..add(seg);
+            case EncounterMode.dictation:
+              _noteService.replaceNote(DemoFixtures.dictationNote);
+            case EncounterMode.sim:
+              _setSimDemoFixtures();
           }
         });
       }
@@ -237,6 +255,14 @@ class _EncounterScreenState extends State<EncounterScreen> {
       await _audioCapture.stopRecording();
       _durationTimer.stop();
       _durationTick?.cancel();
+      if (_encounter.mode == EncounterMode.sim) {
+        setState(() => _encounter.isRecording = false);
+        final audio = _audioCapture.takeSimRecording();
+        if (audio != null) {
+          unawaited(_runSimTranscription(audio, source: 'recording'));
+        }
+        return;
+      }
       // Offline diarization intentionally not invoked — UI now colors by
       // VAD-segment index, not by speaker ID. Diarization code remains in
       // place for future use (e.g., if we want to prefix transcript with
@@ -259,6 +285,20 @@ class _EncounterScreenState extends State<EncounterScreen> {
                 ),
               ),
             );
+            return;
+          }
+        } else if (_encounter.mode == EncounterMode.sim) {
+          final available = await AsrModelPaths.checkAvailability();
+          if (available['whisper-large-v3-q8'] != true) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Whisper model not installed. Go to Settings.',
+                  ),
+                ),
+              );
+            }
             return;
           }
         } else {
@@ -474,10 +514,15 @@ class _EncounterScreenState extends State<EncounterScreen> {
   @override
   Widget build(BuildContext context) {
     final isConversation = _encounter.mode == EncounterMode.conversation;
+    final isSim = _encounter.mode == EncounterMode.sim;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isConversation ? 'Conversation' : 'Dictation'),
+        title: Text(switch (_encounter.mode) {
+          EncounterMode.conversation => 'Conversation',
+          EncounterMode.dictation => 'Dictation',
+          EncounterMode.sim => 'Code/Sim',
+        }),
         actions: [
           if (isConversation) _buildNoteTypeMenu(),
         ],
@@ -548,12 +593,13 @@ class _EncounterScreenState extends State<EncounterScreen> {
                     isActive: _encounter.isGeneratingNote,
                     onPressed: _generateNote,
                   ),
-                _pipelineButton(
-                  label: 'MDM',
-                  icon: Icons.analytics,
-                  isActive: _encounter.isAnalyzingMdm,
-                  onPressed: _analyzeMdm,
-                ),
+                if (!isSim)
+                  _pipelineButton(
+                    label: 'MDM',
+                    icon: Icons.analytics,
+                    isActive: _encounter.isAnalyzingMdm,
+                    onPressed: _analyzeMdm,
+                  ),
                 const SizedBox(width: 4),
                 IconButton(
                   icon: const Icon(Icons.save, size: 20),
@@ -569,9 +615,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
           // Single scrollable output area
           Expanded(
-            child: isConversation
-                ? _buildConversationLayout()
-                : _buildDictationLayout(),
+            child: switch (_encounter.mode) {
+              EncounterMode.conversation => _buildConversationLayout(),
+              EncounterMode.dictation => _buildDictationLayout(),
+              EncounterMode.sim => _buildSimLayout(),
+            },
           ),
 
           // Status bar (bottom, fixed)
@@ -584,6 +632,140 @@ class _EncounterScreenState extends State<EncounterScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  // --- Sim mode (SPEC Stage 8) ---
+
+  void _onSimUpdate() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> _runSimTranscription(
+    Float32List audio, {
+    required String source,
+  }) async {
+    try {
+      final transcript = await _simAsr.transcribe(audio, source: source);
+      if (transcript.isNotEmpty) {
+        final seg =
+            TranscriptionSegment(
+                startTime: Duration.zero,
+                endTime: Duration(
+                  milliseconds: (audio.length / 16).round(),
+                ),
+                initialText: transcript,
+              )
+              ..completeStream1()
+              ..setFusedText(transcript, 1)
+              ..finalize();
+        _encounter.segments
+          ..clear()
+          ..add(seg);
+      }
+      if (mounted) setState(() {});
+    } on Object catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Transcription failed: $e')),
+        );
+      }
+    }
+  }
+
+  void _setSimDemoFixtures() {
+    const text = DemoFixtures.simTranscript;
+    final seg =
+        TranscriptionSegment(
+            startTime: Duration.zero,
+            endTime: const Duration(minutes: 10),
+            initialText: text,
+          )
+          ..completeStream1()
+          ..setFusedText(text, 1)
+          ..finalize();
+    _encounter.segments
+      ..clear()
+      ..add(seg);
+    _encounter.simFeedback = DemoFixtures.simFeedback;
+  }
+
+  Widget _buildSimLayout() {
+    final status = _simAsr.status;
+    final transcript = widget.isDemo
+        ? _encounter.transcriptText
+        : (_simAsr.transcript.isNotEmpty
+              ? _simAsr.transcript
+              : _encounter.transcriptText);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (status == SimAsrStatus.compacting ||
+            status == SimAsrStatus.loadingModel ||
+            status == SimAsrStatus.transcribing)
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(switch (status) {
+                        SimAsrStatus.compacting => 'Removing silence…',
+                        SimAsrStatus.loadingModel => 'Loading whisper model…',
+                        _ =>
+                          'Transcribing… '
+                              '${(_simAsr.progressFraction * 100).round()}% '
+                              '(${_simAsr.segmentsDone} segments)',
+                      }),
+                    ),
+                    TextButton(
+                      onPressed: _simAsr.cancel,
+                      child: const Text('Cancel'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                LinearProgressIndicator(
+                  value: status == SimAsrStatus.transcribing
+                      ? _simAsr.progressFraction
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        if (status == SimAsrStatus.error)
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              _simAsr.errorMessage,
+              style: const TextStyle(color: Colors.red),
+            ),
+          ),
+        Expanded(
+          child: transcript.isEmpty
+              ? const Center(
+                  child: Text(
+                    'Record a sim session, then stop to transcribe.',
+                  ),
+                )
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.all(12),
+                  child: SelectableText(transcript),
+                ),
+        ),
+        if (_encounter.simFeedback.isNotEmpty) ...[
+          const Divider(height: 1),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: SelectableText(_encounter.simFeedback),
+            ),
+          ),
+        ],
+      ],
     );
   }
 

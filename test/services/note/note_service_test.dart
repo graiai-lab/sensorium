@@ -139,6 +139,39 @@ void main() {
       );
     });
 
+    test('persists sim captures and feedback (round-trip)', () async {
+      final encounter = Encounter(mode: EncounterMode.sim)
+        ..simFeedback = '## 1. Case Summary\nSTEMI with heart block.';
+      encounter.simCaptures.add(
+        SimTranscriptionCapture(
+          audioSeconds: 630,
+          compactedSeconds: 625.1,
+          segmentCount: 21,
+          transcript: 'give atropine one milligram',
+          elapsedMs: 558217,
+          cancelled: false,
+          source: 'import',
+        ),
+      );
+
+      final path = await service.saveEncounter(encounter);
+      final data =
+          jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
+
+      expect(data['mode'], 'sim');
+      expect(data['simFeedback'], contains('Case Summary'));
+      final sims = data['simTranscriptions'] as List<dynamic>;
+      expect(sims, hasLength(1));
+      final roundTrip = SimTranscriptionCapture.fromJson(
+        sims.single as Map<String, dynamic>,
+      );
+      expect(roundTrip.transcript, 'give atropine one milligram');
+      expect(roundTrip.compactedSeconds, closeTo(625.1, 0.001));
+      expect(roundTrip.segmentCount, 21);
+      expect(roundTrip.source, 'import');
+      expect(roundTrip.cancelled, isFalse);
+    });
+
     test('listEncounters still reads saved bundles', () async {
       final encounter = buildFullEncounter();
       service.setNote('note');

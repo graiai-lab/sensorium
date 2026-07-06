@@ -112,6 +112,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => _startNewEncounter(EncounterMode.dictation),
                   ),
                 ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _NewEncounterCard(
+                    icon: Icons.monitor_heart,
+                    title: 'Code/Sim',
+                    subtitle: 'Record a sim, get debrief feedback',
+                    onTap: () => _startNewEncounter(EncounterMode.sim),
+                  ),
+                ),
               ],
             ),
           ),
@@ -144,17 +153,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemCount: _encounters.length,
                     itemBuilder: (context, index) {
                       final encounter = _encounters[index];
+                      final mode = encounter['mode'] as String?;
+                      final (modeIcon, modeTitle) = switch (mode) {
+                        'conversation' => (Icons.people, 'Conversation'),
+                        'sim' => (Icons.monitor_heart, 'Code/Sim'),
+                        _ => (Icons.mic, 'Dictation'),
+                      };
                       return ListTile(
-                        leading: Icon(
-                          encounter['mode'] == 'conversation'
-                              ? Icons.people
-                              : Icons.mic,
-                        ),
-                        title: Text(
-                          encounter['mode'] == 'conversation'
-                              ? 'Conversation'
-                              : 'Dictation',
-                        ),
+                        leading: Icon(modeIcon),
+                        title: Text(modeTitle),
                         subtitle: Text(
                           (encounter['startTime'] as String?) ?? '',
                         ),

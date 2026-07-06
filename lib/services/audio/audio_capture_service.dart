@@ -50,6 +50,15 @@ class AudioCaptureService extends ChangeNotifier {
   bool _isRecording = false;
   bool _permissionsGranted = false;
 
+  // Sim mode: continuous raw accumulation (no VAD segmentation — the
+  // whole recording is compacted + batch-transcribed at stop). Chunks are
+  // kept as-converted to avoid quadratic growth; ~40MB for a 10-min sim.
+  final List<Float32List> _simChunks = [];
+  int _simSamples = 0;
+  // Memory safety ceiling for sim recordings (auto-stops the recorder).
+  static const int _maxSimSeconds = 1200;
+  static const int _maxSimSamples = _sampleRate * _maxSimSeconds;
+
   // Segment accumulation — audio always flows here, never gated.
   final CircularBuffer _preRollBuffer = CircularBuffer(
     capacity: _preRollSamples,
@@ -144,6 +153,17 @@ class AudioCaptureService extends ChangeNotifier {
     // Our own subscription drives segment accumulation.
     _rawStreamSub = rawStream.listen(_handleRawAudio);
 
+    if (_mode == EncounterMode.sim) {
+      // Sim mode: continuous capture only. No VAD, no segmentation, no
+      // previews — the full recording is compacted and batch-transcribed
+      // after stop (SPEC Stage 8).
+      _simChunks.clear();
+      _simSamples = 0;
+      notifyListeners();
+      debugPrint('Audio capture started in sim mode (raw accumulation)');
+      return;
+    }
+
     // VAD handler, fed from the same broadcast stream.
     if (!_vadCreated) {
       _vadHandler = VadHandler.create();
@@ -181,15 +201,19 @@ class AudioCaptureService extends ChangeNotifier {
     _isInUtterance = false;
     _stopPreviewTimer();
 
-    // Flush any pending audio as a final segment.
-    if (_currentSegmentAudio.length >= _minSegmentSamples) {
+    // Flush any pending audio as a final segment (not sim — sim keeps the
+    // whole recording for batch transcription).
+    if (_mode != EncounterMode.sim &&
+        _currentSegmentAudio.length >= _minSegmentSamples) {
       _flushCurrentSegment();
     }
 
     await _rawStreamSub?.cancel();
     _rawStreamSub = null;
 
-    await _vadHandler.stopListening();
+    if (_vadCreated && _mode != EncounterMode.sim) {
+      await _vadHandler.stopListening();
+    }
     await _onSpeechStartSub?.cancel();
     await _onSpeechEndSub?.cancel();
     _onSpeechStartSub = null;
@@ -210,6 +234,16 @@ class AudioCaptureService extends ChangeNotifier {
     _rawBytesReceived += bytes.length;
     final samples = _int16ToFloat32(bytes);
     _totalSamplesProcessed += samples.length;
+
+    if (_mode == EncounterMode.sim) {
+      _simChunks.add(samples);
+      _simSamples += samples.length;
+      if (_simSamples >= _maxSimSamples) {
+        debugPrint('Sim recording hit ${_maxSimSeconds}s ceiling — stopping');
+        unawaited(stopRecording());
+      }
+      return;
+    }
 
     if (_isInUtterance) {
       _currentSegmentAudio.addAll(samples);
@@ -278,12 +312,16 @@ class AudioCaptureService extends ChangeNotifier {
 
     _segmentsCommitted++;
 
-    if (_mode == EncounterMode.conversation) {
-      unawaited(
-        _conversationAsr?.processSegment(segmentAudio, startTime, endTime),
-      );
-    } else {
-      unawaited(_dictationAsr?.processSegment(segmentAudio));
+    switch (_mode) {
+      case EncounterMode.conversation:
+        unawaited(
+          _conversationAsr?.processSegment(segmentAudio, startTime, endTime),
+        );
+      case EncounterMode.dictation:
+        unawaited(_dictationAsr?.processSegment(segmentAudio));
+      case EncounterMode.sim:
+        // Unreachable: sim mode never enters utterance segmentation.
+        debugPrint('BUG: _flushCurrentSegment reached in sim mode');
     }
 
     _currentSegmentAudio.clear();
@@ -326,6 +364,24 @@ class AudioCaptureService extends ChangeNotifier {
 
   /// Get final dictation text (call after stopRecording in dictation mode).
   String get dictationText => _dictationAsr?.currentText ?? '';
+
+  /// Seconds of sim audio accumulated so far (live elapsed indicator).
+  double get simRecordedSeconds => _simSamples / _sampleRate;
+
+  /// Take the accumulated sim recording (call after stopRecording in sim
+  /// mode). Clears the buffer; returns null when nothing was recorded.
+  Float32List? takeSimRecording() {
+    if (_simSamples == 0) return null;
+    final out = Float32List(_simSamples);
+    var offset = 0;
+    for (final chunk in _simChunks) {
+      out.setRange(offset, offset + chunk.length, chunk);
+      offset += chunk.length;
+    }
+    _simChunks.clear();
+    _simSamples = 0;
+    return out;
+  }
 
   @override
   void dispose() {

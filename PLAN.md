@@ -75,11 +75,11 @@ Dokotela/whisper.cpp branch `dtw-seek`; validation record
 - [x] **11.2** Parity test vs fw sim1 boundaries — SAMPLE-EXACT (fw probabilities fixture through the ported hysteresis reproduces fw segments identically; stronger than the planned ±100ms) + 6 hysteresis edge unit tests
 
 ### Phase 12: SimAsrService + Mode Plumbing
-- [ ] **12.1** `EncounterMode.sim`; convert mode branch sites to exhaustive switches (audio_capture_service `_flushCurrentSegment`, encounter_screen initState/_onAsrUpdate/_toggleRecording/build, home_screen history) — grep ALL `EncounterMode.` refs
-- [ ] **12.2** Raw-accumulate capture branch (sim mode bypasses VAD-segment dispatch)
-- [ ] **12.3** `SimAsrService`: buffer → compact → whisper worker → transcript with progress notifications; whisper worker disposed after transcript
-- [ ] **12.4** Capture kind `sim_transcription` + Encounter field + saveEncounter persistence round-trip tests
-- [ ] **12.5** Demo-fixture branch (bundled short sim transcript + canned feedback)
+- [x] **12.1** `EncounterMode.sim`; convert mode branch sites to exhaustive switches (audio_capture_service `_flushCurrentSegment`, encounter_screen initState/_onAsrUpdate/_toggleRecording/build, home_screen history) — grep ALL `EncounterMode.` refs
+- [x] **12.2** Raw-accumulate capture branch (sim mode bypasses VAD-segment dispatch)
+- [x] **12.3** `SimAsrService`: buffer → compact → whisper worker → transcript with progress notifications; whisper worker disposed after transcript
+- [x] **12.4** Capture kind `sim_transcription` + Encounter field + saveEncounter persistence round-trip tests
+- [x] **12.5** Demo-fixture branch (bundled short sim transcript + canned feedback)
 
 ### Phase 13: Sim Screen UX
 - [ ] **13.1** Home card "Record Code/Sim"; sim layout (record + elapsed timer)

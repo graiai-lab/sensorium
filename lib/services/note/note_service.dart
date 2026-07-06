@@ -90,6 +90,10 @@ class NoteService extends ChangeNotifier {
       'dictationUtterances': encounter.dictationCaptures
           .map((c) => c.toJson())
           .toList(),
+      'simTranscriptions': encounter.simCaptures
+          .map((c) => c.toJson())
+          .toList(),
+      'simFeedback': encounter.simFeedback,
     };
 
     await file.writeAsString(jsonEncode(data));

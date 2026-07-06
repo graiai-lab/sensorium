@@ -5,8 +5,15 @@ import 'package:sensorium/models/transcription_segment.dart';
 
 /// Mode of clinical documentation.
 enum EncounterMode {
+  /// Doctor-patient conversation → fused transcript → Gemma SOAP note.
   conversation,
+
+  /// Direct dictation into the note editor (MedASR).
   dictation,
+
+  /// Code/simulation recording → whisper.cpp batch transcript → debrief
+  /// feedback (SPEC Stages 8–9). No SOAP note, no MDM.
+  sim,
 }
 
 /// Represents a single clinical encounter with all associated state.
@@ -49,6 +56,10 @@ class Encounter {
   final List<NoteGenerationCapture> noteGenCaptures = [];
   final List<MdmAnalysisCapture> mdmCaptures = [];
   final List<DictationUtteranceCapture> dictationCaptures = [];
+  final List<SimTranscriptionCapture> simCaptures = [];
+
+  // Sim mode: debrief feedback generated from the transcript (Stage 9).
+  String simFeedback = '';
 
   // State flags
   bool isRecording = false;

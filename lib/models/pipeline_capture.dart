@@ -199,3 +199,65 @@ class DictationUtteranceCapture {
     'audioSeconds': audioSeconds,
   };
 }
+
+/// One sim-mode transcription run (SPEC Stage 8): capture of the audio
+/// shape, VAD compaction outcome, and the full whisper transcript.
+class SimTranscriptionCapture {
+  SimTranscriptionCapture({
+    required this.audioSeconds,
+    required this.compactedSeconds,
+    required this.segmentCount,
+    required this.transcript,
+    required this.elapsedMs,
+    required this.cancelled,
+    this.source = 'recording',
+    DateTime? timestamp,
+  }) : timestamp = timestamp ?? DateTime.now();
+
+  factory SimTranscriptionCapture.fromJson(Map<String, dynamic> json) {
+    return SimTranscriptionCapture(
+      audioSeconds: ((json['audioSeconds'] as num?) ?? 0).toDouble(),
+      compactedSeconds: ((json['compactedSeconds'] as num?) ?? 0).toDouble(),
+      segmentCount: (json['segmentCount'] as num?)?.toInt() ?? 0,
+      transcript: json['transcript'] as String? ?? '',
+      elapsedMs: (json['elapsedMs'] as num?)?.toInt() ?? 0,
+      cancelled: json['cancelled'] as bool? ?? false,
+      source: json['source'] as String? ?? 'recording',
+      timestamp: DateTime.parse(json['timestamp'] as String),
+    );
+  }
+
+  final DateTime timestamp;
+
+  /// Original (uncompacted) audio duration.
+  final double audioSeconds;
+
+  /// Duration after fw-style VAD compaction — what whisper actually saw.
+  final double compactedSeconds;
+
+  /// Number of whisper segments in the transcript.
+  final int segmentCount;
+
+  /// Full transcript (partial when [cancelled]).
+  final String transcript;
+
+  /// Wall-clock transcription time (RTF = elapsedMs/1000 / compactedSeconds).
+  final int elapsedMs;
+
+  /// True when the run was aborted by the user.
+  final bool cancelled;
+
+  /// 'recording' or 'import'.
+  final String source;
+
+  Map<String, dynamic> toJson() => {
+    'timestamp': timestamp.toIso8601String(),
+    'audioSeconds': audioSeconds,
+    'compactedSeconds': compactedSeconds,
+    'segmentCount': segmentCount,
+    'transcript': transcript,
+    'elapsedMs': elapsedMs,
+    'cancelled': cancelled,
+    'source': source,
+  };
+}

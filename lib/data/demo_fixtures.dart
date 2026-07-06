@@ -40,4 +40,43 @@ PLAN:
 2. Polysomnogram scheduled for tomorrow morning.
 3. Continue antihypertensive medications.
 Disposition: Continue inpatient stay.''';
+
+  /// Sim-mode demo transcript: a short excerpt in the shape of a real
+  /// code-sim transcription (unattributed, overlapping team speech).
+  static const String simTranscript = '''
+What brought you in today? My chest hurts.
+Can we get EKG leads on him? And maybe turn up the oxygen please.
+That's like the tombstone. Is he having a heart attack?
+Can we give him nitro, please? And aspirin.
+Heart rate's 37, and BP is 81 over 53.
+Atropine. Atropine. You can give atropine, one milligram.
+Can we pace him? Let's do it.
+Heart rate's coming up. Blood pressure's up too.''';
+
+  /// Sim-mode demo debrief (six-section shape, matching Stage 9 output).
+  static const String simFeedback = '''
+## 1. Case Summary & Timeline
+STEMI with complete heart block. [00:30] chest pain recognized, [01:10] EKG
+obtained, [02:40] nitro + aspirin given, [05:20] atropine 1mg, [07:45]
+transcutaneous pacing with capture.
+
+## 2. Taskwork
+Appropriate ACLS bradycardia pathway: atropine before pacing. Nitro given
+despite hypotension — review contraindications.
+
+## 3. Teamwork & Communication
+Clear closed-loop on atropine dosing. Role clarity degraded during pacing
+setup.
+
+## 4. Strengths
+- [05:20] Correct atropine dose with closed-loop confirmation.
+- [07:45] Team verified electrical capture before trusting the monitor.
+
+## 5. Growth Areas
+- [02:40] Verify blood pressure before nitrates in inferior STEMI.
+- [06:30] Assign a dedicated timekeeper for repeat atropine dosing.
+
+## 6. Key Teaching Points
+- Bradycardia + hypotension: pacing readiness before the second atropine.
+- Nitrates are contraindicated in hypotension.''';
 }
