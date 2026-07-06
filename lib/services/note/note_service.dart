@@ -117,6 +117,7 @@ class NoteService extends ChangeNotifier {
             'id': data['id'],
             'startTime': data['startTime'],
             'mode': data['mode'],
+            'hasNote': (data['note'] as String? ?? '').trim().isNotEmpty,
           });
         } on Exception catch (_) {}
       }
@@ -126,6 +127,21 @@ class NoteService extends ChangeNotifier {
       (a, b) => (b['startTime'] as String).compareTo(a['startTime'] as String),
     );
     return encounters;
+  }
+
+  /// Load a saved encounter's note text by id (null when missing/empty).
+  Future<String?> loadEncounterNote(String id) async {
+    final dir = await _documentsDirProvider();
+    final file = File('${dir.path}/encounters/$id.json');
+    if (!file.existsSync()) return null;
+    try {
+      final data =
+          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      final note = (data['note'] as String? ?? '').trim();
+      return note.isEmpty ? null : note;
+    } on Exception catch (_) {
+      return null;
+    }
   }
 
   void reset() {

@@ -110,3 +110,35 @@ List<(int, int)> _lcsAnchors(List<String> a, List<String> b) {
   }
   return result.reversed.toList();
 }
+
+/// Rebuild the note applying only the accepted hunks: accepted hunks take
+/// their edited lines, rejected hunks keep the prior lines, everything
+/// between hunks is the unchanged prior text. Pure function — the review
+/// sheet calls this with the clinician's accept/reject choices.
+String applyAcceptedHunks(
+  String prior,
+  List<DiffHunk> hunks,
+  Set<int> acceptedIndices,
+) {
+  final priorLines = prior.split('\n');
+  final out = <String>[];
+  var cursor = 0;
+  for (var i = 0; i < hunks.length; i++) {
+    final hunk = hunks[i];
+    while (cursor < hunk.priorStart && cursor < priorLines.length) {
+      out.add(priorLines[cursor]);
+      cursor++;
+    }
+    if (acceptedIndices.contains(i)) {
+      out.addAll(hunk.editedLines);
+    } else {
+      out.addAll(hunk.priorLines);
+    }
+    cursor += hunk.priorLines.length;
+  }
+  while (cursor < priorLines.length) {
+    out.add(priorLines[cursor]);
+    cursor++;
+  }
+  return out.join('\n');
+}
