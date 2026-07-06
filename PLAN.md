@@ -71,8 +71,8 @@ Dokotela/whisper.cpp branch `dtw-seek`; validation record
 - [x] **10.6** Model registry entry (ggml-large-v3-q8_0.bin — NO public HF hosting exists for a q8_0 large-v3, verified 404 2026-07-06: localSource dev path now, self-host before ship) + `AsrModelPaths`; Linux desktop integration test (30s OSCE fixture, real model + vendored libs through the worker isolate, near-verbatim transcript, skipped when absent). NOTE: the planned thin `whisper_transcription_service.dart` was folded into Phase 12's `SimAsrService` — a pass-through layer with no distinct responsibility.
 
 ### Phase 11: SimVadCompactor
-- [ ] **11.1** Dart port of fw silero hysteresis (enter .5 / exit 2000ms / pad 400ms) + collect_chunks concatenation
-- [ ] **11.2** Parity test vs fw sim1 boundaries fixture (±100ms per boundary, kept-duration ±0.5s) + hysteresis edge unit tests
+- [x] **11.1** Dart port of fw silero hysteresis (enter .5 / exit 2000ms / pad 400ms) + collect_chunks concatenation
+- [x] **11.2** Parity test vs fw sim1 boundaries — SAMPLE-EXACT (fw probabilities fixture through the ported hysteresis reproduces fw segments identically; stronger than the planned ±100ms) + 6 hysteresis edge unit tests
 
 ### Phase 12: SimAsrService + Mode Plumbing
 - [ ] **12.1** `EncounterMode.sim`; convert mode branch sites to exhaustive switches (audio_capture_service `_flushCurrentSegment`, encounter_screen initState/_onAsrUpdate/_toggleRecording/build, home_screen history) — grep ALL `EncounterMode.` refs
