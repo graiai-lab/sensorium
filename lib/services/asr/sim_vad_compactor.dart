@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 
 /// One detected speech region, in samples of the ORIGINAL audio timeline.

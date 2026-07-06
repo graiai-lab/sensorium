@@ -100,7 +100,7 @@ void main() {
       final probs = runs([(0.9, 62), (0.1, 19), (0.9, 62)]);
       final segs = c.speechTimestampsFromProbs(probs, 143 * 512);
       expect(segs, hasLength(2));
-      final gap = 81 * 512 - 62 * 512; // next start window 81, cut at 62
+      const gap = 81 * 512 - 62 * 512; // next start window 81, cut at 62
       expect(segs[0].endSample, 62 * 512 + gap ~/ 2);
       expect(segs[1].startSample, 81 * 512 - gap ~/ 2);
       // No silence lost between them beyond the halve split.
@@ -120,7 +120,7 @@ void main() {
 
     test('speech running to the end of audio is kept and padded to len', () {
       final probs = runs([(0.1, 31), (0.9, 31)]);
-      final audioLen = 62 * 512 + 100; // ragged tail
+      const audioLen = 62 * 512 + 100; // ragged tail
       final segs = fwDefaults().speechTimestampsFromProbs(probs, audioLen);
       expect(segs, hasLength(1));
       expect(segs.single.endSample, audioLen);
