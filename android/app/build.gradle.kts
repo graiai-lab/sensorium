@@ -33,7 +33,11 @@ android {
         applicationId = "ai.graiai.sensorium"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Floor raised from flutter.minSdkVersion (24) to 28: the vendored
+        // whisper libs are built for ANDROID_PLATFORM=android-28, and the
+        // app's model footprint (3.65GB Gemma) already excludes the device
+        // class that Android 7-8 represents.
+        minSdk = 28
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

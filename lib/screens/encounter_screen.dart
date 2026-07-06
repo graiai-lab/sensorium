@@ -23,9 +23,11 @@ import 'package:sensorium/services/llm/note_generation_service.dart';
 import 'package:sensorium/services/ner/mdm_ner_service.dart';
 import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/services/note/number_consistency_guard.dart';
+import 'package:sensorium/services/note_editing/spot_weld_service.dart';
 import 'package:sensorium/widgets/mdm_panel.dart';
 import 'package:sensorium/widgets/note_editor.dart';
 import 'package:sensorium/widgets/sim_mode_panel.dart';
+import 'package:sensorium/widgets/spot_weld_review_sheet.dart';
 import 'package:sensorium/widgets/status_bar.dart';
 import 'package:sensorium/widgets/transcript_panel.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -35,7 +37,16 @@ class EncounterScreen extends StatefulWidget {
   final EncounterMode mode;
   final bool isDemo;
 
-  const EncounterScreen({super.key, required this.mode, this.isDemo = false});
+  /// Pre-seeds the note editor — the Update Note flow loads a saved
+  /// encounter's note here so the clinician dictates changes against it.
+  final String? initialNote;
+
+  const EncounterScreen({
+    super.key,
+    required this.mode,
+    this.isDemo = false,
+    this.initialNote,
+  });
 
   @override
   State<EncounterScreen> createState() => _EncounterScreenState();
@@ -70,6 +81,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
   // UI state
   bool _isGeneratingSimFeedback = false;
+  bool _isSpotWelding = false;
   final Stopwatch _durationTimer = Stopwatch();
   Timer? _durationTick;
   final GlobalKey<NoteEditorState> _noteEditorKey = GlobalKey();
@@ -89,6 +101,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
     _llmService = LlmService(_modelManager);
     _noteGenService = NoteGenerationService(_llmService);
     _captureLog = PipelineCaptureLog(encounterId: _encounter.id);
+
+    final seed = widget.initialNote;
+    if (seed != null && seed.isNotEmpty) {
+      _noteService.replaceNote(seed);
+    }
 
     if (!widget.isDemo) {
       _audioCapture.attachServices(
@@ -626,6 +643,13 @@ class _EncounterScreenState extends State<EncounterScreen> {
                     isActive: _encounter.isAnalyzingMdm,
                     onPressed: _analyzeMdm,
                   ),
+                if (!isSim)
+                  _pipelineButton(
+                    label: 'Edit note',
+                    icon: Icons.edit_note,
+                    isActive: _isSpotWelding,
+                    onPressed: () => unawaited(_spotWeldEdit()),
+                  ),
                 const SizedBox(width: 4),
                 IconButton(
                   icon: const Icon(Icons.save, size: 20),
@@ -780,6 +804,109 @@ class _EncounterScreenState extends State<EncounterScreen> {
       if (mounted) {
         setState(() => _isGeneratingSimFeedback = false);
       }
+    }
+  }
+
+  /// Spot-weld flow (SPEC Stage 7): type discrete changes, Gemma applies
+  /// them, the clinician reviews each hunk with scanner findings before
+  /// anything touches the note.
+  Future<void> _spotWeldEdit() async {
+    final prior = _noteService.currentNote.trim();
+    if (prior.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No note to edit yet.')),
+      );
+      return;
+    }
+    if (_modelManager.status == ModelStatus.notDownloaded ||
+        _modelManager.status == ModelStatus.error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('LLM model not installed. Go to Settings.'),
+        ),
+      );
+      return;
+    }
+
+    final controller = TextEditingController();
+    final dictation = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Dictate changes'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            hintText: 'e.g. Increase miralax to BID, change Zosyn to '
+                'meropenem, need to speak to ID',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: const Text('Apply'),
+          ),
+        ],
+      ),
+    );
+    if (dictation == null || dictation.isEmpty || !mounted) return;
+
+    setState(() => _isSpotWelding = true);
+    try {
+      final service = SpotWeldService(generator: _llmService.generate);
+      final result = await service.applyDictationEdit(
+        priorNote: prior,
+        dictation: dictation,
+      );
+      if (!mounted) return;
+      if (result.isNoop) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No changes were produced — try rephrasing.'),
+          ),
+        );
+        return;
+      }
+      final applied = await showModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        builder: (_) => SpotWeldReviewSheet(result: result),
+      );
+      if (applied != null && mounted) {
+        _noteService.setNote(applied);
+        unawaited(
+          _captureLog.log('spot_weld', {
+            'dictation': dictation,
+            'editedNote': result.editedNote,
+            'appliedNote': applied,
+            'findings': [
+              for (final f in result.findings)
+                {
+                  'type': f.type,
+                  'severity': f.severity,
+                  'message': f.message,
+                },
+            ],
+          }),
+        );
+      }
+    } on Object catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Edit failed: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSpotWelding = false);
     }
   }
 

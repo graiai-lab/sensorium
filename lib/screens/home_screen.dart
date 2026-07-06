@@ -42,6 +42,72 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _encounters = encounters);
   }
 
+  /// Update Note flow: pick a saved encounter with a note, open a
+  /// dictation encounter seeded with that note (spot-weld edits happen
+  /// from within the encounter screen).
+  Future<void> _startNoteUpdate() async {
+    final withNotes =
+        _encounters.where((e) => e['hasNote'] == true).toList();
+    if (withNotes.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No saved notes yet — create one first.'),
+        ),
+      );
+      return;
+    }
+    final picked = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'Update which note?',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            for (final e in withNotes)
+              ListTile(
+                leading: const Icon(Icons.description),
+                title: Text((e['startTime'] as String?) ?? ''),
+                subtitle: Text('${e['mode']}'),
+                onTap: () => Navigator.of(sheetContext).pop(e),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final note = await _noteService.loadEncounterNote(
+      picked['id'] as String,
+    );
+    if (note == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not load that note.')),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    unawaited(
+      Navigator.of(context)
+          .push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => EncounterScreen(
+                mode: EncounterMode.dictation,
+                isDemo: _settingsService.isDemoMode,
+                initialNote: note,
+              ),
+            ),
+          )
+          .then((_) => _loadEncounters()),
+    );
+  }
+
   void _startNewEncounter(EncounterMode mode) {
     unawaited(
       Navigator.of(context)
@@ -90,36 +156,55 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(
         children: [
-          // New encounter buttons
+          // New encounter buttons — 2x2 grid, one card per mode.
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Row(
+            child: Column(
               children: [
-                Expanded(
-                  child: _NewEncounterCard(
-                    icon: Icons.people,
-                    title: 'Conversation',
-                    subtitle: 'Record doctor-patient conversation',
-                    onTap: () => _startNewEncounter(EncounterMode.conversation),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _NewEncounterCard(
+                        icon: Icons.people,
+                        title: 'Conversation',
+                        subtitle: 'Record doctor-patient conversation',
+                        onTap: () =>
+                            _startNewEncounter(EncounterMode.conversation),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _NewEncounterCard(
+                        icon: Icons.mic,
+                        title: 'Dictation',
+                        subtitle: 'Dictate notes directly',
+                        onTap: () =>
+                            _startNewEncounter(EncounterMode.dictation),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _NewEncounterCard(
-                    icon: Icons.mic,
-                    title: 'Dictation',
-                    subtitle: 'Dictate notes directly',
-                    onTap: () => _startNewEncounter(EncounterMode.dictation),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _NewEncounterCard(
-                    icon: Icons.monitor_heart,
-                    title: 'Code/Sim',
-                    subtitle: 'Record a sim, get debrief feedback',
-                    onTap: () => _startNewEncounter(EncounterMode.sim),
-                  ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _NewEncounterCard(
+                        icon: Icons.edit_note,
+                        title: 'Update Note',
+                        subtitle: 'Dictate changes to an existing note',
+                        onTap: _startNoteUpdate,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _NewEncounterCard(
+                        icon: Icons.monitor_heart,
+                        title: 'Code/Sim',
+                        subtitle: 'Record a sim, get debrief feedback',
+                        onTap: () => _startNewEncounter(EncounterMode.sim),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
