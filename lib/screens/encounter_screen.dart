@@ -41,11 +41,21 @@ class EncounterScreen extends StatefulWidget {
   /// encounter's note here so the clinician dictates changes against it.
   final String? initialNote;
 
+  /// Pre-seeds a sim-mode transcript — the Code/Sim history entry reopens a
+  /// saved sim here so its debrief can be viewed or (re)generated without
+  /// re-transcribing.
+  final String? initialSimTranscript;
+
+  /// Pre-seeds the sim debrief feedback shown alongside a reopened sim.
+  final String? initialSimFeedback;
+
   const EncounterScreen({
     super.key,
     required this.mode,
     this.isDemo = false,
     this.initialNote,
+    this.initialSimTranscript,
+    this.initialSimFeedback,
   });
 
   @override
@@ -105,6 +115,25 @@ class _EncounterScreenState extends State<EncounterScreen> {
     final seed = widget.initialNote;
     if (seed != null && seed.isNotEmpty) {
       _noteService.replaceNote(seed);
+    }
+
+    // Reopened sim: seed the transcript as a finalized segment (so
+    // transcriptText / the Feedback button see it) and restore any saved
+    // debrief. Lets a past sim's debrief be viewed or regenerated without
+    // re-transcribing.
+    final simSeed = widget.initialSimTranscript;
+    if (simSeed != null && simSeed.isNotEmpty) {
+      _encounter.segments.add(
+        TranscriptionSegment(
+          startTime: Duration.zero,
+          endTime: Duration.zero,
+          initialText: simSeed,
+        )
+          ..completeStream1()
+          ..setFusedText(simSeed, 1)
+          ..finalize(),
+      );
+      _encounter.simFeedback = widget.initialSimFeedback ?? '';
     }
 
     if (!widget.isDemo) {

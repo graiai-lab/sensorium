@@ -39,6 +39,31 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Reopen a saved Code/Sim encounter with its transcript restored, so the
+  /// debrief can be viewed or (re)generated with the Feedback button without
+  /// re-running the ~9-minute transcription.
+  Future<void> _openSimEncounter(String id) async {
+    final loaded = await _noteService.loadSimEncounter(id);
+    if (!mounted) return;
+    if (loaded == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('That sim has no saved transcript.')),
+      );
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EncounterScreen(
+          mode: EncounterMode.sim,
+          isDemo: _settingsService.isDemoMode,
+          initialSimTranscript: loaded.transcript,
+          initialSimFeedback: loaded.feedback,
+        ),
+      ),
+    );
+    await _loadEncounters();
+  }
+
   /// Dev: copy the on-disk pipeline capture sidecars to the app's external
   /// files dir so they can be pulled off a release build via adb (release
   /// builds block `run-as`, and captures live in app-private storage).
@@ -281,6 +306,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           (encounter['startTime'] as String?) ?? '',
                         ),
                         trailing: const Icon(Icons.chevron_right),
+                        onTap: mode == 'sim'
+                            ? () => unawaited(
+                                _openSimEncounter(encounter['id'] as String),
+                              )
+                            : null,
                       );
                     },
                   ),

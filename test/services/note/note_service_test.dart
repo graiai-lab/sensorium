@@ -172,6 +172,37 @@ void main() {
       expect(roundTrip.cancelled, isFalse);
     });
 
+    test('loadSimEncounter restores transcript + feedback', () async {
+      final encounter = Encounter(mode: EncounterMode.sim)
+        ..simFeedback = '## 1. Case Summary\nSTEMI with heart block.';
+      encounter.simCaptures.add(
+        SimTranscriptionCapture(
+          audioSeconds: 630,
+          compactedSeconds: 625.1,
+          segmentCount: 21,
+          transcript: '[00:00] give atropine one milligram',
+          elapsedMs: 558217,
+          cancelled: false,
+          source: 'import',
+        ),
+      );
+      await service.saveEncounter(encounter);
+
+      final loaded = await service.loadSimEncounter(encounter.id);
+
+      expect(loaded, isNotNull);
+      expect(loaded!.transcript, '[00:00] give atropine one milligram');
+      expect(loaded.feedback, contains('Case Summary'));
+    });
+
+    test('loadSimEncounter returns null when no transcript exists', () async {
+      final encounter = Encounter(mode: EncounterMode.sim);
+      await service.saveEncounter(encounter);
+
+      expect(await service.loadSimEncounter(encounter.id), isNull);
+      expect(await service.loadSimEncounter('does-not-exist'), isNull);
+    });
+
     test('listEncounters still reads saved bundles', () async {
       final encounter = buildFullEncounter();
       service.setNote('note');

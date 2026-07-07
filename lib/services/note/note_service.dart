@@ -129,6 +129,40 @@ class NoteService extends ChangeNotifier {
     return encounters;
   }
 
+  /// Load a saved sim encounter's transcript + debrief feedback by id.
+  ///
+  /// Returns null when the encounter is missing or has no transcript. The
+  /// transcript is taken from the last sim-transcription capture (falling
+  /// back to the flat `transcript` field for older bundles); feedback is
+  /// whatever debrief was generated and saved (empty string if none). This
+  /// is what the Code/Sim history entry reopens so the Feedback button can
+  /// (re)generate a debrief without re-running the ~9-minute transcription.
+  Future<({String transcript, String feedback})?> loadSimEncounter(
+    String id,
+  ) async {
+    final dir = await _documentsDirProvider();
+    final file = File('${dir.path}/encounters/$id.json');
+    if (!file.existsSync()) return null;
+    try {
+      final data =
+          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      final sims = data['simTranscriptions'] as List<dynamic>? ?? [];
+      var transcript = '';
+      if (sims.isNotEmpty) {
+        final last = sims.last as Map<String, dynamic>;
+        transcript = (last['transcript'] as String? ?? '').trim();
+      }
+      if (transcript.isEmpty) {
+        transcript = (data['transcript'] as String? ?? '').trim();
+      }
+      if (transcript.isEmpty) return null;
+      final feedback = (data['simFeedback'] as String? ?? '').trim();
+      return (transcript: transcript, feedback: feedback);
+    } on Exception catch (_) {
+      return null;
+    }
+  }
+
   /// Load a saved encounter's note text by id (null when missing/empty).
   Future<String?> loadEncounterNote(String id) async {
     final dir = await _documentsDirProvider();
