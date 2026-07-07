@@ -19,6 +19,7 @@ void main() {
   CaptureExportService service() => CaptureExportService(
     documentsDirProvider: () async => docs,
     externalDirProvider: () async => external,
+    useMediaStore: false,
   );
 
   test('copies every jsonl sidecar to the external export dir', () async {
