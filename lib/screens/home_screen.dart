@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/screens/encounter_screen.dart';
+import 'package:sensorium/services/debug/capture_export_service.dart';
 import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/services/settings_service.dart';
 
@@ -17,6 +18,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final NoteService _noteService = NoteService();
   final SettingsService _settingsService = SettingsService();
+  final CaptureExportService _captureExport = CaptureExportService();
   List<Map<String, dynamic>> _encounters = [];
 
   @override
@@ -35,6 +37,29 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onSettingsUpdate() {
     if (mounted) setState(() {});
+  }
+
+  /// Dev: copy the on-disk pipeline capture sidecars to the app's external
+  /// files dir so they can be pulled off a release build via adb (release
+  /// builds block `run-as`, and captures live in app-private storage).
+  Future<void> _exportCaptures() async {
+    try {
+      final result = await _captureExport.exportCaptures();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Exported ${result.count} capture(s) to ${result.destDir}',
+          ),
+          duration: const Duration(seconds: 6),
+        ),
+      );
+    } on Object catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Export failed: $e')),
+      );
+    }
   }
 
   Future<void> _loadEncounters() async {
@@ -138,6 +163,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 visualDensity: VisualDensity.compact,
               ),
             ),
+          IconButton(
+            tooltip: 'Export debug captures (dev)',
+            icon: const Icon(Icons.download_for_offline),
+            onPressed: () => unawaited(_exportCaptures()),
+          ),
           IconButton(
             tooltip: 'Gemma ASR test (dev)',
             icon: const Icon(Icons.mic_external_on),
