@@ -89,6 +89,12 @@ class _EncounterScreenState extends State<EncounterScreen> {
   // Default follow-up is the most common clinic use case.
   NoteType _noteType = NoteType.outpatientFollowup;
 
+  // Repaint cadence for streamed LLM output (note generation + sim debrief).
+  // Neither is real-time, so coalescing paints to ~2x/second is smooth
+  // without rebuilding the whole screen per token. (Direct dictation, which
+  // IS real-time, streams through a different path.)
+  static const Duration _streamPaintInterval = Duration(milliseconds: 500);
+
   // UI state
   bool _isGeneratingSimFeedback = false;
   bool _isSpotWelding = false;
@@ -427,6 +433,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
     // -> map-reduce) and does LLM-based merge with previousNote if given.
     // Intermediate stages run silently; we stream only the FINAL stage.
     final buffer = StringBuffer();
+    var lastPaint = DateTime.now();
     await _noteGenService
         .generateFromTranscript(
           transcript,
@@ -435,8 +442,14 @@ class _EncounterScreenState extends State<EncounterScreen> {
         )
         .forEach((token) {
           buffer.write(token);
-          _noteService.replaceNote(buffer.toString());
-          if (mounted) setState(() {});
+          // Coalesce paints to ~2x/second; the final note is flushed after
+          // the loop. replaceNote() notifies the editor, so throttle it too.
+          final now = DateTime.now();
+          if (now.difference(lastPaint) >= _streamPaintInterval) {
+            lastPaint = now;
+            _noteService.replaceNote(buffer.toString());
+            if (mounted) setState(() {});
+          }
         });
 
     var finalNote = buffer.toString();
@@ -837,10 +850,24 @@ class _EncounterScreenState extends State<EncounterScreen> {
     try {
       // Whisper worker is guaranteed disposed here (SimAsrService disposes
       // it at the end of every run) — Gemma can safely load.
+      //
+      // Coalesce paints to ~2x/second instead of setState-per-token. The
+      // debrief is not real-time, and a per-token setState rebuilds the
+      // whole screen (including the long transcript SelectableText) dozens
+      // of times a second, janking the UI thread while Gemma streams over a
+      // main-isolate EventChannel. Tokens still accumulate at full speed;
+      // only the repaint cadence is throttled.
+      var lastPaint = DateTime.now();
       await for (final token in _llmService.generateStream(prompt)) {
         if (!mounted) return;
-        setState(() => _encounter.simFeedback += token);
+        _encounter.simFeedback += token;
+        final now = DateTime.now();
+        if (now.difference(lastPaint) >= _streamPaintInterval) {
+          lastPaint = now;
+          setState(() {});
+        }
       }
+      if (mounted) setState(() {}); // paint the final (post-throttle) tokens
       unawaited(
         _captureLog.log('sim_feedback', {
           'prompt': prompt,
