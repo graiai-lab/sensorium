@@ -30,11 +30,14 @@ void main() {
 
     final result = await service().exportCaptures();
 
-    expect(result.count, 2);
+    expect(result.captureCount, 2);
     final dest = Directory(result.destDir);
     expect(dest.existsSync(), isTrue);
-    final names =
-        dest.listSync().map((e) => e.uri.pathSegments.last).toSet();
+    final names = dest
+        .listSync()
+        .whereType<File>()
+        .map((e) => e.uri.pathSegments.last)
+        .toSet();
     expect(names, {'enc1.jsonl', 'enc2.jsonl'});
     expect(
       File('${dest.path}/enc1.jsonl').readAsStringSync(),
@@ -42,9 +45,48 @@ void main() {
     );
   });
 
-  test('succeeds with zero count when no captures exist', () async {
+  test('copies saved encounter bundles into an encounters/ subfolder',
+      () async {
+    final encounters = Directory('${docs.path}/encounters')..createSync();
+    File('${encounters.path}/sim1.json').writeAsStringSync('{"id":"sim1"}');
+    File('${encounters.path}/sim2.json').writeAsStringSync('{"id":"sim2"}');
+    // A non-json file must be ignored.
+    File('${encounters.path}/index.tmp').writeAsStringSync('skip me');
+
     final result = await service().exportCaptures();
-    expect(result.count, 0);
+
+    expect(result.encounterCount, 2);
+    final encDest = Directory('${result.destDir}/encounters');
+    expect(encDest.existsSync(), isTrue);
+    final names = encDest
+        .listSync()
+        .whereType<File>()
+        .map((e) => e.uri.pathSegments.last)
+        .toSet();
+    expect(names, {'sim1.json', 'sim2.json'});
+    expect(
+      File('${encDest.path}/sim1.json').readAsStringSync(),
+      '{"id":"sim1"}',
+    );
+  });
+
+  test('exports both sidecars and saved bundles in one pass', () async {
+    Directory('${docs.path}/debug_captures').createSync();
+    File('${docs.path}/debug_captures/enc1.jsonl')
+        .writeAsStringSync('{"a":1}\n');
+    Directory('${docs.path}/encounters').createSync();
+    File('${docs.path}/encounters/sim1.json').writeAsStringSync('{"id":"1"}');
+
+    final result = await service().exportCaptures();
+
+    expect(result.captureCount, 1);
+    expect(result.encounterCount, 1);
+  });
+
+  test('succeeds with zero counts when nothing exists', () async {
+    final result = await service().exportCaptures();
+    expect(result.captureCount, 0);
+    expect(result.encounterCount, 0);
     expect(Directory(result.destDir).existsSync(), isTrue);
   });
 

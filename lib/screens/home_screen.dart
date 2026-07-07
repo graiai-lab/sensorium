@@ -74,7 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Exported ${result.count} capture(s) to ${result.destDir}',
+            'Exported ${result.captureCount} capture(s) + '
+            '${result.encounterCount} saved sim(s) to ${result.destDir}',
           ),
           duration: const Duration(seconds: 6),
         ),

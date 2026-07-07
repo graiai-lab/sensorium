@@ -90,7 +90,7 @@ Dokotela/whisper.cpp branch `dtw-seek`; validation record
 ### Phase 14: Debrief Feedback
 - [x] **14.1** `ClinicalPrompts.simDebrief(transcript)` — calyx six-section port, unattributed-transcript caveat, anti-fabrication rules; shape tests
 - [x] **14.2** Feedback generation wiring (LlmService.generate streamed to feedback view; whisper-disposed-before-Gemma sequencing) + `sim_feedback` capture kind + bundle export
-- [ ] **14.3** On-device validation: import sim1.wav → transcript (expect WER ~38–41 band offline-scored) → feedback six sections, zero fabricated drugs
+- [x] **14.3** On-device validation (CPH2749, 2026-07-06): import sim → transcript (sustained RTF 0.89, WER 38.4 vs verified sim1) → six-section debrief, zero fabricated drugs. Debug captures (`sim_transcription`/`sim_feedback` JSONL) + saved encounter bundles now both exportable off-device via the home export action (`CaptureExportService` copies `debug_captures/*.jsonl` and `encounters/*.json` to `/sdcard/Android/data/<pkg>/files/sensorium_debug/`).
 
 ## Known Cleanup
 - Gemma adds "Explanation of Changes" to notes — needs trimming
