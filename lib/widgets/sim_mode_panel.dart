@@ -16,6 +16,7 @@ class SimModePanel extends StatelessWidget {
     required this.errorMessage,
     required this.transcript,
     required this.feedback,
+    required this.isGeneratingFeedback,
     required this.onCancel,
     super.key,
   });
@@ -35,8 +36,13 @@ class SimModePanel extends StatelessWidget {
   /// Transcript so far (may be partial while transcribing).
   final String transcript;
 
-  /// Debrief feedback (empty until Stage 9 runs).
+  /// Debrief feedback (empty until Stage 9 runs; grows as Gemma streams).
   final String feedback;
+
+  /// Whether the Gemma debrief is currently being generated — drives the
+  /// "generating" banner so the user can see work is happening even before
+  /// the first token arrives (Gemma can take ~a minute to load).
+  final bool isGeneratingFeedback;
 
   /// Cancels the in-flight transcription.
   final VoidCallback onCancel;
@@ -112,13 +118,55 @@ class SimModePanel extends StatelessWidget {
                   child: SelectableText(transcript),
                 ),
         ),
-        if (feedback.isNotEmpty) ...[
+        if (isGeneratingFeedback || feedback.isNotEmpty) ...[
           const Divider(height: 1),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(12),
-              child: SelectableText(feedback),
+          Container(
+            width: double.infinity,
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                if (isGeneratingFeedback) ...[
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: 10),
+                ] else
+                  const Icon(Icons.school, size: 18),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    isGeneratingFeedback
+                        ? (feedback.isEmpty
+                              ? 'Generating debrief with Gemma… loading the '
+                                    'model can take up to a minute before text '
+                                    'appears.'
+                              : 'Generating debrief with Gemma…')
+                        : 'Debrief feedback',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
             ),
+          ),
+          Expanded(
+            child: feedback.isEmpty
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'Gemma is loading and reading the transcript…',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontStyle: FontStyle.italic),
+                      ),
+                    ),
+                  )
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.all(12),
+                    child: SelectableText(feedback),
+                  ),
           ),
         ],
       ],

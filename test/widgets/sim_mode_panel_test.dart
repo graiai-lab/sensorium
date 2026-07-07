@@ -12,6 +12,7 @@ void main() {
     String errorMessage = '',
     String transcript = '',
     String feedback = '',
+    bool isGeneratingFeedback = false,
     VoidCallback? onCancel,
   }) async {
     await tester.pumpWidget(
@@ -24,6 +25,7 @@ void main() {
             errorMessage: errorMessage,
             transcript: transcript,
             feedback: feedback,
+            isGeneratingFeedback: isGeneratingFeedback,
             onCancel: onCancel ?? () {},
           ),
         ),
@@ -111,6 +113,42 @@ void main() {
         find.textContaining('Case Summary & Timeline'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('generating feedback shows spinner + status before any token', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        status: SimAsrStatus.done,
+        transcript: 'give atropine',
+        isGeneratingFeedback: true,
+      );
+      // A spinner and an explicit "generating" message must appear even
+      // though no feedback text exists yet (Gemma still loading).
+      expect(find.byType(CircularProgressIndicator), findsWidgets);
+      expect(
+        find.textContaining('Generating debrief with Gemma'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('loading the model'), findsOneWidget);
+    });
+
+    testWidgets('generating feedback streams partial text as it arrives', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        status: SimAsrStatus.done,
+        transcript: 'give atropine',
+        feedback: '## 1. Case Summary',
+        isGeneratingFeedback: true,
+      );
+      expect(
+        find.textContaining('Generating debrief with Gemma'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Case Summary'), findsOneWidget);
     });
   });
 }

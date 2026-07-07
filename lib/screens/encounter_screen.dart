@@ -969,6 +969,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
       errorMessage: _simAsr.errorMessage,
       transcript: transcript,
       feedback: _encounter.simFeedback,
+      isGeneratingFeedback: _isGeneratingSimFeedback,
       onCancel: _simAsr.cancel,
     );
   }
@@ -981,7 +982,15 @@ class _EncounterScreenState extends State<EncounterScreen> {
   }) {
     return IconButton(
       onPressed: isActive ? null : onPressed,
-      icon: Icon(icon, size: 20),
+      // When active, show a spinner in place of the icon so a tap that
+      // kicks off slow work (e.g. Gemma debrief) is visibly acknowledged.
+      icon: isActive
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(icon, size: 20),
       tooltip: label,
       visualDensity: VisualDensity.compact,
       constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
