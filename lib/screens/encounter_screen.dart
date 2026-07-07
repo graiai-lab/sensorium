@@ -809,6 +809,30 @@ class _EncounterScreenState extends State<EncounterScreen> {
       _isGeneratingSimFeedback = true;
       _encounter.simFeedback = '';
     });
+
+    // Gemma is lazily loaded (memory choreography — the whisper worker is
+    // freed first, so we do NOT preload the LLM at sim-screen init). Ensure
+    // the model is resident before streaming: generateStream silently
+    // no-ops when _model is null, which otherwise looks like "nothing
+    // happened" when Feedback is tapped. Mirrors the note-generation path.
+    if (_modelManager.status == ModelStatus.downloaded) {
+      try {
+        await _modelManager.downloadModel(); // re-activates if needed
+      } on Exception catch (e) {
+        debugPrint('Model activate: $e');
+      }
+      final loaded = await _llmService.loadModel();
+      if (!loaded) {
+        if (mounted) {
+          setState(() => _isGeneratingSimFeedback = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Failed to load LLM model.')),
+          );
+        }
+        return;
+      }
+    }
+
     final prompt = ClinicalPrompts.simDebrief(transcript);
     try {
       // Whisper worker is guaranteed disposed here (SimAsrService disposes
