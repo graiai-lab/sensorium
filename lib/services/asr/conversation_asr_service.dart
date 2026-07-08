@@ -9,6 +9,7 @@ import 'package:sensorium/services/asr/fusion/drug_vocab.dart';
 import 'package:sensorium/services/asr/fusion/transcript_fusion.dart';
 import 'package:sensorium/services/asr/isolated_offline_recognizer.dart';
 import 'package:sensorium/services/asr/model_paths.dart';
+import 'package:sensorium/services/asr/parakeet_preprocess.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 String get _provider => Platform.isAndroid ? 'nnapi' : 'cpu';
@@ -327,8 +328,12 @@ class _ParakeetHandle implements RecognizerHandle {
 
   @override
   String decode(Float32List samples) {
+    // Guard against the parakeet quiet-audio collapse: RMS-normalize + seeded
+    // dither before decoding. parakeet ONLY — medasr/paraformer stay raw.
+    // Validated full-corpus in ossicles; see parakeet_preprocess.dart.
+    final prepped = rmsDitherPreprocess(samples);
     final stream = _recognizer.createStream()
-      ..acceptWaveform(samples: samples, sampleRate: 16000);
+      ..acceptWaveform(samples: prepped, sampleRate: 16000);
     _recognizer.decode(stream);
     final result = _recognizer.getResult(stream);
     stream.free();
