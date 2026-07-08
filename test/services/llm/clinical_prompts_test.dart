@@ -342,5 +342,15 @@ void main() {
         contains('Never invent drugs, vitals, or events'),
       );
     });
+
+    test('teamwork maps to TEAM framework, growth non-punitive', () {
+      final prompt = ClinicalPrompts.simDebrief(transcript);
+      // Team-level teamwork maps onto the validated TEAM instrument domains.
+      expect(prompt, contains('TEAM resuscitation framework'));
+      expect(prompt, contains('LEADERSHIP'));
+      expect(prompt, contains('TASK MANAGEMENT'));
+      // Growth areas use non-punitive advocacy-inquiry framing.
+      expect(prompt, contains('non-punitively'));
+    });
   });
 }

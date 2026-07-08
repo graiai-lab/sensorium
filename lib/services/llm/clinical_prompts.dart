@@ -720,14 +720,22 @@ Updated Note:''';
   /// so the attribution caveat is strengthened. Transcript lines carry
   /// [mm:ss] prefixes (compacted-timeline) so anchoring stays possible.
   /// Kept in the user turn — no system role (Gemma-safe).
+  ///
+  /// 2026-07-08 framework reconciliation (see memory
+  /// calyx_debriefing_framework_design): team-level teamwork maps onto the
+  /// validated TEAM (Team Emergency Assessment Measure) domains, and growth
+  /// areas use non-punitive advocacy-inquiry framing. Stays TEAM-level (no
+  /// per-learner attribution) by design — the transcript is unattributed.
+  /// Per-learner Ottawa-CRM feedback is calyx's job (diarized/per-channel),
+  /// not this single-stream on-device prompt.
   static String simDebrief(String transcript) {
     return '''
 You are a critical-care simulation debriefing assistant. You are given a transcript of a resuscitation code simulation run by a team of learners. The transcript is UNATTRIBUTED — there are no speaker labels — so DO NOT attribute actions to specific individuals. Focus on the TEAM and clinical content. Each transcript line begins with a [mm:ss] timestamp. Produce a structured debrief with exactly these six sections:
 1. CASE SUMMARY & TIMELINE (key events with [mm:ss] timestamps).
 2. TASKWORK: clinical actions, correctness vs standard ACLS/resuscitation practice, errors/omissions.
-3. TEAMWORK & COMMUNICATION: leadership, closed-loop communication, role clarity, situational awareness.
+3. TEAMWORK & COMMUNICATION (structured on the TEAM resuscitation framework): LEADERSHIP (clear leader, direction/command); TEAMWORK (closed-loop communication, shared situational awareness, mutual support, role clarity); TASK MANAGEMENT (prioritization, following ACLS/resuscitation protocol).
 4. STRENGTHS (2-4), specific, each anchored to a [mm:ss] + quote.
-5. GROWTH AREAS (2-4), specific and ACTIONABLE, each anchored.
+5. GROWTH AREAS (2-4), specific and ACTIONABLE — name the next behavior, framed non-punitively as an observation plus a question the team could reflect on (not a verdict), each anchored to a [mm:ss] + quote.
 6. KEY TEACHING POINTS (2-3).
 Anchor every claim to a timestamp + evidence or omit it. Never invent drugs, vitals, or events not in the transcript. Output ONLY the six sections.
 
