@@ -27,7 +27,10 @@ doc/api/
 
 .flutter-plugins
 .flutter-plugins-dependencies
-linux/flutter/
+
+# IDE
+.idea/
+*.iml
 
 # Session-local diagnostic logs (adb logcat + flutter run output)
 debug_logs/
@@ -38,3 +41,9 @@ debug_logs/
 # Demo scripts / recording assets (local only)
 demo/
 fusion_debug/
+demo_recordings/
+assets/*.mp3
+assets/*.wav
+
+# Sim-experiment VAD segments (34MB local audio; not for git or the APK asset bundle)
+assets/test_audio/vad_segments/
