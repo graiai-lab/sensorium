@@ -239,8 +239,8 @@ class NoteEditorState extends State<NoteEditor> {
             decoration: BoxDecoration(
               border: Border.all(
                 color: widget.isGenerating
-                    ? Colors.blue.shade300
-                    : Colors.grey.shade300,
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.outlineVariant,
               ),
               borderRadius: BorderRadius.circular(8),
             ),
@@ -266,7 +266,9 @@ class NoteEditorState extends State<NoteEditor> {
                   contentPadding: const EdgeInsets.all(10),
                   border: InputBorder.none,
                   hintText: 'Note will appear here...',
-                  hintStyle: TextStyle(color: Colors.grey.shade400),
+                  hintStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),

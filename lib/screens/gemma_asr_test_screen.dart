@@ -360,7 +360,9 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
                           if (r.error != null)
                             Text(
                               'ERROR: ${r.error}',
-                              style: const TextStyle(color: Colors.red),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
                             )
                           else
                             SelectableText(

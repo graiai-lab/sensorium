@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sensorium/models/mdm_result.dart';
+import 'package:sensorium/theme.dart';
 
 /// Compact status bar showing MDM level, entity count, and duration.
 ///
@@ -71,7 +72,7 @@ class StatusBar extends StatelessWidget {
               Icon(
                 Icons.fiber_manual_record,
                 size: 10,
-                color: Colors.red.shade400,
+                color: theme.colorScheme.error,
               ),
             if (isRecording) const SizedBox(width: 4),
             Text(
@@ -109,7 +110,7 @@ class StatusBar extends StatelessWidget {
     }
 
     final level = mdmResult!.overallLevel;
-    final color = _mdmColor(level);
+    final color = _mdmColor(theme.sensorium, level);
     final label = _mdmLabel(level);
 
     return Container(
@@ -132,12 +133,12 @@ class StatusBar extends StatelessWidget {
     );
   }
 
-  static Color _mdmColor(MdmLevel level) {
+  static Color _mdmColor(SensoriumColors colors, MdmLevel level) {
     return switch (level) {
-      MdmLevel.straightforward => Colors.grey,
-      MdmLevel.low => Colors.blue,
-      MdmLevel.moderate => Colors.orange,
-      MdmLevel.high => Colors.red,
+      MdmLevel.straightforward => colors.mdmStraightforward,
+      MdmLevel.low => colors.mdmLow,
+      MdmLevel.moderate => colors.mdmModerate,
+      MdmLevel.high => colors.mdmHigh,
     };
   }
 

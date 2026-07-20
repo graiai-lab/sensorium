@@ -2,33 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sensorium/models/transcription_segment.dart';
-
-/// Speaker color palette — distinct muted colors for up to 6 speakers.
-/// Kept available for any future speaker-ID-aware UI; current transcript
-/// display uses [alternatingSegmentColor] instead.
-const List<MaterialColor> _speakerColors = [
-  Colors.blue,
-  Colors.green,
-  Colors.amber,
-  Colors.purple,
-  Colors.teal,
-  Colors.pink,
-];
-
-Color speakerColor(int speakerId) =>
-    _speakerColors[speakerId % _speakerColors.length];
+import 'package:sensorium/theme.dart';
 
 /// Two-color alternation for VAD-segment display. Since we intentionally
 /// don't display speaker IDs (diarization was unreliable and not used by
 /// the pipeline anyway), this just flips between two easy-to-distinguish
-/// colors so adjacent turns are visually separable.
-const List<MaterialColor> _alternatingColors = [
-  Colors.blue,
-  Colors.green,
-];
-
-Color alternatingSegmentColor(int index) =>
-    _alternatingColors[index % _alternatingColors.length];
+/// theme-aware colors so adjacent turns are visually separable in both
+/// light and dark mode.
+Color alternatingSegmentColor(BuildContext context, int index) {
+  final colors = Theme.of(context).sensorium;
+  return index.isEven ? colors.transcriptTurnA : colors.transcriptTurnB;
+}
 
 /// Displays the live transcript from ASR processing.
 ///
@@ -77,7 +61,7 @@ class TranscriptPanel extends StatelessWidget {
         style: TextStyle(
           fontSize: 13,
           height: 1.5,
-          color: Colors.grey.shade400,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       );
     }
@@ -106,7 +90,7 @@ class TranscriptPanel extends StatelessWidget {
     final text = segment.displayText;
     if (text.isEmpty) return const SizedBox.shrink();
 
-    final color = alternatingSegmentColor(index);
+    final color = alternatingSegmentColor(context, index);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -176,7 +160,10 @@ class _FusionShimmerState extends State<_FusionShimmer>
       animation: _controller,
       builder: (context, child) => Container(
         decoration: BoxDecoration(
-          color: Colors.blue.withValues(alpha: _controller.value * 0.06),
+          color: Theme.of(context)
+              .colorScheme
+              .primary
+              .withValues(alpha: _controller.value * 0.08),
           borderRadius: BorderRadius.circular(4),
         ),
         child: child,

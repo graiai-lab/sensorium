@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sensorium/services/note_editing/diff.dart';
 import 'package:sensorium/services/note_editing/spot_weld_scanner.dart';
 import 'package:sensorium/services/note_editing/spot_weld_service.dart';
+import 'package:sensorium/theme.dart';
 import 'package:sensorium/widgets/spot_weld_review_sheet.dart';
 
 void main() {
@@ -102,14 +103,14 @@ void main() {
         expect(find.byIcon(Icons.chevron_right), findsOneWidget);
         await t.tap(find.text('Frequency change without new dose'));
         await t.pumpAndSettle();
-        // Highlighted hunk renders the orange border.
+        // Highlighted hunk renders the warning border.
         final highlighted = t
             .widgetList<Card>(find.byType(Card))
             .where(
               (c) =>
                   c.shape is RoundedRectangleBorder &&
                   (c.shape! as RoundedRectangleBorder).side.color ==
-                      Colors.orange,
+                      SensoriumColors.light.warning,
             );
         expect(highlighted, hasLength(1));
         await t.tap(find.text('Discard'));

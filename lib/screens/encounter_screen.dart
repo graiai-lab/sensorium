@@ -24,6 +24,7 @@ import 'package:sensorium/services/ner/mdm_ner_service.dart';
 import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/services/note/number_consistency_guard.dart';
 import 'package:sensorium/services/note_editing/spot_weld_service.dart';
+import 'package:sensorium/theme.dart';
 import 'package:sensorium/widgets/mdm_panel.dart';
 import 'package:sensorium/widgets/note_editor.dart';
 import 'package:sensorium/widgets/sim_mode_panel.dart';
@@ -561,7 +562,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
               height: 4,
               margin: const EdgeInsets.symmetric(vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
+                color: Theme.of(context).colorScheme.outlineVariant,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -603,11 +604,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
                 horizontal: 16,
                 vertical: 6,
               ),
-              color: Colors.amber,
-              child: const Text(
+              color: Theme.of(context).sensorium.warningContainer,
+              child: Text(
                 'DEMO MODE',
                 style: TextStyle(
-                  color: Colors.black,
+                  color: Theme.of(context).sensorium.onWarningContainer,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                 ),
@@ -638,9 +639,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: _encounter.isRecording
-                        ? Colors.red
-                        : Colors.green,
-                    foregroundColor: Colors.white,
+                        ? Theme.of(context).colorScheme.error
+                        : Theme.of(context).sensorium.success,
+                    foregroundColor: _encounter.isRecording
+                        ? Theme.of(context).colorScheme.onError
+                        : Theme.of(context).sensorium.onSuccess,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 8,
@@ -1113,7 +1116,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
       final text = segment.displayText;
       if (text.isEmpty) continue;
 
-      final color = alternatingSegmentColor(i);
+      final color = alternatingSegmentColor(context, i);
       widgets.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
@@ -1143,7 +1146,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
             'Transcript will appear here...',
             style: TextStyle(
               fontSize: 13,
-              color: Colors.grey.shade400,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           )
         else
@@ -1189,14 +1192,17 @@ class _EncounterScreenState extends State<EncounterScreen> {
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.amber.shade100,
-        border: Border.all(color: Colors.amber.shade700),
+        color: Theme.of(context).sensorium.warningContainer,
+        border: Border.all(color: Theme.of(context).sensorium.warning),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_amber_rounded, color: Colors.amber.shade900),
+          Icon(
+            Icons.warning_amber_rounded,
+            color: Theme.of(context).sensorium.onWarningContainer,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -1206,11 +1212,16 @@ class _EncounterScreenState extends State<EncounterScreen> {
                   'Check these numbers against the transcript',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: Colors.amber.shade900,
+                    color: Theme.of(context).sensorium.onWarningContainer,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(items, style: TextStyle(color: Colors.brown.shade900)),
+                Text(
+                  items,
+                  style: TextStyle(
+                    color: Theme.of(context).sensorium.onWarningContainer,
+                  ),
+                ),
               ],
             ),
           ),

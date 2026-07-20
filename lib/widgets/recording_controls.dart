@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sensorium/models/encounter.dart';
+import 'package:sensorium/theme.dart';
 
 /// Compact recording controls: mode toggle + record button.
 class RecordingControls extends StatelessWidget {
@@ -55,8 +56,12 @@ class RecordingControls extends StatelessWidget {
             style: const TextStyle(fontSize: 13),
           ),
           style: FilledButton.styleFrom(
-            backgroundColor: isRecording ? Colors.red : Colors.green,
-            foregroundColor: Colors.white,
+            backgroundColor: isRecording
+                ? Theme.of(context).colorScheme.error
+                : Theme.of(context).sensorium.success,
+            foregroundColor: isRecording
+                ? Theme.of(context).colorScheme.onError
+                : Theme.of(context).sensorium.onSuccess,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             minimumSize: Size.zero,
           ),

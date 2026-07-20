@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/model_download_service.dart';
 import 'package:sensorium/services/settings_service.dart';
+import 'package:sensorium/theme.dart';
 
 /// Settings screen: model management and configuration.
 class SettingsScreen extends StatefulWidget {
@@ -119,10 +120,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final (icon, color) = switch (status) {
           ModelStatus.downloaded ||
           ModelStatus.loading ||
-          ModelStatus.ready => (Icons.check_circle, Colors.green),
-          ModelStatus.downloading => (Icons.downloading, Colors.blue),
-          ModelStatus.error => (Icons.error, Colors.red),
-          ModelStatus.notDownloaded => (Icons.cloud_download, Colors.orange),
+          ModelStatus.ready => (
+            Icons.check_circle,
+            Theme.of(context).sensorium.success,
+          ),
+          ModelStatus.downloading => (
+            Icons.downloading,
+            Theme.of(context).colorScheme.primary,
+          ),
+          ModelStatus.error => (
+            Icons.error,
+            Theme.of(context).colorScheme.error,
+          ),
+          ModelStatus.notDownloaded => (
+            Icons.cloud_download,
+            Theme.of(context).sensorium.warning,
+          ),
         };
 
         return ListTile(
@@ -145,8 +158,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     error,
-                    style: const TextStyle(
-                      color: Colors.red,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
                       fontSize: 12,
                     ),
                   ),
@@ -206,10 +219,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final error = _downloadService.errorOf(model.id);
 
     final (icon, color) = switch (status) {
-      DownloadStatus.installed => (Icons.check_circle, Colors.green),
-      DownloadStatus.downloading => (Icons.downloading, Colors.blue),
-      DownloadStatus.error => (Icons.error, Colors.red),
-      DownloadStatus.notInstalled => (Icons.cloud_download, Colors.orange),
+      DownloadStatus.installed => (
+        Icons.check_circle,
+        Theme.of(context).sensorium.success,
+      ),
+      DownloadStatus.downloading => (
+        Icons.downloading,
+        Theme.of(context).colorScheme.primary,
+      ),
+      DownloadStatus.error => (
+        Icons.error,
+        Theme.of(context).colorScheme.error,
+      ),
+      DownloadStatus.notInstalled => (
+        Icons.cloud_download,
+        Theme.of(context).sensorium.warning,
+      ),
     };
 
     return ListTile(
@@ -229,8 +254,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 error,
-                style: const TextStyle(
-                  color: Colors.red,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
                   fontSize: 12,
                 ),
               ),

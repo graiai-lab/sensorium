@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sensorium/models/mdm_feedback.dart';
 import 'package:sensorium/models/mdm_result.dart';
+import 'package:sensorium/theme.dart';
 
 /// Educational MDM billing feedback panel (read-only).
 ///
@@ -35,7 +36,9 @@ class MdmPanel extends StatelessWidget {
       return Center(
         child: Text(
           'Tap "Analyze MDM" to see billing level feedback',
-          style: TextStyle(color: Colors.grey.shade500),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       );
     }
@@ -49,10 +52,12 @@ class MdmPanel extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: _levelColor(result!.overallLevel).withValues(alpha: 0.1),
+              color: _levelColor(context, result!.overallLevel)
+                  .withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: _levelColor(result!.overallLevel).withValues(alpha: 0.4),
+                color: _levelColor(context, result!.overallLevel)
+                    .withValues(alpha: 0.4),
               ),
             ),
             child: Column(
@@ -66,7 +71,7 @@ class MdmPanel extends StatelessWidget {
                   '${result!.levelName} MDM',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: _levelColor(result!.overallLevel),
+                    color: _levelColor(context, result!.overallLevel),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -109,17 +114,17 @@ class MdmPanel extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.amber,
+              color: Theme.of(context).sensorium.warningContainer,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Text(
+            child: Text(
               'Educational feedback only. This analysis shows what '
               'billing level the current documentation supports. '
               'It does not suggest changes to the clinical note.',
               style: TextStyle(
                 fontSize: 12,
                 height: 1.4,
-                color: Colors.black,
+                color: Theme.of(context).sensorium.onWarningContainer,
               ),
             ),
           ),
@@ -144,7 +149,7 @@ class MdmPanel extends StatelessWidget {
               Icon(
                 Icons.lightbulb_outline,
                 size: 16,
-                color: Colors.orange.shade700,
+                color: Theme.of(context).sensorium.warning,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -152,7 +157,7 @@ class MdmPanel extends StatelessWidget {
                   suggestion,
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.grey.shade700,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     height: 1.4,
                   ),
                 ),
@@ -185,7 +190,7 @@ class MdmPanel extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: _levelColor(level).withValues(alpha: 0.08),
+              color: _levelColor(context, level).withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Row(
@@ -194,7 +199,7 @@ class MdmPanel extends StatelessWidget {
                 Text(
                   _levelLabel(level),
                   style: TextStyle(
-                    color: _levelColor(level),
+                    color: _levelColor(context, level),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -223,16 +228,17 @@ class MdmPanel extends StatelessWidget {
     }
   }
 
-  Color _levelColor(MdmLevel level) {
+  Color _levelColor(BuildContext context, MdmLevel level) {
+    final colors = Theme.of(context).sensorium;
     switch (level) {
       case MdmLevel.straightforward:
-        return Colors.grey;
+        return colors.mdmStraightforward;
       case MdmLevel.low:
-        return Colors.blue;
+        return colors.mdmLow;
       case MdmLevel.moderate:
-        return Colors.orange;
+        return colors.mdmModerate;
       case MdmLevel.high:
-        return Colors.red;
+        return colors.mdmHigh;
     }
   }
 }

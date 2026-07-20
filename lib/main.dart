@@ -3,6 +3,7 @@ import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:sensorium/screens/gemma_asr_test_screen.dart';
 import 'package:sensorium/screens/home_screen.dart';
 import 'package:sensorium/screens/settings_screen.dart';
+import 'package:sensorium/theme.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 void main() async {
@@ -30,16 +31,8 @@ class SensoriumApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Sensorium',
-      theme: ThemeData(
-        colorSchemeSeed: Colors.teal,
-        useMaterial3: true,
-        brightness: Brightness.light,
-      ),
-      darkTheme: ThemeData(
-        colorSchemeSeed: Colors.teal,
-        useMaterial3: true,
-        brightness: Brightness.dark,
-      ),
+      theme: sensoriumTheme(Brightness.light),
+      darkTheme: sensoriumTheme(Brightness.dark),
       initialRoute: '/',
       routes: {
         '/': (_) => const HomeScreen(),

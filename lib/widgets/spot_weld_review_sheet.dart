@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sensorium/services/note_editing/diff.dart';
 import 'package:sensorium/services/note_editing/spot_weld_scanner.dart';
 import 'package:sensorium/services/note_editing/spot_weld_service.dart';
+import 'package:sensorium/theme.dart';
 
 /// Diff-and-accept review for a spot-weld edit (SPEC Stage 7).
 ///
@@ -64,11 +65,12 @@ class _SpotWeldReviewSheetState extends State<SpotWeldReviewSheet> {
     }
   }
 
-  Color _severityColor(String severity) => switch (severity) {
-    'warning' => Colors.orange,
-    'info' => Colors.blue,
-    _ => Colors.red,
-  };
+  Color _severityColor(BuildContext context, String severity) =>
+      switch (severity) {
+        'warning' => Theme.of(context).sensorium.warning,
+        'info' => Theme.of(context).colorScheme.primary,
+        _ => Theme.of(context).colorScheme.error,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +93,7 @@ class _SpotWeldReviewSheetState extends State<SpotWeldReviewSheet> {
                   for (final finding in result.findings)
                     _FindingTile(
                       finding: finding,
-                      color: _severityColor(finding.severity),
+                      color: _severityColor(context, finding.severity),
                       linkedHunk: _hunkForFinding(finding),
                       onTap: _scrollToHunk,
                     ),
@@ -185,7 +187,10 @@ class _HunkCard extends StatelessWidget {
     return Card(
       shape: highlighted
           ? RoundedRectangleBorder(
-              side: const BorderSide(color: Colors.orange, width: 2),
+              side: BorderSide(
+                color: Theme.of(context).sensorium.warning,
+                width: 2,
+              ),
               borderRadius: BorderRadius.circular(12),
             )
           : null,
@@ -197,7 +202,10 @@ class _HunkCard extends StatelessWidget {
             if (hunk.priorLines.isNotEmpty)
               Container(
                 width: double.infinity,
-                color: Colors.red.withValues(alpha: 0.08),
+                color: Theme.of(context)
+                    .colorScheme
+                    .error
+                    .withValues(alpha: 0.12),
                 padding: const EdgeInsets.all(6),
                 child: Text(
                   hunk.priorLines.join('\n'),
@@ -209,7 +217,10 @@ class _HunkCard extends StatelessWidget {
             if (hunk.editedLines.isNotEmpty)
               Container(
                 width: double.infinity,
-                color: Colors.green.withValues(alpha: 0.08),
+                color: Theme.of(context)
+                    .sensorium
+                    .success
+                    .withValues(alpha: 0.12),
                 padding: const EdgeInsets.all(6),
                 child: Text(hunk.editedLines.join('\n')),
               ),

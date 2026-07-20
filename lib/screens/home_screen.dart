@@ -6,6 +6,7 @@ import 'package:sensorium/screens/encounter_screen.dart';
 import 'package:sensorium/services/debug/capture_export_service.dart';
 import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/services/settings_service.dart';
+import 'package:sensorium/theme.dart';
 
 /// Home screen: encounter list and new encounter button.
 class HomeScreen extends StatefulWidget {
@@ -181,11 +182,17 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('Sensorium'),
         actions: [
           if (_settingsService.isDemoMode)
-            const Padding(
-              padding: EdgeInsets.only(right: 4),
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
               child: Chip(
-                label: Text('DEMO'),
-                backgroundColor: Colors.amber,
+                label: Text(
+                  'DEMO',
+                  style: TextStyle(
+                    color: Theme.of(context).sensorium.onWarningContainer,
+                  ),
+                ),
+                backgroundColor: Theme.of(context).sensorium.warningContainer,
+                side: BorderSide(color: Theme.of(context).sensorium.warning),
                 visualDensity: VisualDensity.compact,
               ),
             ),
@@ -345,7 +352,18 @@ class _NewEncounterCard extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
-              Icon(icon, size: 48, color: Theme.of(context).primaryColor),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(
+                  icon,
+                  size: 36,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                ),
+              ),
               const SizedBox(height: 12),
               Text(
                 title,
