@@ -56,29 +56,40 @@ class LlmService extends ChangeNotifier {
     _stopRequested = true;
   }
 
-  static bool _hasRepetition(String output, {int windowSize = 60}) {
-    if (output.length < windowSize * 2) return false;
-    final tail = output.substring(output.length - windowSize);
-    final head = output.substring(0, output.length - windowSize);
-    return head.contains(tail);
+  /// True when the tail of [output] recurs ADJACENTLY — the loop
+  /// signature of degenerate generation (the same chunk emitted
+  /// back-to-back, at any period up to ~2 window widths).
+  ///
+  /// Deliberately NOT "tail appears anywhere earlier": clinical notes
+  /// legitimately restate content at a distance (the med list under
+  /// "## Medications" and again in the plan). The anywhere-match
+  /// heuristic aborted generation and amputated a valid note at the
+  /// first restated med list (2026-07-20 demo take), which also gutted
+  /// the MDM analysis to 0 entities.
+  static bool hasRepetition(String output) {
+    for (var w = 30; w <= 100; w += 10) {
+      if (output.length < w * 3) continue;
+      final tail = output.substring(output.length - w);
+      // Search only the 2w chars immediately preceding the tail:
+      // catches loops with period <= 2w, ignores distant restatement.
+      final local = output.substring(
+        output.length - 3 * w,
+        output.length - w,
+      );
+      if (local.contains(tail)) return true;
+    }
+    return false;
   }
 
+  /// Strips a trailing degenerate loop, keeping everything before it
+  /// (plus roughly one copy of the looped unit). No-op when the text
+  /// has no adjacent repetition.
   static String trimRepetition(String output) {
-    for (var windowSize = 100; windowSize >= 30; windowSize -= 10) {
-      if (output.length < windowSize * 2) continue;
-      final tail = output.substring(output.length - windowSize);
-      final head = output.substring(0, output.length - windowSize);
-      final firstOccurrence = head.indexOf(tail);
-      if (firstOccurrence >= 0) {
-        final trimmed = output.substring(0, firstOccurrence + windowSize);
-        final lastNewline = trimmed.lastIndexOf('\n');
-        if (lastNewline > trimmed.length * 0.8) {
-          return trimmed.substring(0, lastNewline + 1).trimRight();
-        }
-        return trimmed.trimRight();
-      }
+    var result = output;
+    while (hasRepetition(result)) {
+      result = result.substring(0, result.length - 30).trimRight();
     }
-    return output;
+    return result;
   }
 
   Stream<String> generateStream(String prompt) async* {
@@ -155,7 +166,7 @@ class LlmService extends ChangeNotifier {
 
           _currentOutput += response.token;
 
-          if (tokenCount % 15 == 0 && _hasRepetition(_currentOutput)) {
+          if (tokenCount % 15 == 0 && hasRepetition(_currentOutput)) {
             _repetitionDetected = true;
             silenced = true;
             silencedAt = tokenCount;
