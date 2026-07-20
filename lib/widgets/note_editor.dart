@@ -9,6 +9,17 @@ class NoteEditor extends StatefulWidget {
   final VoidCallback? onUndo;
   final bool canUndo;
 
+  /// When true, the editor lays out at its content height (for embedding
+  /// in a scrolling page — the whole note is visible and the OUTER
+  /// scrollable scrolls it). When false (default), the editor fills its
+  /// bounded parent and the text scrolls internally (dictation layout).
+  ///
+  /// The fixed-height + internal-scroll combination inside a page that
+  /// also scrolls was a nested-scroll trap: drags outside the box moved
+  /// the page, and the rest of the note felt unreachable (2026-07-20
+  /// demo-filming feedback).
+  final bool shrinkWrap;
+
   const NoteEditor({
     super.key,
     required this.initialText,
@@ -17,6 +28,7 @@ class NoteEditor extends StatefulWidget {
     this.onFocusChanged,
     this.onUndo,
     this.canUndo = false,
+    this.shrinkWrap = false,
   });
 
   @override
@@ -207,6 +219,7 @@ class NoteEditorState extends State<NoteEditor> {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: widget.shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
@@ -234,47 +247,56 @@ class NoteEditorState extends State<NoteEditor> {
           ],
         ),
         const SizedBox(height: 4),
-        Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: widget.isGenerating
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.outlineVariant,
-              ),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Focus(
-              onFocusChange: (focused) {
-                setState(() => _userEditing = focused);
-                if (focused && _hasTentative) {
-                  clearTentative();
-                }
-                widget.onFocusChanged?.call(focused);
-              },
-              child: TextField(
-                controller: _controller,
-                maxLines: null,
-                expands: true,
-                textAlignVertical: TextAlignVertical.top,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.5,
-                  fontFamily: 'monospace',
-                ),
-                decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.all(10),
-                  border: InputBorder.none,
-                  hintText: 'Note will appear here...',
-                  hintStyle: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
+        if (widget.shrinkWrap)
+          _buildField()
+        else
+          Expanded(child: _buildField()),
+      ],
+    );
+  }
+
+  Widget _buildField() {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: widget.isGenerating
+              ? Theme.of(context).colorScheme.primary
+              : Theme.of(context).colorScheme.outlineVariant,
+        ),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Focus(
+        onFocusChange: (focused) {
+          setState(() => _userEditing = focused);
+          if (focused && _hasTentative) {
+            clearTentative();
+          }
+          widget.onFocusChanged?.call(focused);
+        },
+        child: TextField(
+          controller: _controller,
+          maxLines: null,
+          // shrinkWrap: grow with content so the OUTER scrollable owns
+          // all scrolling. Default: fill the bounded parent and scroll
+          // internally (dictation layout).
+          expands: !widget.shrinkWrap,
+          minLines: widget.shrinkWrap ? 6 : null,
+          textAlignVertical: TextAlignVertical.top,
+          style: const TextStyle(
+            fontSize: 13,
+            height: 1.5,
+            fontFamily: 'monospace',
+          ),
+          decoration: InputDecoration(
+            contentPadding: const EdgeInsets.all(10),
+            border: InputBorder.none,
+            hintText: 'Note will appear here...',
+            hintStyle: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

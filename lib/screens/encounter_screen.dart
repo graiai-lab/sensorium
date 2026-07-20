@@ -1162,19 +1162,20 @@ class _EncounterScreenState extends State<EncounterScreen> {
         // Number-corruption review banner (if any suspected).
         _buildNumberWarning(),
 
-        // Note editor
+        // Note editor. shrinkWrap: the note lays out at full content
+        // height and this ListView owns all scrolling — a fixed-height
+        // box with internal scrolling was a nested-scroll trap (couldn't
+        // reach the rest of the note; 2026-07-20 demo feedback).
         if (_noteService.currentNote.isNotEmpty || _encounter.isGeneratingNote)
-          SizedBox(
-            height: 400,
-            child: ListenableBuilder(
-              listenable: _noteService,
-              builder: (context, _) => NoteEditor(
-                initialText: _noteService.currentNote,
-                isGenerating: _encounter.isGeneratingNote,
-                canUndo: _noteService.canUndo,
-                onChanged: _noteService.setNote,
-                onUndo: _noteService.undo,
-              ),
+          ListenableBuilder(
+            listenable: _noteService,
+            builder: (context, _) => NoteEditor(
+              shrinkWrap: true,
+              initialText: _noteService.currentNote,
+              isGenerating: _encounter.isGeneratingNote,
+              canUndo: _noteService.canUndo,
+              onChanged: _noteService.setNote,
+              onUndo: _noteService.undo,
             ),
           ),
       ],

@@ -188,4 +188,62 @@ void main() {
       },
     );
   });
+
+  group('NoteEditor shrinkWrap (conversation layout)', () {
+    testWidgets(
+      'shrinkWrap editor grows with content inside a ListView '
+      '(no nested scrolling: full note is laid out)',
+      (tester) async {
+        final longNote = List.generate(
+          80,
+          (i) => 'Assessment line $i with some clinical content.',
+        ).join('\n');
+        await tester.pumpWidget(
+          wrapInApp(
+            ListView(
+              children: [
+                NoteEditor(
+                  shrinkWrap: true,
+                  initialText: longNote,
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
+          ),
+        );
+
+        // The TextField must NOT be in expands mode (that requires a
+        // bounded height and scrolls internally — the nested-scroll trap).
+        final textField = tester.widget<TextField>(find.byType(TextField));
+        expect(textField.expands, isFalse);
+        expect(textField.maxLines, isNull);
+
+        // The editor lays out at content height: far taller than the old
+        // fixed 400px box, extending beyond the viewport for the outer
+        // ListView to scroll.
+        final editorHeight = tester.getSize(find.byType(NoteEditor)).height;
+        expect(editorHeight, greaterThan(600));
+      },
+    );
+
+    testWidgets('default (dictation) editor still fills bounded parent '
+        'with internal scrolling', (tester) async {
+      await tester.pumpWidget(
+        wrapInApp(
+          Column(
+            children: [
+              Expanded(
+                child: NoteEditor(
+                  initialText: 'short',
+                  onChanged: (_) {},
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      final textField = tester.widget<TextField>(find.byType(TextField));
+      expect(textField.expands, isTrue);
+    });
+  });
 }
