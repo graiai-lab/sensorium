@@ -16,7 +16,12 @@
 //      no-regression arm.
 //
 // Requires the ASR models already installed on the device (Settings ->
-// model download, or adb push per sensorium_model_deployment).
+// model download, or tool/push_models.sh).
+//
+// ⚠️ WARNING: `flutter test integration_test/... -d <device>` UNINSTALLS
+// the app when the run finishes, which deletes ALL app data — models,
+// saved encounters, settings (observed 2026-07-20). Restore models with
+// tool/push_models.sh afterwards; encounters are unrecoverable.
 //
 // Run on the connected device over USB:
 //   flutter test integration_test/parakeet_quiet_collapse_test.dart -d <device>
