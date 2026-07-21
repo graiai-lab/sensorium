@@ -28,7 +28,15 @@ MEDASR=${GRAIAI}/ossicles/assets/models/sherpa-onnx-medasr-ctc-en-2025-12-25
 PARAFORMER=${GRAIAI}/ossicles/assets/models/sherpa-onnx-paraformer-en-2024-03-09
 LENS=${GRAIAI}/lens/server/models
 WHISPER=${GRAIAI}/whisper.cpp/models
-GEMMA=${GRAIAI}/thalamus/checkpoints/gemma4_e4b_litertlm/model.litertlm
+
+# Gemma MUST be the official HF artifact (litert-community/
+# gemma-4-E4B-it-litert-lm). The thalamus checkpoints/ litertlm files are
+# FINE-TUNED exports (from checkpoints/r3/merged) — pushing one of those
+# on 2026-07-20 made note generation duplicate sections and tank quality
+# ("all fine-tuning made Gemma worse"). Verified by sha256 below; re-download:
+#   curl -L -o $GEMMA https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm
+GEMMA=${GRAIAI}/thalamus/checkpoints/gemma-4-E4B-it-hf.litertlm
+GEMMA_SHA256=0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0
 
 # "local_path dest_dir dest_name" triples (models/ unless noted; the Gemma
 # litertlm sits in the app_flutter root where ModelManager scans for it).
@@ -50,6 +58,17 @@ FILES=(
 )
 
 "${ADB[@]}" get-state >/dev/null || { echo "ERROR: device ${SERIAL} not connected"; exit 1; }
+
+if [ -f "$GEMMA" ]; then
+    echo "Verifying Gemma sha256 (guards against pushing a fine-tuned export)..."
+    ACTUAL=$(sha256sum "$GEMMA" | cut -d' ' -f1)
+    if [ "$ACTUAL" != "$GEMMA_SHA256" ]; then
+        echo "ERROR: $GEMMA sha256 $ACTUAL != official $GEMMA_SHA256" >&2
+        echo "Refusing to push a non-official Gemma model." >&2
+        exit 1
+    fi
+    echo "  Gemma hash OK"
+fi
 "${ADB[@]}" shell run-as "$PACKAGE" mkdir -p "$MODELS_DIR"
 
 for entry in "${FILES[@]}"; do
