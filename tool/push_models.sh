@@ -35,7 +35,10 @@ WHISPER=${GRAIAI}/whisper.cpp/models
 # on 2026-07-20 made note generation duplicate sections and tank quality
 # ("all fine-tuning made Gemma worse"). Verified by sha256 below; re-download:
 #   curl -L -o $GEMMA https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm
-GEMMA=${GRAIAI}/thalamus/checkpoints/gemma-4-E4B-it-hf.litertlm
+# NOTE 2026-07-22: deployment artifacts now live in ${GRAIAI}/models/ —
+# never inside a training/checkpoints dir (thalamus/checkpoints was
+# cleaned and took the previous copy with it).
+GEMMA=${GRAIAI}/models/gemma-4-E4B-it.litertlm
 GEMMA_SHA256=0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0
 
 # "local_path dest_dir dest_name" triples (models/ unless noted; the Gemma
