@@ -24,28 +24,25 @@
 ///   - Prior-note merge prompt for combining today's note with earlier notes
 ///     (precedence: today wins on conflict, prior persists when today silent).
 class ClinicalPrompts {
-  /// Grounding addendum appended to every transcript-consuming prompt.
-  ///
-  /// Date + ambiguity rules validated 2026-07-22 on the full 37-case
-  /// harness suite (thalamus harness runs e4b_v2daterule / e2b_v2daterule):
-  /// eliminated the fabricated-date and value-reinterpretation failure
-  /// classes with zero E4B regressions. Family-history rule added from the
-  /// 2026-07-23 Tier-3 reading (family conditions written into patient
-  /// PMH — chart-corrupting miscategorization).
-  static const String groundingAddendum = '''
-ADDITIONAL GROUNDING RULES (critical):
-- NEVER attach a date, year, or time reference to any event, procedure, diagnosis, or medication unless that date/time is explicitly stated in the source text. If no date is stated, describe the event WITHOUT one.
-- When a spoken value is ambiguous (it could be a year, a lab value, or a dose), preserve it VERBATIM as spoken. Do NOT reinterpret, reformat, or convert it to a different kind of number.
-- Conditions of FAMILY MEMBERS (mother, father, siblings, etc.) NEVER appear in Past Medical History -- they belong ONLY in Family History.''';
-
   // ---------------------------------------------------------------
   // Shared rule blocks (ported from thalamus v9).
+  //
+  // The date, ambiguity, and family-history rules were validated
+  // 2026-07-22/23 (thalamus harness e4b_v2daterule/e2b_v2daterule runs +
+  // Tier-3 reading): they eliminated the fabricated-date and
+  // value-reinterpretation failure classes with zero E4B regressions.
+  // They live INSIDE the grounding block — a separate rules block wedged
+  // between OUTPUT RULES and the transcript perturbed section ordering
+  // on-device (duplicate Medications section, take 4, 2026-07-23).
   // ---------------------------------------------------------------
   static const String _groundingRules = '''
 GROUNDING RULES (do not violate):
 - Every factual claim must be supported by the transcript. Do not invent, infer, or assume.
 - Past Medical History must reflect conditions the patient HAS or HAD, as explicitly stated. Do NOT list a condition just because its name appears. Distinguish INCLUDE ("patient has HTN", "history of MI", "prior stroke", "stent placed 2018") from EXCLUDE ("concerned about stroke", "risk of heart attack", "like I had a stroke" (analogy), "afraid of getting cancer" (worry), "rule out infection"). Do not infer past conditions from current medications or symptoms.
 - HPI contains only medically-relevant content. Drop tangential life details (pets, hobbies, weather) unless they bear on a diagnosis or plan.
+- NEVER attach a date, year, or time reference to any event, procedure, diagnosis, or medication unless that date/time is explicitly stated in the transcript. If no date is stated, describe the event WITHOUT one.
+- When a spoken value is ambiguous (it could be a year, a lab value, or a dose), preserve it EXACTLY as spoken and do NOT guess which kind of number it is. Writing a clearly-identified value in standard numeric form (e.g. a spoken blood pressure as "152/94") is correct -- but NEVER change the value itself or what kind of number it is.
+- Conditions of FAMILY MEMBERS (mother, father, siblings, etc.) NEVER appear in Past Medical History -- they belong ONLY in Family History.
 ''';
 
   static const String _thoroughnessRules = '''
@@ -62,6 +59,7 @@ STYLE RULES:
 - HPI is one narrative paragraph. Do NOT repeat "Patient reports..." across sentences.
 - Medications: list inline with dose and status. Name medications specifically -- never render as "new medication" or "medication for X". For dose changes: "<Med> <dose>, increased/decreased/changed to <new dose> at this visit".
 - Use standard clinical abbreviations (HTN, DM, HF, GERD, BPH, COPD).
+- Write spoken-out numbers as numerals in standard clinical notation: "one fifty two over ninety four" -> 152/94, "ten milligrams" -> 10 mg, "three point two" -> 3.2. Never alter the value itself.
 - Assessment: numbered items, each with a brief clinical interpretation grounded in the transcript.
 - Skip redaction markers (@@, @@@) -- do not include them in prose.
 ''';
@@ -138,8 +136,6 @@ Continue Lisinopril. Recheck BP in 3 months. Continue ibuprofen PRN for knee pai
 
 In the example above there is NO Review of Systems, Past Medical History, Social History, Family History, or Physical Exam heading -- the encounter did not cover those, so they are OMITTED ENTIRELY rather than emitted with a placeholder. Your note should do the same: include only sections with transcript content.
 
-$groundingAddendum
-
 Transcript:
 
 ```
@@ -204,8 +200,6 @@ Continue naproxen as needed. Physical therapy referral. Return in 3 months or so
 
 Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS, PE) would have been empty or a placeholder -- so they are omitted entirely. Your note should do the same.
 
-$groundingAddendum
-
 Transcript:
 
 ```
@@ -266,8 +260,6 @@ Right ankle with mild lateral swelling, tender over the ATFL, no bony tenderness
 Discharge home. RICE instructions, ibuprofen PRN, crutches as needed. Follow up with primary care if not improved in one week.
 
 Sections NOT emitted in the example (PMH, Medications, Allergies, SH, ED Course, MDM) were not addressed by the encounter, so they are omitted entirely. Your note should do the same.
-
-$groundingAddendum
 
 Transcript:
 
@@ -340,8 +332,6 @@ Right lower extremity with erythema extending from mid-shin to knee, warm, tende
 
 Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS, Admission Labs / Imaging) were not addressed, so they are omitted entirely. Your note should do the same.
 
-$groundingAddendum
-
 Transcript:
 
 ```
@@ -396,8 +386,6 @@ Overnight uneventful. Patient reports improved shortness of breath, ambulated in
    - Continue to monitor creatinine.
 
 The example omits `## Objective (O)` because the encounter did not include vitals, I/Os, or exam findings today. Your note should do the same -- omit any of the three sections that lack transcript content.
-
-$groundingAddendum
 
 Transcript:
 
@@ -475,8 +463,6 @@ Likely new-onset atrial fibrillation triggered by acute infection; rate control 
 
 Sections NOT emitted (Relevant Social History, Relevant Family History, Focused Physical Exam) were not discussed relative to the consult question. Your note should do the same -- include only sections that have transcript content relevant to the consult.
 
-$groundingAddendum
-
 Transcript:
 
 ```
@@ -505,6 +491,9 @@ GROUNDING RULES (do not violate):
 - Every factual claim must be supported by this chunk. Do not invent, infer, or assume.
 - Past Medical History must reflect conditions the patient HAS or HAD, as explicitly stated in this chunk. Do NOT list a condition just because its name appears. Distinguish INCLUDE ("patient has HTN", "history of MI", "prior stroke", "stent placed 2018") from EXCLUDE ("concerned about stroke", "risk of heart attack", "like I had a stroke" (analogy), "afraid of getting cancer" (worry), "rule out infection"). Do not infer past conditions from medications or symptoms.
 - Include only medically-relevant content. Drop tangential life details (pets, hobbies, weather).
+- NEVER attach a date, year, or time reference to any event, procedure, diagnosis, or medication unless that date/time is explicitly stated in this chunk. If no date is stated, describe the event WITHOUT one.
+- When a spoken value is ambiguous (it could be a year, a lab value, or a dose), preserve it EXACTLY as spoken and do NOT guess which kind of number it is. Writing a clearly-identified value in standard numeric form (e.g. a spoken blood pressure as "152/94") is correct -- but NEVER change the value itself or what kind of number it is.
+- Conditions of FAMILY MEMBERS (mother, father, siblings, etc.) NEVER appear in Past Medical History -- they belong ONLY in Family History.
 - Do NOT synthesize Chief Complaint at the chunk level -- that happens in the merge step. Omit the CC section.
 
 THOROUGHNESS RULES (capture what IS in this chunk):
@@ -518,6 +507,7 @@ STYLE RULES:
 - HPI: one narrative paragraph if relevant info is present. No "Patient reports..." repetition.
 - Medications: inline with dose and status. Name specifically -- never "new medication" or "medication for X". For dose changes write before/after explicitly.
 - Use clinical abbreviations (HTN, DM, HF, GERD, BPH, COPD).
+- Write spoken-out numbers as numerals in standard clinical notation: "one fifty two over ninety four" -> 152/94, "ten milligrams" -> 10 mg. Never alter the value itself.
 - Skip redaction markers (@@, @@@).
 
 Available sections (palette -- emit only the ones with content from this chunk; omit CC entirely, it is synthesized in the merge step):
@@ -538,8 +528,6 @@ OUTPUT RULES (critical -- follow exactly):
 - NEVER write "Not documented", "None discussed", "None reported", "N/A", "Unremarkable", "Not assessed", "Not applicable", "Not performed", or any similar placeholder -- if that is all you would write for a section, OMIT THE HEADING instead.
 - A short chunk may produce only 1-2 headings -- that is fine. Do not pad with empty sections.
 - Each section heading appears at most once. Preserve the order above.
-
-$groundingAddendum
 
 Transcript chunk:
 
@@ -565,6 +553,9 @@ Generate the partial note using ## Markdown headers:''';
 - Every factual claim must be supported by at least one partial. Do NOT invent or infer.
 - PMH must reflect conditions the patient HAS or HAD, as explicitly stated in at least one partial. Do NOT list a condition just because its name appears. Distinguish INCLUDE ("patient has HTN", "history of MI", "prior stroke") from EXCLUDE ("concerned about stroke", "like I had a stroke" (analogy), "afraid of getting cancer" (worry)). Do not infer past conditions from medications or symptoms.
 - Drop tangential life details (pets, hobbies, weather) unless they bear on a diagnosis or plan.
+- NEVER attach a date, year, or time reference to any event, procedure, diagnosis, or medication unless that date/time appears in a partial. If no date is stated, describe the event WITHOUT one.
+- When a value in a partial is ambiguous (it could be a year, a lab value, or a dose), preserve it EXACTLY and do NOT guess which kind of number it is. Writing a clearly-identified value in standard numeric form (e.g. a blood pressure as "152/94") is correct -- but NEVER change the value itself or what kind of number it is.
+- Conditions of FAMILY MEMBERS (mother, father, siblings, etc.) NEVER appear in Past Medical History -- they belong ONLY in Family History.
 </grounding>
 
 <thoroughness>
@@ -609,8 +600,6 @@ Available sections (palette -- emit only the ones with content in at least one p
 - NEVER write "Not documented", "None discussed", "N/A", "Unremarkable", or any similar placeholder as section content -- OMIT THE HEADING instead.
 - Each section heading at most once. Preserve the order above.
 </output_rules>
-
-$groundingAddendum
 
 <partial_notes>
 $partialNotesBlock
