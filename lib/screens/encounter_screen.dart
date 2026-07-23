@@ -23,6 +23,7 @@ import 'package:sensorium/services/llm/note_generation_service.dart';
 import 'package:sensorium/services/ner/mdm_ner_service.dart';
 import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/services/note/number_consistency_guard.dart';
+import 'package:sensorium/services/note/section_dedup_guard.dart';
 import 'package:sensorium/services/note_editing/spot_weld_service.dart';
 import 'package:sensorium/theme.dart';
 import 'package:sensorium/widgets/mdm_panel.dart';
@@ -85,6 +86,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
   /// Suspected number corruptions in the current note (see
   /// NumberConsistencyGuard). Surfaced as a review banner; never auto-applied.
   List<NumberFlag> _numberFlags = <NumberFlag>[];
+  List<String> _sectionConflicts = <String>[];
 
   // Note-type selection for generation. Persists for the encounter.
   // Default follow-up is the most common clinic use case.
@@ -407,6 +409,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
     setState(() {
       _encounter.isGeneratingNote = true;
       _numberFlags = <NumberFlag>[];
+      _sectionConflicts = <String>[];
     });
 
     // Auto-load model if downloaded but not yet loaded
@@ -457,6 +460,20 @@ class _EncounterScreenState extends State<EncounterScreen> {
     if (_llmService.repetitionDetected) {
       finalNote = LlmService.trimRepetition(finalNote);
     }
+
+    // Deterministic duplicate-section guard: an identical later copy of a
+    // section is dropped (lossless); a repeated heading with DIFFERENT
+    // content is never touched — it is flagged for the clinician instead.
+    final dedup = SectionDedupGuard.apply(finalNote);
+    if (dedup.changed || dedup.conflicts.isNotEmpty) {
+      finalNote = dedup.note;
+      unawaited(
+        _captureLog.log('section_dedup', {
+          'collapsed': dedup.collapsed,
+          'conflicts': dedup.conflicts,
+        }),
+      );
+    }
     _noteService.replaceNote(finalNote);
 
     // Post-generation safety check: flag any numbers that look like the
@@ -478,7 +495,18 @@ class _EncounterScreenState extends State<EncounterScreen> {
       setState(() {
         _encounter.isGeneratingNote = false;
         _numberFlags = flags;
+        _sectionConflicts = dedup.conflicts;
       });
+      if (dedup.changed) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Removed an identical duplicate of: '
+              '${dedup.collapsed.join(", ")}',
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -1161,6 +1189,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
         // Number-corruption review banner (if any suspected).
         _buildNumberWarning(),
+        _buildSectionConflictWarning(),
 
         // Note editor. shrinkWrap: the note lays out at full content
         // height and this ListView owns all scrolling — a fixed-height
@@ -1179,6 +1208,41 @@ class _EncounterScreenState extends State<EncounterScreen> {
             ),
           ),
       ],
+    );
+  }
+
+  /// A review banner for sections that appear more than once with differing
+  /// content. Advisory only — the guard never merges or drops unequal
+  /// sections; the clinician reconciles them in the editor.
+  Widget _buildSectionConflictWarning() {
+    if (_sectionConflicts.isEmpty) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).sensorium.warningContainer,
+        border: Border.all(color: Theme.of(context).sensorium.warning),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.copy_all,
+            color: Theme.of(context).sensorium.onWarningContainer,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Appears twice with different content — please reconcile: '
+              '${_sectionConflicts.join(", ")}',
+              style: TextStyle(
+                color: Theme.of(context).sensorium.onWarningContainer,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1238,6 +1302,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
       child: Column(
         children: [
           _buildNumberWarning(),
+        _buildSectionConflictWarning(),
           Expanded(
             child: ListenableBuilder(
               listenable: _noteService,
