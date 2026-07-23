@@ -19,18 +19,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final ModelDownloadService _downloadService = ModelDownloadService();
   final SettingsService _settingsService = SettingsService();
 
+  List<String> _availableModelFiles = const [];
+
   @override
   void initState() {
     super.initState();
-    unawaited(_modelManager.checkModelExists());
+    unawaited(_initModelManager());
     unawaited(_downloadService.checkAll());
     unawaited(_settingsService.load());
+    _modelManager.addListener(_onUpdate);
     _downloadService.addListener(_onUpdate);
     _settingsService.addListener(_onUpdate);
   }
 
+  Future<void> _initModelManager() async {
+    await _modelManager.loadSelection();
+    await _modelManager.checkModelExists();
+    _availableModelFiles = await _modelManager.listAvailableModelFiles();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _switchModel(String filename) async {
+    final changed = await _modelManager.selectModel(filename);
+    if (!changed) return;
+    // Reinstall from the newly selected local file immediately.
+    await _modelManager.downloadModel();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Switched to ${_modelManager.modelDisplayName}. '
+              'Restart the app if a note was already generated this session.'),
+        ),
+      );
+      setState(() {});
+    }
+  }
+
   @override
   void dispose() {
+    _modelManager.removeListener(_onUpdate);
     _downloadService.removeListener(_onUpdate);
     _settingsService.removeListener(_onUpdate);
     super.dispose();
@@ -73,6 +100,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // LLM Model
           const _SectionHeader('LLM Model'),
           _buildGemmaTile(),
+          // Model picker (testing/demo affordance): shown when more than
+          // one registry model file is present in app storage.
+          if (_availableModelFiles.length > 1)
+            RadioGroup<String>(
+              groupValue: _modelManager.selectedModelFilename,
+              onChanged: (v) {
+                if (v != null) unawaited(_switchModel(v));
+              },
+              child: Column(
+                children: [
+                  for (final f in _availableModelFiles)
+                    RadioListTile<String>(
+                      dense: true,
+                      title: Text(
+                        ModelManager.knownModels[f]?.display ?? f,
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      value: f,
+                    ),
+                ],
+              ),
+            ),
 
           const Divider(height: 32),
 
@@ -140,7 +189,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
         return ListTile(
           leading: Icon(icon, color: color),
-          title: const Text(ModelManager.modelDisplayName),
+          title: Text(_modelManager.modelDisplayName),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

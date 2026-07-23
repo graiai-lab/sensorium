@@ -39,8 +39,10 @@ void main(List<String> args) {
     ).replaceAll('-222', '{{TOTAL_CHUNKS}}'),
   };
 
-  files.forEach((name, content) {
-    File('${outDir.path}/$name').writeAsStringSync(content);
-    stdout.writeln('wrote ${outDir.path}/$name (${content.length} chars)');
-  });
+  for (final entry in files.entries) {
+    File('${outDir.path}/${entry.key}').writeAsStringSync(entry.value);
+    stdout.writeln(
+      'wrote ${outDir.path}/${entry.key} (${entry.value.length} chars)',
+    );
+  }
 }
