@@ -24,6 +24,20 @@
 ///   - Prior-note merge prompt for combining today's note with earlier notes
 ///     (precedence: today wins on conflict, prior persists when today silent).
 class ClinicalPrompts {
+  /// Grounding addendum appended to every transcript-consuming prompt.
+  ///
+  /// Date + ambiguity rules validated 2026-07-22 on the full 37-case
+  /// harness suite (thalamus harness runs e4b_v2daterule / e2b_v2daterule):
+  /// eliminated the fabricated-date and value-reinterpretation failure
+  /// classes with zero E4B regressions. Family-history rule added from the
+  /// 2026-07-23 Tier-3 reading (family conditions written into patient
+  /// PMH — chart-corrupting miscategorization).
+  static const String groundingAddendum = '''
+ADDITIONAL GROUNDING RULES (critical):
+- NEVER attach a date, year, or time reference to any event, procedure, diagnosis, or medication unless that date/time is explicitly stated in the source text. If no date is stated, describe the event WITHOUT one.
+- When a spoken value is ambiguous (it could be a year, a lab value, or a dose), preserve it VERBATIM as spoken. Do NOT reinterpret, reformat, or convert it to a different kind of number.
+- Conditions of FAMILY MEMBERS (mother, father, siblings, etc.) NEVER appear in Past Medical History -- they belong ONLY in Family History.''';
+
   // ---------------------------------------------------------------
   // Shared rule blocks (ported from thalamus v9).
   // ---------------------------------------------------------------
@@ -124,6 +138,8 @@ Continue Lisinopril. Recheck BP in 3 months. Continue ibuprofen PRN for knee pai
 
 In the example above there is NO Review of Systems, Past Medical History, Social History, Family History, or Physical Exam heading -- the encounter did not cover those, so they are OMITTED ENTIRELY rather than emitted with a placeholder. Your note should do the same: include only sections with transcript content.
 
+$groundingAddendum
+
 Transcript:
 
 ```
@@ -188,6 +204,8 @@ Continue naproxen as needed. Physical therapy referral. Return in 3 months or so
 
 Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS, PE) would have been empty or a placeholder -- so they are omitted entirely. Your note should do the same.
 
+$groundingAddendum
+
 Transcript:
 
 ```
@@ -248,6 +266,8 @@ Right ankle with mild lateral swelling, tender over the ATFL, no bony tenderness
 Discharge home. RICE instructions, ibuprofen PRN, crutches as needed. Follow up with primary care if not improved in one week.
 
 Sections NOT emitted in the example (PMH, Medications, Allergies, SH, ED Course, MDM) were not addressed by the encounter, so they are omitted entirely. Your note should do the same.
+
+$groundingAddendum
 
 Transcript:
 
@@ -320,6 +340,8 @@ Right lower extremity with erythema extending from mid-shin to knee, warm, tende
 
 Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS, Admission Labs / Imaging) were not addressed, so they are omitted entirely. Your note should do the same.
 
+$groundingAddendum
+
 Transcript:
 
 ```
@@ -374,6 +396,8 @@ Overnight uneventful. Patient reports improved shortness of breath, ambulated in
    - Continue to monitor creatinine.
 
 The example omits `## Objective (O)` because the encounter did not include vitals, I/Os, or exam findings today. Your note should do the same -- omit any of the three sections that lack transcript content.
+
+$groundingAddendum
 
 Transcript:
 
@@ -451,6 +475,8 @@ Likely new-onset atrial fibrillation triggered by acute infection; rate control 
 
 Sections NOT emitted (Relevant Social History, Relevant Family History, Focused Physical Exam) were not discussed relative to the consult question. Your note should do the same -- include only sections that have transcript content relevant to the consult.
 
+$groundingAddendum
+
 Transcript:
 
 ```
@@ -512,6 +538,8 @@ OUTPUT RULES (critical -- follow exactly):
 - NEVER write "Not documented", "None discussed", "None reported", "N/A", "Unremarkable", "Not assessed", "Not applicable", "Not performed", or any similar placeholder -- if that is all you would write for a section, OMIT THE HEADING instead.
 - A short chunk may produce only 1-2 headings -- that is fine. Do not pad with empty sections.
 - Each section heading appears at most once. Preserve the order above.
+
+$groundingAddendum
 
 Transcript chunk:
 
@@ -581,6 +609,8 @@ Available sections (palette -- emit only the ones with content in at least one p
 - NEVER write "Not documented", "None discussed", "N/A", "Unremarkable", or any similar placeholder as section content -- OMIT THE HEADING instead.
 - Each section heading at most once. Preserve the order above.
 </output_rules>
+
+$groundingAddendum
 
 <partial_notes>
 $partialNotesBlock
