@@ -214,5 +214,31 @@ void main() {
       expect(listed.first['id'], encounter.id);
       expect(listed.first['mode'], 'conversation');
     });
+
+    test('loadEncounterBundle restores note, transcript, and MDM', () async {
+      final encounter = buildFullEncounter();
+      service.setNote('## Chief Complaint (CC)\nFollow-up.');
+      await service.saveEncounter(encounter);
+
+      final bundle = await service.loadEncounterBundle(encounter.id);
+
+      expect(bundle, isNotNull);
+      expect(bundle!.note, '## Chief Complaint (CC)\nFollow-up.');
+      expect(bundle.transcript, encounter.transcript);
+      expect(bundle.mode, 'conversation');
+      expect(bundle.startTime, isNotNull);
+      expect(bundle.mdmResult, isNotNull);
+      expect(bundle.mdmResult!.entities, hasLength(1));
+    });
+
+    test('loadEncounterBundle returns null for missing or empty', () async {
+      expect(await service.loadEncounterBundle('does-not-exist'), isNull);
+
+      // Saved but with neither note nor transcript -> nothing to view.
+      final empty = Encounter(mode: EncounterMode.conversation);
+      service.reset();
+      await service.saveEncounter(empty);
+      expect(await service.loadEncounterBundle(empty.id), isNull);
+    });
   });
 }

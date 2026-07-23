@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/models/encounter.dart';
+import 'package:sensorium/models/mdm_result.dart';
 import 'package:sensorium/services/note/note_merger.dart';
 
 /// Manages note state, merging, and persistence.
@@ -173,6 +174,46 @@ class NoteService extends ChangeNotifier {
           jsonDecode(await file.readAsString()) as Map<String, dynamic>;
       final note = (data['note'] as String? ?? '').trim();
       return note.isEmpty ? null : note;
+    } on Exception catch (_) {
+      return null;
+    }
+  }
+
+  /// Load a saved conversation/dictation encounter for read-only viewing.
+  ///
+  /// Returns null when the file is missing/corrupt or has neither a note
+  /// nor a transcript (nothing to show).
+  Future<
+    ({
+      String note,
+      String transcript,
+      MdmResult? mdmResult,
+      String mode,
+      DateTime? startTime,
+    })?
+  >
+  loadEncounterBundle(String id) async {
+    final dir = await _documentsDirProvider();
+    final file = File('${dir.path}/encounters/$id.json');
+    if (!file.existsSync()) return null;
+    try {
+      final data =
+          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      final note = (data['note'] as String? ?? '').trim();
+      final transcript = (data['transcript'] as String? ?? '').trim();
+      if (note.isEmpty && transcript.isEmpty) return null;
+      MdmResult? mdm;
+      final mdmJson = data['mdmResult'];
+      if (mdmJson is Map<String, dynamic>) {
+        mdm = MdmResult.fromJson(mdmJson);
+      }
+      return (
+        note: note,
+        transcript: transcript,
+        mdmResult: mdm,
+        mode: data['mode'] as String? ?? 'conversation',
+        startTime: DateTime.tryParse(data['startTime'] as String? ?? ''),
+      );
     } on Exception catch (_) {
       return null;
     }

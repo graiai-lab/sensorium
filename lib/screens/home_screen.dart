@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/screens/encounter_screen.dart';
+import 'package:sensorium/screens/encounter_viewer_screen.dart';
 import 'package:sensorium/services/debug/capture_export_service.dart';
 import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/services/settings_service.dart';
@@ -38,6 +39,30 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onSettingsUpdate() {
     if (mounted) setState(() {});
+  }
+
+  /// Open a saved conversation/dictation encounter in the read-only viewer
+  /// (note + transcript + saved MDM analysis).
+  Future<void> _openEncounterViewer(String id, String title) async {
+    final bundle = await _noteService.loadEncounterBundle(id);
+    if (!mounted) return;
+    if (bundle == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('That encounter has no saved content.')),
+      );
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EncounterViewerScreen(
+          title: title,
+          note: bundle.note,
+          transcript: bundle.transcript,
+          mdmResult: bundle.mdmResult,
+          startTime: bundle.startTime,
+        ),
+      ),
+    );
   }
 
   /// Reopen a saved Code/Sim encounter with its transcript restored, so the
@@ -314,11 +339,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           (encounter['startTime'] as String?) ?? '',
                         ),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: mode == 'sim'
-                            ? () => unawaited(
-                                _openSimEncounter(encounter['id'] as String),
-                              )
-                            : null,
+                        onTap: () => unawaited(
+                          mode == 'sim'
+                              ? _openSimEncounter(encounter['id'] as String)
+                              : _openEncounterViewer(
+                                  encounter['id'] as String,
+                                  modeTitle,
+                                ),
+                        ),
                       );
                     },
                   ),
