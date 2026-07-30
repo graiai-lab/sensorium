@@ -567,7 +567,7 @@ Generate the partial note using ## Markdown headers:''';
 </thoroughness>
 
 <chief_complaint>
-Synthesize a 1-2 sentence Chief Complaint capturing the visit's primary driver (e.g., "Follow-up for hypertension and medication refills" or "New patient establishing care, managing diabetes and lung nodules"). You MAY synthesize from context across the partials -- a CC does not need to be an explicit quote. Only write "Not documented" if no driver can be inferred from any partial.
+Synthesize a 1-2 sentence Chief Complaint capturing the visit's primary driver (e.g., "Follow-up for hypertension and medication refills" or "New patient establishing care, managing diabetes and lung nodules"). You MAY synthesize from context across the partials -- a CC does not need to be an explicit quote. If no single driver stands out, describe what the visit actually covered (e.g., "Routine follow-up covering several ongoing problems") -- never write a placeholder.
 </chief_complaint>
 
 <style>
