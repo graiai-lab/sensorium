@@ -234,6 +234,13 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
           IconButton(
+            tooltip: 'Generation benchmark (dev)',
+            icon: const Icon(Icons.timer),
+            onPressed: () async {
+              await Navigator.of(context).pushNamed('/gen-bench');
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () async {
               await Navigator.of(context).pushNamed('/settings');
