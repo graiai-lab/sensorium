@@ -451,8 +451,22 @@ class _EncounterScreenState extends State<EncounterScreen> {
           final now = DateTime.now();
           if (now.difference(lastPaint) >= _streamPaintInterval) {
             lastPaint = now;
+            // Capture stick-to-bottom intent BEFORE the rebuild grows the
+            // list, same as _onAsrUpdate.
+            final stickToBottom = _conversationAtBottom();
             _noteService.replaceNote(buffer.toString());
             if (mounted) setState(() {});
+            // The note editor lays out BELOW the whole transcript in this
+            // single scroll view, so a streaming note writes itself
+            // off-screen unless we follow it: the ASR auto-scroll has
+            // stopped firing by now (recording ended). Without this the
+            // clinician stares at a static transcript for the entire
+            // generation while the note builds out of sight.
+            if (stickToBottom) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _scrollConversationToBottom();
+              });
+            }
           }
         });
 
