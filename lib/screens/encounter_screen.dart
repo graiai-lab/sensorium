@@ -412,6 +412,15 @@ class _EncounterScreenState extends State<EncounterScreen> {
       _sectionConflicts = <String>[];
     });
 
+    // Tapping Generate is an explicit "show me the note", so scroll to it once
+    // regardless of where the list happens to be sitting. The per-token
+    // follow below is conditional on stick-to-bottom (so reading back through
+    // the transcript is not interrupted), which would otherwise leave the
+    // note writing itself off-screen whenever the view was scrolled up.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scrollConversationToBottom();
+    });
+
     // Auto-load model if downloaded but not yet loaded
     if (_modelManager.status == ModelStatus.downloaded) {
       try {
