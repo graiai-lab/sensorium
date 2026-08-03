@@ -22,16 +22,18 @@ void main() {
       expect(prompt, contains('Assessment and Plan'));
     });
 
-    test('lists all 10 sections as palette entries', () {
+    test('carries the full shared spine, not a reduced follow-up palette', () {
       final prompt = ClinicalPrompts.outpatientFollowup('x');
       for (final section in [
         '## Reason for Visit',
         '## Interval History',
-        '## Review of Systems (ROS)',
         '## Past Medical History (PMH)',
+        '## Past Surgical History (PSH)',
         '## Medications',
+        '## Allergies',
         '## Social History (SH)',
         '## Family History (FH)',
+        '## Review of Systems (ROS)',
         '## Physical Exam',
         '## Data',
         '## Assessment and Plan',
@@ -127,11 +129,110 @@ void main() {
     test('includes consult-specific sections with SH/FH fix', () {
       final prompt = ClinicalPrompts.consultSpecialty('consult transcript');
       expect(prompt, contains('Reason for Consult'));
-      expect(prompt, contains('Relevant Past Medical History'));
-      expect(prompt, contains('Relevant Social History'));
-      expect(prompt, contains('Relevant Family History'));
+      expect(prompt, contains('## Past Medical History (PMH)'));
+      expect(prompt, contains('## Social History (SH)'));
+      expect(prompt, contains('## Family History (FH)'));
       expect(prompt, contains('## Assessment and Plan'));
       expect(prompt, contains('CONSULT VARIANT'));
+      // The SH/FH fix itself: those belong in their own sections, not PMH.
+      expect(prompt, contains('in Social History, not PMH'));
+      expect(prompt, contains('in Family History, not PMH'));
+    });
+  });
+
+  group('ClinicalPrompts shared section spine', () {
+    /// Pull the palette out of a prompt: the run of `## ` lines that follows
+    /// the "Available sections" marker.
+    List<String> paletteOf(String prompt) {
+      final marker = prompt.indexOf('Available sections');
+      expect(marker, greaterThan(-1), reason: 'prompt has no palette');
+      final lines = prompt.substring(marker).split('\n');
+      final sections = <String>[];
+      var started = false;
+      for (final line in lines) {
+        if (line.startsWith('## ')) {
+          started = true;
+          sections.add(line.trim());
+        } else if (started && line.trim().isNotEmpty) {
+          break;
+        }
+      }
+      return sections;
+    }
+
+    // User decision 2026-08-03: an ED note, an H&P, a consult and a clinic
+    // visit all carry the SAME sections in the SAME order. A follow-up is not
+    // a smaller note -- its sections carry forward from the prior note rather
+    // than being re-elicited. Only the daily progress note is reduced.
+    const spine = [
+      '## Past Medical History (PMH)',
+      '## Past Surgical History (PSH)',
+      '## Medications',
+      '## Allergies',
+      '## Social History (SH)',
+      '## Family History (FH)',
+      '## Review of Systems (ROS)',
+      '## Physical Exam',
+      '## Data',
+    ];
+
+    test('every encounter note type shares the identical middle spine', () {
+      final prompts = <String, String>{
+        'outpatientFollowup': ClinicalPrompts.outpatientFollowup('x'),
+        'outpatientInitial': ClinicalPrompts.outpatientInitial('x'),
+        'erInitial': ClinicalPrompts.erInitial('x'),
+        'admissionHp': ClinicalPrompts.admissionHp('x'),
+        'consultSpecialty': ClinicalPrompts.consultSpecialty('x'),
+      };
+      for (final entry in prompts.entries) {
+        final palette = paletteOf(entry.value);
+        // Drop the leading reason/history pair and everything from A&P on;
+        // what remains must be the spine, in order, with nothing missing.
+        final middle = palette.sublist(2, palette.indexOf('## Data') + 1);
+        expect(
+          middle,
+          equals(spine),
+          reason: '${entry.key} diverges from the shared section spine',
+        );
+      }
+    });
+
+    test('only ED adds sections, and only around the A&P', () {
+      final ed = paletteOf(ClinicalPrompts.erInitial('x'));
+      final hp = paletteOf(ClinicalPrompts.admissionHp('x'));
+      expect(
+        ed.where((s) => !hp.contains(s)).toList(),
+        equals([
+          '## ED Course',
+          '## Medical Decision Making (MDM)',
+          '## Disposition',
+        ]),
+      );
+      expect(ed.indexOf('## ED Course'), greaterThan(ed.indexOf('## Data')));
+      expect(
+        ed.indexOf('## Disposition'),
+        greaterThan(ed.indexOf('## Assessment and Plan')),
+      );
+    });
+
+    test('the daily progress note is the only reduced set', () {
+      expect(
+        paletteOf(ClinicalPrompts.inpatientSoap('x')),
+        equals([
+          '## Interval History',
+          '## Physical Exam',
+          '## Data',
+          '## Assessment and Plan',
+        ]),
+      );
+    });
+
+    test('the consult uses the standard headings, not Relevant variants', () {
+      final prompt = ClinicalPrompts.consultSpecialty('x');
+      expect(prompt, isNot(contains('Relevant Past Medical History')));
+      expect(prompt, isNot(contains('Focused Physical Exam')));
+      // It recommends drugs, so it must be able to record an allergy.
+      expect(paletteOf(prompt), contains('## Allergies'));
     });
   });
 

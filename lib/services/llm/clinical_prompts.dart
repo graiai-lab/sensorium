@@ -121,6 +121,54 @@ SECTION-SPECIFIC RULES:
 - Review of Systems (ROS): emit ONLY if the clinician or patient explicitly discussed symptoms by system. Do NOT list body systems just to fill the section. Include each system only with its stated content.
 ''';
 
+  /// The canonical section spine, shared by every encounter note type.
+  ///
+  /// User decision 2026-08-03: an ED note, an H&P, a consult, and a clinic
+  /// visit all carry the SAME sections. The ED adds its course/MDM/disposition
+  /// sections and nothing else differs. A follow-up clinic note is not a
+  /// smaller note -- it has every section too; the clinician simply is not
+  /// re-eliciting most of them, they carry forward from the prior note. The
+  /// daily progress note is the only genuinely reduced set.
+  ///
+  /// This replaces five hand-authored palettes whose differences were never
+  /// deliberate: they were written per note type in April 2026 and ported
+  /// verbatim, leaving the consult with no Allergies section (while its own
+  /// exemplar recommended two drugs) and the follow-up with ROS at position 3
+  /// while every other type had it at 9.
+  ///
+  /// The omit-if-empty contract in OUTPUT RULES still governs: carrying a
+  /// section in the palette does not mean emitting it from thin air. On a
+  /// follow-up where PMH and Allergies were not discussed, they are omitted
+  /// here and restored by the prior-note merge, which is where chart-carried
+  /// content legitimately comes from.
+  ///
+  /// [reason] is the encounter-reason heading (a consult asks a different
+  /// question than a visit). [history] is the history heading -- interval for
+  /// follow-ups and progress notes, HPI where there is no interval to report.
+  static String _sectionPalette({
+    required String reason,
+    required String history,
+    List<String> beforeAssessment = const [],
+    List<String> afterAssessment = const [],
+  }) {
+    return [
+      reason,
+      history,
+      '## Past Medical History (PMH)',
+      '## Past Surgical History (PSH)',
+      '## Medications',
+      '## Allergies',
+      '## Social History (SH)',
+      '## Family History (FH)',
+      '## Review of Systems (ROS)',
+      '## Physical Exam',
+      '## Data',
+      ...beforeAssessment,
+      '## Assessment and Plan',
+      ...afterAssessment,
+    ].join('\n');
+  }
+
   /// Common OUTPUT RULES block (the #1 change in v9 — bans placeholder fills).
   static String _outputRules(String alwaysInclude) {
     return '''
@@ -157,16 +205,9 @@ $_assessmentPlanRules
 
 Available sections (palette -- emit only the ones with actual transcript content):
 
-## Reason for Visit
-## Interval History
-## Review of Systems (ROS)
-## Past Medical History (PMH)
-## Medications
-## Social History (SH)
-## Family History (FH)
-## Physical Exam
-## Data
-## Assessment and Plan
+${_sectionPalette(reason: '## Reason for Visit', history: '## Interval History')}
+
+A follow-up note carries the same sections as any other encounter note. Most of them are usually NOT re-elicited at a follow-up -- they carry forward from the prior note. That is handled elsewhere: if this visit did not discuss PMH, surgeries, allergies, social or family history, OMIT those headings here rather than inventing content for them.
 
 ${_outputRules('`## Reason for Visit`')}
 
@@ -226,18 +267,7 @@ $_assessmentPlanRules
 
 Available sections (palette -- emit only the ones with actual transcript content):
 
-## Reason for Visit
-## History of Present Illness (HPI)
-## Past Medical History (PMH)
-## Past Surgical History (PSH)
-## Medications
-## Allergies
-## Social History (SH)
-## Family History (FH)
-## Review of Systems (ROS)
-## Physical Exam
-## Data
-## Assessment and Plan
+${_sectionPalette(reason: '## Reason for Visit', history: '## History of Present Illness (HPI)')}
 
 ${_outputRules('`## Reason for Visit`')}
 
@@ -296,18 +326,7 @@ $_assessmentPlanRules
 
 Available sections (palette -- emit only the ones with actual transcript content):
 
-## Reason for Visit
-## History of Present Illness (HPI)
-## Past Medical History (PMH)
-## Medications
-## Allergies
-## Social History (SH)
-## Physical Exam
-## Data
-## ED Course
-## Medical Decision Making (MDM)
-## Assessment and Plan
-## Disposition
+${_sectionPalette(reason: '## Reason for Visit', history: '## History of Present Illness (HPI)', beforeAssessment: const ['## ED Course', '## Medical Decision Making (MDM)'], afterAssessment: const ['## Disposition'])}
 
 ${_outputRules('`## Reason for Visit`')}
 
@@ -364,18 +383,7 @@ $_assessmentPlanRules
 
 Available sections (palette -- emit only the ones with actual transcript content):
 
-## Reason for Visit
-## History of Present Illness (HPI)
-## Past Medical History (PMH)
-## Past Surgical History (PSH)
-## Medications
-## Allergies
-## Social History (SH)
-## Family History (FH)
-## Review of Systems (ROS)
-## Physical Exam
-## Data
-## Assessment and Plan
+${_sectionPalette(reason: '## Reason for Visit', history: '## History of Present Illness (HPI)')}
 
 ${_outputRules('`## Reason for Visit`')}
 
@@ -492,20 +500,21 @@ You are a specialty consultant writing a consultation note. Convert the consult 
 
 $_groundingRules
 - Reason for Consult: 1 sentence -- the specific question being asked of the specialty service.
-- Relevant PMH: conditions the patient HAS or HAD that bear on the specialty question, as explicitly stated. Do not list all conditions.
-- Relevant Medications: only those relevant to the specialty evaluation.
-- Focused Physical Exam: by relevant system only.
+- Past Medical History: conditions the patient HAS or HAD that bear on the specialty question, as explicitly stated. Do not list all conditions.
+- Medications: only those relevant to the specialty evaluation.
+- Allergies: any allergy stated in the encounter, with reaction type if given. A consult recommends drugs, so a stated allergy is never omitted.
+- Physical Exam: by relevant system only.
 
 $_thoroughnessRules
 - Include PRIOR WORKUP relevant to the consult question: prior labs, imaging, specialist visits, procedures performed or ruled out.
 
 $_styleRules
 - HPI: focused on findings relevant to the specialty question, as one narrative paragraph. Include relevant prior evaluations for this issue.
-- Put living situation, occupation, substance use, relationship/support context in Relevant Social History, not PMH.
-- Put family medical and psychiatric history in Relevant Family History, not PMH.
+- Put living situation, occupation, substance use, relationship/support context in Social History, not PMH.
+- Put family medical and psychiatric history in Family History, not PMH.
 
 SECTION-SPECIFIC RULES:
-- Focused Physical Exam: emit ONLY if the consultant stated actual findings relevant to the specialty question. Do NOT emit because an exam was attempted without findings.
+- Physical Exam: emit ONLY if the consultant stated actual findings relevant to the specialty question. Do NOT emit because an exam was attempted without findings.
 - Data: measured and resulted values relevant to the consult question, under named subsections (Vitals, Labs, Imaging, Micro) -- omit those not mentioned. Vitals stated in the encounter are never dropped.
 
 $_assessmentPlanRules
@@ -513,15 +522,9 @@ $_assessmentPlanRules
 
 Available sections (palette -- emit only the ones with actual transcript content):
 
-## Reason for Consult
-## History of Present Illness (HPI)
-## Relevant Past Medical History
-## Relevant Medications
-## Relevant Social History
-## Relevant Family History
-## Focused Physical Exam
-## Data
-## Assessment and Plan
+${_sectionPalette(reason: '## Reason for Consult', history: '## History of Present Illness (HPI)')}
+
+A consult carries the same sections as any other encounter note; what differs is SCOPE, not structure. Populate each section with what bears on the consult question rather than everything known about the patient -- but use these headings, not "Relevant ..." variants of them.
 
 ${_outputRules('`## Reason for Consult` and `## Assessment and Plan`')}
 
@@ -533,11 +536,14 @@ Cardiology consultation requested for new-onset atrial fibrillation with rapid v
 ## History of Present Illness (HPI)
 The patient has been in atrial fibrillation since admission two days ago, with ventricular rates in the 130s-140s despite initial IV metoprolol. Reports occasional palpitations but denies chest pain, syncope, or worsening dyspnea beyond baseline pneumonia symptoms.
 
-## Relevant Past Medical History
+## Past Medical History (PMH)
 Hypertension. Type 2 diabetes mellitus.
 
-## Relevant Medications
+## Medications
 Metoprolol IV (titrated during admission).
+
+## Allergies
+Penicillin -- rash.
 
 ## Data
 **Labs:** TSH normal. Electrolytes within normal limits.
@@ -553,7 +559,7 @@ Likely new-onset atrial fibrillation triggered by acute infection, with rate con
      - Consider anticoagulation once CHADS-VASc is calculated (likely >=2).
      - Reassess rhythm after pneumonia treatment is complete.
 
-Sections NOT emitted (Relevant Social History, Relevant Family History, Focused Physical Exam) were not discussed relative to the consult question. Your note should do the same -- include only sections that have transcript content relevant to the consult.
+Sections NOT emitted (PSH, Social History, Family History, ROS, Physical Exam) were not discussed relative to the consult question. Your note should do the same -- include only sections that have transcript content relevant to the consult.
 
 Transcript:
 
@@ -605,11 +611,13 @@ STYLE RULES:
 Available sections (palette -- emit only the ones with content from this chunk; omit Reason for Visit entirely, it is synthesized in the merge step):
 
 ## History of Present Illness (HPI)
-## Review of Systems (ROS)
 ## Past Medical History (PMH)
+## Past Surgical History (PSH)
 ## Medications
+## Allergies
 ## Social History (SH)
 ## Family History (FH)
+## Review of Systems (ROS)
 ## Physical Exam
 ## Data
 ## Assessment and Plan
@@ -677,16 +685,7 @@ Synthesize a 1-2 sentence Reason for Visit capturing the visit's primary driver 
 <sections>
 Available sections (palette -- emit only the ones with content in at least one partial):
 
-## Reason for Visit
-## History of Present Illness (HPI)
-## Review of Systems (ROS)
-## Past Medical History (PMH)
-## Medications
-## Social History (SH)
-## Family History (FH)
-## Physical Exam
-## Data
-## Assessment and Plan
+${_sectionPalette(reason: '## Reason for Visit', history: '## History of Present Illness (HPI)')}
 </sections>
 
 <output_rules>
