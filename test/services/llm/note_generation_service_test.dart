@@ -76,7 +76,7 @@ void main() {
         NoteType.outpatientInitial: 'comprehensive initial visit note',
         NoteType.erInitial: 'emergency department note',
         NoteType.admissionHp: 'History and Physical',
-        NoteType.inpatientSoap: 'daily SOAP note',
+        NoteType.inpatientSoap: 'daily progress note',
         NoteType.consultSpecialty: 'specialty consultation note',
       }.entries) {
         final fake = FakeLlmService();

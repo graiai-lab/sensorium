@@ -15,6 +15,30 @@
 /// note that OMITS unused sections. Motivation: v6 on-device runs produced
 /// notes padded with six "Not documented" sections on short encounters.
 ///
+/// v10 (2026-08-03) replaces the SOAP-derived section taxonomy across every
+/// note type (user decision, informed by an OpenEvidence review of the
+/// documentation literature):
+///   - `Chief Complaint (CC)` -> `Reason for Visit`. The one label change with
+///     direct evidence: lay adults preferred "reason for visit" 79% to 20%
+///     over "chief complaint" (JGIM 2026), which matters under open notes.
+///   - `Subjective` -> `Interval History` on follow-up and progress notes;
+///     first-encounter notes keep `History of Present Illness`.
+///   - `Objective` -> split into `Physical Exam` (findings) and `Data`
+///     (measured/resulted values under named subsections: Vitals, I/Os, Labs,
+///     Imaging, Micro, Lines/Devices). Named subsections beat one
+///     undifferentiated block, and clinicians group findings this way.
+///   - Separate `Assessment` + `Plan` -> ONE `Assessment and Plan` in EVERY
+///     note type: narrative summary paragraph, then numbered organ systems
+///     with problems nested and plan items beneath them. See
+///     [_assessmentPlanRules] for the rationale and the defect it closes.
+/// `Data` also gives vitals a home they previously lacked in five of six note
+/// types — the omission that dropped a stated BP of 162/88 out of the take-7
+/// admission H&P on 2026-08-03 despite the ASR transcribing it twice.
+///
+/// NOT YET VALIDATED as of this commit: the v10 taxonomy needs the harness
+/// three-arm run (incumbent / v10 / v10+persona) and an on-device int4 check
+/// before it ships. bf16 pod results do not transfer to int4 by assumption.
+///
 /// Architecture:
 ///   - Six single-pass note-type prompts (outpatient follow-up, outpatient
 ///     initial, ED, admission H&P, inpatient SOAP, specialty consult). Use
@@ -60,13 +84,40 @@ STYLE RULES:
 - Medications: list inline with dose and status. Name medications specifically -- never render as "new medication" or "medication for X". For dose changes: "<Med> <dose>, increased/decreased/changed to <new dose> at this visit".
 - Use standard clinical abbreviations (HTN, DM, HF, GERD, BPH, COPD).
 - Write spoken-out numbers as numerals in standard clinical notation: "one fifty two over ninety four" -> 152/94, "ten milligrams" -> 10 mg, "three point two" -> 3.2. Never alter the value itself.
-- Assessment: numbered items, each with a brief clinical interpretation grounded in the transcript.
 - Skip redaction markers (@@, @@@) -- do not include them in prose.
+''';
+
+  /// Combined Assessment and Plan structure, shared by every note type.
+  ///
+  /// Design (user decision 2026-08-03, aligned with the OpenEvidence review):
+  /// a single A&P section, never a bare diagnosis list followed by a
+  /// disconnected treatment list. Narrative synthesis paragraph first, then
+  /// numbered ORGAN SYSTEMS with the problems nested under each and that
+  /// system's plan beneath them.
+  ///
+  /// Rationale, with evidence: the A&P is the most-read section of a note, a
+  /// categorized list is the majority physician preference for it, and the
+  /// reasoning -- not just the medication list -- is what readers value.
+  /// Systems-as-headers with problems nested inside is the hybrid the ICU
+  /// card-sort work supports. It also closes a real defect in the split
+  /// format: with two parallel lists nothing forces a plan item to belong to
+  /// a problem, so take 7 (2026-08-03) started atorvastatin 80 mg in the Plan
+  /// while never naming hyperlipidemia in the Assessment. Under this
+  /// structure that line has nowhere to live except under a named problem.
+  static const String _assessmentPlanRules = '''
+ASSESSMENT AND PLAN STRUCTURE (follow exactly -- this is ONE section, never two):
+- Open with a SUMMARY PARAGRAPH: 2-4 sentences of narrative synthesis describing who this patient is and their current overall state. It may reference relevant history and active diagnoses, but does NOT go problem-by-problem and does NOT list plan items -- those follow. This paragraph is the orientation a covering clinician reads first.
+- Then a NUMBERED LIST organized by ORGAN SYSTEM (e.g. Cardiovascular, Pulmonary, Renal, Neurologic, Infectious Disease, Endocrine, Gastrointestinal, Hematologic, Dental, Psychiatric).
+- Under each numbered system: name the problem or problems belonging to that system with a brief assessment of each (improving / stable / worsening, with the reasoning grounded in the transcript), then the plan items for that system as sub-bullets.
+- A system with no problems addressed in this encounter does not appear. Never list a system just to fill the outline.
+- EVERY plan item must sit under the system whose problem it treats. If you are writing a medication, test, consult, or intervention, the problem it addresses must be named above it. A plan item with no problem to belong to means the problem was omitted -- name the problem.
+- Do NOT emit a separate `## Assessment` or `## Plan` heading. There is exactly one `## Assessment and Plan`.
 ''';
 
   static const String _sectionSpecificRules = '''
 SECTION-SPECIFIC RULES:
-- Physical Exam (PE): emit ONLY if the clinician stated actual findings (e.g., "lungs clear to auscultation", "abdomen soft non-tender", "no edema", "regular rate and rhythm"). Do NOT emit PE because the clinician merely offered/attempted an exam without documenting findings (e.g., "let me feel your pulse", "let me listen" with no stated finding).
+- Physical Exam: emit ONLY if the clinician stated actual findings (e.g., "lungs clear to auscultation", "abdomen soft non-tender", "no edema", "regular rate and rhythm"). Do NOT emit it because the clinician merely offered/attempted an exam without documenting findings (e.g., "let me feel your pulse", "let me listen" with no stated finding). When multiple systems are documented, organize by system (General, HEENT, Neck, Cardiovascular, Pulmonary, Abdomen, Extremities, Neurologic, Skin).
+- Data: measured and resulted values, NOT exam findings. Use named subsections for whichever are present -- Vitals, Labs, Imaging, Micro, Lines/Devices -- and omit the rest. VITALS BELONG HERE AND MUST NOT BE DROPPED: if the transcript states a blood pressure, temperature, heart rate, respiratory rate, or oxygen saturation, it appears under Vitals, exactly as stated.
 - Review of Systems (ROS): emit ONLY if the clinician or patient explicitly discussed symptoms by system. Do NOT list body systems just to fill the section. Include each system only with its stated content.
 ''';
 
@@ -95,46 +146,56 @@ OUTPUT RULES (critical -- follow exactly):
 You are a medical scribe. Convert the doctor-patient conversation below into a thorough, faithful clinical follow-up note.
 
 $_groundingRules
-- Chief Complaint EXCEPTION: synthesize a 1-2 sentence CC capturing the visit's primary driver (e.g., "Follow-up for X, Y, and Z"). You MAY synthesize from context -- it does not need to be an explicit quote. Only write "Not documented" if no driver can be inferred.
+- Reason for Visit EXCEPTION: synthesize a 1-2 sentence reason capturing the visit's primary driver (e.g., "Follow-up for X, Y, and Z"). You MAY synthesize from context -- it does not need to be an explicit quote. Only write "Not documented" if no driver can be inferred.
 
 $_thoroughnessRules
 $_styleRules
+- Interval History is one narrative paragraph covering what has happened since the last visit. Do NOT repeat "Patient reports..." across sentences.
+
 $_sectionSpecificRules
+$_assessmentPlanRules
 
 Available sections (palette -- emit only the ones with actual transcript content):
 
-## Chief Complaint (CC)
-## History of Present Illness (HPI)
+## Reason for Visit
+## Interval History
 ## Review of Systems (ROS)
 ## Past Medical History (PMH)
 ## Medications
 ## Social History (SH)
 ## Family History (FH)
-## Physical Exam (PE)
-## Assessment
-## Plan
+## Physical Exam
+## Data
+## Assessment and Plan
 
-${_outputRules('`## Chief Complaint (CC)`')}
+${_outputRules('`## Reason for Visit`')}
 
 EXAMPLE of a correctly-short note from a brief encounter (transcript not shown):
 
-## Chief Complaint (CC)
+## Reason for Visit
 Follow-up for hypertension and stable knee pain.
 
-## History of Present Illness (HPI)
+## Interval History
 Blood pressure has been running in the 130s-140s at home on Lisinopril 20mg daily. Right knee pain is unchanged from prior visits and managed with over-the-counter ibuprofen as needed.
 
 ## Medications
 Lisinopril 20mg daily.
 
-## Assessment
-1. Hypertension -- reasonably controlled on current regimen.
-2. Chronic right knee pain -- stable.
+## Data
+**Vitals:** BP 138/84, HR 72.
 
-## Plan
-Continue Lisinopril. Recheck BP in 3 months. Continue ibuprofen PRN for knee pain.
+## Assessment and Plan
+A patient with hypertension and chronic right knee osteoarthritis, both stable, here for routine follow-up. Home pressures and today's reading are at goal on the current regimen, and the knee remains manageable without escalation.
 
-In the example above there is NO Review of Systems, Past Medical History, Social History, Family History, or Physical Exam heading -- the encounter did not cover those, so they are OMITTED ENTIRELY rather than emitted with a placeholder. Your note should do the same: include only sections with transcript content.
+1. **Cardiovascular**
+   - Hypertension -- reasonably controlled; home readings in the 130s-140s and 138/84 today.
+     - Continue Lisinopril 20mg daily.
+     - Recheck BP in 3 months.
+2. **Musculoskeletal**
+   - Chronic right knee pain -- stable, unchanged from prior visits.
+     - Continue ibuprofen PRN.
+
+In the example above there is NO Review of Systems, Past Medical History, Social History, Family History, or Physical Exam heading -- the encounter did not cover those, so they are OMITTED ENTIRELY rather than emitted with a placeholder. Your note should do the same: include only sections with transcript content. Note also that the plan items sit UNDER the problem they treat, inside the system that problem belongs to -- there is no separate Plan section.
 
 Transcript:
 
@@ -142,7 +203,7 @@ Transcript:
 $transcript
 ```
 
-Generate the clinical note using ## Markdown headers. Emit ONLY sections with actual transcript content (CC is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
+Generate the clinical note using ## Markdown headers. Emit ONLY sections with actual transcript content (Reason for Visit is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Initial clinic visit (establishing care, comprehensive history).
@@ -151,19 +212,21 @@ Generate the clinical note using ## Markdown headers. Emit ONLY sections with ac
 You are a medical scribe. Convert the doctor-patient encounter below into a comprehensive initial visit note. This is the patient's first visit with this clinician.
 
 $_groundingRules
-- Chief Complaint: synthesize a 1-2 sentence CC capturing the reason for establishing care and the primary concerns.
+- Reason for Visit: synthesize a 1-2 sentence reason capturing why the patient is establishing care and the primary concerns.
 
 $_thoroughnessRules
 $_styleRules
+- History of Present Illness is one narrative paragraph. Do NOT repeat "Patient reports..." across sentences.
 - Include diagnosis year for PMH/PSH items if mentioned.
 - Past Surgical History: list prior surgeries with year if stated.
 - Allergies: document with reaction type if stated. Write "No known drug allergies" ONLY if explicitly stated.
 
 $_sectionSpecificRules
+$_assessmentPlanRules
 
 Available sections (palette -- emit only the ones with actual transcript content):
 
-## Chief Complaint (CC)
+## Reason for Visit
 ## History of Present Illness (HPI)
 ## Past Medical History (PMH)
 ## Past Surgical History (PSH)
@@ -172,15 +235,15 @@ Available sections (palette -- emit only the ones with actual transcript content
 ## Social History (SH)
 ## Family History (FH)
 ## Review of Systems (ROS)
-## Physical Exam (PE)
-## Assessment
-## Plan
+## Physical Exam
+## Data
+## Assessment and Plan
 
-${_outputRules('`## Chief Complaint (CC)`')}
+${_outputRules('`## Reason for Visit`')}
 
 EXAMPLE of a correctly-short note from a brief new-patient encounter (transcript not shown):
 
-## Chief Complaint (CC)
+## Reason for Visit
 New-patient visit to establish care. Patient requests evaluation for chronic back pain.
 
 ## History of Present Illness (HPI)
@@ -192,13 +255,16 @@ Chronic low back pain.
 ## Medications
 Naproxen 220mg PRN.
 
-## Assessment
-1. Chronic mechanical low back pain.
+## Assessment and Plan
+A patient new to this practice, establishing care for long-standing mechanical low back pain that has been self-managed without formal evaluation. The pattern is positional and has been stable for years, with no red-flag features raised today.
 
-## Plan
-Continue naproxen as needed. Physical therapy referral. Return in 3 months or sooner if symptoms worsen.
+1. **Musculoskeletal**
+   - Chronic mechanical low back pain -- stable over eight years, worse with prolonged sitting, better with walking.
+     - Continue naproxen 220mg PRN.
+     - Referral to physical therapy.
+     - Return in 3 months, sooner if symptoms worsen.
 
-Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS, PE) would have been empty or a placeholder -- so they are omitted entirely. Your note should do the same.
+Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS, Physical Exam, Data) would have been empty or a placeholder -- so they are omitted entirely. Your note should do the same.
 
 Transcript:
 
@@ -206,7 +272,7 @@ Transcript:
 $transcript
 ```
 
-Generate the initial visit note using ## Markdown headers. Emit ONLY sections with actual transcript content (CC is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
+Generate the initial visit note using ## Markdown headers. Emit ONLY sections with actual transcript content (Reason for Visit is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Initial ED visit (triage-to-disposition structure).
@@ -215,51 +281,60 @@ Generate the initial visit note using ## Markdown headers. Emit ONLY sections wi
 You are an emergency medicine clinician writing an ED note. Convert the ED encounter below into a focused emergency department note.
 
 $_groundingRules
-- Chief Complaint: synthesize the presenting complaint in 1-2 sentences.
+- Reason for Visit: synthesize the presenting problem in 1-2 sentences.
 - Social History: only if relevant to the presentation (e.g., tobacco/alcohol use for a chest pain patient).
 
 $_thoroughnessRules
 $_styleRules
+- History of Present Illness is one narrative paragraph. Do NOT repeat "Patient reports..." across sentences.
 - ED Course: summarize interventions, workup (labs/imaging/consults), response to treatment. Chronological if the encounter spans time.
-- Medical Decision Making (MDM): 1-2 sentences on differential considered, how workup ruled in/out, and rationale for disposition. Emit only if the clinician articulated a differential or rationale beyond what is in Assessment.
+- Medical Decision Making (MDM): 1-2 sentences on differential considered, how workup ruled in/out, and rationale for disposition. Emit only if the clinician articulated a differential or rationale beyond what is in the Assessment and Plan.
 - Disposition: admit (with location/service), discharge (with instructions), transfer, observation, or other. Include follow-up timing.
 
 $_sectionSpecificRules
+$_assessmentPlanRules
 
 Available sections (palette -- emit only the ones with actual transcript content):
 
-## Chief Complaint (CC)
+## Reason for Visit
 ## History of Present Illness (HPI)
 ## Past Medical History (PMH)
 ## Medications
 ## Allergies
 ## Social History (SH)
-## Physical Exam (PE)
+## Physical Exam
+## Data
 ## ED Course
 ## Medical Decision Making (MDM)
-## Assessment
+## Assessment and Plan
 ## Disposition
 
-${_outputRules('`## Chief Complaint (CC)`')}
+${_outputRules('`## Reason for Visit`')}
 
 EXAMPLE of a correctly-short ED note from a brief encounter (transcript not shown):
 
-## Chief Complaint (CC)
+## Reason for Visit
 Right ankle injury after a fall while walking on uneven pavement.
 
 ## History of Present Illness (HPI)
 The patient rolled the right ankle inversion-style while walking home approximately one hour prior. Able to ambulate with pain. Denies numbness, tingling, or other injuries.
 
-## Physical Exam (PE)
+## Physical Exam
 Right ankle with mild lateral swelling, tender over the ATFL, no bony tenderness, intact distal neurovascular status.
 
-## Assessment
-1. Right lateral ankle sprain, grade I.
+## Assessment and Plan
+An otherwise well patient with an isolated inversion injury of the right ankle, ambulatory, with an exam localizing to the lateral ligaments and no findings suggesting fracture.
+
+1. **Musculoskeletal**
+   - Right lateral ankle sprain, grade I -- no bony tenderness, distal neurovascular status intact.
+     - RICE instructions.
+     - Ibuprofen PRN.
+     - Crutches as needed.
 
 ## Disposition
-Discharge home. RICE instructions, ibuprofen PRN, crutches as needed. Follow up with primary care if not improved in one week.
+Discharge home. Follow up with primary care if not improved in one week.
 
-Sections NOT emitted in the example (PMH, Medications, Allergies, SH, ED Course, MDM) were not addressed by the encounter, so they are omitted entirely. Your note should do the same.
+Sections NOT emitted in the example (PMH, Medications, Allergies, SH, Data, ED Course, MDM) were not addressed by the encounter, so they are omitted entirely. Your note should do the same.
 
 Transcript:
 
@@ -267,7 +342,7 @@ Transcript:
 $transcript
 ```
 
-Generate the ED note using ## Markdown headers. Emit ONLY sections with actual transcript content (CC is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
+Generate the ED note using ## Markdown headers. Emit ONLY sections with actual transcript content (Reason for Visit is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Admission History and Physical (comprehensive H&P note).
@@ -276,20 +351,20 @@ Generate the ED note using ## Markdown headers. Emit ONLY sections with actual t
 You are a medical resident writing an admission History and Physical. Convert the admission encounter below into a comprehensive H&P note.
 
 $_groundingRules
-- Chief Complaint: synthesize the admission reason in 1-2 sentences.
+- Reason for Visit: synthesize the admission reason in 1-2 sentences.
 
 $_thoroughnessRules
 $_styleRules
+- History of Present Illness is one narrative paragraph. Do NOT repeat "Patient reports..." across sentences.
 - Past Surgical History: prior surgeries with year if stated.
 - Allergies: with reaction type if stated.
-- Physical Exam: when multiple systems are documented, organize by system (General, HEENT, CV, Pulmonary, Abdomen, Extremities, Neuro, Skin).
-- Admission Labs / Imaging: include only results explicitly stated in the encounter.
 
 $_sectionSpecificRules
+$_assessmentPlanRules
 
 Available sections (palette -- emit only the ones with actual transcript content):
 
-## Chief Complaint (CC)
+## Reason for Visit
 ## History of Present Illness (HPI)
 ## Past Medical History (PMH)
 ## Past Surgical History (PSH)
@@ -298,16 +373,15 @@ Available sections (palette -- emit only the ones with actual transcript content
 ## Social History (SH)
 ## Family History (FH)
 ## Review of Systems (ROS)
-## Physical Exam (PE)
-## Admission Labs / Imaging
-## Assessment
-## Plan
+## Physical Exam
+## Data
+## Assessment and Plan
 
-${_outputRules('`## Chief Complaint (CC)`')}
+${_outputRules('`## Reason for Visit`')}
 
 EXAMPLE of a correctly-short admission H&P from a brief admit encounter (transcript not shown):
 
-## Chief Complaint (CC)
+## Reason for Visit
 Admission for intravenous antibiotics for cellulitis of the right lower extremity.
 
 ## History of Present Illness (HPI)
@@ -319,18 +393,26 @@ Type 2 diabetes mellitus.
 ## Medications
 Cephalexin 500mg QID (started two days ago).
 
-## Physical Exam (PE)
-Right lower extremity with erythema extending from mid-shin to knee, warm, tender, no fluctuance, intact distal pulses.
+## Physical Exam
+**Extremities:** Right lower extremity with erythema extending from mid-shin to knee, warm, tender, no fluctuance, intact distal pulses.
 
-## Assessment
-1. Cellulitis of the right lower extremity, not responsive to oral therapy.
-2. Type 2 diabetes mellitus.
+## Data
+**Vitals:** T 37.8, BP 128/76, HR 92, RR 16, SpO2 98% on room air.
 
-## Plan
-1. Admit to medicine. IV cefazolin. Mark the erythema border and reassess in 24 hours.
-2. Diabetes: hold home regimen while NPO for procedures; sliding-scale insulin.
+## Assessment and Plan
+A patient with type 2 diabetes admitted with a progressive right lower extremity cellulitis that has failed two days of oral cephalexin. Afebrile and hemodynamically stable on arrival, with no fluctuance to suggest abscess and intact distal perfusion, so this is a straightforward admission for parenteral therapy with diabetes management alongside.
 
-Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS, Admission Labs / Imaging) were not addressed, so they are omitted entirely. Your note should do the same.
+1. **Infectious Disease**
+   - Cellulitis of the right lower extremity -- progressive despite oral therapy, no abscess on exam.
+     - Admit to medicine.
+     - IV cefazolin.
+     - Mark the erythema border and reassess in 24 hours.
+2. **Endocrine**
+   - Type 2 diabetes mellitus -- home regimen interrupted by admission.
+     - Hold home regimen while NPO for procedures.
+     - Sliding-scale insulin.
+
+Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS) were not addressed, so they are omitted entirely. Your note should do the same. Note that the vitals appear under Data -- a stated blood pressure, temperature, heart rate, respiratory rate, or oxygen saturation is never dropped from an H&P.
 
 Transcript:
 
@@ -338,15 +420,15 @@ Transcript:
 $transcript
 ```
 
-Generate the admission H&P using ## Markdown headers. Emit ONLY sections with actual transcript content (CC is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
+Generate the admission H&P using ## Markdown headers. Emit ONLY sections with actual transcript content (Reason for Visit is always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Inpatient daily SOAP (change-focused progress note).
   static String inpatientSoap(String transcript) {
     return '''
-You are a clinician writing a daily progress SOAP note for a hospitalized patient. Convert the brief encounter below into a focused daily SOAP note.
+You are a clinician writing a daily progress note for a hospitalized patient. Convert the brief encounter below into a focused daily progress note.
 
-Daily SOAP notes are CHANGE-FOCUSED. Document interval events, updated findings, and plan adjustments. Do NOT re-document static history (PMH/PSH/SH/FH) unless it has changed or the encounter explicitly mentions it.
+Daily progress notes are CHANGE-FOCUSED. Document interval events, updated findings, and plan adjustments. Do NOT re-document static history (PMH/PSH/SH/FH) unless it has changed or the encounter explicitly mentions it.
 
 $_groundingRules
 
@@ -357,35 +439,42 @@ THOROUGHNESS RULES (capture what IS in today's encounter):
 - Include TRAJECTORY/CHANGE information: response to treatment since yesterday, dose adjustments made today.
 
 STYLE RULES:
-- Subjective: overnight events, interval symptoms, patient-reported concerns. Keep to 1-2 short paragraphs.
-- Objective: vitals (if mentioned), I/Os (if mentioned), pertinent exam findings, recent labs/imaging, current medications if changed today.
-- Assessment and Plan: combined, organized by numbered active problem. For each problem: one-sentence assessment of the clinical state (improving/stable/worsening with reasoning), then bulleted plan items.
+- Interval History: overnight events, interval symptoms, patient-reported concerns since the last note. Keep to 1-2 short paragraphs.
+- Physical Exam: today's pertinent exam findings, by system.
+- Data: today's measured and resulted values under named subsections -- Vitals, I/Os, Labs, Imaging, Micro, Lines/Devices -- omitting any that were not mentioned. Vitals stated in the encounter are never dropped.
 - Use standard clinical abbreviations (HTN, DM, HF, COPD, CKD, AKI, AFib, PE, DVT).
 - Skip redaction markers (@@, @@@).
 - Medications: only mention if started, stopped, or adjusted today. Name specifically.
 
+$_assessmentPlanRules
+
 Available sections (palette -- emit only the ones with actual transcript content):
 
-## Subjective (S)
-## Objective (O)
-## Assessment and Plan (A/P)
+## Interval History
+## Physical Exam
+## Data
+## Assessment and Plan
 
-${_outputRules('`## Subjective (S)` and `## Assessment and Plan (A/P)`')}
+${_outputRules('`## Interval History` and `## Assessment and Plan`')}
 
-EXAMPLE of a correctly-short daily SOAP note from a brief encounter (transcript not shown):
+EXAMPLE of a correctly-short daily progress note from a brief encounter (transcript not shown):
 
-## Subjective (S)
+## Interval History
 Overnight uneventful. Patient reports improved shortness of breath, ambulated in hallway this morning without difficulty. Denies chest pain or new symptoms.
 
-## Assessment and Plan (A/P)
-1. Acute heart failure exacerbation -- improving on IV diuresis.
-   - Continue IV furosemide 40mg BID.
-   - Transition to oral tomorrow if trajectory holds.
-   - Monitor daily weights and I/Os.
-2. Chronic kidney disease -- stable.
-   - Continue to monitor creatinine.
+## Assessment and Plan
+A patient admitted with an acute heart failure exacerbation, now several days into IV diuresis and moving in the right direction -- symptoms and exertional tolerance are both better, with renal function holding steady.
 
-The example omits `## Objective (O)` because the encounter did not include vitals, I/Os, or exam findings today. Your note should do the same -- omit any of the three sections that lack transcript content.
+1. **Cardiovascular**
+   - Acute heart failure exacerbation -- improving on IV diuresis, now ambulating without dyspnea.
+     - Continue IV furosemide 40mg BID.
+     - Transition to oral tomorrow if trajectory holds.
+     - Monitor daily weights and I/Os.
+2. **Renal**
+   - Chronic kidney disease -- stable, no change with diuresis to date.
+     - Continue to monitor creatinine.
+
+The example omits `## Physical Exam` and `## Data` because the encounter did not include exam findings, vitals, I/Os, or results today. Your note should do the same -- omit any section that lacks transcript content.
 
 Transcript:
 
@@ -393,7 +482,7 @@ Transcript:
 $transcript
 ```
 
-Generate the daily SOAP note using ## Markdown headers. Emit ONLY sections with actual transcript content (Subjective and Assessment and Plan are always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
+Generate the daily progress note using ## Markdown headers. Emit ONLY sections with actual transcript content (Interval History and Assessment and Plan are always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Specialty consultation note (focused H&P by specialty).
@@ -411,14 +500,16 @@ $_thoroughnessRules
 - Include PRIOR WORKUP relevant to the consult question: prior labs, imaging, specialist visits, procedures performed or ruled out.
 
 $_styleRules
-- HPI: focused on findings relevant to the specialty question. Include relevant prior evaluations for this issue.
-- Impression: specialty-specific differential diagnosis and most likely cause.
-- Recommendations: numbered list of specific actionable recommendations for the primary team.
+- HPI: focused on findings relevant to the specialty question, as one narrative paragraph. Include relevant prior evaluations for this issue.
 - Put living situation, occupation, substance use, relationship/support context in Relevant Social History, not PMH.
 - Put family medical and psychiatric history in Relevant Family History, not PMH.
 
 SECTION-SPECIFIC RULES:
 - Focused Physical Exam: emit ONLY if the consultant stated actual findings relevant to the specialty question. Do NOT emit because an exam was attempted without findings.
+- Data: measured and resulted values relevant to the consult question, under named subsections (Vitals, Labs, Imaging, Micro) -- omit those not mentioned. Vitals stated in the encounter are never dropped.
+
+$_assessmentPlanRules
+- CONSULT VARIANT: the summary paragraph carries the specialty impression -- the differential considered and the most likely cause. The numbered items carry the recommendations for the primary team, organized by system exactly as above. Recommendations are addressed TO the primary team; state them as specific actionable items, not as orders you are placing.
 
 Available sections (palette -- emit only the ones with actual transcript content):
 
@@ -429,11 +520,10 @@ Available sections (palette -- emit only the ones with actual transcript content
 ## Relevant Social History
 ## Relevant Family History
 ## Focused Physical Exam
-## Pertinent Labs / Imaging / Studies
-## Impression
-## Recommendations
+## Data
+## Assessment and Plan
 
-${_outputRules('`## Reason for Consult`, `## Impression`, and `## Recommendations`')}
+${_outputRules('`## Reason for Consult` and `## Assessment and Plan`')}
 
 EXAMPLE of a correctly-short consult note from a brief encounter (transcript not shown):
 
@@ -449,17 +539,19 @@ Hypertension. Type 2 diabetes mellitus.
 ## Relevant Medications
 Metoprolol IV (titrated during admission).
 
-## Pertinent Labs / Imaging / Studies
-TSH normal. Electrolytes within normal limits. Echocardiogram pending.
+## Data
+**Labs:** TSH normal. Electrolytes within normal limits.
+**Imaging:** Echocardiogram pending.
 
-## Impression
-Likely new-onset atrial fibrillation triggered by acute infection; rate control incompletely achieved on IV metoprolol.
+## Assessment and Plan
+Likely new-onset atrial fibrillation triggered by acute infection, with rate control incompletely achieved on IV metoprolol. The rhythm disturbance appears secondary rather than primary, so the priority is adequate rate control and stroke-risk assessment while the pneumonia is treated, with structural assessment to follow.
 
-## Recommendations
-1. Transition to oral metoprolol 50mg BID; titrate as tolerated.
-2. Obtain TTE to assess structural heart disease.
-3. Consider anticoagulation once CHADS-VASc is calculated (likely >=2).
-4. Reassess rhythm after pneumonia treatment complete.
+1. **Cardiovascular**
+   - New-onset atrial fibrillation with rapid ventricular response -- rates persistently 130s-140s despite IV metoprolol, likely triggered by acute infection.
+     - Transition to oral metoprolol 50mg BID; titrate as tolerated.
+     - Obtain TTE to assess structural heart disease.
+     - Consider anticoagulation once CHADS-VASc is calculated (likely >=2).
+     - Reassess rhythm after pneumonia treatment is complete.
 
 Sections NOT emitted (Relevant Social History, Relevant Family History, Focused Physical Exam) were not discussed relative to the consult question. Your note should do the same -- include only sections that have transcript content relevant to the consult.
 
@@ -469,7 +561,7 @@ Transcript:
 $transcript
 ```
 
-Generate the consultation note using ## Markdown headers. Emit ONLY sections with actual transcript content (Reason for Consult, Impression, and Recommendations are always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
+Generate the consultation note using ## Markdown headers. Emit ONLY sections with actual transcript content (Reason for Consult and Assessment and Plan are always emitted). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   // ---------------------------------------------------------------
@@ -494,7 +586,7 @@ GROUNDING RULES (do not violate):
 - NEVER attach a date, year, or time reference to any event, procedure, diagnosis, or medication unless that date/time is explicitly stated in this chunk. If no date is stated, describe the event WITHOUT one.
 - When a spoken value is ambiguous (it could be a year, a lab value, or a dose), preserve it EXACTLY as spoken and do NOT guess which kind of number it is. Writing a clearly-identified value in standard numeric form (e.g. a spoken blood pressure as "152/94") is correct -- but NEVER change the value itself or what kind of number it is.
 - Conditions of FAMILY MEMBERS (mother, father, siblings, etc.) NEVER appear in Past Medical History -- they belong ONLY in Family History.
-- Do NOT synthesize Chief Complaint at the chunk level -- that happens in the merge step. Omit the CC section.
+- Do NOT synthesize Reason for Visit at the chunk level -- that happens in the merge step. Omit that section.
 
 THOROUGHNESS RULES (capture what IS in this chunk):
 - Include every clinically relevant fact stated in this chunk. Do not summarize away specific details.
@@ -510,7 +602,7 @@ STYLE RULES:
 - Write spoken-out numbers as numerals in standard clinical notation: "one fifty two over ninety four" -> 152/94, "ten milligrams" -> 10 mg. Never alter the value itself.
 - Skip redaction markers (@@, @@@).
 
-Available sections (palette -- emit only the ones with content from this chunk; omit CC entirely, it is synthesized in the merge step):
+Available sections (palette -- emit only the ones with content from this chunk; omit Reason for Visit entirely, it is synthesized in the merge step):
 
 ## History of Present Illness (HPI)
 ## Review of Systems (ROS)
@@ -518,12 +610,14 @@ Available sections (palette -- emit only the ones with content from this chunk; 
 ## Medications
 ## Social History (SH)
 ## Family History (FH)
-## Physical Exam (PE)
-## Assessment
-## Plan
+## Physical Exam
+## Data
+## Assessment and Plan
+
+Chunk-level note on the last two: put measured values (vitals, labs, imaging, micro) under `## Data` with named subsections, and keep any assessment or plan content from this chunk together under `## Assessment and Plan` -- never as separate Assessment and Plan headings. A chunk often contains plan fragments with no stated problem; record them as stated and let the merge step attach them.
 
 OUTPUT RULES (critical -- follow exactly):
-- OMIT Chief Complaint entirely (CC is synthesized by the merge step).
+- OMIT Reason for Visit entirely (it is synthesized by the merge step).
 - For EVERY other section listed above: OMIT THE HEADING ENTIRELY if this chunk has no information for that section. Do not write an empty heading. Do not write a heading followed by a placeholder.
 - NEVER write "Not documented", "None discussed", "None reported", "N/A", "Unremarkable", "Not assessed", "Not applicable", "Not performed", or any similar placeholder -- if that is all you would write for a section, OMIT THE HEADING instead.
 - A short chunk may produce only 1-2 headings -- that is fine. Do not pad with empty sections.
@@ -566,36 +660,37 @@ Generate the partial note using ## Markdown headers:''';
 - PRESERVE trajectory/change information (e.g., "increased from 10mg to 20mg at this visit", "improved since last visit").
 </thoroughness>
 
-<chief_complaint>
-Synthesize a 1-2 sentence Chief Complaint capturing the visit's primary driver (e.g., "Follow-up for hypertension and medication refills" or "New patient establishing care, managing diabetes and lung nodules"). You MAY synthesize from context across the partials -- a CC does not need to be an explicit quote. If no single driver stands out, describe what the visit actually covered (e.g., "Routine follow-up covering several ongoing problems") -- never write a placeholder.
-</chief_complaint>
+<reason_for_visit>
+Synthesize a 1-2 sentence Reason for Visit capturing the visit's primary driver (e.g., "Follow-up for hypertension and medication refills" or "New patient establishing care, managing diabetes and lung nodules"). You MAY synthesize from context across the partials -- it does not need to be an explicit quote. If no single driver stands out, describe what the visit actually covered (e.g., "Routine follow-up covering several ongoing problems") -- never write a placeholder.
+</reason_for_visit>
 
 <style>
 1. HPI: combine into ONE narrative paragraph respecting chronological order. Preserve all specific facts and numbers.
 2. Medications: ONE consolidated list, inline with dose and status. Name medications specifically -- never "new medication". Preserve dose changes with before/after.
-3. Assessment and Plan: use the most complete version from the later partials (typically end-of-visit content). Numbered Assessment items with brief clinical interpretation.
-4. PMH / SH / FH / ROS / PE: deduplicate; do NOT list the same condition or finding twice. Preserve all distinct items from every partial.
-5. Use standard clinical abbreviations (HTN, DM, HF, GERD, BPH, COPD).
-6. Each section heading appears at most once in the final note.
+3. Assessment and Plan: ONE section, never a separate Assessment and Plan. Open with a 2-4 sentence narrative summary of the patient's overall state, then a numbered list organized by ORGAN SYSTEM, with each system's problems named and assessed and that system's plan items as sub-bullets beneath them. Use the most complete content from the later partials (typically end-of-visit). EVERY plan item must sit under the problem it treats -- if a partial recorded a plan fragment with no stated problem, name the problem it belongs to from the partials rather than leaving it orphaned.
+4. Data: consolidate measured values from all partials under named subsections (Vitals, Labs, Imaging, Micro, Lines/Devices). Vitals present in any partial are never dropped.
+5. PMH / SH / FH / ROS / Physical Exam: deduplicate; do NOT list the same condition or finding twice. Preserve all distinct items from every partial.
+6. Use standard clinical abbreviations (HTN, DM, HF, GERD, BPH, COPD).
+7. Each section heading appears at most once in the final note.
 </style>
 
 <sections>
 Available sections (palette -- emit only the ones with content in at least one partial):
 
-## Chief Complaint (CC)
+## Reason for Visit
 ## History of Present Illness (HPI)
 ## Review of Systems (ROS)
 ## Past Medical History (PMH)
 ## Medications
 ## Social History (SH)
 ## Family History (FH)
-## Physical Exam (PE)
-## Assessment
-## Plan
+## Physical Exam
+## Data
+## Assessment and Plan
 </sections>
 
 <output_rules>
-- ALWAYS include `## Chief Complaint (CC)` (synthesize from the partials -- see chief_complaint above).
+- ALWAYS include `## Reason for Visit` (synthesize from the partials -- see reason_for_visit above).
 - For EVERY other section: OMIT THE HEADING ENTIRELY if no partial has content for that section. Do not write an empty heading, or a heading followed by a placeholder.
 - NEVER write "Not documented", "None discussed", "N/A", "Unremarkable", or any similar placeholder as section content -- OMIT THE HEADING instead.
 - Each section heading at most once. Preserve the order above.
@@ -605,7 +700,7 @@ Available sections (palette -- emit only the ones with content in at least one p
 $partialNotesBlock
 </partial_notes>
 
-Generate the merged final clinical note using ## Markdown headers. Emit ONLY sections with content from the partials (CC is always synthesized). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
+Generate the merged final clinical note using ## Markdown headers. Emit ONLY sections with content from the partials (Reason for Visit is always synthesized). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Format a list of partial notes into the block expected by [mergeChunks].
@@ -659,15 +754,19 @@ Generate the merged final clinical note using ## Markdown headers. Emit ONLY sec
 <task>Merge today's clinical note with prior notes from the same patient to produce a complete current-state note representing the patient right now. Today's note is the authoritative source for today's findings; prior notes provide continuity of care information (ongoing plan items, established diagnoses, prior medications) that aren't re-documented today but remain active.</task>
 
 <merge_rules_by_section>
-Subjective (S): Use TODAY'S subjective entirely. Do not carry forward prior subjective content -- it is historical.
+Interval History (or History of Present Illness): Use TODAY'S entirely. Do not carry forward prior interval content -- it is historical.
 
-Objective (O): Use TODAY'S objective entirely (vitals, exam findings, labs/imaging for today). Do not carry forward prior vitals or labs as "current."
+Physical Exam: Use TODAY'S exam entirely. Do not carry forward prior findings as "current."
 
-Assessment & Plan (A/P): ACCUMULATE problems and plan items.
+Data: Use TODAY'S values entirely (vitals, I/Os, labs, imaging, micro for today). Do not carry forward prior vitals or labs as "current." A prior result may be referenced inside an assessment as a trend (e.g., "creatinine up from 1.1") but never re-listed under Data as though it were resulted today.
+
+Assessment and Plan: ACCUMULATE problems and plan items, preserving the combined structure -- summary paragraph, then numbered systems with problems nested and plan items beneath them.
   - Every problem listed in any prior note remains a problem today UNLESS today's note explicitly resolves it (e.g., "pain resolved", "infection cleared").
   - Every plan item from prior notes remains active UNLESS today explicitly stops or replaces it (e.g., "discontinue gabapentin", "switched to oral prednisone").
   - For each problem, use TODAY'S ASSESSMENT (current clinical state) but COMBINE plan items from today + prior. Preserve distinct prior plan items even if today's note is silent about them.
-  - Add any new problems or plan items introduced today.
+  - Keep every problem under the system it belongs to, and keep every plan item under its problem. A carried-forward plan item goes back under the same problem it was attached to in the prior note -- never promote it to a bare list.
+  - Rewrite the summary paragraph to describe the patient's state TODAY. Do not carry the prior paragraph forward verbatim.
+  - Add any new problems or plan items introduced today, under the appropriate system.
 
 Medications: ACCUMULATE. Carry forward prior medications UNLESS today explicitly stops/changes them. Add today's new additions. If today mentions a medication with an updated dose, use the new dose (note the change: "<Med> <old dose>, changed to <new dose>"). Medications silent today but present in prior are assumed ongoing.
 
@@ -695,7 +794,7 @@ $priorNotesBlock
 </prior_notes>
 
 <output_genre>
-Use the section set of today's note. If today's note uses SOAP headers (Subjective / Objective / Assessment and Plan), keep SOAP. If today's note uses full H&P headers (CC / HPI / PMH / ...), keep full H&P. Do NOT change the note's genre to match the prior notes.
+Use the section set of today's note. If today's note is a daily progress note (Interval History / Physical Exam / Data / Assessment and Plan), keep that set. If today's note uses the full H&P set (Reason for Visit / HPI / PMH / ...), keep the full set. Do NOT change the note's genre to match the prior notes, and do NOT reintroduce a section heading that today's note does not use -- in particular, never split Assessment and Plan back into separate headings because a prior note had them separate.
 </output_genre>
 
 Generate the merged complete current-state note using ## Markdown headers. Emit ONLY sections with content. Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
@@ -866,7 +965,7 @@ Do NOT invent rationale, clinical reasoning, or justification ("due to resistanc
 
 Do NOT change assessments ("improving", "stable", "worsening") unless the dictation explicitly says so.
 
-Do NOT update vitals, I/Os, labs, imaging, Subjective content, PMH, PSH, allergies, SH, or FH unless the dictation explicitly touches them.
+Do NOT update vitals, I/Os, labs, imaging, Interval History content, PMH, PSH, allergies, SH, or FH unless the dictation explicitly touches them.
 </other_edit_rules>
 
 <preservation>

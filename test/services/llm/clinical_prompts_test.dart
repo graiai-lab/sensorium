@@ -16,28 +16,39 @@ void main() {
       expect(prompt, contains(transcript));
       expect(prompt, contains('GROUNDING RULES'));
       expect(prompt, contains('THOROUGHNESS RULES'));
-      expect(prompt, contains('synthesize a 1-2 sentence CC'));
+      expect(prompt, contains('synthesize a 1-2 sentence reason'));
       expect(prompt, contains('Past Medical History must reflect conditions'));
-      expect(prompt, contains('Chief Complaint (CC)'));
-      expect(prompt, contains('Plan'));
+      expect(prompt, contains('Reason for Visit'));
+      expect(prompt, contains('Assessment and Plan'));
     });
 
     test('lists all 10 sections as palette entries', () {
       final prompt = ClinicalPrompts.outpatientFollowup('x');
       for (final section in [
-        'Chief Complaint (CC)',
-        'History of Present Illness (HPI)',
-        'Review of Systems (ROS)',
-        'Past Medical History (PMH)',
-        'Medications',
-        'Social History (SH)',
-        'Family History (FH)',
-        'Physical Exam (PE)',
-        'Assessment',
-        'Plan',
+        '## Reason for Visit',
+        '## Interval History',
+        '## Review of Systems (ROS)',
+        '## Past Medical History (PMH)',
+        '## Medications',
+        '## Social History (SH)',
+        '## Family History (FH)',
+        '## Physical Exam',
+        '## Data',
+        '## Assessment and Plan',
       ]) {
         expect(prompt, contains(section));
       }
+    });
+
+    test('retires the SOAP-derived headings entirely', () {
+      final prompt = ClinicalPrompts.outpatientFollowup('x');
+      expect(prompt, isNot(contains('Chief Complaint')));
+      expect(prompt, isNot(contains('## Subjective')));
+      expect(prompt, isNot(contains('## Objective')));
+      // The combined section is the whole point: no bare Assessment or Plan
+      // heading may survive anywhere in the prompt, including the exemplar.
+      expect(prompt, isNot(contains('## Assessment\n')));
+      expect(prompt, isNot(contains('## Plan\n')));
     });
 
     test('OUTPUT RULES ban placeholder fills', () {
@@ -83,20 +94,32 @@ void main() {
     test('includes H&P-specific sections', () {
       final prompt = ClinicalPrompts.admissionHp('admission transcript');
       expect(prompt, contains('Past Surgical History (PSH)'));
-      expect(prompt, contains('Admission Labs / Imaging'));
+      expect(prompt, contains('## Data'));
       expect(prompt, contains('Review of Systems (ROS)'));
       expect(prompt, contains('comprehensive H&P note'));
+    });
+
+    // Regression guard for take 7 (2026-08-03): the ASR transcribed
+    // "blood pressure is 162 over 88" twice and the note dropped it, because
+    // no section in the H&P palette could hold a vital sign.
+    test('gives vitals an explicit home that cannot be dropped', () {
+      final prompt = ClinicalPrompts.admissionHp('x');
+      expect(prompt, contains('VITALS BELONG HERE AND MUST NOT BE DROPPED'));
+      expect(prompt, contains('Vitals'));
     });
   });
 
   group('ClinicalPrompts.inpatientSoap', () {
-    test('uses SOAP structure, change-focused', () {
+    test('uses the v10 progress-note structure, change-focused', () {
       final prompt = ClinicalPrompts.inpatientSoap('daily transcript');
-      expect(prompt, contains('Subjective (S)'));
-      expect(prompt, contains('Objective (O)'));
-      expect(prompt, contains('Assessment and Plan (A/P)'));
+      expect(prompt, contains('## Interval History'));
+      expect(prompt, contains('## Physical Exam'));
+      expect(prompt, contains('## Data'));
+      expect(prompt, contains('## Assessment and Plan'));
       expect(prompt, contains('CHANGE-FOCUSED'));
       expect(prompt, contains('Do NOT re-document static history'));
+      expect(prompt, isNot(contains('Subjective')));
+      expect(prompt, isNot(contains('Objective')));
     });
   });
 
@@ -107,8 +130,38 @@ void main() {
       expect(prompt, contains('Relevant Past Medical History'));
       expect(prompt, contains('Relevant Social History'));
       expect(prompt, contains('Relevant Family History'));
-      expect(prompt, contains('Impression'));
-      expect(prompt, contains('Recommendations'));
+      expect(prompt, contains('## Assessment and Plan'));
+      expect(prompt, contains('CONSULT VARIANT'));
+    });
+  });
+
+  group('ClinicalPrompts A&P structure (shared by every note type)', () {
+    test('every note type carries the combined A&P contract', () {
+      final prompts = <String, String>{
+        'outpatientFollowup': ClinicalPrompts.outpatientFollowup('x'),
+        'outpatientInitial': ClinicalPrompts.outpatientInitial('x'),
+        'erInitial': ClinicalPrompts.erInitial('x'),
+        'admissionHp': ClinicalPrompts.admissionHp('x'),
+        'inpatientSoap': ClinicalPrompts.inpatientSoap('x'),
+        'consultSpecialty': ClinicalPrompts.consultSpecialty('x'),
+      };
+      for (final entry in prompts.entries) {
+        expect(
+          entry.value,
+          contains('ASSESSMENT AND PLAN STRUCTURE'),
+          reason: '${entry.key} lost the combined A&P contract',
+        );
+        expect(
+          entry.value,
+          contains('SUMMARY PARAGRAPH'),
+          reason: '${entry.key} lost the narrative summary requirement',
+        );
+        expect(
+          entry.value,
+          contains('EVERY plan item must sit under the system'),
+          reason: '${entry.key} lost the plan-to-problem binding rule',
+        );
+      }
     });
   });
 
@@ -126,7 +179,7 @@ void main() {
 
       expect(prompt, contains('chunk 2 of 4'));
       expect(prompt, contains('PATIENT: Symptom update.'));
-      expect(prompt, contains('Omit the CC section'));
+      expect(prompt, contains('Omit that section'));
       expect(prompt, contains('GROUNDING RULES'));
     });
 
@@ -138,7 +191,7 @@ void main() {
       );
       expect(prompt, contains('OUTPUT RULES'));
       expect(prompt, contains('NEVER write "Not documented"'));
-      expect(prompt, contains('OMIT Chief Complaint entirely'));
+      expect(prompt, contains('OMIT Reason for Visit entirely'));
     });
   });
 
@@ -169,7 +222,7 @@ void main() {
 
       expect(prompt, contains('<task>'));
       expect(prompt, contains('<grounding>'));
-      expect(prompt, contains('<chief_complaint>'));
+      expect(prompt, contains('<reason_for_visit>'));
       expect(prompt, contains('<partial_notes>'));
       expect(prompt, contains(block));
       expect(prompt, contains('partial 1 = earliest, partial 3 = final'));
@@ -213,16 +266,25 @@ void main() {
       expect(prompt, contains('### Prior note 1 of 1 (most recent)'));
     });
 
-    test('merge rules explicitly distinguish S/O vs A/P vs Meds/PMH', () {
+    test('merge rules distinguish today-wins vs accumulate sections', () {
       final prompt = ClinicalPrompts.mergeWithPrior(
         todayNote: 'today',
         priorNotes: ['yesterday'],
       );
-      expect(prompt, contains("Use TODAY'S subjective entirely"));
-      expect(prompt, contains("Use TODAY'S objective entirely"));
+      // Today-wins sections (the v10 replacements for Subjective/Objective).
+      expect(prompt, contains("Use TODAY'S entirely"));
+      expect(prompt, contains("Use TODAY'S exam entirely"));
+      expect(prompt, contains("Use TODAY'S values entirely"));
+      // Accumulating sections.
       expect(prompt, contains('ACCUMULATE problems and plan items'));
       expect(prompt, contains('Medications: ACCUMULATE'));
       expect(prompt, contains('ACCUMULATE. These are historical'));
+      // The restructure must survive a merge: a prior note with separate
+      // Assessment/Plan headings must not drag today's note back apart.
+      expect(
+        prompt,
+        contains('never split Assessment and Plan back into separate'),
+      );
     });
   });
 
