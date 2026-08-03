@@ -1,19 +1,13 @@
 import 'package:flutter/foundation.dart';
+import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/transcript_chunker.dart';
 
-/// Clinical note types supported by the generation pipeline. Each maps to a
-/// specific ClinicalPrompts method with different sections and framing.
-enum NoteType {
-  outpatientFollowup,
-  outpatientInitial,
-  erInitial,
-  admissionHp,
-  inpatientSoap,
-  consultSpecialty,
-}
+// NoteType moved to models/note_type.dart so ClinicalPrompts can consume it
+// without an import cycle. Re-exported so existing importers are unaffected.
+export 'package:sensorium/models/note_type.dart';
 
 /// Orchestrates clinical note generation from a transcript.
 ///
@@ -118,6 +112,7 @@ class NoteGenerationService extends ChangeNotifier {
             chunkIdx: i + 1,
             totalChunks: chunks.length,
             chunk: chunks[i],
+            noteType: noteType,
           );
           capture.chunkPrompts.add(chunkPrompt);
           final partial = _trimIfNeeded(await llmService.generate(chunkPrompt));
@@ -131,6 +126,7 @@ class NoteGenerationService extends ChangeNotifier {
         final mergePrompt = ClinicalPrompts.mergeChunks(
           totalChunks: chunks.length,
           partialNotesBlock: ClinicalPrompts.formatPartialNotesBlock(partials),
+          noteType: noteType,
         );
         capture.mergePrompt = mergePrompt;
 

@@ -1,3 +1,5 @@
+import 'package:sensorium/models/note_type.dart';
+
 /// Prompt templates for clinical note generation.
 ///
 /// The note generation pipeline is transcript -> Gemma -> clinical note.
@@ -168,6 +170,88 @@ SECTION-SPECIFIC RULES:
       ...afterAssessment,
     ].join('\n');
   }
+
+  /// The encounter-reason heading for [noteType] (a consult asks a different
+  /// question than a visit; a daily progress note asks none).
+  static String? _reasonHeading(NoteType noteType) => switch (noteType) {
+    NoteType.consultSpecialty => '## Reason for Consult',
+    NoteType.inpatientSoap => null,
+    _ => '## Reason for Visit',
+  };
+
+  /// The history heading for [noteType]: interval where there is an interval
+  /// to report, HPI where the encounter is the patient's first.
+  static String _historyHeading(NoteType noteType) => switch (noteType) {
+    NoteType.outpatientFollowup ||
+    NoteType.inpatientSoap => '## Interval History',
+    _ => '## History of Present Illness (HPI)',
+  };
+
+  /// The section palette for [noteType], used by the map-reduce path so a
+  /// long transcript keeps the same shape a short one would have produced.
+  ///
+  /// [forChunk] drops the encounter-reason heading, which is synthesized in
+  /// the merge step rather than per chunk.
+  static String paletteFor(NoteType noteType, {bool forChunk = false}) {
+    if (noteType == NoteType.inpatientSoap) {
+      // The one genuinely reduced set: a progress note is change-focused and
+      // does not re-document static history.
+      return [
+        '## Interval History',
+        '## Physical Exam',
+        '## Data',
+        '## Assessment and Plan',
+      ].join('\n');
+    }
+    final reason = forChunk ? null : _reasonHeading(noteType);
+    final palette = _sectionPalette(
+      reason: reason ?? '',
+      history: _historyHeading(noteType),
+      beforeAssessment: noteType == NoteType.erInitial
+          ? const ['## ED Course', '## Medical Decision Making (MDM)']
+          : const [],
+      afterAssessment: noteType == NoteType.erInitial
+          ? const ['## Disposition']
+          : const [],
+    );
+    return reason == null
+        ? palette.split('\n').where((l) => l.isNotEmpty).join('\n')
+        : palette;
+  }
+
+  /// The always-emit sections for [noteType], phrased for OUTPUT RULES.
+  static String _alwaysInclude(NoteType noteType) => switch (noteType) {
+    NoteType.consultSpecialty =>
+      '`## Reason for Consult` and `## Assessment and Plan`',
+    NoteType.inpatientSoap =>
+      '`## Interval History` and `## Assessment and Plan`',
+    _ => '`## Reason for Visit`',
+  };
+
+  /// Note-type-specific guidance for the map-reduce merge step. Without this
+  /// a long ED encounter merges into a generic note with no ED Course, MDM,
+  /// or Disposition, and a long progress note grows sections it should not
+  /// have — the shape depended on transcript LENGTH rather than note type.
+  static String _mergeTypeRules(NoteType noteType) => switch (noteType) {
+    NoteType.erInitial =>
+      '''
+- This is an ED note. ED Course summarizes interventions, workup, and response to treatment across the partials, chronologically. Medical Decision Making carries the differential considered and the rationale for disposition, only if a partial articulated one. Disposition states admit / discharge / transfer / observation with follow-up timing.''',
+    NoteType.admissionHp =>
+      '''
+- This is an admission H&P. Preserve the full history across partials -- past medical, surgical, allergies, social, family -- and organize the Physical Exam by system.''',
+    NoteType.consultSpecialty =>
+      '''
+- This is a specialty consultation. Populate each section with what bears on the consult question rather than everything known about the patient. The Assessment and Plan summary paragraph carries the specialty impression; the numbered items carry recommendations addressed TO the primary team.''',
+    NoteType.inpatientSoap =>
+      '''
+- This is a daily progress note: CHANGE-FOCUSED. Document interval events, updated findings, and plan adjustments. Do NOT re-document static history (PMH/PSH/SH/FH) even if a partial mentions it in passing.''',
+    NoteType.outpatientInitial =>
+      '''
+- This is an initial visit establishing care. Preserve the comprehensive history across partials, including surgical history and allergies.''',
+    NoteType.outpatientFollowup =>
+      '''
+- This is a follow-up visit. The history section covers what has happened since the last visit. Sections not discussed today are omitted here rather than invented; they carry forward from the prior note.''',
+  };
 
   /// Common OUTPUT RULES block (the #1 change in v9 — bans placeholder fills).
   static String _outputRules(String alwaysInclude) {
@@ -577,10 +661,16 @@ Generate the consultation note using ## Markdown headers. Emit ONLY sections wit
   // ---------------------------------------------------------------
 
   /// Chunk prompt (stage 1 of map-reduce). No XML tags.
+  ///
+  /// [noteType] carries the note's shape into the chunk step. Before
+  /// 2026-08-03 both map-reduce stages used one fixed palette, so any
+  /// transcript over the single-pass threshold silently came out
+  /// follow-up-shaped regardless of the type the clinician selected.
   static String chunkNote({
     required int chunkIdx,
     required int totalChunks,
     required String chunk,
+    NoteType noteType = NoteType.outpatientFollowup,
   }) {
     return '''
 This is chunk $chunkIdx of $totalChunks of a doctor-patient conversation, in chronological order. Write a partial clinical note using only information observable in THIS chunk.
@@ -592,7 +682,7 @@ GROUNDING RULES (do not violate):
 - NEVER attach a date, year, or time reference to any event, procedure, diagnosis, or medication unless that date/time is explicitly stated in this chunk. If no date is stated, describe the event WITHOUT one.
 - When a spoken value is ambiguous (it could be a year, a lab value, or a dose), preserve it EXACTLY as spoken and do NOT guess which kind of number it is. Writing a clearly-identified value in standard numeric form (e.g. a spoken blood pressure as "152/94") is correct -- but NEVER change the value itself or what kind of number it is.
 - Conditions of FAMILY MEMBERS (mother, father, siblings, etc.) NEVER appear in Past Medical History -- they belong ONLY in Family History.
-- Do NOT synthesize Reason for Visit at the chunk level -- that happens in the merge step. Omit that section.
+- Do NOT synthesize the encounter-reason section at the chunk level -- that happens in the merge step. Omit it.
 
 THOROUGHNESS RULES (capture what IS in this chunk):
 - Include every clinically relevant fact stated in this chunk. Do not summarize away specific details.
@@ -608,24 +698,14 @@ STYLE RULES:
 - Write spoken-out numbers as numerals in standard clinical notation: "one fifty two over ninety four" -> 152/94, "ten milligrams" -> 10 mg. Never alter the value itself.
 - Skip redaction markers (@@, @@@).
 
-Available sections (palette -- emit only the ones with content from this chunk; omit Reason for Visit entirely, it is synthesized in the merge step):
+Available sections (palette -- emit only the ones with content from this chunk; omit the encounter-reason heading entirely, it is synthesized in the merge step):
 
-## History of Present Illness (HPI)
-## Past Medical History (PMH)
-## Past Surgical History (PSH)
-## Medications
-## Allergies
-## Social History (SH)
-## Family History (FH)
-## Review of Systems (ROS)
-## Physical Exam
-## Data
-## Assessment and Plan
+${paletteFor(noteType, forChunk: true)}
 
 Chunk-level note on the last two: put measured values (vitals, labs, imaging, micro) under `## Data` with named subsections, and keep any assessment or plan content from this chunk together under `## Assessment and Plan` -- never as separate Assessment and Plan headings. A chunk often contains plan fragments with no stated problem; record them as stated and let the merge step attach them.
 
 OUTPUT RULES (critical -- follow exactly):
-- OMIT Reason for Visit entirely (it is synthesized by the merge step).
+- OMIT the encounter-reason section entirely (it is synthesized by the merge step).
 - For EVERY other section listed above: OMIT THE HEADING ENTIRELY if this chunk has no information for that section. Do not write an empty heading. Do not write a heading followed by a placeholder.
 - NEVER write "Not documented", "None discussed", "None reported", "N/A", "Unremarkable", "Not assessed", "Not applicable", "Not performed", or any similar placeholder -- if that is all you would write for a section, OMIT THE HEADING instead.
 - A short chunk may produce only 1-2 headings -- that is fine. Do not pad with empty sections.
@@ -647,6 +727,7 @@ Generate the partial note using ## Markdown headers:''';
   static String mergeChunks({
     required int totalChunks,
     required String partialNotesBlock,
+    NoteType noteType = NoteType.outpatientFollowup,
   }) {
     return '''
 <task>Merge several partial clinical notes into one coherent, thorough final note. Each partial was written from one chunk of the SAME doctor-patient conversation, in chronological order (partial 1 = earliest, partial $totalChunks = final). Combine them without duplication while preserving every clinically relevant detail from every partial.</task>
@@ -668,16 +749,21 @@ Generate the partial note using ## Markdown headers:''';
 - PRESERVE trajectory/change information (e.g., "increased from 10mg to 20mg at this visit", "improved since last visit").
 </thoroughness>
 
-<reason_for_visit>
-Synthesize a 1-2 sentence Reason for Visit capturing the visit's primary driver (e.g., "Follow-up for hypertension and medication refills" or "New patient establishing care, managing diabetes and lung nodules"). You MAY synthesize from context across the partials -- it does not need to be an explicit quote. If no single driver stands out, describe what the visit actually covered (e.g., "Routine follow-up covering several ongoing problems") -- never write a placeholder.
-</reason_for_visit>
+${_reasonHeading(noteType) == null ? '' : '''
+<encounter_reason>
+Synthesize a 1-2 sentence `${_reasonHeading(noteType)}` capturing the encounter's primary driver (e.g., "Follow-up for hypertension and medication refills", "Admission for IV antibiotics for cellulitis", "Cardiology consultation for new-onset atrial fibrillation"). You MAY synthesize from context across the partials -- it does not need to be an explicit quote. If no single driver stands out, describe what the encounter actually covered -- never write a placeholder.
+</encounter_reason>
+
+'''}<note_type>
+${_mergeTypeRules(noteType)}
+</note_type>
 
 <style>
-1. HPI: combine into ONE narrative paragraph respecting chronological order. Preserve all specific facts and numbers.
+1. ${_historyHeading(noteType).replaceAll('## ', '')}: combine into ONE narrative paragraph respecting chronological order. Preserve all specific facts and numbers.
 2. Medications: ONE consolidated list, inline with dose and status. Name medications specifically -- never "new medication". Preserve dose changes with before/after.
 3. Assessment and Plan: ONE section, never a separate Assessment and Plan. Open with a 2-4 sentence narrative summary of the patient's overall state, then a numbered list organized by ORGAN SYSTEM, with each system's problems named and assessed and that system's plan items as sub-bullets beneath them. Use the most complete content from the later partials (typically end-of-visit). EVERY plan item must sit under the problem it treats -- if a partial recorded a plan fragment with no stated problem, name the problem it belongs to from the partials rather than leaving it orphaned.
 4. Data: consolidate measured values from all partials under named subsections (Vitals, Labs, Imaging, Micro, Lines/Devices). Vitals present in any partial are never dropped.
-5. PMH / SH / FH / ROS / Physical Exam: deduplicate; do NOT list the same condition or finding twice. Preserve all distinct items from every partial.
+5. ${noteType == NoteType.inpatientSoap ? 'Physical Exam' : 'PMH / SH / FH / ROS / Physical Exam'}: deduplicate; do NOT list the same condition or finding twice. Preserve all distinct items from every partial.
 6. Use standard clinical abbreviations (HTN, DM, HF, GERD, BPH, COPD).
 7. Each section heading appears at most once in the final note.
 </style>
@@ -685,11 +771,11 @@ Synthesize a 1-2 sentence Reason for Visit capturing the visit's primary driver 
 <sections>
 Available sections (palette -- emit only the ones with content in at least one partial):
 
-${_sectionPalette(reason: '## Reason for Visit', history: '## History of Present Illness (HPI)')}
+${paletteFor(noteType)}
 </sections>
 
 <output_rules>
-- ALWAYS include `## Reason for Visit` (synthesize from the partials -- see reason_for_visit above).
+- ALWAYS include ${_alwaysInclude(noteType)}${_reasonHeading(noteType) == null ? '' : ', synthesizing the encounter reason from the partials'}.
 - For EVERY other section: OMIT THE HEADING ENTIRELY if no partial has content for that section. Do not write an empty heading, or a heading followed by a placeholder.
 - NEVER write "Not documented", "None discussed", "N/A", "Unremarkable", or any similar placeholder as section content -- OMIT THE HEADING instead.
 - Each section heading at most once. Preserve the order above.
@@ -699,7 +785,7 @@ ${_sectionPalette(reason: '## Reason for Visit', history: '## History of Present
 $partialNotesBlock
 </partial_notes>
 
-Generate the merged final clinical note using ## Markdown headers. Emit ONLY sections with content from the partials (Reason for Visit is always synthesized). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
+Generate the merged final clinical note using ## Markdown headers. Emit ONLY sections with content from the partials (the always-include sections above are emitted regardless). Never emit a section with "Not documented" or a similar placeholder -- OMIT that heading instead:''';
   }
 
   /// Format a list of partial notes into the block expected by [mergeChunks].

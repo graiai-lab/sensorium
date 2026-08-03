@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/services/llm/clinical_prompts.dart';
 
 void main() {
   // -----------------------------------------------------------------
-  // v9 note-type prompts (ported from thalamus/prompt_iteration).
-  // v9 adds OUTPUT RULES banning "Not documented" placeholders and a
-  // one-shot example of a correctly-short note that omits unused sections.
+  // v10 note-type prompts. v9 (ported from thalamus/prompt_iteration) added
+  // OUTPUT RULES banning "Not documented" placeholders plus a one-shot
+  // example of a correctly-short note; v10 replaced the SOAP-derived section
+  // taxonomy and unified every encounter type onto one shared spine.
   // -----------------------------------------------------------------
 
   group('ClinicalPrompts.outpatientFollowup', () {
@@ -280,7 +282,7 @@ void main() {
 
       expect(prompt, contains('chunk 2 of 4'));
       expect(prompt, contains('PATIENT: Symptom update.'));
-      expect(prompt, contains('Omit that section'));
+      expect(prompt, contains('Omit it.'));
       expect(prompt, contains('GROUNDING RULES'));
     });
 
@@ -292,7 +294,7 @@ void main() {
       );
       expect(prompt, contains('OUTPUT RULES'));
       expect(prompt, contains('NEVER write "Not documented"'));
-      expect(prompt, contains('OMIT Reason for Visit entirely'));
+      expect(prompt, contains('OMIT the encounter-reason section entirely'));
     });
   });
 
@@ -313,6 +315,82 @@ void main() {
     });
   });
 
+  group('map-reduce keeps the note type (regression, 2026-08-03)', () {
+    // Both map-reduce stages used one fixed palette, so a transcript over the
+    // ~17KB single-pass threshold came out follow-up-shaped no matter which
+    // type the clinician picked. A 15-minute visit is ~12.5K chars, so a
+    // 20-minute admission crosses it.
+    String merge(NoteType t) => ClinicalPrompts.mergeChunks(
+      totalChunks: 2,
+      partialNotesBlock: 'p',
+      noteType: t,
+    );
+    String chunk(NoteType t) => ClinicalPrompts.chunkNote(
+      chunkIdx: 1,
+      totalChunks: 2,
+      chunk: 'c',
+      noteType: t,
+    );
+
+    test('ED keeps ED Course, MDM and Disposition through the merge', () {
+      final prompt = merge(NoteType.erInitial);
+      expect(prompt, contains('## ED Course'));
+      expect(prompt, contains('## Medical Decision Making (MDM)'));
+      expect(prompt, contains('## Disposition'));
+      expect(prompt, contains('This is an ED note'));
+    });
+
+    test('other types do not acquire ED sections', () {
+      for (final t in [
+        NoteType.admissionHp,
+        NoteType.outpatientFollowup,
+        NoteType.consultSpecialty,
+        NoteType.inpatientSoap,
+      ]) {
+        expect(merge(t), isNot(contains('## ED Course')), reason: '$t');
+        expect(merge(t), isNot(contains('## Disposition')), reason: '$t');
+      }
+    });
+
+    test('progress note stays reduced instead of growing history', () {
+      final prompt = merge(NoteType.inpatientSoap);
+      expect(prompt, contains('## Interval History'));
+      expect(prompt, isNot(contains('## Past Medical History (PMH)')));
+      expect(prompt, isNot(contains('## Past Surgical History (PSH)')));
+      expect(prompt, contains('CHANGE-FOCUSED'));
+    });
+
+    test('consult asks for a consult reason, not a visit reason', () {
+      final prompt = merge(NoteType.consultSpecialty);
+      expect(prompt, contains('## Reason for Consult'));
+      expect(prompt, isNot(contains('## Reason for Visit')));
+    });
+
+    test('follow-up merges into Interval History, admission into HPI', () {
+      expect(
+        merge(NoteType.outpatientFollowup),
+        contains('## Interval History'),
+      );
+      expect(
+        merge(NoteType.admissionHp),
+        contains('## History of Present Illness (HPI)'),
+      );
+    });
+
+    test('chunk stage carries the type but never the encounter reason', () {
+      expect(chunk(NoteType.erInitial), contains('## ED Course'));
+      expect(chunk(NoteType.erInitial), isNot(contains('## Reason for Visit')));
+      expect(
+        chunk(NoteType.consultSpecialty),
+        isNot(contains('## Reason for Consult')),
+      );
+      expect(
+        chunk(NoteType.admissionHp),
+        contains('## Past Surgical History (PSH)'),
+      );
+    });
+  });
+
   group('ClinicalPrompts.mergeChunks', () {
     test('includes XML structure and partials block', () {
       final block = ClinicalPrompts.formatPartialNotesBlock(['p1', 'p2', 'p3']);
@@ -323,7 +401,7 @@ void main() {
 
       expect(prompt, contains('<task>'));
       expect(prompt, contains('<grounding>'));
-      expect(prompt, contains('<reason_for_visit>'));
+      expect(prompt, contains('<encounter_reason>'));
       expect(prompt, contains('<partial_notes>'));
       expect(prompt, contains(block));
       expect(prompt, contains('partial 1 = earliest, partial 3 = final'));
