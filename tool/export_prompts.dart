@@ -11,7 +11,17 @@
 
 import 'dart:io';
 
+import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/services/llm/clinical_prompts.dart';
+
+String _singlePass(NoteType t, String transcript) => switch (t) {
+  NoteType.outpatientFollowup => ClinicalPrompts.outpatientFollowup(transcript),
+  NoteType.outpatientInitial => ClinicalPrompts.outpatientInitial(transcript),
+  NoteType.erInitial => ClinicalPrompts.erInitial(transcript),
+  NoteType.admissionHp => ClinicalPrompts.admissionHp(transcript),
+  NoteType.inpatientSoap => ClinicalPrompts.inpatientSoap(transcript),
+  NoteType.consultSpecialty => ClinicalPrompts.consultSpecialty(transcript),
+};
 
 void main(List<String> args) {
   final outDir = Directory(
@@ -19,25 +29,29 @@ void main(List<String> args) {
   )..createSync(recursive: true);
 
   const t = '{{TRANSCRIPT}}';
-  final files = <String, String>{
-    'note_outpatientFollowup.txt': ClinicalPrompts.outpatientFollowup(t),
-    'note_outpatientInitial.txt': ClinicalPrompts.outpatientInitial(t),
-    'note_erInitial.txt': ClinicalPrompts.erInitial(t),
-    'note_admissionHp.txt': ClinicalPrompts.admissionHp(t),
-    'note_inpatientSoap.txt': ClinicalPrompts.inpatientSoap(t),
-    'note_consultSpecialty.txt': ClinicalPrompts.consultSpecialty(t),
-    'mapreduce_chunk.txt': ClinicalPrompts.chunkNote(
-      chunkIdx: -111,
-      totalChunks: -222,
-      chunk: '{{CHUNK}}',
-    )
-        .replaceAll('-111', '{{CHUNK_IDX}}')
-        .replaceAll('-222', '{{TOTAL_CHUNKS}}'),
-    'mapreduce_merge.txt': ClinicalPrompts.mergeChunks(
+  final files = <String, String>{};
+
+  // Map-reduce fixtures are PER NOTE TYPE as of 2026-08-03: both stages now
+  // take a NoteType, so a single mapreduce_chunk/merge pair would benchmark a
+  // shape the app no longer produces. Sentinel ints survive prompt assembly
+  // and are swapped for the runner's placeholders afterwards.
+  for (final type in NoteType.values) {
+    files['note_${type.name}.txt'] = _singlePass(type, t);
+    files['mapreduce_chunk_${type.name}.txt'] =
+        ClinicalPrompts.chunkNote(
+              chunkIdx: -111,
+              totalChunks: -222,
+              chunk: '{{CHUNK}}',
+              noteType: type,
+            )
+            .replaceAll('-111', '{{CHUNK_IDX}}')
+            .replaceAll('-222', '{{TOTAL_CHUNKS}}');
+    files['mapreduce_merge_${type.name}.txt'] = ClinicalPrompts.mergeChunks(
       totalChunks: -222,
       partialNotesBlock: '{{PARTIALS}}',
-    ).replaceAll('-222', '{{TOTAL_CHUNKS}}'),
-  };
+      noteType: type,
+    ).replaceAll('-222', '{{TOTAL_CHUNKS}}');
+  }
 
   for (final entry in files.entries) {
     File('${outDir.path}/${entry.key}').writeAsStringSync(entry.value);
@@ -45,4 +59,5 @@ void main(List<String> args) {
       'wrote ${outDir.path}/${entry.key} (${entry.value.length} chars)',
     );
   }
+  stdout.writeln('${files.length} fixtures exported');
 }
