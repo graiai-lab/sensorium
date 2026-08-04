@@ -108,8 +108,17 @@ void main() {
     // no section in the H&P palette could hold a vital sign.
     test('vitals lead the Physical Exam and are never droppable', () {
       final prompt = ClinicalPrompts.admissionHp('x');
-      expect(prompt, contains('VITALS GO HERE, as the FIRST line'));
-      expect(prompt, contains('Vitals NEVER go under Data'));
+      expect(prompt, contains('vitals belong HERE, never under Data'));
+      // ...but an emphatic never-drop rule made Gemma write
+      // "**Vitals:** Not documented" 20 times on the 2026-08-03 pod run, so
+      // the absent case must be spelled out rather than left to the ban.
+      expect(prompt, contains('If NO vitals were stated, there is no Vitals '
+          'line at all'));
+      // And the nine-system list was being read as a checklist to fill:
+      // 105 of 139 placeholder lines were "General: Not documented" etc.
+      expect(prompt, isNot(contains('General, HEENT, Neck, Cardiovascular')));
+      expect(prompt, contains('Include a system ONLY when a finding for it '
+          'was stated'));
       // The exemplar must model it, not just instruct it — Gemma treats the
       // exemplar as a template (the v9 lesson).
       final peIdx = prompt.indexOf('## Physical Exam\n**Vitals:**');

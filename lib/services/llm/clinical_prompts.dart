@@ -119,8 +119,8 @@ ASSESSMENT AND PLAN STRUCTURE (follow exactly -- this is ONE section, never two)
 
   static const String _sectionSpecificRules = '''
 SECTION-SPECIFIC RULES:
-- Physical Exam: VITALS GO HERE, as the FIRST line, and MUST NOT BE DROPPED -- if the transcript states a blood pressure, temperature, heart rate, respiratory rate, or oxygen saturation, it appears on a `**Vitals:**` line at the top of this section, exactly as stated. Vitals NEVER go under Data. After vitals, emit stated exam findings (e.g., "lungs clear to auscultation", "abdomen soft non-tender", "no edema", "regular rate and rhythm"); when multiple systems are documented, organize by system (General, HEENT, Neck, Cardiovascular, Pulmonary, Abdomen, Extremities, Neurologic, Skin). Do NOT invent findings because the clinician merely offered an exam without documenting one ("let me listen" with no stated finding) -- but a stated vital sign alone is reason enough to emit this section.
-- Data: RESULTED values only -- things that came back from somewhere else. Use named subsections for whichever are present: Labs, Imaging, Micro, I/Os, Lines/Devices. Omit the rest. Vitals are NOT data; they belong to the Physical Exam.
+- Physical Exam: vitals belong HERE, never under Data. If the transcript states a blood pressure, temperature, heart rate, respiratory rate, or oxygen saturation, open the section with a `**Vitals:**` line carrying exactly the values stated. If NO vitals were stated, there is no Vitals line at all -- do not write one to say they are missing. After vitals, record the exam findings the clinician actually stated (e.g., "lungs clear to auscultation", "abdomen soft non-tender", "no edema"), labelling each with the system it belongs to. Include a system ONLY when a finding for it was stated: a note documenting two systems has exactly two labelled lines. Never write a system label followed by a placeholder, and never work through a list of systems to show which were not examined.
+- Data: RESULTED values only -- things that came back from somewhere else. Use named subsections for whichever are present: Labs, Imaging, Micro, I/Os, Lines/Devices. Omit the rest entirely rather than noting their absence. Vitals are NOT data; they belong to the Physical Exam.
 - Review of Systems (ROS): emit ONLY if the clinician or patient explicitly discussed symptoms by system. Do NOT list body systems just to fill the section. Include each system only with its stated content.
 ''';
 
@@ -261,7 +261,7 @@ OUTPUT RULES (critical -- follow exactly):
 - ALWAYS include $alwaysInclude. Synthesize if needed.
 - For EVERY other section listed above: OMIT THE HEADING ENTIRELY if the transcript has no information for that section. Do not write an empty heading. Do not write a heading followed by a placeholder.
 - NEVER write "Not documented", "None discussed", "None reported", "N/A", "Unremarkable", "Not assessed", "Not applicable", "Not performed", or any similar placeholder as the content of a section -- if that is all you would write, OMIT THE HEADING instead.
-- NEVER list body systems, subtopics, or categories inside a section just to mark them "Not documented" (e.g., do NOT write "Integumentary: Not documented" inside ROS). Only list subtopics with actual stated content.
+- NEVER list body systems, subtopics, or categories inside a section just to mark them "Not documented" (e.g., do NOT write "Integumentary: Not documented" inside ROS, or "General: Not documented" / "**Vitals:** Not documented" inside the Physical Exam). Only list subtopics with actual stated content. This applies to EVERY labelled line inside a section, not just to the section heading: if a label would be followed by a placeholder, the label does not appear at all. A short section with two labelled lines is correct output, not an incomplete one.
 - Only emit a section because the transcript supports it, never because it appears on the list above.
 - Each section heading appears at most once. Preserve the order above.
 ''';
@@ -503,7 +503,7 @@ A patient with type 2 diabetes admitted with a progressive right lower extremity
      - Hold home regimen while NPO for procedures.
      - Sliding-scale insulin.
 
-Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS) were not addressed, so they are omitted entirely. Your note should do the same. Note that the vitals lead the Physical Exam -- a stated blood pressure, temperature, heart rate, respiratory rate, or oxygen saturation is never dropped from an H&P, and never filed under Data.
+Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS) were not addressed, so they are omitted entirely. Your note should do the same. Note that the exam shows only the two things the encounter actually documented -- vitals and one extremity finding. A STATED vital sign always leads the Physical Exam and is never filed under Data; vitals that were never stated simply produce no Vitals line.
 
 Transcript:
 
@@ -532,7 +532,7 @@ THOROUGHNESS RULES (capture what IS in today's encounter):
 STYLE RULES:
 - Interval History: overnight events, interval symptoms, patient-reported concerns since the last note. Keep to 1-2 short paragraphs.
 - Physical Exam: today's pertinent exam findings, by system.
-- Physical Exam: today's vitals FIRST on a `**Vitals:**` line (never dropped, never under Data), then today's pertinent exam findings by system.
+- Physical Exam: if today's vitals were stated, they lead the section on a `**Vitals:**` line (never under Data); if none were stated, no Vitals line appears. Then today's stated exam findings, each labelled with its system -- only systems actually examined today.
 - Data: today's RESULTED values under named subsections -- Labs, Imaging, Micro, I/Os, Lines/Devices -- omitting any not mentioned.
 - Use standard clinical abbreviations (HTN, DM, HF, COPD, CKD, AKI, AFib, PE, DVT).
 - Skip redaction markers (@@, @@@).
@@ -702,7 +702,7 @@ Available sections (palette -- emit only the ones with content from this chunk${
 
 ${paletteFor(noteType, forChunk: true)}
 
-Chunk-level note on the last two: put any stated VITALS on a `**Vitals:**` line leading `## Physical Exam` (never under Data), put resulted values (labs, imaging, micro) under `## Data` with named subsections, and keep any assessment or plan content from this chunk together under `## Assessment and Plan` -- never as separate Assessment and Plan headings. A chunk often contains plan fragments with no stated problem; record them as stated and let the merge step attach them.
+Chunk-level note on the last two: put any stated VITALS on a `**Vitals:**` line leading `## Physical Exam` (never under Data; no Vitals line at all if this chunk states none), put resulted values (labs, imaging, micro) under `## Data` with named subsections, and keep any assessment or plan content from this chunk together under `## Assessment and Plan` -- never as separate Assessment and Plan headings. A chunk often contains plan fragments with no stated problem; record them as stated and let the merge step attach them.
 
 OUTPUT RULES (critical -- follow exactly):
 ${_reasonHeading(noteType) == null ? '- Emit the sections above that this chunk has content for. There is no encounter-reason section in this note type -- do not omit a section because you expect the merge step to synthesize it.' : '- OMIT the encounter-reason section entirely (it is synthesized by the merge step).'}
@@ -762,7 +762,7 @@ ${_mergeTypeRules(noteType)}
 1. ${_historyHeading(noteType).replaceAll('## ', '')}: combine into ONE narrative paragraph respecting chronological order. Preserve all specific facts and numbers.
 2. Medications: ONE consolidated list, inline with dose and status. Name medications specifically -- never "new medication". Preserve dose changes with before/after.
 3. Assessment and Plan: ONE section, never a separate Assessment and Plan. Open with a 2-4 sentence narrative summary of the patient's overall state, then a numbered list organized by ORGAN SYSTEM, with each system's problems named and assessed and that system's plan items as sub-bullets beneath them. Use the most complete content from the later partials (typically end-of-visit). EVERY plan item must sit under the problem it treats -- if a partial recorded a plan fragment with no stated problem, name the problem it belongs to from the partials rather than leaving it orphaned.
-4. Physical Exam / Data: vitals from any partial lead the Physical Exam on a `**Vitals:**` line and are never dropped or moved to Data. Consolidate resulted values from all partials under named Data subsections (Labs, Imaging, Micro, I/Os, Lines/Devices).
+4. Physical Exam / Data: vitals stated in ANY partial lead the Physical Exam on a `**Vitals:**` line and are never moved to Data; if no partial states a vital sign, there is no Vitals line. Consolidate resulted values from all partials under named Data subsections (Labs, Imaging, Micro, I/Os, Lines/Devices). Only label systems and subsections that have content.
 5. ${noteType == NoteType.inpatientSoap ? 'Physical Exam' : 'PMH / SH / FH / ROS / Physical Exam'}: deduplicate; do NOT list the same condition or finding twice. Preserve all distinct items from every partial.
 6. Use standard clinical abbreviations (HTN, DM, HF, GERD, BPH, COPD).
 7. Each section heading appears at most once in the final note.
