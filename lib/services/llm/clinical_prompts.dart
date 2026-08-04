@@ -26,16 +26,17 @@ import 'package:sensorium/models/note_type.dart';
 ///   - `Subjective` -> `Interval History` on follow-up and progress notes;
 ///     first-encounter notes keep `History of Present Illness`.
 ///   - `Objective` -> split into `Physical Exam` (findings) and `Data`
-///     (measured/resulted values under named subsections: Vitals, I/Os, Labs,
-///     Imaging, Micro, Lines/Devices). Named subsections beat one
-///     undifferentiated block, and clinicians group findings this way.
+///     (RESULTED values under named subsections: Labs, Imaging, Micro, I/Os,
+///     Lines/Devices). Named subsections beat one undifferentiated block.
+///     VITALS ARE NOT DATA -- they lead the Physical Exam, which is where
+///     they have always gone (user, 2026-08-03).
 ///   - Separate `Assessment` + `Plan` -> ONE `Assessment and Plan` in EVERY
 ///     note type: narrative summary paragraph, then numbered organ systems
 ///     with problems nested and plan items beneath them. See
 ///     [_assessmentPlanRules] for the rationale and the defect it closes.
-/// `Data` also gives vitals a home they previously lacked in five of six note
-/// types — the omission that dropped a stated BP of 162/88 out of the take-7
-/// admission H&P on 2026-08-03 despite the ASR transcribing it twice.
+/// Vitals lead the Physical Exam and are marked never-droppable, closing the
+/// gap that lost a stated BP of 162/88 from the take-7 admission H&P on
+/// 2026-08-03 despite the ASR transcribing it twice.
 ///
 /// NOT YET VALIDATED as of this commit: the v10 taxonomy needs the harness
 /// three-arm run (incumbent / v10 / v10+persona) and an on-device int4 check
@@ -118,8 +119,8 @@ ASSESSMENT AND PLAN STRUCTURE (follow exactly -- this is ONE section, never two)
 
   static const String _sectionSpecificRules = '''
 SECTION-SPECIFIC RULES:
-- Physical Exam: emit ONLY if the clinician stated actual findings (e.g., "lungs clear to auscultation", "abdomen soft non-tender", "no edema", "regular rate and rhythm"). Do NOT emit it because the clinician merely offered/attempted an exam without documenting findings (e.g., "let me feel your pulse", "let me listen" with no stated finding). When multiple systems are documented, organize by system (General, HEENT, Neck, Cardiovascular, Pulmonary, Abdomen, Extremities, Neurologic, Skin).
-- Data: measured and resulted values, NOT exam findings. Use named subsections for whichever are present -- Vitals, Labs, Imaging, Micro, Lines/Devices -- and omit the rest. VITALS BELONG HERE AND MUST NOT BE DROPPED: if the transcript states a blood pressure, temperature, heart rate, respiratory rate, or oxygen saturation, it appears under Vitals, exactly as stated.
+- Physical Exam: VITALS GO HERE, as the FIRST line, and MUST NOT BE DROPPED -- if the transcript states a blood pressure, temperature, heart rate, respiratory rate, or oxygen saturation, it appears on a `**Vitals:**` line at the top of this section, exactly as stated. Vitals NEVER go under Data. After vitals, emit stated exam findings (e.g., "lungs clear to auscultation", "abdomen soft non-tender", "no edema", "regular rate and rhythm"); when multiple systems are documented, organize by system (General, HEENT, Neck, Cardiovascular, Pulmonary, Abdomen, Extremities, Neurologic, Skin). Do NOT invent findings because the clinician merely offered an exam without documenting one ("let me listen" with no stated finding) -- but a stated vital sign alone is reason enough to emit this section.
+- Data: RESULTED values only -- things that came back from somewhere else. Use named subsections for whichever are present: Labs, Imaging, Micro, I/Os, Lines/Devices. Omit the rest. Vitals are NOT data; they belong to the Physical Exam.
 - Review of Systems (ROS): emit ONLY if the clinician or patient explicitly discussed symptoms by system. Do NOT list body systems just to fill the section. Include each system only with its stated content.
 ''';
 
@@ -306,7 +307,7 @@ Blood pressure has been running in the 130s-140s at home on Lisinopril 20mg dail
 ## Medications
 Lisinopril 20mg daily.
 
-## Data
+## Physical Exam
 **Vitals:** BP 138/84, HR 72.
 
 ## Assessment and Plan
@@ -486,10 +487,8 @@ Type 2 diabetes mellitus.
 Cephalexin 500mg QID (started two days ago).
 
 ## Physical Exam
-**Extremities:** Right lower extremity with erythema extending from mid-shin to knee, warm, tender, no fluctuance, intact distal pulses.
-
-## Data
 **Vitals:** T 37.8, BP 128/76, HR 92, RR 16, SpO2 98% on room air.
+**Extremities:** Right lower extremity with erythema extending from mid-shin to knee, warm, tender, no fluctuance, intact distal pulses.
 
 ## Assessment and Plan
 A patient with type 2 diabetes admitted with a progressive right lower extremity cellulitis that has failed two days of oral cephalexin. Afebrile and hemodynamically stable on arrival, with no fluctuance to suggest abscess and intact distal perfusion, so this is a straightforward admission for parenteral therapy with diabetes management alongside.
@@ -504,7 +503,7 @@ A patient with type 2 diabetes admitted with a progressive right lower extremity
      - Hold home regimen while NPO for procedures.
      - Sliding-scale insulin.
 
-Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS) were not addressed, so they are omitted entirely. Your note should do the same. Note that the vitals appear under Data -- a stated blood pressure, temperature, heart rate, respiratory rate, or oxygen saturation is never dropped from an H&P.
+Sections NOT emitted in the example (PSH, Allergies, SH, FH, ROS) were not addressed, so they are omitted entirely. Your note should do the same. Note that the vitals lead the Physical Exam -- a stated blood pressure, temperature, heart rate, respiratory rate, or oxygen saturation is never dropped from an H&P, and never filed under Data.
 
 Transcript:
 
@@ -533,7 +532,8 @@ THOROUGHNESS RULES (capture what IS in today's encounter):
 STYLE RULES:
 - Interval History: overnight events, interval symptoms, patient-reported concerns since the last note. Keep to 1-2 short paragraphs.
 - Physical Exam: today's pertinent exam findings, by system.
-- Data: today's measured and resulted values under named subsections -- Vitals, I/Os, Labs, Imaging, Micro, Lines/Devices -- omitting any that were not mentioned. Vitals stated in the encounter are never dropped.
+- Physical Exam: today's vitals FIRST on a `**Vitals:**` line (never dropped, never under Data), then today's pertinent exam findings by system.
+- Data: today's RESULTED values under named subsections -- Labs, Imaging, Micro, I/Os, Lines/Devices -- omitting any not mentioned.
 - Use standard clinical abbreviations (HTN, DM, HF, COPD, CKD, AKI, AFib, PE, DVT).
 - Skip redaction markers (@@, @@@).
 - Medications: only mention if started, stopped, or adjusted today. Name specifically.
@@ -566,7 +566,7 @@ A patient admitted with an acute heart failure exacerbation, now several days in
    - Chronic kidney disease -- stable, no change with diuresis to date.
      - Continue to monitor creatinine.
 
-The example omits `## Physical Exam` and `## Data` because the encounter did not include exam findings, vitals, I/Os, or results today. Your note should do the same -- omit any section that lacks transcript content.
+The example omits `## Physical Exam` and `## Data` because the encounter did not include vitals, exam findings, I/Os, or results today. Your note should do the same -- omit any section that lacks transcript content.
 
 Transcript:
 
@@ -599,7 +599,7 @@ $_styleRules
 
 SECTION-SPECIFIC RULES:
 - Physical Exam: emit ONLY if the consultant stated actual findings relevant to the specialty question. Do NOT emit because an exam was attempted without findings.
-- Data: measured and resulted values relevant to the consult question, under named subsections (Vitals, Labs, Imaging, Micro) -- omit those not mentioned. Vitals stated in the encounter are never dropped.
+- Data: RESULTED values relevant to the consult question, under named subsections (Labs, Imaging, Micro) -- omit those not mentioned. Vitals are not data; they lead the Physical Exam.
 
 $_assessmentPlanRules
 - CONSULT VARIANT: the summary paragraph carries the specialty impression -- the differential considered and the most likely cause. The numbered items carry the recommendations for the primary team, organized by system exactly as above. Recommendations are addressed TO the primary team; state them as specific actionable items, not as orders you are placing.
@@ -682,7 +682,7 @@ GROUNDING RULES (do not violate):
 - NEVER attach a date, year, or time reference to any event, procedure, diagnosis, or medication unless that date/time is explicitly stated in this chunk. If no date is stated, describe the event WITHOUT one.
 - When a spoken value is ambiguous (it could be a year, a lab value, or a dose), preserve it EXACTLY as spoken and do NOT guess which kind of number it is. Writing a clearly-identified value in standard numeric form (e.g. a spoken blood pressure as "152/94") is correct -- but NEVER change the value itself or what kind of number it is.
 - Conditions of FAMILY MEMBERS (mother, father, siblings, etc.) NEVER appear in Past Medical History -- they belong ONLY in Family History.
-- Do NOT synthesize the encounter-reason section at the chunk level -- that happens in the merge step. Omit it.
+${_reasonHeading(noteType) == null ? '' : '- Do NOT synthesize the encounter-reason section at the chunk level -- that happens in the merge step. Omit it.'}
 
 THOROUGHNESS RULES (capture what IS in this chunk):
 - Include every clinically relevant fact stated in this chunk. Do not summarize away specific details.
@@ -698,14 +698,14 @@ STYLE RULES:
 - Write spoken-out numbers as numerals in standard clinical notation: "one fifty two over ninety four" -> 152/94, "ten milligrams" -> 10 mg. Never alter the value itself.
 - Skip redaction markers (@@, @@@).
 
-Available sections (palette -- emit only the ones with content from this chunk; omit the encounter-reason heading entirely, it is synthesized in the merge step):
+Available sections (palette -- emit only the ones with content from this chunk${_reasonHeading(noteType) == null ? '' : '; omit the encounter-reason heading entirely, it is synthesized in the merge step'}):
 
 ${paletteFor(noteType, forChunk: true)}
 
-Chunk-level note on the last two: put measured values (vitals, labs, imaging, micro) under `## Data` with named subsections, and keep any assessment or plan content from this chunk together under `## Assessment and Plan` -- never as separate Assessment and Plan headings. A chunk often contains plan fragments with no stated problem; record them as stated and let the merge step attach them.
+Chunk-level note on the last two: put any stated VITALS on a `**Vitals:**` line leading `## Physical Exam` (never under Data), put resulted values (labs, imaging, micro) under `## Data` with named subsections, and keep any assessment or plan content from this chunk together under `## Assessment and Plan` -- never as separate Assessment and Plan headings. A chunk often contains plan fragments with no stated problem; record them as stated and let the merge step attach them.
 
 OUTPUT RULES (critical -- follow exactly):
-- OMIT the encounter-reason section entirely (it is synthesized by the merge step).
+${_reasonHeading(noteType) == null ? '- Emit the sections above that this chunk has content for. There is no encounter-reason section in this note type -- do not omit a section because you expect the merge step to synthesize it.' : '- OMIT the encounter-reason section entirely (it is synthesized by the merge step).'}
 - For EVERY other section listed above: OMIT THE HEADING ENTIRELY if this chunk has no information for that section. Do not write an empty heading. Do not write a heading followed by a placeholder.
 - NEVER write "Not documented", "None discussed", "None reported", "N/A", "Unremarkable", "Not assessed", "Not applicable", "Not performed", or any similar placeholder -- if that is all you would write for a section, OMIT THE HEADING instead.
 - A short chunk may produce only 1-2 headings -- that is fine. Do not pad with empty sections.
@@ -762,7 +762,7 @@ ${_mergeTypeRules(noteType)}
 1. ${_historyHeading(noteType).replaceAll('## ', '')}: combine into ONE narrative paragraph respecting chronological order. Preserve all specific facts and numbers.
 2. Medications: ONE consolidated list, inline with dose and status. Name medications specifically -- never "new medication". Preserve dose changes with before/after.
 3. Assessment and Plan: ONE section, never a separate Assessment and Plan. Open with a 2-4 sentence narrative summary of the patient's overall state, then a numbered list organized by ORGAN SYSTEM, with each system's problems named and assessed and that system's plan items as sub-bullets beneath them. Use the most complete content from the later partials (typically end-of-visit). EVERY plan item must sit under the problem it treats -- if a partial recorded a plan fragment with no stated problem, name the problem it belongs to from the partials rather than leaving it orphaned.
-4. Data: consolidate measured values from all partials under named subsections (Vitals, Labs, Imaging, Micro, Lines/Devices). Vitals present in any partial are never dropped.
+4. Physical Exam / Data: vitals from any partial lead the Physical Exam on a `**Vitals:**` line and are never dropped or moved to Data. Consolidate resulted values from all partials under named Data subsections (Labs, Imaging, Micro, I/Os, Lines/Devices).
 5. ${noteType == NoteType.inpatientSoap ? 'Physical Exam' : 'PMH / SH / FH / ROS / Physical Exam'}: deduplicate; do NOT list the same condition or finding twice. Preserve all distinct items from every partial.
 6. Use standard clinical abbreviations (HTN, DM, HF, GERD, BPH, COPD).
 7. Each section heading appears at most once in the final note.
@@ -843,7 +843,7 @@ Interval History (or History of Present Illness): Use TODAY'S entirely. Do not c
 
 Physical Exam: Use TODAY'S exam entirely. Do not carry forward prior findings as "current."
 
-Data: Use TODAY'S values entirely (vitals, I/Os, labs, imaging, micro for today). Do not carry forward prior vitals or labs as "current." A prior result may be referenced inside an assessment as a trend (e.g., "creatinine up from 1.1") but never re-listed under Data as though it were resulted today.
+Data: Use TODAY'S values entirely (labs, imaging, micro, I/Os for today; vitals live in the Physical Exam). Do not carry forward prior vitals or labs as "current." A prior result may be referenced inside an assessment as a trend (e.g., "creatinine up from 1.1") but never re-listed under Data as though it were resulted today.
 
 Assessment and Plan: ACCUMULATE problems and plan items, preserving the combined structure -- summary paragraph, then numbered systems with problems nested and plan items beneath them.
   - Every problem listed in any prior note remains a problem today UNLESS today's note explicitly resolves it (e.g., "pain resolved", "infection cleared").

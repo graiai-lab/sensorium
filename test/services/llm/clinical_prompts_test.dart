@@ -106,10 +106,15 @@ void main() {
     // Regression guard for take 7 (2026-08-03): the ASR transcribed
     // "blood pressure is 162 over 88" twice and the note dropped it, because
     // no section in the H&P palette could hold a vital sign.
-    test('gives vitals an explicit home that cannot be dropped', () {
+    test('vitals lead the Physical Exam and are never droppable', () {
       final prompt = ClinicalPrompts.admissionHp('x');
-      expect(prompt, contains('VITALS BELONG HERE AND MUST NOT BE DROPPED'));
-      expect(prompt, contains('Vitals'));
+      expect(prompt, contains('VITALS GO HERE, as the FIRST line'));
+      expect(prompt, contains('Vitals NEVER go under Data'));
+      // The exemplar must model it, not just instruct it — Gemma treats the
+      // exemplar as a template (the v9 lesson).
+      final peIdx = prompt.indexOf('## Physical Exam\n**Vitals:**');
+      expect(peIdx, greaterThan(-1), reason: 'exemplar must lead PE w/ vitals');
+      expect(prompt, isNot(contains('## Data\n**Vitals:**')));
     });
   });
 
@@ -375,6 +380,34 @@ void main() {
         merge(NoteType.admissionHp),
         contains('## History of Present Illness (HPI)'),
       );
+    });
+
+    // Pod run 2026-08-03 (v10_mr arm): the progress note collapsed to two
+    // bare headings, 42 chars, on a case that produced 1163 chars via
+    // single-pass and 1130 via v9 map-reduce. Cause: the chunk prompt told
+    // the model to "OMIT the encounter-reason section entirely" — but a
+    // progress note HAS no encounter-reason section, so the model applied it
+    // to `## Interval History` at the top of the palette and emitted nothing.
+    // The palette was type-aware; the instructions around it were not.
+    test('progress-note chunk prompt has no encounter-reason instruction', () {
+      final prompt = chunk(NoteType.inpatientSoap);
+      expect(prompt, isNot(contains('OMIT the encounter-reason')));
+      expect(prompt, isNot(contains('Do NOT synthesize the encounter-reason')));
+      expect(prompt, isNot(contains('omit the encounter-reason heading')));
+      expect(prompt, contains('There is no encounter-reason section'));
+      expect(prompt, contains('## Interval History'));
+    });
+
+    test('note types that DO have a reason keep the omit instruction', () {
+      for (final t in [
+        NoteType.admissionHp,
+        NoteType.erInitial,
+        NoteType.consultSpecialty,
+        NoteType.outpatientFollowup,
+        NoteType.outpatientInitial,
+      ]) {
+        expect(chunk(t), contains('OMIT the encounter-reason'), reason: '$t');
+      }
     });
 
     test('chunk stage carries the type but never the encounter reason', () {
