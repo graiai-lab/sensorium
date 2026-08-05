@@ -118,8 +118,13 @@ void main() {
           'pressure, heart rate, respiratory rate, oxygen saturation, and '
           'weight'));
       expect(prompt, contains('ALWAYS in that order'));
-      expect(prompt, contains('T 37.8'));
-      expect(prompt, contains('SpO2 98% on room air'));
+      // Format slots are SYMBOLIC. Literal example numbers in the rule were
+      // copied verbatim into notes as the patient's vitals on 2026-08-05
+      // (va_A631 got HR 92 / RR 16 / SpO2 98% / Wt 82 kg — none in the
+      // transcript). Gemma copies examples; do not hand it plausible data.
+      expect(prompt, contains('T <temp>'));
+      expect(prompt, contains('BP <systolic>/<diastolic>'));
+      expect(prompt, contains('never copy a number from this instruction'));
       expect(prompt, contains('left out of the line entirely'));
       expect(prompt, contains('there is no `**Vitals:**` line at all'));
       // impressions are not measurements
