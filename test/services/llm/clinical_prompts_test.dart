@@ -219,7 +219,12 @@ void main() {
         final palette = paletteOf(entry.value);
         // Drop the leading reason/history pair and everything from A&P on;
         // what remains must be the spine, in order, with nothing missing.
-        final middle = palette.sublist(2, palette.indexOf('## Data') + 1);
+        // APSO: reason, A&P, [Disposition], history, ...spine..., Data
+        final start = palette.indexOf(
+              palette.firstWhere((x) => x.contains('History')),
+            ) +
+            1;
+        final middle = palette.sublist(start, palette.indexOf('## Data') + 1);
         expect(
           middle,
           equals(spine),
@@ -234,15 +239,24 @@ void main() {
       expect(
         ed.where((s) => !hp.contains(s)).toList(),
         equals([
+          // Disposition rides with the A&P under APSO; Course and MDM sit
+          // with the supporting narrative at the end.
+          '## Disposition',
           '## ED Course',
           '## Medical Decision Making (MDM)',
-          '## Disposition',
         ]),
       );
+      // ED Course and MDM sit with the supporting narrative, after Data.
       expect(ed.indexOf('## ED Course'), greaterThan(ed.indexOf('## Data')));
+      // Disposition stays adjacent to the A&P — the punchline of an ED note.
       expect(
         ed.indexOf('## Disposition'),
-        greaterThan(ed.indexOf('## Assessment and Plan')),
+        equals(ed.indexOf('## Assessment and Plan') + 1),
+      );
+      // APSO: the A&P leads, before any history section.
+      expect(
+        ed.indexOf('## Assessment and Plan'),
+        lessThan(ed.indexOf('## History of Present Illness (HPI)')),
       );
     });
 

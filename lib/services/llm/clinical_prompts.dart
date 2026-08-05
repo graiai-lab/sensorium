@@ -154,8 +154,17 @@ SECTION-SPECIFIC RULES:
     List<String> beforeAssessment = const [],
     List<String> afterAssessment = const [],
   }) {
+    // APSO ordering: the encounter reason, then Assessment and Plan, then the
+    // supporting detail. The A&P is the section clinicians read FIRST and read
+    // MOST, and putting it first measurably improved retrieval speed and
+    // accuracy over traditional SOAP (Belden, JABFM 2017; Rizvi, IJMI 2016).
+    // ED keeps Disposition next to the A&P — it is the punchline of that note
+    // — while ED Course and MDM sit with the supporting narrative.
+    final disposition = afterAssessment.contains('## Disposition');
     return [
       reason,
+      '## Assessment and Plan',
+      if (disposition) '## Disposition',
       history,
       '## Past Medical History (PMH)',
       '## Past Surgical History (PSH)',
@@ -167,8 +176,7 @@ SECTION-SPECIFIC RULES:
       '## Physical Exam',
       '## Data',
       ...beforeAssessment,
-      '## Assessment and Plan',
-      ...afterAssessment,
+      ...afterAssessment.where((s) => s != '## Disposition'),
     ].join('\n');
   }
 
