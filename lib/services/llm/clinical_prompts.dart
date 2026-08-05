@@ -119,7 +119,7 @@ ASSESSMENT AND PLAN STRUCTURE (follow exactly -- this is ONE section, never two)
 
   static const String _sectionSpecificRules = '''
 SECTION-SPECIFIC RULES:
-- Physical Exam: vitals belong HERE, never under Data. If the transcript states a blood pressure, temperature, heart rate, respiratory rate, or oxygen saturation, open the section with a `**Vitals:**` line carrying exactly the values stated. If NO vitals were stated, there is no Vitals line at all -- do not write one to say they are missing. After vitals, record the exam findings the clinician actually stated (e.g., "lungs clear to auscultation", "abdomen soft non-tender", "no edema"), labelling each with the system it belongs to. Include a system ONLY when a finding for it was stated: a note documenting two systems has exactly two labelled lines. Never write a system label followed by a placeholder, and never work through a list of systems to show which were not examined.
+- Physical Exam: a `**Vitals:**` line appears ONLY when the transcript states an actual measured value -- a blood pressure, temperature, heart rate, respiratory rate, or oxygen saturation. When one is stated, that line leads the section and carries exactly the values given (vitals belong here, never under Data). When none is stated, the section has NO Vitals line: not an empty one, not one saying they are missing. "Blood pressure has been good" is a clinician's impression, not a measured value -- it does not create a Vitals line. After vitals, record the exam findings the clinician actually stated (e.g., "lungs clear to auscultation", "abdomen soft non-tender", "no edema"), labelling each with the system it belongs to. Include a system ONLY when a finding for it was stated: a note documenting two systems has exactly two labelled lines. Never write a system label followed by a placeholder, and never work through a list of systems to show which were not examined.
 - Data: RESULTED values only -- things that came back from somewhere else. Use named subsections for whichever are present: Labs, Imaging, Micro, I/Os, Lines/Devices. Omit the rest entirely rather than noting their absence. Vitals are NOT data; they belong to the Physical Exam.
 - Review of Systems (ROS): emit ONLY if the clinician or patient explicitly discussed symptoms by system. Do NOT list body systems just to fill the section. Include each system only with its stated content.
 ''';
@@ -261,6 +261,7 @@ OUTPUT RULES (critical -- follow exactly):
 - ALWAYS include $alwaysInclude. Synthesize if needed.
 - For EVERY other section listed above: OMIT THE HEADING ENTIRELY if the transcript has no information for that section. Do not write an empty heading. Do not write a heading followed by a placeholder.
 - NEVER write "Not documented", "None discussed", "None reported", "N/A", "Unremarkable", "Not assessed", "Not applicable", "Not performed", or any similar placeholder as the content of a section -- if that is all you would write, OMIT THE HEADING instead.
+- A label is only ever written together with its value. NEVER emit a label, heading, or bolded field name with nothing after it (e.g. a bare `**Vitals:**` line with no measurements). If there is no value to write, the label does not appear at all.
 - NEVER list body systems, subtopics, or categories inside a section just to mark them "Not documented" (e.g., do NOT write "Integumentary: Not documented" inside ROS, or "General: Not documented" / "**Vitals:** Not documented" inside the Physical Exam). Only list subtopics with actual stated content. This applies to EVERY labelled line inside a section, not just to the section heading: if a label would be followed by a placeholder, the label does not appear at all. A short section with two labelled lines is correct output, not an incomplete one.
 - Only emit a section because the transcript supports it, never because it appears on the list above.
 - Each section heading appears at most once. Preserve the order above.
@@ -309,6 +310,7 @@ Lisinopril 20mg daily.
 
 ## Physical Exam
 **Vitals:** BP 138/84, HR 72.
+**Musculoskeletal:** Right knee without swelling, warmth, or effusion.
 
 ## Assessment and Plan
 A patient with hypertension and chronic right knee osteoarthritis, both stable, here for routine follow-up. Home pressures and today's reading are at goal on the current regimen, and the knee remains manageable without escalation.
@@ -424,7 +426,7 @@ Right ankle injury after a fall while walking on uneven pavement.
 The patient rolled the right ankle inversion-style while walking home approximately one hour prior. Able to ambulate with pain. Denies numbness, tingling, or other injuries.
 
 ## Physical Exam
-Right ankle with mild lateral swelling, tender over the ATFL, no bony tenderness, intact distal neurovascular status.
+**Extremities:** Right ankle with mild lateral swelling, tender over the ATFL, no bony tenderness, intact distal neurovascular status.
 
 ## Assessment and Plan
 An otherwise well patient with an isolated inversion injury of the right ankle, ambulatory, with an exam localizing to the lateral ligaments and no findings suggesting fracture.
@@ -438,7 +440,7 @@ An otherwise well patient with an isolated inversion injury of the right ankle, 
 ## Disposition
 Discharge home. Follow up with primary care if not improved in one week.
 
-Sections NOT emitted in the example (PMH, Medications, Allergies, SH, Data, ED Course, MDM) were not addressed by the encounter, so they are omitted entirely. Your note should do the same.
+Sections NOT emitted in the example (PMH, Medications, Allergies, SH, Data, ED Course, MDM) were not addressed by the encounter, so they are omitted entirely. Your note should do the same. Note also that the Physical Exam has NO `**Vitals:**` line -- no vital sign was measured in this encounter, so the label simply does not appear. One system was examined, so there is exactly one labelled line.
 
 Transcript:
 

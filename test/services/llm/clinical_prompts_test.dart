@@ -108,12 +108,18 @@ void main() {
     // no section in the H&P palette could hold a vital sign.
     test('vitals lead the Physical Exam and are never droppable', () {
       final prompt = ClinicalPrompts.admissionHp('x');
-      expect(prompt, contains('vitals belong HERE, never under Data'));
+      expect(prompt, contains('vitals belong here, never under Data'));
       // ...but an emphatic never-drop rule made Gemma write
       // "**Vitals:** Not documented" 20 times on the 2026-08-03 pod run, so
       // the absent case must be spelled out rather than left to the ban.
-      expect(prompt, contains('If NO vitals were stated, there is no Vitals '
-          'line at all'));
+      expect(prompt, contains('appears ONLY when the transcript states an '
+          'actual measured value'));
+      expect(prompt, contains('not an empty one'));
+      // 2026-08-05: an unconditional "open with a **Vitals:** line" produced
+      // 14-17 EMPTY '**Vitals:**' labels per arm. Tier 1 scored them clean —
+      // the placeholder guard needs a placeholder WORD. Ban labels outright.
+      expect(prompt, contains('A label is only ever written together with '
+          'its value'));
       // And the nine-system list was being read as a checklist to fill:
       // 105 of 139 placeholder lines were "General: Not documented" etc.
       expect(prompt, isNot(contains('General, HEENT, Neck, Cardiovascular')));
