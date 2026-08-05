@@ -68,8 +68,7 @@ void main() {
       expect(
         prompt,
         contains(
-          'there is NO Review of Systems, Past Medical History, Social '
-          'History, Family History, or Physical Exam heading',
+          'the Vitals line carries only BP and HR',
         ),
       );
     });
@@ -108,13 +107,23 @@ void main() {
     // no section in the H&P palette could hold a vital sign.
     test('vitals lead the Physical Exam and are never droppable', () {
       final prompt = ClinicalPrompts.admissionHp('x');
-      expect(prompt, contains('vitals belong here, never under Data'));
+      expect(prompt, contains('Vitals belong here, never under Data'));
       // ...but an emphatic never-drop rule made Gemma write
       // "**Vitals:** Not documented" 20 times on the 2026-08-03 pod run, so
       // the absent case must be spelled out rather than left to the ban.
-      expect(prompt, contains('appears ONLY when the transcript states an '
-          'actual measured value'));
-      expect(prompt, contains('not an empty one'));
+      // The vital set, its order and its formats are SPECIFIED, not left to
+      // the model — and an unmeasured vital is omitted from the line, not
+      // blanked (user, 2026-08-05).
+      expect(prompt, contains('the only vital signs are temperature, blood '
+          'pressure, heart rate, respiratory rate, oxygen saturation, and '
+          'weight'));
+      expect(prompt, contains('ALWAYS in that order'));
+      expect(prompt, contains('T 37.8'));
+      expect(prompt, contains('SpO2 98% on room air'));
+      expect(prompt, contains('left out of the line entirely'));
+      expect(prompt, contains('there is no `**Vitals:**` line at all'));
+      // impressions are not measurements
+      expect(prompt, contains('are clinician impressions'));
       // 2026-08-05: an unconditional "open with a **Vitals:** line" produced
       // 14-17 EMPTY '**Vitals:**' labels per arm. Tier 1 scored them clean —
       // the placeholder guard needs a placeholder WORD. Ban labels outright.
