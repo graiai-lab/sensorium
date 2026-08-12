@@ -122,9 +122,24 @@ void main() {
       // copied verbatim into notes as the patient's vitals on 2026-08-05
       // (va_A631 got HR 92 / RR 16 / SpO2 98% / Wt 82 kg — none in the
       // transcript). Gemma copies examples; do not hand it plausible data.
-      expect(prompt, contains('T <temp>'));
-      expect(prompt, contains('BP <systolic>/<diastolic>'));
-      expect(prompt, contains('never copy a number from this instruction'));
+      // NO template of any kind. Example numbers were copied in as the
+      // patient's vitals (2026-08-05, va_A631); replacing them with symbolic
+      // slots made the model emit the SLOTS verbatim instead
+      // ("BP <systolic>/<diastolic>", "BP 157/??"). Whatever shape the spec
+      // shows, this model reproduces — so the spec now shows no shape.
+      expect(prompt, isNot(contains('<systolic>')));
+      // The RULE carries no worked numbers. The one-shot EXEMPLAR still does,
+      // legitimately — an example note has to look like a note — and the
+      // va_A631 leak was traced to the rule, not the exemplar. Whether the
+      // exemplar alone can still leak is UNTESTED.
+      final ruleBlock = prompt.substring(
+        prompt.indexOf('SECTION-SPECIFIC RULES'),
+        prompt.indexOf('Available sections'),
+      );
+      expect(ruleBlock, isNot(contains('37.8')));
+      expect(ruleBlock, isNot(contains('128/76')));
+      expect(prompt, contains('NEVER write a placeholder of any kind'));
+      expect(prompt, contains('no question marks'));
       expect(prompt, contains('left out of the line entirely'));
       expect(prompt, contains('there is no `**Vitals:**` line at all'));
       // impressions are not measurements
