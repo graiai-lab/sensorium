@@ -115,7 +115,8 @@ test/              # Tests mirror lib/ structure
 - **Base Gemma, not fine-tuned**: Fine-tuning made Gemma worse (hallucinations). Use base model with good prompts.
 - **NO conversation NER — transcript goes DIRECTLY to Gemma**: Entity extraction pipeline was tested (2026-03-26) and found WORSE than direct transcript→Gemma. NER is NOT used for note generation. Period.
 - **MDM NER is the ONLY NER**: Runs AFTER note generation for billing annotation only. Educational — never suggests note changes.
-- **No CRF in ONNX**: ONNX model outputs raw logits, BioDecoder does argmax + BIO sequence fixing. CRF Viterbi decoding is not exportable to ONNX.
+- **CRF Viterbi, not argmax**: the ONNX graph emits only the CRF's *emission* scores; the transition matrix ships alongside it as `crf_transitions.json` (pushed by `tool/push_models.sh` as `mdm-ner-crf.json`), and `MdmNerService` loads it into `BioDecoder`, which runs Viterbi. Decoding those emissions with argmax instead costs ~12 strict-entity F1 points — measured, n=500, `lens/results/mdm_decode_study/README.md`. If `crf_transitions.json` is ever missing, `BioDecoder` silently falls back to argmax; that fallback is a bug trigger, not a supported mode.
+- **Known device gap**: `lens/dart/lib/src/tokenizer.dart` does not implement the tokenizer's 23 whitespace `added_tokens` (runs of 2–24 spaces) or its NFC normalizer, so it disagrees with the reference tokenizer on ~5% of tokens. Only 1 of 37 real Gemma SOAP notes tokenizes identically; it fires on every indented markdown bullet. Costs ~2 F1.
 
 ## Model Files
 - Conversation NER: `lens/ner_v2_model/` (152 labels, 512 max tokens)
