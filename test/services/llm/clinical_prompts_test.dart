@@ -55,22 +55,29 @@ void main() {
       expect(prompt, isNot(contains('## Plan\n')));
     });
 
-    test('OUTPUT RULES ban placeholder fills', () {
+    // The placeholder bans USED to live here. They were deleted 2026-08-28:
+    // measured on the dev 40, removing all seven negative-space rules cost
+    // ONE critical fact (575 -> 574, inside the +/-1 noise floor) while
+    // freeing 11% of the prompt. The model obeyed them 40-60% of the time;
+    // renderNote() now enforces the same thing at 100%, deterministically.
+    // The guarantee is asserted in note_renderer_test.dart, not here.
+    test('OUTPUT RULES section still frames the output contract', () {
       final prompt = ClinicalPrompts.outpatientFollowup('x');
       expect(prompt, contains('OUTPUT RULES'));
-      expect(prompt, contains('OMIT THE HEADING'));
-      expect(prompt, contains('NEVER write "Not documented"'));
     });
 
-    test('includes one-shot example showing omitted sections', () {
+    // The example is the single strongest lever measured on this model: two
+    // disjoint rich examples each bought ~15 critical facts over the thin
+    // one, and the effect held on held-out cases (+42 over the previously
+    // shipped prompt). It does NOT control section order -- that was tested
+    // directly and failed at 0%, which is why renderNote() exists.
+    test('includes the rich one-shot example', () {
       final prompt = ClinicalPrompts.outpatientFollowup('x');
-      expect(prompt, contains('EXAMPLE of a correctly-short note'));
-      expect(
-        prompt,
-        contains(
-          'the Vitals line carries only BP and HR',
-        ),
-      );
+      expect(prompt, contains('EXAMPLE of a note from a longer encounter'));
+      expect(prompt, contains('showing the level of detail expected'));
+      // The example must demonstrate a decision NOT to act and a refusal,
+      // which is what the negatives rule asks the model to record.
+      expect(prompt, contains('DECLINED on both occasions'));
     });
   });
 
@@ -108,6 +115,11 @@ void main() {
     test('vitals lead the Physical Exam and are never droppable', () {
       final prompt = ClinicalPrompts.admissionHp('x');
       expect(prompt, contains('Vitals belong here, never under Data'));
+      // The generic placeholder bans were deleted 2026-08-28 (see above);
+      // the VITALS-specific ban is deliberately kept -- it is narrow, has a
+      // single unambiguous trigger, and is the one negative rule the model
+      // obeys 98-100% of the time.
+      expect(prompt, contains('NEVER write a placeholder of any kind'));
       // ...but an emphatic never-drop rule made Gemma write
       // "**Vitals:** Not documented" 20 times on the 2026-08-03 pod run, so
       // the absent case must be spelled out rather than left to the ban.
@@ -145,10 +157,12 @@ void main() {
       // impressions are not measurements
       expect(prompt, contains('are clinician impressions'));
       // 2026-08-05: an unconditional "open with a **Vitals:** line" produced
-      // 14-17 EMPTY '**Vitals:**' labels per arm. Tier 1 scored them clean —
-      // the placeholder guard needs a placeholder WORD. Ban labels outright.
-      expect(prompt, contains('A label is only ever written together with '
-          'its value'));
+      // 14-17 EMPTY '**Vitals:**' labels per arm. The generic "a label is
+      // only ever written with its value" rule was the response, and it was
+      // deleted 2026-08-28 with the other negative-space rules — the model
+      // obeyed it 40-60% of the time and empty labels persisted at 33-40%
+      // across every arm regardless. renderNote() removes them all,
+      // deterministically; see note_renderer_test.dart.
       // And the nine-system list was being read as a checklist to fill:
       // 105 of 139 placeholder lines were "General: Not documented" etc.
       expect(prompt, isNot(contains('General, HEENT, Neck, Cardiovascular')));
@@ -356,7 +370,6 @@ void main() {
         chunk: 'c',
       );
       expect(prompt, contains('OUTPUT RULES'));
-      expect(prompt, contains('NEVER write "Not documented"'));
       expect(prompt, contains('OMIT the encounter-reason section entirely'));
     });
   });
@@ -510,7 +523,6 @@ void main() {
         priorNotes: ['p'],
       );
       expect(prompt, contains('<output_rules>'));
-      expect(prompt, contains('NEVER write "Not documented"'));
     });
 
     test('labels prior notes with recency and includes all content', () {

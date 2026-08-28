@@ -20,6 +20,7 @@ import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
+import 'package:sensorium/services/llm/note_renderer.dart';
 import 'package:sensorium/services/ner/mdm_ner_service.dart';
 import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/services/note/number_consistency_guard.dart';
@@ -497,6 +498,22 @@ class _EncounterScreenState extends State<EncounterScreen> {
         }),
       );
     }
+    // Structure is rendered, not prompted. Section order could not be moved
+    // by any prompt intervention (five were measured, all 0%); this pass
+    // takes it to 100% and removes empty labels, placeholder-only lines and
+    // duplicate lines. It only ever DELETES contentless text or moves whole
+    // sections -- clinical sentences are never reworded.
+    final rendered = renderNote(finalNote);
+    if (rendered != finalNote) {
+      unawaited(
+        _captureLog.log('note_render', {
+          'charsBefore': finalNote.length,
+          'charsAfter': rendered.length,
+        }),
+      );
+      finalNote = rendered;
+    }
+
     _noteService.replaceNote(finalNote);
 
     // Post-generation safety check: flag any numbers that look like the

@@ -8,6 +8,13 @@ analyzer:
     # Frozen evidence copies from the 2026-06-24 GPU number-corruption
     # investigation — archived artifacts, not maintained code.
     - "fusion_debug/**"
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
 
 linter:
   rules:

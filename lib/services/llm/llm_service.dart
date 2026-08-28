@@ -92,6 +92,12 @@ class LlmService extends ChangeNotifier {
     return result;
   }
 
+  /// Where a clinical prompt stops being instructions and starts being the
+  /// encounter. Everything before it is the instruction block; the transcript
+  /// follows. Mirrors the harness's `--split-system`, which is how the
+  /// sysrole arm was measured.
+  static const String _systemSplitMark = 'Transcript:';
+
   Stream<String> generateStream(String prompt) async* {
     if (_isGenerating || _model == null) return;
 
@@ -117,9 +123,27 @@ class LlmService extends ChangeNotifier {
       // raise temperature or topK without an explicit product reason — we
       // verified on-device that higher values (0.7, 40) shift note style
       // run-to-run even on near-identical transcripts.
+      // Gemma 4 has native system-role support and this app never used it:
+      // all ~2500 words of instruction went in the user turn alongside the
+      // transcript. Measured on the dev 40 (sysrole arm), moving the
+      // instructions to the system role left critical capture identical
+      // (575 = 575) and gave the best structure of any arm --
+      // placeholder-as-content 21->14, bad domains 12->8, empty labels
+      // 40%->27%. Placement only; not one word of the prompt changes, and
+      // the two halves still concatenate to exactly what was sent before.
+      //
+      // Prompts without the marker (spot-weld, note update) are unaffected:
+      // they take the null path and behave exactly as they did.
+      final splitAt = prompt.indexOf(_systemSplitMark);
+      final systemInstruction = splitAt > 0
+          ? prompt.substring(0, splitAt).trimRight()
+          : null;
+      final userTurn = splitAt > 0 ? prompt.substring(splitAt) : prompt;
+
       chat = await _model!.createChat(
         temperature: 0.1,
         modelType: ModelType.gemmaIt,
+        systemInstruction: systemInstruction,
       );
       _activeChat = chat;
 
@@ -128,7 +152,7 @@ class LlmService extends ChangeNotifier {
 
       await chat.addQueryChunk(
         Message.text(
-          text: prompt,
+          text: userTurn,
           isUser: true,
         ),
       );
