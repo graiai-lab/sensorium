@@ -79,8 +79,6 @@ THOROUGHNESS RULES (capture what IS in the transcript):
 - Include PRIOR WORKUP mentioned: prior labs, imaging, specialist visits, procedures performed or ruled out.
 - Include PERTINENT NEGATIVES the patient or clinician explicitly raised. Do NOT add negatives that were never discussed.
 - Include TRAJECTORY/CHANGE information: symptom evolution, previous vs current doses, what has improved or worsened.
-- NOTHING RAISED IN THE ENCOUNTER IS LEFT OUT. Before finishing, check that the note accounts for every one of these that the encounter actually raised: each active problem; each medication, including ones the patient is NOT taking when that is stated; each test, scan or procedure that is pending, scheduled or was declined; each referral or specialist appointment; each immunisation given, due or refused; each substance use history; and each thing the patient explicitly asked for. An item the encounter raised but the note omits is a worse failure than a note that is longer than you would like. This is a completeness check over what was SAID -- it is never a licence to add anything that was not said.
-- A DECISION NOT TO ACT IS A FINDING, AND SO IS A TREATMENT NOT BEING RECEIVED. When the encounter establishes any of the following, record it as explicitly as you would record a positive, with the stated reason where one was given: a medication, test, referral or admission that was considered and decided against, deferred, cancelled or refused; a diagnosis or cause that was raised and then excluded, whether by a result or by the clinician reasoning it out; a prescribed treatment the patient is not actually taking, or monitoring the patient is not doing; and anything blocking care -- a supply that ran out, a procedure held up by another problem, a system the patient cannot use. Write what was ruled out and why alongside what was found, because the next clinician needs to know a path was already closed. This applies ONLY to negatives the encounter actually established -- never write that something was denied, normal, or not present unless it was asked and answered.
 ''';
 
   static const String _styleRules = '''
@@ -114,6 +112,7 @@ ASSESSMENT AND PLAN STRUCTURE (follow exactly -- this is ONE section, never two)
 - Open with a SUMMARY PARAGRAPH: 2-4 sentences of narrative synthesis describing who this patient is and their current overall state. It may reference relevant history and active diagnoses, but does NOT go problem-by-problem and does NOT list plan items -- those follow. This paragraph is the orientation a covering clinician reads first.
 - Then a NUMBERED LIST organized by ORGAN SYSTEM or clinical domain. Choose from, and name it exactly as: Cardiovascular, Pulmonary, Renal, Neurologic, Gastrointestinal, Hepatobiliary, Endocrine, Infectious Disease, Hematologic, Oncology, Musculoskeletal, Rheumatologic, Dermatologic, ENT / Head and Neck, Ophthalmologic, Dental, Genitourinary, Obstetric / Gynecologic, Psychiatric, Substance Use, Allergy / Immunology, Nutrition, Health Maintenance. This is a menu to pick from, NOT a checklist to work through — a system appears only if this encounter addressed a problem belonging to it, and most notes will use two to five of them. Put each problem under the domain a clinician would actually file it under: a malignancy goes under Oncology (not Infectious Disease), a laryngeal or sinus problem under ENT / Head and Neck, smoking cessation under Substance Use. If a problem genuinely spans two domains, pick the one driving today's management rather than duplicating it.
 - Under each numbered system: name the problem or problems belonging to that system with a brief assessment of each (improving / stable / worsening, with the reasoning grounded in the transcript), then the plan items for that system as sub-bullets.
+- A system with no problems addressed in this encounter does not appear. Never list a system just to fill the outline.
 - EVERY plan item must sit under the system whose problem it treats. If you are writing a medication, test, consult, or intervention, the problem it addresses must be named above it. A plan item with no problem to belong to means the problem was omitted -- name the problem.
 - Do NOT emit a separate `## Assessment` or `## Plan` heading. There is exactly one `## Assessment and Plan`.
 ''';
@@ -122,6 +121,7 @@ ASSESSMENT AND PLAN STRUCTURE (follow exactly -- this is ONE section, never two)
 SECTION-SPECIFIC RULES:
 - Physical Exam, VITALS: the only vital signs are temperature, blood pressure, heart rate, respiratory rate, oxygen saturation, and weight. Write them on a single `**Vitals:**` line leading the section, ALWAYS in that order, abbreviated T, BP, HR, RR, SpO2 and Wt, each followed by the measured value exactly as the transcript states it, comma-separated. Write ONLY vitals the transcript actually gives a value for. NEVER write a placeholder of any kind in this line -- no question marks, no blanks, no dashes, no bracketed slots. A vital without a stated value is simply absent from the line. Include an individual vital ONLY if the transcript states its measured value; a vital with no stated value is left out of the line entirely -- never written as blank, dashed, or "not documented". If NOT ONE of them has a stated value, there is no `**Vitals:**` line at all. "Blood pressure has been good", "vitals are stable", or "afebrile" are clinician impressions, not measured values -- they never create a Vitals line, and belong in the assessment if they matter. Vitals belong here, never under Data. After vitals, record the exam findings the clinician actually stated (e.g., "lungs clear to auscultation", "abdomen soft non-tender", "no edema"), labelling each with the system it belongs to. Include a system ONLY when a finding for it was stated: a note documenting two systems has exactly two labelled lines. Never write a system label followed by a placeholder, and never work through a list of systems to show which were not examined.
 - Data: RESULTED values only -- things that came back from somewhere else. Use named subsections for whichever are present: Labs, Imaging, Micro, I/Os, Lines/Devices. Omit the rest entirely rather than noting their absence. Vitals are NOT data; they belong to the Physical Exam.
+- Review of Systems (ROS): emit ONLY if the clinician or patient explicitly discussed symptoms by system. Do NOT list body systems just to fill the section. Include each system only with its stated content.
 ''';
 
   /// The canonical section spine, shared by every encounter note type.
@@ -267,6 +267,11 @@ SECTION-SPECIFIC RULES:
     return '''
 OUTPUT RULES (critical -- follow exactly):
 - ALWAYS include $alwaysInclude. Synthesize if needed.
+- For EVERY other section listed above: OMIT THE HEADING ENTIRELY if the transcript has no information for that section. Do not write an empty heading. Do not write a heading followed by a placeholder.
+- NEVER write "Not documented", "None discussed", "None reported", "N/A", "Unremarkable", "Not assessed", "Not applicable", "Not performed", or any similar placeholder as the content of a section -- if that is all you would write, OMIT THE HEADING instead.
+- A label is only ever written together with its value. NEVER emit a label, heading, or bolded field name with nothing after it (e.g. a bare `**Vitals:**` line with no measurements). If there is no value to write, the label does not appear at all.
+- NEVER list body systems, subtopics, or categories inside a section just to mark them "Not documented" (e.g., do NOT write "Integumentary: Not documented" inside ROS, or "General: Not documented" / "**Vitals:** Not documented" inside the Physical Exam). Only list subtopics with actual stated content. This applies to EVERY labelled line inside a section, not just to the section heading: if a label would be followed by a placeholder, the label does not appear at all. A short section with two labelled lines is correct output, not an incomplete one.
+- Only emit a section because the transcript supports it, never because it appears on the list above.
 - Each section heading appears at most once. Preserve the order above.
 ''';
   }
@@ -300,40 +305,33 @@ A follow-up note carries the same sections as any other encounter note. Most of 
 
 ${_outputRules('`## Reason for Visit`')}
 
-EXAMPLE of a note from a longer encounter, showing the level of detail expected when the transcript supports it (transcript not shown):
+EXAMPLE of a correctly-short note from a brief encounter (transcript not shown):
 
 ## Reason for Visit
-Follow-up for COPD, atrial fibrillation and chronic kidney disease, with a productive cough for the past ten days.
+Follow-up for hypertension and stable knee pain.
 
 ## Interval History
-The cough started about ten days ago and brings up green sputum most mornings; he has not been febrile and has not needed his rescue inhaler more than usual, perhaps twice a day rather than once. He finished a course of prednisone from the walk-in clinic four days ago and thinks it helped a little. He is short of breath climbing the one flight of stairs at home, which is his usual, and has not been worse than that. He has been taking his apixaban twice daily without missing doses and has had no bleeding, no black stools and no unusual bruising. He declined the pneumococcal vaccination when it was offered at the pharmacy, saying he has never had a shot and does not intend to start; this was discussed again today and he declined again. Renal function was checked at the end of last month and he was told it was "about the same", but he does not have the number and it is not yet in the record here.
+Blood pressure has been running in the 130s-140s at home on Lisinopril 20mg daily. Right knee pain is unchanged from prior visits and managed with over-the-counter ibuprofen as needed.
 
 ## Medications
-Apixaban 5 mg twice daily. Tiotropium inhaler once daily. Salbutamol inhaler as needed, currently about twice daily. Prednisone — a course from the walk-in clinic, completed four days ago.
+Lisinopril 20mg daily.
 
 ## Physical Exam
-**Vitals:** BP 142/86, HR 88 irregular, SpO2 94% on room air.
-**Respiratory:** Scattered wheeze on auscultation, no crackles.
+**Vitals:** BP 138/84, HR 72.
+**Musculoskeletal:** Right knee without swelling, warmth, or effusion.
 
 ## Assessment and Plan
-A patient with COPD, permanent atrial fibrillation on anticoagulation and chronic kidney disease, presenting with a ten-day productive cough and a modest increase in rescue inhaler use, without fever, hypoxia beyond his baseline or increased exertional limitation. This is most consistent with an exacerbation that has already been partly treated. Anticoagulation is being taken reliably with no bleeding. Renal function is unconfirmed here, which matters because his apixaban dose depends on it.
+A patient with hypertension and chronic right knee osteoarthritis, both stable, here for routine follow-up. Home pressures and today's reading are at goal on the current regimen, and the knee remains manageable without escalation.
 
-1. **Respiratory**
-   - COPD exacerbation -- ten days of productive cough, rescue inhaler up from once to twice daily, no fever and no change in exertional tolerance; already part-treated with a completed prednisone course.
-     - No further steroids and no antibiotic today, as he is improving and afebrile.
-     - Continue tiotropium daily and salbutamol as needed.
-     - Return if he becomes febrile, more breathless, or needs the rescue inhaler more than four times a day.
-2. **Cardiovascular**
-   - Atrial fibrillation on apixaban -- rate irregular at 88, no bleeding and no missed doses.
-     - Continue apixaban 5 mg twice daily pending the renal result.
-3. **Renal**
-   - Chronic kidney disease -- last checked at the end of last month elsewhere; the value is not available and the patient does not recall it.
-     - Repeat renal function today, and confirm the apixaban dose is correct for it once resulted.
-4. **Health Maintenance**
-   - Pneumococcal vaccination -- offered previously at the pharmacy and again today, and DECLINED on both occasions.
-     - Not given. Will not be re-offered at every visit.
+1. **Cardiovascular**
+   - Hypertension -- reasonably controlled; home readings in the 130s-140s and 138/84 today.
+     - Continue Lisinopril 20mg daily.
+     - Recheck BP in 3 months.
+2. **Musculoskeletal**
+   - Chronic right knee pain -- stable, unchanged from prior visits.
+     - Continue ibuprofen PRN.
 
-In the example above the Physical Exam records only the systems actually examined, and the Vitals line carries only the values this encounter produced. Note that the vaccination he refused, the steroid course he has already finished, the decision NOT to prescribe an antibiotic, and the lab result that is missing rather than normal all appear -- each was established in the encounter, and a later reader needs each of them.
+In the example above the Vitals line carries only BP and HR: no temperature, respiratory rate or oxygen saturation was measured, so those are simply absent from the line rather than blanked or marked missing. There is NO Review of Systems, Past Medical History, Social History, Family History, Past Surgical History, Allergies or Data heading -- the encounter did not cover those, so they are OMITTED ENTIRELY rather than emitted with a placeholder. Your note should do the same: include only sections with transcript content. Note also that the plan items sit UNDER the problem they treat, inside the system that problem belongs to -- there is no separate Plan section.
 
 Transcript:
 
@@ -540,8 +538,6 @@ THOROUGHNESS RULES (capture what IS in today's encounter):
 - Include specific NUMBERS and VALUES when stated: vitals, I/Os, medication doses, lab values, time durations.
 - Include PERTINENT NEGATIVES the patient or clinician explicitly raised (e.g., "denies new chest pain").
 - Include TRAJECTORY/CHANGE information: response to treatment since yesterday, dose adjustments made today.
-- NOTHING RAISED IN THE ENCOUNTER IS LEFT OUT. Before finishing, check that the note accounts for every one of these that the encounter actually raised: each active problem; each medication, including ones the patient is NOT taking when that is stated; each test, scan or procedure that is pending, scheduled or was declined; each referral or specialist appointment; each immunisation given, due or refused; each substance use history; and each thing the patient explicitly asked for. An item the encounter raised but the note omits is a worse failure than a note that is longer than you would like. This is a completeness check over what was SAID -- it is never a licence to add anything that was not said.
-- A DECISION NOT TO ACT IS A FINDING, AND SO IS A TREATMENT NOT BEING RECEIVED. When the encounter establishes any of the following, record it as explicitly as you would record a positive, with the stated reason where one was given: a medication, test, referral or admission that was considered and decided against, deferred, cancelled or refused; a diagnosis or cause that was raised and then excluded, whether by a result or by the clinician reasoning it out; a prescribed treatment the patient is not actually taking, or monitoring the patient is not doing; and anything blocking care -- a supply that ran out, a procedure held up by another problem, a system the patient cannot use. Write what was ruled out and why alongside what was found, because the next clinician needs to know a path was already closed. This applies ONLY to negatives the encounter actually established -- never write that something was denied, normal, or not present unless it was asked and answered.
 
 STYLE RULES:
 - Interval History: overnight events, interval symptoms, patient-reported concerns since the last note. Keep to 1-2 short paragraphs.
@@ -704,8 +700,6 @@ THOROUGHNESS RULES (capture what IS in this chunk):
 - Include PRIOR WORKUP mentioned: prior labs, imaging, specialist visits, procedures performed or ruled out, what those concluded.
 - Include PERTINENT NEGATIVES the patient or clinician explicitly raised (e.g., "denies chest pain", "ruled out anemia"). Do NOT add negatives that were never discussed.
 - Include TRAJECTORY/CHANGE information: symptom evolution, previous vs current doses, what has improved or worsened.
-- NOTHING RAISED IN THE ENCOUNTER IS LEFT OUT. Before finishing, check that the note accounts for every one of these that the encounter actually raised: each active problem; each medication, including ones the patient is NOT taking when that is stated; each test, scan or procedure that is pending, scheduled or was declined; each referral or specialist appointment; each immunisation given, due or refused; each substance use history; and each thing the patient explicitly asked for. An item the encounter raised but the note omits is a worse failure than a note that is longer than you would like. This is a completeness check over what was SAID -- it is never a licence to add anything that was not said.
-- A DECISION NOT TO ACT IS A FINDING, AND SO IS A TREATMENT NOT BEING RECEIVED. When the encounter establishes any of the following, record it as explicitly as you would record a positive, with the stated reason where one was given: a medication, test, referral or admission that was considered and decided against, deferred, cancelled or refused; a diagnosis or cause that was raised and then excluded, whether by a result or by the clinician reasoning it out; a prescribed treatment the patient is not actually taking, or monitoring the patient is not doing; and anything blocking care -- a supply that ran out, a procedure held up by another problem, a system the patient cannot use. Write what was ruled out and why alongside what was found, because the next clinician needs to know a path was already closed. This applies ONLY to negatives the encounter actually established -- never write that something was denied, normal, or not present unless it was asked and answered.
 
 STYLE RULES:
 - HPI: one narrative paragraph if relevant info is present. No "Patient reports..." repetition.
@@ -722,6 +716,8 @@ Chunk-level note on the last two: put any stated VITALS on a `**Vitals:**` line 
 
 OUTPUT RULES (critical -- follow exactly):
 ${_reasonHeading(noteType) == null ? '- Emit the sections above that this chunk has content for. There is no encounter-reason section in this note type -- do not omit a section because you expect the merge step to synthesize it.' : '- OMIT the encounter-reason section entirely (it is synthesized by the merge step).'}
+- For EVERY other section listed above: OMIT THE HEADING ENTIRELY if this chunk has no information for that section. Do not write an empty heading. Do not write a heading followed by a placeholder.
+- NEVER write "Not documented", "None discussed", "None reported", "N/A", "Unremarkable", "Not assessed", "Not applicable", "Not performed", or any similar placeholder -- if that is all you would write for a section, OMIT THE HEADING instead.
 - A short chunk may produce only 1-2 headings -- that is fine. Do not pad with empty sections.
 - Each section heading appears at most once. Preserve the order above.
 
@@ -790,6 +786,8 @@ ${paletteFor(noteType)}
 
 <output_rules>
 - ALWAYS include ${_alwaysInclude(noteType)}${_reasonHeading(noteType) == null ? '' : ', synthesizing the encounter reason from the partials'}.
+- For EVERY other section: OMIT THE HEADING ENTIRELY if no partial has content for that section. Do not write an empty heading, or a heading followed by a placeholder.
+- NEVER write "Not documented", "None discussed", "N/A", "Unremarkable", or any similar placeholder as section content -- OMIT THE HEADING instead.
 - Each section heading at most once. Preserve the order above.
 </output_rules>
 
@@ -878,6 +876,8 @@ Past Medical History / Past Surgical History / Allergies / Social History / Fami
 </grounding>
 
 <output_rules>
+- For any section: OMIT THE HEADING ENTIRELY if neither today's note nor any prior note has content for it. Do not write an empty heading.
+- NEVER write "Not documented", "None discussed", "N/A", "Unremarkable", or any similar placeholder as section content -- OMIT the heading instead.
 </output_rules>
 
 <today_note>
