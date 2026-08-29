@@ -36,6 +36,10 @@ class LlmService extends ChangeNotifier {
       // bug). NPU cannot load this model. See the investigation evidence in
       // fusion_debug/gpu_number_corruption_evidence/FINDINGS.md. Backend stays
       // parameterized (default CPU) so benchmarks can still exercise GPU.
+      // maxTokens is the CONTEXT WINDOW: prompt + generated note share it.
+      // At 8192 a real 2300-word encounter left ~1500 tokens for the note and
+      // truncated it mid-line after Medications, losing the Assessment and
+      // Plan entirely (measured on-device 2026-08-28, va_V087).
       _model = await FlutterGemma.getActiveModel(
         maxTokens: 8192,
         preferredBackend: backend,

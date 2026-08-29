@@ -68,3 +68,7 @@ flutter:
     - assets/vad/
     - assets/vocab/
     - assets/test_audio/
+    # DEV-ONLY: the 40 harness dev-set transcripts, for the on-device
+    # generation arm (GenBenchScreen). Real clinical transcripts — do NOT
+    # ship; remove this entry before a release build.
+    - assets/harness_cases/

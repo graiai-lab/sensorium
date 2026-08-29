@@ -223,6 +223,12 @@ class ModelManager extends ChangeNotifier {
             '(type: $selectedModelType)');
         await FlutterGemma.installModel(
           modelType: selectedModelType,
+          // fileType picks the ENGINE and is NOT inferred from the filename.
+          // Defaulting to .task routed our .litertlm model to MediaPipe, whose
+          // systemInstruction is pasted onto the front of the user message
+          // rather than becoming a real system turn. LiteRT-LM passes it
+          // natively via ConversationConfig.systemInstruction.
+          fileType: ModelFileType.litertlm,
         ).fromFile(localPath).withProgress((progress) {
           _downloadProgress = progress;
           notifyListeners();
@@ -232,6 +238,7 @@ class ModelManager extends ChangeNotifier {
         debugPrint('Downloading from: $defaultModelUrl');
         await FlutterGemma.installModel(
               modelType: selectedModelType,
+              fileType: ModelFileType.litertlm,
             )
             .fromNetwork(
               defaultModelUrl,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:sensorium/screens/gemma_asr_test_screen.dart';
 import 'package:sensorium/screens/gen_bench_screen.dart';
+import 'package:sensorium/screens/harness_arm_screen.dart';
 import 'package:sensorium/screens/home_screen.dart';
 import 'package:sensorium/screens/settings_screen.dart';
 import 'package:sensorium/theme.dart';
@@ -34,12 +35,21 @@ class SensoriumApp extends StatelessWidget {
       title: 'Sensorium',
       theme: sensoriumTheme(Brightness.light),
       darkTheme: sensoriumTheme(Brightness.dark),
-      initialRoute: '/',
+      // Normally '/'. A dev build can open straight into a dev screen:
+      //   flutter build apk --debug --dart-define=START_ROUTE=/harness-arm
+      initialRoute: const String.fromEnvironment(
+        'START_ROUTE',
+        defaultValue: '/',
+      ),
       routes: {
         '/': (_) => const HomeScreen(),
         '/settings': (_) => const SettingsScreen(),
         '/gemma-asr-test': (_) => const GemmaAsrTestScreen(),
         '/gen-bench': (_) => const GenBenchScreen(),
+        // DEV-ONLY: generate the harness dev set on-device. Reached by
+        // building with --dart-define=START_ROUTE=/harness-arm so the
+        // run needs no UI driving at all.
+        '/harness-arm': (_) => const HarnessArmScreen(),
       },
     );
   }
