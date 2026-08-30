@@ -96,17 +96,57 @@ void main() {
   });
 
   group('TranscriptChunker.needsMapReduce', () {
-    test('short transcripts use single-pass', () {
+    test('short prompts use single-pass', () {
       expect(TranscriptChunker.needsMapReduce('hello'), isFalse);
       expect(TranscriptChunker.needsMapReduce('a' * 10000), isFalse);
     });
 
-    test('transcripts over threshold need map-reduce', () {
+    test('prompts over threshold need map-reduce', () {
       expect(
         TranscriptChunker.needsMapReduce(
           'a' * (TranscriptChunker.singlePassThresholdChars + 1),
         ),
         isTrue,
+      );
+    });
+
+    // Regression: the seven encounters whose Assessment and Plan the device
+    // actually broke, by built-prompt size. Source of truth:
+    // thalamus/reports/truncation_vs_length.tsv (40 encounters, d4b prompt,
+    // int4 Gemma 4 E4B, 8192 context). Every one of these was routed to
+    // single-pass by the old 17,000-char TRANSCRIPT threshold, because the
+    // prompt boilerplate is ~11.7KB. usedMapReduce was false in all 40 runs.
+    test('every prompt that broke a real note now routes to map-reduce', () {
+      const brokenPromptChars = <String, int>{
+        'va_S463': 26221, // note stopped mid-word, no A&P at all
+        'va_P829': 26037, // 767 chars for a 14.3KB encounter, no A&P
+        'va_O905': 25953,
+        'va_T380': 25699, // emitted "1. Endocrine" and nothing under it
+        'va_Q228': 25613,
+        'va_O005': 25459,
+        'va_V087': 24700, // lowest observed break
+      };
+      for (final entry in brokenPromptChars.entries) {
+        expect(
+          TranscriptChunker.needsMapReduce('a' * entry.value),
+          isTrue,
+          reason: '${entry.key} (${entry.value} prompt chars) broke on device '
+              'and must not take the single-pass path',
+        );
+      }
+    });
+
+    // The old threshold is kept as a negative case so it cannot come back.
+    test('the old transcript-sized threshold would have missed all of them',
+        () {
+      const oldTranscriptThreshold = 17000;
+      const lowestBreakingTranscript = 12965; // va_V087
+      expect(
+        lowestBreakingTranscript > oldTranscriptThreshold,
+        isFalse,
+        reason: 'va_V087 broke at a 12,965-char transcript, well under the '
+            'old 17,000-char transcript threshold — which is why the guard '
+            'never fired',
       );
     });
   });

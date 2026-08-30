@@ -12,10 +12,20 @@ class TranscriptChunker {
   /// prompt overhead leaves ~2500 tokens of decode budget under 8192 cap.
   static const int defaultTargetChunkChars = 15000;
 
-  /// If a transcript is at or below this size, route to single-pass rather
-  /// than map-reduce. Matches thalamus testing: single-pass `compact_v6` on
-  /// 21KB+ transcripts risks decode-budget truncation.
-  static const int singlePassThresholdChars = 17000;
+  /// If the FULL PROMPT is at or below this size, route to single-pass rather
+  /// than map-reduce.
+  ///
+  /// Measured on device, 40 VA encounters, `d4b` prompt, int4 Gemma 4 E4B,
+  /// 8192 context (`thalamus/reports/truncation_vs_length.tsv`): every note
+  /// built from a prompt of 25,459 chars or more had a broken Assessment and
+  /// Plan (6/6), two of them producing almost no note at all. The lowest
+  /// observed break was 24,700. 24,000 leaves ~700 chars of margin.
+  ///
+  /// ⚠️ This is measured on the PROMPT, not the transcript. The earlier
+  /// 17,000-char transcript threshold missed every one of those seven,
+  /// because the prompt boilerplate is 11,735 chars and shares the same
+  /// context window. `usedMapReduce` was false in all 40 runs.
+  static const int singlePassThresholdChars = 24000;
 
   /// Split [text] into chunks of roughly [targetChunkChars] each, at speaker-
   /// turn boundaries (preferring blank lines, then single newlines).
@@ -56,7 +66,8 @@ class TranscriptChunker {
     return chunks.where((c) => c.trim().isNotEmpty).toList();
   }
 
-  /// True when the transcript is long enough to require map-reduce.
-  static bool needsMapReduce(String transcript) =>
-      transcript.length > singlePassThresholdChars;
+  /// True when [prompt] — the FULL built prompt, not the bare transcript —
+  /// is long enough to require map-reduce. See [singlePassThresholdChars].
+  static bool needsMapReduce(String prompt) =>
+      prompt.length > singlePassThresholdChars;
 }

@@ -1,58 +1,8 @@
 # Sensorium — CLAUDE.md
 
-# 🛑🛑🛑 ABSOLUTE RULE #1 — INCREMENTAL OUTPUT — NO EXCEPTIONS — READ THIS FIRST 🛑🛑🛑
-
-## **EVERY SCRIPT WRITES RESULTS TO DISK INCREMENTALLY. EVERY ITERATION. NO EXCEPTIONS. NEVER.**
-
-This rule has been violated multiple times and **the user has been furious every single time**. The rule applies to EVERY script — regardless of expected runtime, regardless of how "throwaway" it feels, regardless of whether you are "just verifying something quickly". No exceptions. None.
-
-### IF YOU CATCH YOURSELF THINKING ANY OF THESE, THE THOUGHT IS THE VIOLATION:
-- "This is just a quick diagnostic, I don't need to write it incrementally"
-- "This script will only take 30 seconds"
-- "I'll just print at the end, the results fit on screen"
-- "I'm just importing an existing script, no need to check it"
-- "It's a sanity check, not real work"
-- "This is throwaway code, doesn't need to be production quality"
-
-**STOP. Open the file. Write incrementally. NOW.**
-
-### MANDATORY PATTERN — every script:
-```python
-out_path = Path('results/something.tsv')
-out_path.parent.mkdir(parents=True, exist_ok=True)
-fh = open(out_path, 'w')
-fh.write('header\n')
-for item in items:
-    result = compute(item)
-    fh.write(f'{result}\n')
-    fh.flush()                              # ← MANDATORY. Every iteration.
-    print(f'{item}: {result}', flush=True)  # ← flush=True is MANDATORY.
-fh.close()
-```
-
-### FORBIDDEN — any of these is a violation:
-- `results = []` accumulator + final `json.dumps(results)` after the loop
-- `print(...)` without `flush=True`
-- Bash pipes that buffer stdout: `python3 script.py | head`, `| tail`, `| tee`, `| grep`, `| less`
-- Single `>` redirect with no per-iteration disk writes
-- `concurrent.futures` with `as_completed` final-collection pattern
-- Importing/running ANY existing script WITHOUT first opening it to check for buffering
-- "Throwaway" / "verification" / "diagnostic" scripts that print to stdout only
-
-### BEFORE RUNNING ANY EXISTING SCRIPT:
-1. Open it. Read it. Check for accumulators.
-2. If it buffers, FIX IT FIRST. No exceptions.
-
-### WHY THIS RULE EXISTS:
-The user has been burned by scripts that ran for 11+ minutes, crashed near the end, and left zero usable output. **Buffered output is data loss waiting to happen.** Apply this rule every time, every script, no exceptions.
-
----
-
-## 🔴 ABSOLUTE TOP RULE: Never Offer Shortcuts Alongside The Correct Fix
-**When a problem has a correct root-cause solution, JUST DO THAT SOLUTION.** Do not present a menu ("Option A / Option B", "Tier 1 / Tier 2", "quick test first / proper fix after", "5-minute diagnostic", "tactical vs strategic"). Do not offer to "try the cheap thing first". If research reveals the correct fix, do it. The user has been furious about this rule violation repeatedly. State the problem, state the one correct fix, state what you're about to do, and do it.
-
-## ABSOLUTE RULE: Quality Over Speed
-**NEVER propose "the fastest fix", "the cheapest fix", or any speed/cost tradeoff.** Always propose the correct, root-cause, quality solution. The user wants to ship a product they're proud of. Hacks break tomorrow and embarrass them later. Update build/training/export scripts so bugs can't recur. "For the demo" does NOT mean "ship a hack". Do NOT mention faster alternatives — let the user ask if they want one.
+> **Universal rules are in `~/.claude/CLAUDE.md`** — it loads in every session, in
+> every directory, so they are not repeated here. Full records: `~/.claude/rules/`.
+> This file holds project facts only.
 
 ## What This Is
 On-device Flutter app for clinical audio — one platform, four modes (SPEC.md "Four Modes"):

@@ -80,9 +80,15 @@ class NoteGenerationService extends ChangeNotifier {
       final hasPrior = previousNote != null && previousNote.trim().isNotEmpty;
       String todayNote;
 
-      if (!TranscriptChunker.needsMapReduce(transcript)) {
+      // Build the prompt first: the routing decision is about the whole
+      // prompt, not the bare transcript. The boilerplate is ~11.7KB and
+      // shares the 8192-token window with it. See
+      // TranscriptChunker.singlePassThresholdChars.
+      final singlePassPrompt = _buildNoteTypePrompt(noteType, transcript);
+
+      if (!TranscriptChunker.needsMapReduce(singlePassPrompt)) {
         // --- Single-pass path ----------------------------------------
-        final prompt = _buildNoteTypePrompt(noteType, transcript);
+        final prompt = singlePassPrompt;
         capture.singlePassPrompt = prompt;
 
         if (!hasPrior) {

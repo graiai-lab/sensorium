@@ -71,13 +71,19 @@ void main() {
     // one, and the effect held on held-out cases (+42 over the previously
     // shipped prompt). It does NOT control section order -- that was tested
     // directly and failed at 0%, which is why renderNote() exists.
-    test('includes the rich one-shot example', () {
+    // ⚠️ The rich exemplar is NOT shipped. It scored +42 critical facts on
+    // held-out cases ON THE POD, and then lost four Assessment and Plan
+    // sections when run on device (va_K791, va_L144, va_O905, va_T380), so
+    // the prompt was reverted to d4b. This test asserts the reverted state
+    // deliberately: it is a tripwire, not an endorsement. If the exemplar is
+    // ever re-landed, it must be re-measured ON DEVICE first, and then this
+    // test flipped in the same commit.
+    // See thalamus/MEMORY.md and reports/device_note_patterns.md.
+    test('ships without the rich one-shot example, pending a device re-run',
+        () {
       final prompt = ClinicalPrompts.outpatientFollowup('x');
-      expect(prompt, contains('EXAMPLE of a note from a longer encounter'));
-      expect(prompt, contains('showing the level of detail expected'));
-      // The example must demonstrate a decision NOT to act and a refusal,
-      // which is what the negatives rule asks the model to record.
-      expect(prompt, contains('DECLINED on both occasions'));
+      expect(prompt, isNot(contains('EXAMPLE of a note from a longer encounter')));
+      expect(prompt, isNot(contains('DECLINED on both occasions')));
     });
   });
 
