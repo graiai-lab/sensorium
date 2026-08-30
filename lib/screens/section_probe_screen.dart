@@ -39,7 +39,10 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
   bool _running = false;
   bool _modelReady = false;
   String _status = 'Idle';
-  SectionProbe _probe = baselineProbes.last;
+  /// A&P by default: it is the section clinicians read first and the
+  /// one the whole-note run damaged most.
+  SectionProbe _probe =
+      probeFor('Assessment and Plan', 'v0') ?? baselineProbes.last;
   final List<String> _log = [];
 
   void _say(String line) {
@@ -159,6 +162,19 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
       _say('DONE — pull debug_captures/section_$slug*.jsonl');
     } finally {
       if (mounted) setState(() => _running = false);
+    }
+  }
+
+  /// Start without a tap, so the probe can run on a display nobody is
+  /// driving. Set with --dart-define=AUTORUN=1.
+  static const bool _autorun =
+      bool.fromEnvironment('AUTORUN');
+
+  @override
+  void initState() {
+    super.initState();
+    if (_autorun) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _run());
     }
   }
 
