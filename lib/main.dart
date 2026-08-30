@@ -4,6 +4,7 @@ import 'package:sensorium/screens/gemma_asr_test_screen.dart';
 import 'package:sensorium/screens/gen_bench_screen.dart';
 import 'package:sensorium/screens/harness_arm_screen.dart';
 import 'package:sensorium/screens/home_screen.dart';
+import 'package:sensorium/screens/section_probe_screen.dart';
 import 'package:sensorium/screens/settings_screen.dart';
 import 'package:sensorium/theme.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
@@ -50,6 +51,9 @@ class SensoriumApp extends StatelessWidget {
         // building with --dart-define=START_ROUTE=/harness-arm so the
         // run needs no UI driving at all.
         '/harness-arm': (_) => const HarnessArmScreen(),
+        // One section at a time, minimal prompt. See
+        // services/llm/section_probes.dart for why.
+        '/section-probe': (_) => const SectionProbeScreen(),
       },
     );
   }

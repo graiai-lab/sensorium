@@ -1,0 +1,120 @@
+/// DEV-ONLY: one section at a time, with the shortest prompt that could work.
+///
+/// WHY THIS EXISTS
+/// The full prompt is 11,735 characters of boilerplate across six rule blocks,
+/// and the 40-case device read showed it does not reliably obey rules it
+/// states explicitly: the exact 23-domain menu was violated in 10 notes, "name
+/// medications specifically" in 7, "record only exam findings the clinician
+/// stated" in 8. Adding rules has stopped working, and we cannot tell which
+/// rule is carrying which behaviour because they all ship together.
+///
+/// So: ask for ONE section, with as few words as possible, and look at the
+/// output. If the model cannot produce a correct Physical Exam alone, it will
+/// never produce one inside a nine-section note, and no amount of rule text
+/// changes that. If it CAN, the rules for that section are dead weight.
+///
+/// Each variant is ONE change from the one before it. Run one at a time.
+library;
+
+/// A single probe: a section, a variant name, and the entire prompt used.
+class SectionProbe {
+  const SectionProbe({
+    required this.section,
+    required this.variant,
+    required this.instruction,
+    this.why = '',
+  });
+
+  /// The section heading the model must produce, e.g. `Assessment and Plan`.
+  final String section;
+
+  /// Variant id, unique within a section. Appears in the output filename.
+  final String variant;
+
+  /// The instruction, verbatim. Everything the model is told, other than the
+  /// transcript. Keep it SHORT — the word count is the experiment.
+  final String instruction;
+
+  /// What this variant changes relative to the previous one, and why.
+  final String why;
+
+  int get instructionChars => instruction.length;
+
+  int get instructionWords =>
+      instruction.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+
+  /// The full prompt. Transcript first, instruction last: the instruction is
+  /// what the model should be holding when it starts writing.
+  String build(String transcript) => '$transcript\n\n$instruction';
+}
+
+/// The baseline sweep: the shortest honest ask for each section.
+///
+/// Every one of these is `v0`. Nothing is added until v0 has been read and we
+/// know what it gets wrong. A v1 that fixes a defect v0 did not have is
+/// exactly the invented-rule failure this file exists to stop.
+const List<SectionProbe> baselineProbes = [
+  SectionProbe(
+    section: 'Reason for Visit',
+    variant: 'v0',
+    instruction: 'Write only the "## Reason for Visit" section of a clinical '
+        'note for this visit, in one or two sentences. Output nothing else.',
+  ),
+  SectionProbe(
+    section: 'Interval History',
+    variant: 'v0',
+    instruction: 'Write only the "## Interval History" section of a clinical '
+        'note for this visit, as one paragraph. Output nothing else.',
+  ),
+  SectionProbe(
+    section: 'Past Medical History',
+    variant: 'v0',
+    instruction: 'Write only the "## Past Medical History" section of a '
+        'clinical note for this visit. Output nothing else.',
+  ),
+  SectionProbe(
+    section: 'Medications',
+    variant: 'v0',
+    instruction: 'Write only the "## Medications" section of a clinical note '
+        'for this visit. Output nothing else.',
+  ),
+  SectionProbe(
+    section: 'Social History',
+    variant: 'v0',
+    instruction: 'Write only the "## Social History" section of a clinical '
+        'note for this visit. Output nothing else.',
+  ),
+  SectionProbe(
+    section: 'Review of Systems',
+    variant: 'v0',
+    instruction: 'Write only the "## Review of Systems" section of a clinical '
+        'note for this visit. Output nothing else.',
+  ),
+  SectionProbe(
+    section: 'Physical Exam',
+    variant: 'v0',
+    instruction: 'Write only the "## Physical Exam" section of a clinical '
+        'note for this visit. Output nothing else.',
+  ),
+  SectionProbe(
+    section: 'Data',
+    variant: 'v0',
+    instruction: 'Write only the "## Data" section of a clinical note for '
+        'this visit: results that came back from elsewhere. Output nothing '
+        'else.',
+  ),
+  SectionProbe(
+    section: 'Assessment and Plan',
+    variant: 'v0',
+    instruction: 'Write only the "## Assessment and Plan" section of a '
+        'clinical note for this visit. Output nothing else.',
+  ),
+];
+
+/// Look a probe up by `section/variant`, e.g. `Physical Exam/v0`.
+SectionProbe? probeFor(String section, String variant) {
+  for (final p in baselineProbes) {
+    if (p.section == section && p.variant == variant) return p;
+  }
+  return null;
+}
