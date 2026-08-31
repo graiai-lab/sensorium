@@ -78,4 +78,65 @@ void main() {
       expect(probeFor('Nonexistent', 'v0'), isNull);
     });
   });
+
+  group('combinedProbes', () {
+    test('asks for exactly the three sections, by heading', () {
+      for (final p in combinedProbes) {
+        for (final h in const [
+          '## Reason for Visit',
+          '## Interval History',
+          '## Assessment and Plan',
+        ]) {
+          expect(p.instruction.contains(h), isTrue, reason: 'missing $h');
+        }
+      }
+    });
+
+    test('asks for NOTHING but those three', () {
+      // If a fourth heading crept in, a difference against the single-section
+      // reads could not be attributed to the combination.
+      for (final p in combinedProbes) {
+        for (final h in const [
+          '## Past Medical History',
+          '## Medications',
+          '## Social History',
+          '## Review of Systems',
+          '## Physical Exam',
+          '## Data',
+        ]) {
+          expect(p.instruction.contains(h), isFalse, reason: 'extra $h');
+        }
+      }
+    });
+
+    test('carries each v0 ask verbatim', () {
+      // One variable: the sections are combined, the wording is not new.
+      final combined = combinedProbes.single.instruction;
+      expect(combined.contains('in one or two sentences'), isTrue);
+      expect(combined.contains('as one paragraph'), isTrue);
+      expect(combined.contains('Output nothing else.'), isTrue);
+    });
+
+    test('stays short', () {
+      // Three asks in one, so 40 does not apply; 60 still forbids drifting
+      // toward the 11,735-character shipped prompt.
+      for (final p in combinedProbes) {
+        expect(p.instructionWords, lessThan(60),
+            reason: '${p.section}/${p.variant} is ${p.instructionWords} words');
+      }
+    });
+
+    test('does not collide with a baseline section name', () {
+      final base = baselineProbes.map((p) => p.section).toSet();
+      for (final p in combinedProbes) {
+        expect(base.contains(p.section), isFalse);
+      }
+      expect(allProbes.length, baselineProbes.length + combinedProbes.length);
+    });
+
+    test('probeFor reaches the combined probes too', () {
+      expect(probeFor('Three Sections', 'v0')?.instructionWords,
+          combinedProbes.single.instructionWords);
+    });
+  });
 }

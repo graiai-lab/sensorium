@@ -111,9 +111,40 @@ const List<SectionProbe> baselineProbes = [
   ),
 ];
 
+/// The three sections that matter most, asked for in ONE generation.
+///
+/// Grey, 2026-08-30: "the absolute most important sections are cc, hpi,
+/// assessment and plan. let's focus on those first, everything else is less
+/// important, most of the history can be put in hpi if it comes up."
+///
+/// ONE variable against the baseline sweep: the sections are requested
+/// together instead of one at a time. Each ask is carried over VERBATIM from
+/// its own v0 — one or two sentences, one paragraph, and the plain ask — so a
+/// difference in the output is attributable to the combination and not to new
+/// instruction text.
+///
+/// What it is testing: the single-section reads showed the sections
+/// contradict each other when generated separately (`hpi_probe_read.md`), and
+/// that each section alone is better at its own content than the whole note
+/// was. Asking for three at once is the smallest step from one to nine.
+const List<SectionProbe> combinedProbes = [
+  SectionProbe(
+    section: 'Three Sections',
+    variant: 'v0',
+    instruction: 'Write only these three sections of a clinical note for this '
+        'visit, in this order: "## Reason for Visit" in one or two sentences, '
+        '"## Interval History" as one paragraph, then "## Assessment and '
+        'Plan". Output nothing else.',
+    why: 'The three single-section v0 asks, unchanged, in one generation.',
+  ),
+];
+
+/// Every probe, baseline and combined.
+List<SectionProbe> get allProbes => [...baselineProbes, ...combinedProbes];
+
 /// Look a probe up by `section/variant`, e.g. `Physical Exam/v0`.
 SectionProbe? probeFor(String section, String variant) {
-  for (final p in baselineProbes) {
+  for (final p in allProbes) {
     if (p.section == section && p.variant == variant) return p;
   }
   return null;

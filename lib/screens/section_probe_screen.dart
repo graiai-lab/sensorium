@@ -196,7 +196,7 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
                   ? null
                   : (p) => setState(() => _probe = p ?? _probe),
               items: [
-                for (final p in baselineProbes)
+                for (final p in allProbes)
                   DropdownMenuItem(
                     value: p,
                     child: Text('${p.section} / ${p.variant} '
