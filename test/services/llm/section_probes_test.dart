@@ -125,10 +125,11 @@ void main() {
     });
 
     test('stays short', () {
-      // Three asks in one, so 40 does not apply; 60 still forbids drifting
-      // toward the 11,735-character shipped prompt.
+      // Three asks in one, so 40 does not apply. Each variant adds ONE
+      // published constraint, so the ceiling rises with them; 80 still
+      // forbids drifting toward the 11,735-character shipped prompt.
       for (final p in combinedProbes) {
-        expect(p.instructionWords, lessThan(60),
+        expect(p.instructionWords, lessThan(80),
             reason: '${p.section}/${p.variant} is ${p.instructionWords} words');
       }
     });
@@ -161,10 +162,31 @@ void main() {
           'note. Anything else may not.'), isTrue);
     });
 
+    test('v2 is v1 plus exactly one sentence', () {
+      final v1 = probeFor('Three Sections', 'v1')!.instruction;
+      final v2 = probeFor('Three Sections', 'v2')!.instruction;
+      const added = 'If nothing is mentioned just return [NOT MENTIONED]. ';
+      expect(v2, v1.replaceFirst(
+          'Output nothing else.', '${added}Output nothing else.'));
+      expect(v2.length - v1.length, added.length);
+    });
+
+    test('every variant keeps the v0 section asks untouched', () {
+      // The arms differ by added constraints only. If a section ask drifted,
+      // no result could be attributed to the constraint.
+      final v0 = probeFor('Three Sections', 'v0')!.instruction;
+      final head = v0.substring(0, v0.indexOf('Output nothing else.'));
+      for (final p in combinedProbes) {
+        expect(p.instruction.startsWith(head), isTrue,
+            reason: '${p.variant} changed the section asks');
+      }
+    });
+
     test('probeFor reaches the combined probes too', () {
       expect(probeFor('Three Sections', 'v0'), isNotNull);
       expect(probeFor('Three Sections', 'v1'), isNotNull);
-      expect(probeFor('Three Sections', 'v2'), isNull);
+      expect(probeFor('Three Sections', 'v2'), isNotNull);
+      expect(probeFor('Three Sections', 'v3'), isNull);
     });
   });
 }

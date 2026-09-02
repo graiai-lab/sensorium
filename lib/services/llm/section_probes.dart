@@ -152,6 +152,28 @@ const List<SectionProbe> combinedProbes = [
         'smallest instruction that makes that a rule, and the wording is the '
         "specification's own, not new text invented for the arm.",
   ),
+  SectionProbe(
+    section: 'Three Sections',
+    variant: 'v2',
+    instruction: 'Write only these three sections of a clinical note for this '
+        'visit, in this order: "## Reason for Visit" in one or two sentences, '
+        '"## Interval History" as one paragraph, then "## Assessment and '
+        'Plan". Anything said in the conversation may go in the note. Anything '
+        'else may not. If nothing is mentioned just return [NOT MENTIONED]. '
+        'Output nothing else.',
+    why: 'ONE change from v1: the second half of the intervention in npj '
+        'Digital Medicine 2025 (Experiment 3 to 8), which cut major '
+        'hallucinations 75% and major omissions 58% across 12,999 '
+        'clinician-annotated sentences. Their prompt pairs "do not include '
+        "any information that isn't explicitly mentioned in the "
+        'transcript" - which is v1 - with "If nothing is mentioned just '
+        'return [NOT MENTIONED]", taken here verbatim. v1 fixed 18 defects '
+        'and introduced 16, and its losses were facts the model declined to '
+        'write; this clause is what gave their model somewhere to put a gap '
+        'instead of filling it. WATCH: va_U677 already emits "[reason not '
+        'specified]" in both arms, so legitimising bracketed text may cost '
+        'more than it buys.',
+  ),
 ];
 
 /// Every probe, baseline and combined.
