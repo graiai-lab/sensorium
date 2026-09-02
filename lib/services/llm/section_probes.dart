@@ -137,6 +137,21 @@ const List<SectionProbe> combinedProbes = [
         'Plan". Output nothing else.',
     why: 'The three single-section v0 asks, unchanged, in one generation.',
   ),
+  SectionProbe(
+    section: 'Three Sections',
+    variant: 'v1',
+    instruction: 'Write only these three sections of a clinical note for this '
+        'visit, in this order: "## Reason for Visit" in one or two sentences, '
+        '"## Interval History" as one paragraph, then "## Assessment and '
+        'Plan". Anything said in the conversation may go in the note. Anything '
+        'else may not. Output nothing else.',
+    why: 'ONE change from v0: the contract sentence from NOTE-SPEC section 1, '
+        'verbatim. Every read so far - rfv, hpi, ap and the v0 three-section '
+        'run - lands on the same class: the model states things nobody said. '
+        'v0 never tells it not to, so it is not disobeying. This is the '
+        'smallest instruction that makes that a rule, and the wording is the '
+        "specification's own, not new text invented for the arm.",
+  ),
 ];
 
 /// Every probe, baseline and combined.

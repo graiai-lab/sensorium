@@ -109,12 +109,19 @@ void main() {
       }
     });
 
-    test('carries each v0 ask verbatim', () {
-      // One variable: the sections are combined, the wording is not new.
-      final combined = combinedProbes.single.instruction;
-      expect(combined.contains('in one or two sentences'), isTrue);
-      expect(combined.contains('as one paragraph'), isTrue);
-      expect(combined.contains('Output nothing else.'), isTrue);
+    test('every combined probe carries each v0 ask verbatim', () {
+      // One variable: the sections are combined, the section wording is not
+      // new, and it stays unchanged as variants are added.
+      for (final p in combinedProbes) {
+        expect(p.instruction.contains('in one or two sentences'), isTrue);
+        expect(p.instruction.contains('as one paragraph'), isTrue);
+        expect(p.instruction.contains('Output nothing else.'), isTrue);
+      }
+    });
+
+    test('combined section/variant pairs are unique', () {
+      final keys = combinedProbes.map((p) => '${p.section}/${p.variant}');
+      expect(keys.toSet().length, combinedProbes.length);
     });
 
     test('stays short', () {
@@ -134,9 +141,30 @@ void main() {
       expect(allProbes.length, baselineProbes.length + combinedProbes.length);
     });
 
+    test('v1 is v0 plus exactly one sentence pair', () {
+      // The arm is only attributable if nothing else moved.
+      final v0 = probeFor('Three Sections', 'v0')!.instruction;
+      final v1 = probeFor('Three Sections', 'v1')!.instruction;
+      const added = 'Anything said in the conversation may go in the note. '
+          'Anything else may not. ';
+      expect(v1, v0.replaceFirst(
+          'Output nothing else.', '${added}Output nothing else.'));
+      expect(v1.length - v0.length, added.length);
+    });
+
+    test('the added sentences are the NOTE-SPEC contract, verbatim', () {
+      // NOTE-SPEC.md section 1: "Anything said in the conversation may go in
+      // the note. Anything else may not." Using the spec's own words keeps
+      // this from being a rule invented to pass a case.
+      final v1 = probeFor('Three Sections', 'v1')!.instruction;
+      expect(v1.contains('Anything said in the conversation may go in the '
+          'note. Anything else may not.'), isTrue);
+    });
+
     test('probeFor reaches the combined probes too', () {
-      expect(probeFor('Three Sections', 'v0')?.instructionWords,
-          combinedProbes.single.instructionWords);
+      expect(probeFor('Three Sections', 'v0'), isNotNull);
+      expect(probeFor('Three Sections', 'v1'), isNotNull);
+      expect(probeFor('Three Sections', 'v2'), isNull);
     });
   });
 }
