@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sensorium/services/note_editing/diff.dart';
@@ -55,12 +54,10 @@ class _SpotWeldReviewSheetState extends State<SpotWeldReviewSheet> {
     setState(() => _highlightedHunk = index);
     final ctx = _hunkKeys[index].currentContext;
     if (ctx != null) {
-      unawaited(
-        Scrollable.ensureVisible(
-          ctx,
-          duration: const Duration(milliseconds: 300),
-          alignment: 0.1,
-        ),
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 300),
+        alignment: 0.1,
       );
     }
   }

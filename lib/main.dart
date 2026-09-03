@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:sensorium/screens/gemma_asr_test_screen.dart';
 import 'package:sensorium/screens/gen_bench_screen.dart';
 import 'package:sensorium/screens/harness_arm_screen.dart';
@@ -19,7 +20,9 @@ void main() async {
   }
 
   try {
-    await FlutterGemma.initialize();
+    // The engine is opt-in from flutter_gemma 1.x. Without it every
+    // load of a .litertlm throws StateError: no engine can handle it.
+    await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()]);
   } on Object catch (e) {
     debugPrint('FlutterGemma init failed (non-fatal): $e');
   }

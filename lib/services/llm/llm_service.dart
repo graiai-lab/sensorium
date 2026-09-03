@@ -48,7 +48,11 @@ class LlmService extends ChangeNotifier {
       modelManager.setStatus(ModelStatus.ready);
       notifyListeners();
       return true;
-    } on Exception catch (e) {
+      // Object, not Exception: a missing engine registration throws
+      // StateError, which is an Error. Catching only Exception let it
+      // escape and the UI sat on "Loading model..." for 19 minutes with
+      // no CPU use, reading as a hang (2026-09-03).
+    } on Object catch (e) {
       _debugInfo = 'Load failed: $e';
       modelManager.setStatus(ModelStatus.error, error: 'Model load error: $e');
       notifyListeners();

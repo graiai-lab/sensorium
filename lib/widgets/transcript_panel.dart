@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sensorium/models/transcription_segment.dart';
@@ -131,14 +130,14 @@ class _FusionShimmerState extends State<_FusionShimmer>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
-    if (widget.isPending) unawaited(_controller.repeat(reverse: true));
+    if (widget.isPending) _controller.repeat(reverse: true);
   }
 
   @override
   void didUpdateWidget(_FusionShimmer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isPending && !_controller.isAnimating) {
-      unawaited(_controller.repeat(reverse: true));
+      _controller.repeat(reverse: true);
     } else if (!widget.isPending && _controller.isAnimating) {
       _controller
         ..stop()

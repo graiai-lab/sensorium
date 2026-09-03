@@ -82,7 +82,10 @@ void main() {
     test('ships without the rich one-shot example, pending a device re-run',
         () {
       final prompt = ClinicalPrompts.outpatientFollowup('x');
-      expect(prompt, isNot(contains('EXAMPLE of a note from a longer encounter')));
+      expect(
+        prompt,
+        isNot(contains('EXAMPLE of a note from a longer encounter')),
+      );
       expect(prompt, isNot(contains('DECLINED on both occasions')));
     });
   });
