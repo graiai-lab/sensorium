@@ -78,7 +78,13 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
 
   /// Start without a tap, so a 40-case run needs nobody at the phone.
   /// Set with --dart-define=AUTORUN=1.
-  static const bool _autorun = bool.fromEnvironment('AUTORUN');
+  // bool.fromEnvironment only accepts the literal 'true'. Passing
+  // AUTORUN=1 silently yields false, which is how the first GPU run
+  // sat on the Start button for a build and an install.
+  static const String _autorunRaw =
+      String.fromEnvironment('AUTORUN');
+  static bool get _autorun =>
+      _autorunRaw == 'true' || _autorunRaw == '1';
 
   @override
   void initState() {
