@@ -76,6 +76,18 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
     return ids;
   }
 
+  /// Start without a tap, so a 40-case run needs nobody at the phone.
+  /// Set with --dart-define=AUTORUN=1.
+  static const bool _autorun = bool.fromEnvironment('AUTORUN');
+
+  @override
+  void initState() {
+    super.initState();
+    if (_autorun) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+    }
+  }
+
   Future<void> _run() async {
     if (_running) return;
     setState(() => _running = true);
