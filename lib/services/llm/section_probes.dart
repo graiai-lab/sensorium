@@ -176,8 +176,37 @@ const List<SectionProbe> combinedProbes = [
   ),
 ];
 
+/// A DIAGNOSTIC, not a note. Does the model NOTICE what belongs in the note?
+///
+/// Grey, 2026-09-03: "would it be worth telling the model to write bullet
+/// points for everything that would be in a note? Not to organize it, not to
+/// put it in sections, just to see if its recognizing all of the things that
+/// are important."
+///
+/// The three-section notes carry about 70% of the reference facts against the
+/// shipped note's 73% for the same three sections, and recall tracks note
+/// length across 27 archived arms at r = 0.92. That leaves two explanations
+/// that no note-shaped output can separate: the model does not NOTICE a fact,
+/// or it notices and drops it while composing sections and prose. This asks
+/// for the facts with no composition at all, so what comes back is the
+/// ceiling: nothing a note could contain can exceed it.
+///
+/// Never ship this. It is not a note and makes no attempt to be one.
+const List<SectionProbe> extractionProbes = [
+  SectionProbe(
+    section: 'Everything',
+    variant: 'v0',
+    instruction: 'List every fact from this conversation that belongs in a '
+        'clinical note. One fact per bullet point. Do not organise them, do '
+        'not use headings, do not write sentences. Output nothing else.',
+    why: 'Recall ceiling. No sections, no prose, no ordering - the only thing '
+        'being measured is whether the fact appears at all.',
+  ),
+];
+
 /// Every probe, baseline and combined.
-List<SectionProbe> get allProbes => [...baselineProbes, ...combinedProbes];
+List<SectionProbe> get allProbes =>
+    [...baselineProbes, ...combinedProbes, ...extractionProbes];
 
 /// Look a probe up by `section/variant`, e.g. `Physical Exam/v0`.
 SectionProbe? probeFor(String section, String variant) {

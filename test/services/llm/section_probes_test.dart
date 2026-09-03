@@ -79,6 +79,30 @@ void main() {
     });
   });
 
+  group('extractionProbes', () {
+    test('asks for no structure at all', () {
+      // The point is to remove composition as a variable. Any heading or
+      // section ask would put it back.
+      final p = extractionProbes.single.instruction;
+      expect(p.contains('##'), isFalse);
+      for (final word in const ['Reason for Visit', 'Interval History',
+        'Assessment and Plan', 'section']) {
+        expect(p.contains(word), isFalse, reason: 'mentions $word');
+      }
+      expect(p.contains('bullet'), isTrue);
+      expect(p.contains('Do not organise'), isTrue);
+    });
+
+    test('is reachable and does not collide', () {
+      expect(probeFor('Everything', 'v0'), isNotNull);
+      final base = baselineProbes.map((p) => p.section).toSet();
+      expect(base.contains('Everything'), isFalse);
+      expect(allProbes.length,
+          baselineProbes.length + combinedProbes.length +
+              extractionProbes.length);
+    });
+  });
+
   group('combinedProbes', () {
     test('asks for exactly the three sections, by heading', () {
       for (final p in combinedProbes) {
@@ -139,7 +163,9 @@ void main() {
       for (final p in combinedProbes) {
         expect(base.contains(p.section), isFalse);
       }
-      expect(allProbes.length, baselineProbes.length + combinedProbes.length);
+      expect(allProbes.length,
+          baselineProbes.length + combinedProbes.length +
+              extractionProbes.length);
     });
 
     test('v1 is v0 plus exactly one sentence pair', () {
