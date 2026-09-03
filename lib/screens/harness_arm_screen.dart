@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
@@ -84,7 +85,14 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
         _say('Loading model...');
         await _modelManager.loadSelection();
         await _modelManager.downloadModel();
-        final loaded = await _llmService.loadModel();
+        // GPU is opt-in for the digit-corruption retest only, never a
+        // default: --dart-define=BACKEND=gpu. The corruption was measured at
+        // ~47% of notes on Adreno and is why LlmService defaults to CPU.
+        const backendName = String.fromEnvironment('BACKEND');
+        final loaded = backendName == 'gpu'
+            ? await _llmService.loadModel(backend: PreferredBackend.gpu)
+            : await _llmService.loadModel();
+        _say('backend: ${backendName == 'gpu' ? 'GPU' : 'CPU'}');
         if (!loaded) {
           _say('MODEL LOAD FAILED: ${_llmService.debugInfo}');
           setState(() => _running = false);
