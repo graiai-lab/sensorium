@@ -201,6 +201,61 @@ const List<SectionProbe> combinedProbes = [
   ),
 ];
 
+/// The SAME three sections, asked one at a time in ONE conversation.
+///
+/// Grey, 2026-09-04, reopening a question he had closed: "I feel like we
+/// really only tried it once, and if we can do it and not spend a lot of
+/// extra time, now that we've had more experience prompting, I think its
+/// worth one more try."
+///
+/// It is no longer expensive. Measured 2026-09-04 over three cases on the
+/// Linux box: with one conversation reused, the first ask costs 36s
+/// including transcript ingest and each follow-up costs 25s, against 59s for
+/// a follow-up that re-sends the transcript. Three asks are 86s reused
+/// against 154s fresh, and v3 does all three in one pass in 78s.
+///
+/// ONE variable against v3: the three asks are split across three turns.
+/// The section wording, the contract sentence, the [NOT MENTIONED] clause
+/// and the bullet form are all carried over unchanged, so a difference is
+/// attributable to the split.
+///
+/// WHAT IT RISKS. The single-section v0 sweep is why these were combined in
+/// the first place: separately generated sections contradicted each other in
+/// 7 of 40 cases, and every combined arm resolves them. Those probes were v0
+/// asks with no contract sentence and no [NOT MENTIONED] clause, which is
+/// exactly the gap Grey named. `score_three_sections.py` rescores the same 7.
+const List<SectionProbe> multipassProbes = [
+  SectionProbe(
+    section: 'Reason for Visit',
+    variant: 'm1',
+    instruction: 'Write the "## Reason for Visit" section of a clinical note '
+        'for this visit. One fact per bullet point. Anything said in the '
+        'conversation may go in the note. Anything else may not. If nothing '
+        'is mentioned just return [NOT MENTIONED]. Output nothing else.',
+    why: 'Turn 1 of 3. The v3 furniture applied to one section.',
+  ),
+  SectionProbe(
+    section: 'Interval History',
+    variant: 'm2',
+    instruction: 'Now write the "## Interval History" section of the same '
+        'note. One fact per bullet point. Anything said in the conversation '
+        'may go in the note. Anything else may not. If nothing is mentioned '
+        'just return [NOT MENTIONED]. Output nothing else.',
+    why: 'Turn 2 of 3. "Now" and "the same note" are the only additions, and '
+        'they exist because the model can see its own previous turns; without '
+        'them it re-answers turn 1.',
+  ),
+  SectionProbe(
+    section: 'Assessment and Plan',
+    variant: 'm3',
+    instruction: 'Now write the "## Assessment and Plan" section of the same '
+        'note. One fact per bullet point. Anything said in the conversation '
+        'may go in the note. Anything else may not. If nothing is mentioned '
+        'just return [NOT MENTIONED]. Output nothing else.',
+    why: 'Turn 3 of 3.',
+  ),
+];
+
 /// A DIAGNOSTIC, not a note. Does the model NOTICE what belongs in the note?
 ///
 /// Grey, 2026-09-03: "would it be worth telling the model to write bullet
@@ -230,8 +285,12 @@ const List<SectionProbe> extractionProbes = [
 ];
 
 /// Every probe, baseline and combined.
-List<SectionProbe> get allProbes =>
-    [...baselineProbes, ...combinedProbes, ...extractionProbes];
+List<SectionProbe> get allProbes => [
+      ...baselineProbes,
+      ...combinedProbes,
+      ...multipassProbes,
+      ...extractionProbes,
+    ];
 
 /// Look a probe up by `section/variant`, e.g. `Physical Exam/v0`.
 SectionProbe? probeFor(String section, String variant) {

@@ -99,7 +99,7 @@ void main() {
       expect(base.contains('Everything'), isFalse);
       expect(allProbes.length,
           baselineProbes.length + combinedProbes.length +
-              extractionProbes.length);
+              multipassProbes.length + extractionProbes.length);
     });
   });
 
@@ -197,9 +197,15 @@ void main() {
       for (final p in combinedProbes) {
         expect(base.contains(p.section), isFalse);
       }
+      // multipassProbes DO reuse the baseline section names, deliberately:
+      // they ask for the same sections one turn at a time. The variant is
+      // what separates them, which is why every lookup is keyed on the pair.
+      final pairs = allProbes.map((p) => '${p.section}/${p.variant}');
+      expect(pairs.toSet().length, allProbes.length,
+          reason: 'a section/variant pair is duplicated');
       expect(allProbes.length,
           baselineProbes.length + combinedProbes.length +
-              extractionProbes.length);
+              multipassProbes.length + extractionProbes.length);
     });
 
     test('v1 is v0 plus exactly one sentence pair', () {
