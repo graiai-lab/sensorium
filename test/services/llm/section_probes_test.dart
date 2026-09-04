@@ -133,14 +133,48 @@ void main() {
       }
     });
 
-    test('every combined probe carries each v0 ask verbatim', () {
+    test('the prose family carries each v0 ask verbatim', () {
       // One variable: the sections are combined, the section wording is not
-      // new, and it stays unchanged as variants are added.
-      for (final p in combinedProbes) {
+      // new, and it stays unchanged as constraints are added. v3 is excluded
+      // because its variable IS the form - see the v3 tests below.
+      for (final p in combinedProbes.where((p) => p.variant != 'v3')) {
         expect(p.instruction.contains('in one or two sentences'), isTrue);
         expect(p.instruction.contains('as one paragraph'), isTrue);
+      }
+      for (final p in combinedProbes) {
         expect(p.instruction.contains('Output nothing else.'), isTrue);
       }
+    });
+
+    test('v3 asks for bullets and cannot also ask for prose', () {
+      // The bullet arm's variable is the output FORM. The prose length
+      // qualifiers specify prose, so they cannot survive the change; asserting
+      // their ABSENCE is what keeps the arm one variable rather than two.
+      final v3 = probeFor('Three Sections', 'v3')!.instruction;
+      expect(v3.contains('One fact per bullet point.'), isTrue);
+      expect(v3.contains('in one or two sentences'), isFalse);
+      expect(v3.contains('as one paragraph'), isFalse);
+      // The bullet wording is the extraction probe's, not new text.
+      final dump = probeFor('Everything', 'v0')!.instruction;
+      expect(dump.contains('One fact per bullet point.'), isTrue);
+    });
+
+    test('v3 keeps v2 constraints and the three headings, in order', () {
+      // Everything except the form is held fixed, so a difference in the
+      // result is attributable to bullets.
+      final v3 = probeFor('Three Sections', 'v3')!.instruction;
+      const contract = 'Anything said in the conversation may go in the '
+          'note. Anything else may not.';
+      const gap = 'If nothing is mentioned just return [NOT MENTIONED].';
+      for (final s in const [contract, gap]) {
+        expect(v3.contains(s), isTrue, reason: 'v3 dropped: $s');
+      }
+      final rfv = v3.indexOf('"## Reason for Visit"');
+      final hpi = v3.indexOf('"## Interval History"');
+      final ap = v3.indexOf('"## Assessment and Plan"');
+      expect(rfv, greaterThan(-1));
+      expect(hpi, greaterThan(rfv));
+      expect(ap, greaterThan(hpi));
     });
 
     test('combined section/variant pairs are unique', () {
@@ -202,7 +236,7 @@ void main() {
       // no result could be attributed to the constraint.
       final v0 = probeFor('Three Sections', 'v0')!.instruction;
       final head = v0.substring(0, v0.indexOf('Output nothing else.'));
-      for (final p in combinedProbes) {
+      for (final p in combinedProbes.where((p) => p.variant != 'v3')) {
         expect(p.instruction.startsWith(head), isTrue,
             reason: '${p.variant} changed the section asks');
       }
@@ -212,7 +246,7 @@ void main() {
       expect(probeFor('Three Sections', 'v0'), isNotNull);
       expect(probeFor('Three Sections', 'v1'), isNotNull);
       expect(probeFor('Three Sections', 'v2'), isNotNull);
-      expect(probeFor('Three Sections', 'v3'), isNull);
+      expect(probeFor('Three Sections', 'v3'), isNotNull);
     });
   });
 }

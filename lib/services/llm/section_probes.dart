@@ -174,6 +174,31 @@ const List<SectionProbe> combinedProbes = [
         'specified]" in both arms, so legitimising bracketed text may cost '
         'more than it buys.',
   ),
+  SectionProbe(
+    section: 'Three Sections',
+    variant: 'v3',
+    instruction: 'Write only these three sections of a clinical note for this '
+        'visit, in this order: "## Reason for Visit", "## Interval History", '
+        'then "## Assessment and Plan". One fact per bullet point. Anything '
+        'said in the conversation may go in the note. Anything else may not. '
+        'If nothing is mentioned just return [NOT MENTIONED]. Output nothing '
+        'else.',
+    why: 'ONE change from v2: the output FORM. Bullets instead of prose. '
+        "Grey, 2026-09-03: \"bullet points are fine. I'd honestly rather read "
+        'less most of the time, as long as all of the information is still '
+        'there." The length qualifiers ("in one or two sentences", "as one '
+        'paragraph") are gone because they specify prose, so they cannot '
+        'survive the change; nothing else moved, and the bullet wording is '
+        'carried over VERBATIM from the extraction probe rather than invented '
+        'here. WHY IT MIGHT WIN: the extraction dump, which is bullets with no '
+        'sections at all, reached 0.751 anchor recall against v2 note-shaped '
+        '0.698 on the same 40 cases - the model notices about 5 points more '
+        'than it writes into a note, and that gap is composition, not '
+        'perception. If prose is what costs those facts, bullets recover them. '
+        'WATCH: bullets may also invite the fabricated-vitals blocks that the '
+        'CPU digit screen found in va_L538 and va_X848, since a bullet list '
+        'of normal findings is cheap to emit and reads as complete.',
+  ),
 ];
 
 /// A DIAGNOSTIC, not a note. Does the model NOTICE what belongs in the note?
