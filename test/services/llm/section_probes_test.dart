@@ -99,7 +99,8 @@ void main() {
       expect(base.contains('Everything'), isFalse);
       expect(allProbes.length,
           baselineProbes.length + combinedProbes.length +
-              multipassProbes.length + extractionProbes.length);
+              multipassProbes.length + multipassRestProbes.length +
+              extractionProbes.length);
     });
   });
 
@@ -177,6 +178,65 @@ void main() {
       expect(ap, greaterThan(hpi));
     });
 
+    test('the ten multipass turns are identical but for the section', () {
+      // The arm's whole claim is that only the section name varies across
+      // turns. If the furniture drifted, a per-section difference could not
+      // be attributed to the section.
+      final all = [...multipassProbes, ...multipassRestProbes];
+      expect(all.length, 10);
+      for (final p in all) {
+        for (final clause in const [
+          'One fact per bullet point.',
+          'Anything said in the conversation may go in the note. '
+              'Anything else may not.',
+          'If nothing is mentioned just return [NOT MENTIONED].',
+          'Output nothing else.',
+        ]) {
+          expect(p.instruction.contains(clause), isTrue,
+              reason: '${p.variant} is missing: $clause');
+        }
+        expect(p.instruction.contains('"## ${p.section}"'), isTrue,
+            reason: '${p.variant} does not name its own section');
+      }
+      // Turn 1 opens; every later turn says "Now" and "the same note", which
+      // exist because the model can see its own previous turns.
+      for (final p in all.skip(1)) {
+        expect(p.instruction.startsWith('Now write'), isTrue,
+            reason: '${p.variant} does not continue the note');
+        expect(p.instruction.contains('of the same note'), isTrue,
+            reason: '${p.variant} does not refer to the same note');
+      }
+    });
+
+    test('Data is the one turn that deviates, and says so', () {
+      // Without the gloss the model files vital signs under Data, which the
+      // reference counts under exam. Recorded here so the deviation cannot
+      // be forgotten and read later as a section-count effect.
+      final data = probeFor('Data', 'm10')!;
+      expect(data.instruction.contains('meaning results that came back'),
+          isTrue);
+      expect(data.why.contains('deviates'), isTrue);
+      for (final p in [...multipassProbes, ...multipassRestProbes]) {
+        if (p.variant == 'm10') continue;
+        expect(p.instruction.contains('meaning results'), isFalse,
+            reason: '${p.variant} picked up a gloss of its own');
+      }
+    });
+
+    test('every reference section the scorer reads has a turn', () {
+      // ALL_SECTIONS in anchor_recall.py, minus 'notes' which holds the
+      // author's remarks rather than note content.
+      const refSections = {
+        'Reason for Visit', 'Interval History', 'Past Medical History',
+        'Medications', 'Social History', 'Family History',
+        'Review of Systems', 'Physical Exam', 'Data', 'Assessment and Plan',
+      };
+      final asked = [...multipassProbes, ...multipassRestProbes]
+          .map((p) => p.section)
+          .toSet();
+      expect(asked, refSections);
+    });
+
     test('combined section/variant pairs are unique', () {
       final keys = combinedProbes.map((p) => '${p.section}/${p.variant}');
       expect(keys.toSet().length, combinedProbes.length);
@@ -205,7 +265,8 @@ void main() {
           reason: 'a section/variant pair is duplicated');
       expect(allProbes.length,
           baselineProbes.length + combinedProbes.length +
-              multipassProbes.length + extractionProbes.length);
+              multipassProbes.length + multipassRestProbes.length +
+              extractionProbes.length);
     });
 
     test('v1 is v0 plus exactly one sentence pair', () {

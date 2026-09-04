@@ -252,7 +252,116 @@ const List<SectionProbe> multipassProbes = [
         'note. One fact per bullet point. Anything said in the conversation '
         'may go in the note. Anything else may not. If nothing is mentioned '
         'just return [NOT MENTIONED]. Output nothing else.',
-    why: 'Turn 3 of 3.',
+    why: 'Turn 3 of 10 in the full arm; turn 3 of 3 in the three-section one.',
+  ),
+];
+
+/// The SEVEN sections the three-section arms never ask for.
+///
+/// Grey, 2026-09-04: "we should do the ones we're missing. Like...I guess
+/// other histories: pmhx, surgical hx, etc. maybe physical exam? although I
+/// still don't have confidence its going to get it right. and maybe a data
+/// section? Only because it may be that the 5-10% we're missing we could
+/// pick up from another section."
+///
+/// He is right, and it is the largest effect measured so far. The reference
+/// carries 1645 anchored facts across ten sections and only 927 are in
+/// reason/hpi/ap, so 718 sit in sections no arm produced. Scored on the
+/// whole record the shipped full-note prompt leads at 0.768 and the
+/// three-section multipass falls to 0.732, having led at 0.785 on the three.
+///
+/// Per section, multipass ties or beats the shipped prompt on everything it
+/// is ASKED for (reason 0.83 vs 0.83, ap 0.84 vs 0.80, hpi 0.74 vs 0.76) and
+/// loses on everything it is not (exam 0.40 vs 0.59, ros 0.48 vs 0.74, meds
+/// 0.76 vs 0.88, data 0.67 vs 0.79). So the prediction is that asking for
+/// them closes the gap.
+///
+/// Order follows a clinical note. Each turn carries the identical furniture
+/// from m1-m3 so nothing but the section name varies across the ten.
+///
+/// EXAM AND ROS EARN THEIR "[NOT MENTIONED]" HONESTLY. The reference has an
+/// empty exam in 14 of 40 cases and an empty ros in 34, and its README makes
+/// an empty list a finding: a correct note has no such section. This is the
+/// arm where that clause does real work rather than being decorative.
+const List<SectionProbe> multipassRestProbes = [
+  SectionProbe(
+    section: 'Past Medical History',
+    variant: 'm4',
+    instruction: 'Now write the "## Past Medical History" section of the same '
+        'note. One fact per bullet point. Anything said in the conversation '
+        'may go in the note. Anything else may not. If nothing is mentioned '
+        'just return [NOT MENTIONED]. Output nothing else.',
+    why: '193 anchored facts. Multipass reaches 0.72 of them today without '
+        'asking, because a condition named in the A&P counts.',
+  ),
+  SectionProbe(
+    section: 'Medications',
+    variant: 'm5',
+    instruction: 'Now write the "## Medications" section of the same note. '
+        'One fact per bullet point. Anything said in the conversation may go '
+        'in the note. Anything else may not. If nothing is mentioned just '
+        'return [NOT MENTIONED]. Output nothing else.',
+    why: '238 anchored facts, the second largest section and the widest gap '
+        'to the shipped prompt: 0.76 against 0.88.',
+  ),
+  SectionProbe(
+    section: 'Social History',
+    variant: 'm6',
+    instruction: 'Now write the "## Social History" section of the same note. '
+        'One fact per bullet point. Anything said in the conversation may go '
+        'in the note. Anything else may not. If nothing is mentioned just '
+        'return [NOT MENTIONED]. Output nothing else.',
+    why: '108 anchored facts. Both arms are poor here, 0.56 and 0.54, so it '
+        'is the section with the most room and no known cause yet.',
+  ),
+  SectionProbe(
+    section: 'Family History',
+    variant: 'm7',
+    instruction: 'Now write the "## Family History" section of the same note. '
+        'One fact per bullet point. Anything said in the conversation may go '
+        'in the note. Anything else may not. If nothing is mentioned just '
+        'return [NOT MENTIONED]. Output nothing else.',
+    why: 'Only 11 anchored facts and empty in 37 of 40 cases, so this turn '
+        'mostly tests whether the model will say [NOT MENTIONED] rather than '
+        'invent a family history to fill the heading.',
+  ),
+  SectionProbe(
+    section: 'Review of Systems',
+    variant: 'm8',
+    instruction: 'Now write the "## Review of Systems" section of the same '
+        'note. One fact per bullet point. Anything said in the conversation '
+        'may go in the note. Anything else may not. If nothing is mentioned '
+        'just return [NOT MENTIONED]. Output nothing else.',
+    why: '23 anchored facts, empty in 34 of 40. Multipass gets 0.48 against '
+        "the shipped prompt's 0.74. Same invention risk as family history: a "
+        'ROS heading invites a march through body systems nobody discussed.',
+  ),
+  SectionProbe(
+    section: 'Physical Exam',
+    variant: 'm9',
+    instruction: 'Now write the "## Physical Exam" section of the same note. '
+        'One fact per bullet point. Anything said in the conversation may go '
+        'in the note. Anything else may not. If nothing is mentioned just '
+        'return [NOT MENTIONED]. Output nothing else.',
+    why: '78 anchored facts, empty in 14 of 40, and the worst section for '
+        'multipass at 0.40 against 0.59. Grey: "I still don\'t have '
+        'confidence its going to get it right." The digit screen found this '
+        'is where invented vitals blocks appear - va_L538 and va_X848 both '
+        'carry a full normal vitals line nobody spoke.',
+  ),
+  SectionProbe(
+    section: 'Data',
+    variant: 'm10',
+    instruction: 'Now write the "## Data" section of the same note, meaning '
+        'results that came back from a test. One fact per bullet point. '
+        'Anything said in the conversation may go in the note. Anything else '
+        'may not. If nothing is mentioned just return [NOT MENTIONED]. '
+        'Output nothing else.',
+    why: '67 anchored facts, empty in 11 of 40, 0.67 against 0.79. The gloss '
+        'on what Data means is the ONE place this arm deviates from the m1-m3 '
+        'wording: without it the model files vital signs here, which the '
+        'reference counts under exam. Deviation recorded so a difference in '
+        'this section is not read as a section-count effect.',
   ),
 ];
 
@@ -289,6 +398,7 @@ List<SectionProbe> get allProbes => [
       ...baselineProbes,
       ...combinedProbes,
       ...multipassProbes,
+      ...multipassRestProbes,
       ...extractionProbes,
     ];
 
