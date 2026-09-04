@@ -33,7 +33,12 @@ class LlmService extends ChangeNotifier {
       // x10/x100 dose magnitude errors. It is GPU-backend-specific and
       // deterministic per input; CPU is clean on the identical prompt+model,
       // and it persists in the latest flutter_gemma/LiteRT-LM (not a version
-      // bug). NPU cannot load this model. See the investigation evidence in
+      // bug). NPU cannot load this model. Retested 2026-09-03 on
+      // flutter_gemma 1.7.0 over 40 clinical transcripts: GPU corrupts
+      // numbers in 15/40 notes (37.5%) against CPU's 7.5%, and the two
+      // affected sets do not overlap, so CPU's are a different fault
+      // (fabricated vitals, not corruption). google-ai-edge/LiteRT-LM#2249
+      // is NOT fixed. See the investigation evidence in
       // fusion_debug/gpu_number_corruption_evidence/FINDINGS.md. Backend stays
       // parameterized (default CPU) so benchmarks can still exercise GPU.
       // maxTokens is the CONTEXT WINDOW: prompt + generated note share it.
