@@ -365,6 +365,47 @@ const List<SectionProbe> multipassRestProbes = [
   ),
 ];
 
+/// The SAME ten sections as `multipassRestProbes` + `multipassProbes`, asked
+/// for in ONE generation.
+///
+/// This is the control the ten-turn result needs. `multipass_all` changed
+/// two things at once against the three-section arms: three sections became
+/// ten, AND one call became ten. It scored 0.860 whole-record against the
+/// shipped prompt's 0.768, and nothing so far separates the two changes.
+///
+/// ONE variable against `multipass_all`: the ten asks are made in one turn
+/// instead of ten. Section names, order (Assessment and Plan last, as in
+/// ALL_TURNS), the bullet form, the contract sentence, the [NOT MENTIONED]
+/// clause and the Data gloss are all carried over unchanged. The "Now" and
+/// "of the same note" words exist only because a later turn can see its own
+/// earlier turns, so they have no meaning in one generation and are dropped,
+/// exactly as v3 was built from m1-m3.
+///
+/// If this lands near 0.86, splitting into turns earns nothing and one pass
+/// ships. If it lands near 0.77, the turns are the effect and multipass
+/// goes into sensorium. Between the two, the difference IS the cost of
+/// composing ten sections at once.
+const List<SectionProbe> tenSectionProbes = [
+  SectionProbe(
+    section: 'Ten Sections',
+    variant: 'v0',
+    instruction: 'Write only these ten sections of a clinical note for this '
+        'visit, in this order: "## Reason for Visit", "## Interval History", '
+        '"## Past Medical History", "## Medications", "## Social History", '
+        '"## Family History", "## Review of Systems", "## Physical Exam", '
+        '"## Data" meaning results that came back from a test, then '
+        '"## Assessment and Plan". One fact per bullet point. Anything said '
+        'in the conversation may go in the note. Anything else may not. If '
+        'nothing is mentioned for a section just return [NOT MENTIONED] under '
+        'its heading. Output nothing else.',
+    why: 'The ten multipass asks, unchanged, in one generation. The only '
+        'wording not present in m1-m10 is "for a section" and "under its '
+        'heading", which the [NOT MENTIONED] clause needs once ten sections '
+        'share one answer: without it the model could read "if nothing is '
+        'mentioned" as applying to the whole note.',
+  ),
+];
+
 /// A DIAGNOSTIC, not a note. Does the model NOTICE what belongs in the note?
 ///
 /// Grey, 2026-09-03: "would it be worth telling the model to write bullet
@@ -399,6 +440,7 @@ List<SectionProbe> get allProbes => [
       ...combinedProbes,
       ...multipassProbes,
       ...multipassRestProbes,
+      ...tenSectionProbes,
       ...extractionProbes,
     ];
 
