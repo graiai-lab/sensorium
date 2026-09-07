@@ -255,6 +255,38 @@ const List<SectionProbe> multipassProbes = [
         'was doing the extraction the later turns rely on.',
   ),
   SectionProbe(
+    section: 'Reason for Visit',
+    variant: 'm1c',
+    instruction: 'Now write the "## Reason for Visit" section of the same '
+        'note. One fact per bullet point, at most four bullet points, each at '
+        'most eight words. Anything said in the conversation may go in the '
+        'note. Anything else may not. If nothing is mentioned just return '
+        '[NOT MENTIONED]. Output nothing else.',
+    why: 'm1b in later-turn form: "Now" and "of the same note", exactly as '
+        'm2-m10 differ from m1. For the arm where Reason for Visit is '
+        'generated LAST. Measured 2026-09-06 on the first ten cases of the '
+        'rfvcap arm: capping turn 1 capped EVERY later turn. Interval History '
+        'fell 635 to 152 median chars, Assessment and Plan 734 to 160, with '
+        'their instructions unchanged; recall 0.737 against 0.887. In a '
+        'reused conversation the first turn is the template the model copies '
+        'for the rest. HYPOTHESIS: generated last, the cap holds Reason for '
+        'Visit near 160 chars and the other nine sections return to their '
+        'multipass_all lengths, whole-record recall at or above 0.855. '
+        'FALSIFIED below 0.845, or if the later sections stay short.',
+  ),
+  SectionProbe(
+    section: 'Interval History',
+    variant: 'h1',
+    instruction: 'Write the "## Interval History" section of a clinical note '
+        'for this visit. One fact per bullet point. Anything said in the '
+        'conversation may go in the note. Anything else may not. If nothing '
+        'is mentioned just return [NOT MENTIONED]. Output nothing else.',
+    why: 'm2 in first-turn form: m1 with the section name swapped, nothing '
+        'else. Needed because the arm that generates Reason for Visit last '
+        'opens with Interval History, and "Now ... of the same note" has no '
+        'referent on the first turn.',
+  ),
+  SectionProbe(
     section: 'Interval History',
     variant: 'm2',
     instruction: 'Now write the "## Interval History" section of the same '
