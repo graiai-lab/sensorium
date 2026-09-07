@@ -365,6 +365,141 @@ const List<SectionProbe> multipassRestProbes = [
   ),
 ];
 
+/// The ten multipass turns plus ONE sentence from Asgari 2025 Experiment 8.
+///
+/// ONE variable against `multipass_all`: each turn's instruction gains, at
+/// the end, the two style lines the paper's Experiment 8 carries verbatim:
+/// "Be ultra-concise" and "Use bullet points and single words, not
+/// sentences." Nothing else moves. Section order, the contract sentence, the
+/// [NOT MENTIONED] clause and the Data gloss are all as in m1-m10.
+///
+/// WHY THIS ONE FIRST. The 2026-09-06 control (Ten Sections/v0, the same
+/// ten asks in one call) scored 0.796 at 2140 median chars against the
+/// ten-turn arm's 0.860 at 3968: the ten-turn note is the longest arm of 33
+/// and captures a fact per 117 chars where the single call needs 67. That
+/// is the measured defect this arm addresses. Grey, 2026-09-03: "I'd
+/// honestly rather read less most of the time, as long as all of the
+/// information is still there."
+///
+/// HYPOTHESIS, stated before running: median chars fall toward the
+/// single call's, whole-record recall stays at or above 0.85, and the
+/// contradiction set stays 5 right / 0 wrong. FALSIFIED if recall drops
+/// below multipass_nine's 0.833: then concision costs facts on this model
+/// and the arm is discarded.
+const List<SectionProbe> multipassConciseProbes = [
+  SectionProbe(
+    section: 'Reason for Visit',
+    variant: 'c1',
+    instruction: 'Write the "## Reason for Visit" section of a clinical note '
+        'for this '
+        'visit. One fact per bullet point. Anything said in the conversation '
+        'may go in the note. Anything else may not. If nothing is mentioned '
+        'just return [NOT MENTIONED]. Output nothing else. Be ultra-concise. '
+        'Use bullet points and single words, not sentences.',
+    why: 'Turn 1 of 10. m1 plus the style line.',
+  ),
+  SectionProbe(
+    section: 'Interval History',
+    variant: 'c2',
+    instruction: 'Now write the "## Interval History" section of the same '
+        'note. One '
+        'fact per bullet point. Anything said in the conversation may go in '
+        'the note. Anything else may not. If nothing is mentioned just return '
+        '[NOT MENTIONED]. Output nothing else. Be ultra-concise. Use bullet '
+        'points and single words, not sentences.',
+    why: 'Turn 2 of 10. m2 plus the style line.',
+  ),
+  SectionProbe(
+    section: 'Past Medical History',
+    variant: 'c3',
+    instruction: 'Now write the "## Past Medical History" section of the same '
+        'note. One '
+        'fact per bullet point. Anything said in the conversation may go in '
+        'the note. Anything else may not. If nothing is mentioned just return '
+        '[NOT MENTIONED]. Output nothing else. Be ultra-concise. Use bullet '
+        'points and single words, not sentences.',
+    why: 'Turn 3 of 10. m4 plus the style line.',
+  ),
+  SectionProbe(
+    section: 'Medications',
+    variant: 'c4',
+    instruction: 'Now write the "## Medications" section of the same note. One '
+        'fact per '
+        'bullet point. Anything said in the conversation may go in the note. '
+        'Anything else may not. If nothing is mentioned just return [NOT '
+        'MENTIONED]. Output nothing else. Be ultra-concise. Use bullet points '
+        'and single words, not sentences.',
+    why: 'Turn 4 of 10. m5 plus the style line.',
+  ),
+  SectionProbe(
+    section: 'Social History',
+    variant: 'c5',
+    instruction: 'Now write the "## Social History" section of the same note. '
+        'One fact '
+        'per bullet point. Anything said in the conversation may go in the '
+        'note. Anything else may not. If nothing is mentioned just return [NOT '
+        'MENTIONED]. Output nothing else. Be ultra-concise. Use bullet points '
+        'and single words, not sentences.',
+    why: 'Turn 5 of 10. m6 plus the style line.',
+  ),
+  SectionProbe(
+    section: 'Family History',
+    variant: 'c6',
+    instruction: 'Now write the "## Family History" section of the same note. '
+        'One fact '
+        'per bullet point. Anything said in the conversation may go in the '
+        'note. Anything else may not. If nothing is mentioned just return [NOT '
+        'MENTIONED]. Output nothing else. Be ultra-concise. Use bullet points '
+        'and single words, not sentences.',
+    why: 'Turn 6 of 10. m7 plus the style line.',
+  ),
+  SectionProbe(
+    section: 'Review of Systems',
+    variant: 'c7',
+    instruction: 'Now write the "## Review of Systems" section of the same '
+        'note. One '
+        'fact per bullet point. Anything said in the conversation may go in '
+        'the note. Anything else may not. If nothing is mentioned just return '
+        '[NOT MENTIONED]. Output nothing else. Be ultra-concise. Use bullet '
+        'points and single words, not sentences.',
+    why: 'Turn 7 of 10. m8 plus the style line.',
+  ),
+  SectionProbe(
+    section: 'Physical Exam',
+    variant: 'c8',
+    instruction: 'Now write the "## Physical Exam" section of the same note. '
+        'One fact '
+        'per bullet point. Anything said in the conversation may go in the '
+        'note. Anything else may not. If nothing is mentioned just return [NOT '
+        'MENTIONED]. Output nothing else. Be ultra-concise. Use bullet points '
+        'and single words, not sentences.',
+    why: 'Turn 8 of 10. m9 plus the style line.',
+  ),
+  SectionProbe(
+    section: 'Data',
+    variant: 'c9',
+    instruction: 'Now write the "## Data" section of the same note, meaning '
+        'results '
+        'that came back from a test. One fact per bullet point. Anything said '
+        'in the conversation may go in the note. Anything else may not. If '
+        'nothing is mentioned just return [NOT MENTIONED]. Output nothing '
+        'else. Be ultra-concise. Use bullet points and single words, not '
+        'sentences.',
+    why: 'Turn 9 of 10. m10 plus the style line.',
+  ),
+  SectionProbe(
+    section: 'Assessment and Plan',
+    variant: 'c10',
+    instruction: 'Now write the "## Assessment and Plan" section of the same '
+        'note. One '
+        'fact per bullet point. Anything said in the conversation may go in '
+        'the note. Anything else may not. If nothing is mentioned just return '
+        '[NOT MENTIONED]. Output nothing else. Be ultra-concise. Use bullet '
+        'points and single words, not sentences.',
+    why: 'Turn 10 of 10. m3 plus the style line.',
+  ),
+];
+
 /// The SAME ten sections as `multipassRestProbes` + `multipassProbes`, asked
 /// for in ONE generation.
 ///
@@ -440,6 +575,7 @@ List<SectionProbe> get allProbes => [
       ...combinedProbes,
       ...multipassProbes,
       ...multipassRestProbes,
+      ...multipassConciseProbes,
       ...tenSectionProbes,
       ...extractionProbes,
     ];
