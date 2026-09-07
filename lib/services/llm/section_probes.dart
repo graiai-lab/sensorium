@@ -235,6 +235,26 @@ const List<SectionProbe> multipassProbes = [
     why: 'Turn 1 of 3. The v3 furniture applied to one section.',
   ),
   SectionProbe(
+    section: 'Reason for Visit',
+    variant: 'm1b',
+    instruction: 'Write the "## Reason for Visit" section of a clinical note '
+        'for this visit. One fact per bullet point, at most four bullet '
+        'points, each at most eight words. Anything said in the conversation '
+        'may go in the note. Anything else may not. If nothing is mentioned '
+        'just return [NOT MENTIONED]. Output nothing else.',
+    why: 'ONE change from m1: a cap of four bullets of eight words. Measured '
+        '2026-09-06 over the 40-case ten-turn run: this turn writes a median '
+        '855 chars and 10 bullets of 12 words where the reference holds 3 '
+        'items of about 4 words, 335 chars per reference item against 37-114 '
+        'for every other section but ROS. The first turn absorbs the whole '
+        'visit. Four bullets of eight words covers 98% of reference items; '
+        'five words would cut 26% of them. HYPOTHESIS: this section falls to '
+        'about 200 chars, whole-record recall stays at or above 0.855, '
+        'contradictions stay 5 right / 0 wrong. FALSIFIED if whole-record '
+        'recall drops below 0.845, which would mean the over-long first turn '
+        'was doing the extraction the later turns rely on.',
+  ),
+  SectionProbe(
     section: 'Interval History',
     variant: 'm2',
     instruction: 'Now write the "## Interval History" section of the same '
