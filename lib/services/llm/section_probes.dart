@@ -460,6 +460,37 @@ const List<SectionProbe> multipassRestProbes = [
   ),
 ];
 
+/// Three history sections in ONE turn: fewer turns for the phone's clock.
+///
+/// Grey, 2026-09-04: group pmh + social + family in one turn, keep hpi and
+/// A&P alone. (Medications + allergies was the other pairing; the reference
+/// has no allergies section, so medications stays alone.)
+///
+/// ONE variable against the rfvcap_last shape: the m4, m6 and m7 asks become
+/// one ask for three headings, in the wording Ten Sections/v0 used for a
+/// multi-heading ask ("for a section ... under its heading"). Everything
+/// else, order included, is unchanged. Ten turns become eight.
+///
+/// HYPOTHESIS: whole-record recall within 1 point of 0.843, each of the
+/// three sections within 0.05 of its own score, about 50 s saved per note
+/// on the Linux box (two follow-up turns at ~25 s). FALSIFIED below 0.833
+/// or if any grouped section drops more than 0.05.
+const List<SectionProbe> groupedProbes = [
+  SectionProbe(
+    section: 'Histories',
+    variant: 'g1',
+    instruction: 'Now write these three sections of the same note, in this '
+        'order: "## Past Medical History", "## Social History", then '
+        '"## Family History". One fact per bullet point. Anything said in the '
+        'conversation may go in the note. Anything else may not. If nothing '
+        'is mentioned for a section just return [NOT MENTIONED] under its '
+        'heading. Output nothing else.',
+    why: 'm4 + m6 + m7 as one ask. The model must write the three headings '
+        'itself, as the single-call arms did, so the runner does not prepend '
+        'one for this turn.',
+  ),
+];
+
 /// The ten multipass turns plus ONE sentence from Asgari 2025 Experiment 8.
 ///
 /// ONE variable against `multipass_all`: each turn's instruction gains, at
@@ -671,6 +702,7 @@ List<SectionProbe> get allProbes => [
       ...multipassProbes,
       ...multipassRestProbes,
       ...multipassConciseProbes,
+      ...groupedProbes,
       ...tenSectionProbes,
       ...extractionProbes,
     ];
