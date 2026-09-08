@@ -288,6 +288,30 @@ const List<SectionProbe> multipassProbes = [
   ),
   SectionProbe(
     section: 'Interval History',
+    variant: 'h1n',
+    instruction: 'Write the "## Interval History" section of a clinical note '
+        'for this visit. One fact per bullet point. Anything said in the '
+        'conversation may go in the note. Anything else may not. Include ALL '
+        'important negations in the relevant sections (e.g. the patient has '
+        'no fever) the clinician has elicited as well as all positive '
+        'findings. If nothing is mentioned just return [NOT MENTIONED]. '
+        'Output nothing else.',
+    why: 'ONE change from h1: the negations line from Asgari 2025 Experiment '
+        '8, verbatim. It goes on the FIRST turn because a rule on one turn '
+        'reaches every turn after it (measured 2026-09-07: a cap on turn 1 '
+        'shortened all ten, a cap on turn 7 halved turn 9, caps after A&P '
+        'left it alone). Measured 2026-09-07: of the 258 reference facts '
+        'the winning arm misses, 68 are negatives or normals - something '
+        'absent, denied, ruled out or unchanged - 4.1 points of the 1645, '
+        'and 29 of the 100 HPI misses. HYPOTHESIS: those misses fall by half '
+        'or more, whole-record recall rises at least 1.5 points, with no '
+        'rise in untraceable numbers and no new contradiction errors. '
+        'FALSIFIED if recall moves under 1 point, or if the note starts '
+        'listing negatives nobody elicited (the ROS march), which the '
+        'contradiction cases va_L144 and va_T505 and the digit screen catch.',
+  ),
+  SectionProbe(
+    section: 'Interval History',
     variant: 'm2',
     instruction: 'Now write the "## Interval History" section of the same '
         'note. One fact per bullet point. Anything said in the conversation '
