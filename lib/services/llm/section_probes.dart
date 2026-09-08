@@ -389,6 +389,25 @@ const List<SectionProbe> multipassRestProbes = [
         'ROS heading invites a march through body systems nobody discussed.',
   ),
   SectionProbe(
+    section: 'Review of Systems',
+    variant: 'm8b',
+    instruction: 'Now write the "## Review of Systems" section of the same '
+        'note. One fact per bullet point, at most four bullet points, each at '
+        'most eight words. Anything said in the conversation may go in the '
+        'note. Anything else may not. If nothing is mentioned just return '
+        '[NOT MENTIONED]. Output nothing else.',
+    why: 'ONE change from m8: the same four-bullets-of-eight-words cap that '
+        'm1c carries. Measured 2026-09-06 over the ten-turn run: ROS is the '
+        'other section out of proportion, 478 median chars and 7 bullets '
+        'where the reference has no ROS item in the median case (empty in '
+        '34 of 40), and its content is the HPI restated. The cap worked on '
+        'Reason for Visit when that turn was not first (rfvcap_last, 0.843, '
+        'same as baseline). HYPOTHESIS: ROS falls to about 120 chars, '
+        'whole-record recall stays at or above 0.838, no section other than '
+        'ROS changes length. FALSIFIED below 0.833, or if HPI or exam lose '
+        'facts that ROS was carrying.',
+  ),
+  SectionProbe(
     section: 'Physical Exam',
     variant: 'm9',
     instruction: 'Now write the "## Physical Exam" section of the same note. '
