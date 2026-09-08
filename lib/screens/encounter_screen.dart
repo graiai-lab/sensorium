@@ -518,7 +518,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
     // Post-generation safety check: flag any numbers that look like the
     // GPU digit-duplication corruption (e.g. a dose stated as 10x/100x).
-    final flags = NumberConsistencyGuard.check(transcript, finalNote);
+    final flags = <NumberFlag>[
+      ...NumberConsistencyGuard.check(transcript, finalNote),
+      // Numbers the transcript never states, in digits or words.
+      ...NumberConsistencyGuard.untraceable(transcript, finalNote),
+    ];
 
     // Attach the trimmed note + flags to the generation capture and keep
     // it on the encounter so save persists the whole run for debugging.
@@ -1291,7 +1295,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
   Widget _buildNumberWarning() {
     if (_numberFlags.isEmpty) return const SizedBox.shrink();
     final items = _numberFlags
-        .map((f) => '${f.noteValue} (likely ${f.suggested})')
+        .map(
+          (f) => f.kind == NumberFlagKind.untraceable
+              ? '${f.noteValue} (not in the transcript)'
+              : '${f.noteValue} (likely ${f.suggested})',
+        )
         .join(', ');
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),

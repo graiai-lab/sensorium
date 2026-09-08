@@ -117,4 +117,125 @@ void main() {
       });
     });
   });
+
+  group('NumberConsistencyGuard.untraceable', () {
+    // Every case below is taken from a real ACI-Bench dialogue or VA
+    // transcript read against the note the eight-turn arm wrote,
+    // 2026-09-08 (thalamus reports/digit_acibench_readout.md). A number
+    // the transcript never states, in digits or words, is flagged; a
+    // spoken form written as a numeral is not.
+    List<String> flagged(String transcript, String note) =>
+        NumberConsistencyGuard.untraceable(transcript, note)
+            .map((f) => f.noteValue)
+            .toList();
+
+    test('a blood pressure the doctor only called "a little high"', () {
+      const transcript = 'your blood pressure is a little high as i listen '
+          'to your heart';
+      const note = '## Physical Exam\n* Vitals: Blood pressure 180/80.';
+      expect(flagged(transcript, note), containsAll(<String>['180', '80']));
+    });
+
+    test('a year the patient said as "twenty twenty" written as 2022', () {
+      const transcript = 'it was actually about two years ago so it\'s the '
+          'spring of twenty twenty';
+      const note = '## Past Medical History\n'
+          '* Total knee replacement, right knee, Spring 2022.';
+      expect(flagged(transcript, note), contains('2022'));
+      expect(flagged(transcript, '* Spring 2020.'), isEmpty);
+    });
+
+    test('a value said as "two ten" written as 200', () {
+      const transcript = 'your cholesterol level and it was elevated at two ten';
+      expect(flagged(transcript, '* Cholesterol 200 mg/dL.'), contains('200'));
+      expect(flagged(transcript, '* Cholesterol 210 mg/dL.'), isEmpty);
+    });
+
+    test('a fever the patient called "two hundred" written as 100', () {
+      const transcript = 'how high was your fever like two hundred that\'s '
+          'not a fever';
+      expect(flagged(transcript, '* Fever of 100°F.'), contains('100'));
+    });
+
+    test('a redacted dose written as a number', () {
+      const transcript = 'taking uh for the prostate too they have @@@ mg';
+      expect(flagged(transcript, '* Prostate medication 300mg.'),
+          contains('300'));
+    });
+
+    group('spoken forms are traceable, not flagged', () {
+      test('ASR decimals: "ninety eight . one", "six point eight"', () {
+        const transcript = 'your temperature is ninety eight . one and your '
+            'a1c was six point eight';
+        expect(flagged(transcript, '* Temp 98.1°F. A1c 6.8%.'), isEmpty);
+      });
+
+      test('hundreds and thousands: fifteen hundred, one thousand, '
+          'a hundred and eighty, a hundred percent', () {
+        const transcript = 'robaxin fifteen hundred milligrams metformin to '
+            'one thousand milligrams i see like a hundred and eighty over '
+            'your oxygen saturation is a hundred percent';
+        expect(
+          flagged(transcript, '* Robaxin 1500 mg. Metformin 1000 mg. '
+              'BP 180. SpO2 100%.'),
+          isEmpty,
+        );
+      });
+
+      test('halves: seven and a half, a mile and a half, a year and a half',
+          () {
+        const transcript = 'methotrexate seven and a half milligrams we go '
+            'like a mile and a half or two miles in the last year and a half';
+        expect(
+          flagged(transcript, '* Methotrexate 7.5 mg. Walks 1.5 to 2 miles. '
+              'Cough 1.5 years ago.'),
+          isEmpty,
+        );
+      });
+
+      test('digit by digit and leading-point decimals', () {
+        const transcript = 'call nine one one cup to disc is . two a stone '
+            'measuring point five centimeters';
+        expect(flagged(transcript, '* Call 911. Cup to disc 0.2. Stone 0.5 cm.'),
+            isEmpty);
+      });
+
+      test('decades said as plurals: the one twenties, the seventies', () {
+        const transcript = 'the upper number is usually around in the one '
+            'twenties or low one thirties and the lower number in the '
+            'seventies';
+        expect(flagged(transcript, '* Readings around 120s/low 130s and 70s.'),
+            isEmpty);
+      });
+
+      test('years: twenty twenty two, nineteen ninety eight, "in \'93"', () {
+        const transcript = 'that was twenty twenty two and before that '
+            'nineteen ninety eight and the surgery back in \'93';
+        expect(flagged(transcript, '* 2022. 1998. Surgery 1993.'), isEmpty);
+      });
+
+      test('"7.0" said as "seven", and 4.0 said as 4', () {
+        const transcript = 'a1c was seven last time and you take 4 of them';
+        expect(flagged(transcript, '* A1c 7.0%. Takes 4.0 tablets.'), isEmpty);
+      });
+    });
+
+    group('not measurements, never flagged', () {
+      test('names glued to numbers: COVID-19, B12, H1N1', () {
+        expect(flagged('had covid and takes b twelve',
+                '* COVID-19 test. B12 low. H1N1 season.'),
+            isEmpty);
+      });
+
+      test('clock times and list numbering', () {
+        expect(flagged('take it around four o\'clock',
+                '1. Second dose at 4:00 PM.\n2. Then rest.'),
+            isEmpty);
+      });
+
+      test('redaction marks in the note', () {
+        expect(flagged('nothing here', '* Seen on @@/@@/@@.'), isEmpty);
+      });
+    });
+  });
 }

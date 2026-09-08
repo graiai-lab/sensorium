@@ -17,6 +17,21 @@
 /// grounded) are not flagged.
 library;
 
+/// The two things a number in a note can be flagged for.
+enum NumberFlagKind {
+  /// A digit-duplication lengthening of a value that IS in the transcript
+  /// (the GPU corruption signature); `suggested` carries the source value.
+  corruption,
+
+  /// A number the transcript never states, in digits or in words. Measured
+  /// 2026-09-08 on the eight-turn arm: 0 of 40 VA notes, 0 of 57 PriMock57
+  /// notes and 6 of 120 ACI-Bench notes carried one (a blood pressure the
+  /// doctor only called "a little high" written as 180/80, "spring of
+  /// twenty twenty" written as 2022, "two ten" as 200). No prompt change
+  /// cut it; the clinician is shown it instead. `suggested` is empty.
+  untraceable,
+}
+
 /// A suspected numeric corruption in a generated note.
 class NumberFlag {
   const NumberFlag({
@@ -24,7 +39,12 @@ class NumberFlag {
     required this.suggested,
     required this.section,
     required this.context,
+    this.kind = NumberFlagKind.corruption,
   });
+
+  /// What the flag is: a digit-duplication corruption of a grounded value,
+  /// or a number the transcript never states at all.
+  final NumberFlagKind kind;
 
   /// The number as written in the note, e.g. `1520`.
   final String noteValue;
@@ -43,6 +63,10 @@ class NumberFlag {
     suggested: json['suggested'] as String,
     section: json['section'] as String,
     context: json['context'] as String,
+    kind: NumberFlagKind.values.firstWhere(
+      (k) => k.name == (json['kind'] as String? ?? 'corruption'),
+      orElse: () => NumberFlagKind.corruption,
+    ),
   );
 
   Map<String, dynamic> toJson() => {
@@ -50,6 +74,7 @@ class NumberFlag {
     'suggested': suggested,
     'section': section,
     'context': context,
+    'kind': kind.name,
   };
 
   @override
@@ -125,6 +150,208 @@ abstract final class NumberConsistencyGuard {
       }
     }
     return flags;
+  }
+
+  /// Numbers in [note] that [transcript] never states, in digits or words.
+  ///
+  /// Ported from thalamus `harness/digit_traceability.py`, the screen that
+  /// produced the 0/40, 0/57 and 6/120 figures, including every spoken form
+  /// it had to learn from ACI-Bench's ASR-style dialogues: "ninety eight .
+  /// one", "fifteen hundred", "a hundred and eighty", "seven and a half",
+  /// "nine one one", "twenty twenty", "the one twenties", "a mile and a
+  /// half", "point five". Names glued to numbers (COVID-19, B12), clock
+  /// times, list numbering and redaction marks are not measurements.
+  static List<NumberFlag> untraceable(String transcript, String note) {
+    final t = transcript.toLowerCase();
+    final grounded = _groundedDigitStrings(transcript)
+      ..addAll(_spokenForms(t));
+    final flags = <NumberFlag>[];
+    var currentSection = 'Note';
+    for (final line in note.split('\n')) {
+      final trimmed = line.trimLeft();
+      if (trimmed.startsWith('#')) {
+        currentSection = trimmed.replaceAll('#', '').trim();
+        continue;
+      }
+      final body = line
+          .replaceAll(_redaction, ' ')
+          .replaceAll(_listMarker, ' ')
+          .replaceAll(_nameNumber, ' ')
+          .replaceAll(_clock, ' ');
+      for (final m in _number.allMatches(body)) {
+        final raw = m[0]!;
+        if (_traceable(raw, t, grounded)) continue;
+        flags.add(NumberFlag(
+          noteValue: raw,
+          suggested: '',
+          section: currentSection,
+          context: _snippet(line, line.indexOf(raw), raw),
+          kind: NumberFlagKind.untraceable,
+        ));
+      }
+    }
+    return flags;
+  }
+
+  static final RegExp _redaction = RegExp('@+');
+  static final RegExp _listMarker = RegExp(r'^\s*\d+[.)]\s', multiLine: true);
+  // COVID-19, H1N1, B12, T2DM: a number glued to a name.
+  static final RegExp _nameNumber =
+      RegExp(r'\b[A-Za-z]+(?:-?\d+[A-Za-z]*)+\b');
+  // 4:00 PM, 10:30.
+  static final RegExp _clock = RegExp(r'\b\d{1,2}:\d{2}\b');
+
+  static bool _traceable(String raw, String t, Set<String> grounded) {
+    final bare = raw.replaceAll(',', '');
+    if (t.contains(bare) || grounded.contains(bare)) return true;
+    final dot = bare.indexOf('.');
+    if (dot >= 0) {
+      final whole = bare.substring(0, dot);
+      final frac = bare.substring(dot + 1);
+      // 4.0 said as "4" or "four"; 7.0 as "seven".
+      if (frac.replaceAll('0', '').isEmpty) {
+        if (t.contains(whole) || grounded.contains(whole)) return true;
+      }
+      // 2.5 said as "2 1/2", "two and a half", "a <unit> and a half".
+      if (frac == '5') {
+        final half = RegExp('(?<!\\d)${RegExp.escape(whole)}\\s*1/2');
+        if (half.hasMatch(t)) {
+          return true;
+        }
+        if (grounded.contains('$whole.5')) return true;
+        if (whole == '1' && RegExp(r'\ba \w+ and a half\b').hasMatch(t)) {
+          return true;
+        }
+      }
+      return grounded.contains(bare);
+    }
+    final n = int.tryParse(bare);
+    if (n == null) return false;
+    // A year said two digits at a time: "'93", "back in 93".
+    if (bare.length == 4 && (bare.startsWith('19') || bare.startsWith('20'))) {
+      final two = bare.substring(2);
+      if (RegExp("'$two\\b").hasMatch(t) ||
+          RegExp(r'(?<!\d)' + two + r'(?!\d)').hasMatch(t)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Every number the transcript states in words, as digit strings:
+  /// integers, decimals ("six point eight", "ninety eight . one",
+  /// "point five"), halves ("seven and a half"), digit-by-digit runs
+  /// ("nine one one"), decades ("the seventies", "the one twenties") and
+  /// years ("twenty twenty two", "nineteen ninety eight").
+  static Set<String> _spokenForms(String t) {
+    final out = <String>{};
+    final words = t
+        .replaceAll(RegExp('[^a-z0-9. ]'), ' ')
+        .replaceAll('.', ' . ')
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    int? unit(String w) => _units[w];
+    int? tens(String w) => _tens[w];
+    // "a hundred", "a thousand" -> treat "a" as one before those words.
+    for (var i = 0; i < words.length; i++) {
+      if (words[i] == 'a' &&
+          i + 1 < words.length &&
+          (words[i + 1] == 'hundred' || words[i + 1] == 'thousand')) {
+        words[i] = 'one';
+      }
+    }
+    final spoken = _spokenNumbers(words.join(' '));
+    for (final v in spoken) {
+      out.add('$v');
+    }
+    for (var i = 0; i < words.length; i++) {
+      final w = words[i];
+      // decades as plurals: seventies -> 70, "one twenties" -> 120
+      if (w.endsWith('ies')) {
+        final base = '${w.substring(0, w.length - 3)}y';
+        final d = tens(base);
+        if (d != null) {
+          out.add('$d');
+          final prev = i > 0 ? unit(words[i - 1]) : null;
+          if (prev != null && prev > 0) out.add('${prev * 100 + d}');
+        }
+      }
+      // decimals: "<int words> point <digit words>" and ASR ". <digit>"
+      if ((w == 'point' || w == '.') && i + 1 < words.length) {
+        final frac = <String>[];
+        var j = i + 1;
+        while (j < words.length &&
+            (unit(words[j]) != null && unit(words[j])! < 10 ||
+                RegExp(r'^\d$').hasMatch(words[j]))) {
+          final u = unit(words[j]);
+          frac.add(u != null ? '$u' : words[j]);
+          j++;
+        }
+        if (frac.isNotEmpty) {
+          final f = frac.join();
+          out.add('0.$f');
+          // whole part: the longest spoken number ending right before i
+          for (var k = i - 1; k >= 0 && k >= i - 4; k--) {
+            final head = _spokenNumbers(words.sublist(k, i).join(' '));
+            if (head.length == 1) out.add('${head.first}.$f');
+            final d = int.tryParse(words[k]);
+            if (d != null && k == i - 1) out.add('$d.$f');
+          }
+        }
+      }
+      // halves: "<number words> and a half" -> N.5
+      if (w == 'half' &&
+          i >= 3 &&
+          words[i - 1] == 'a' &&
+          words[i - 2] == 'and') {
+        for (var k = i - 3; k >= 0 && k >= i - 6; k--) {
+          final head = _spokenNumbers(words.sublist(k, i - 2).join(' '));
+          if (head.length == 1) out.add('${head.first}.5');
+        }
+        final d = int.tryParse(words[i - 3]);
+        if (d != null) out.add('$d.5');
+      }
+    }
+    // digit-by-digit runs: "nine one one" -> 911; years "twenty twenty two"
+    for (var i = 0; i < words.length; i++) {
+      final digits = <int>[];
+      var j = i;
+      while (j < words.length &&
+          unit(words[j]) != null &&
+          unit(words[j])! < 10) {
+        digits.add(unit(words[j])!);
+        j++;
+      }
+      if (digits.length >= 3) out.add(digits.join());
+      // "hi lo" pairs: "two ten" 210, "one forty two" 142, "one twenty
+      // five" 125 (how blood pressures and lab values are said), and
+      // years "twenty twenty two", "nineteen ninety eight".
+      final hi = tens(words[i]) ?? unit(words[i]);
+      if (hi != null &&
+          ((hi >= 1 && hi <= 9) || hi == 19 || hi == 20) &&
+          i + 1 < words.length) {
+        final t1 = tens(words[i + 1]);
+        final u1 = unit(words[i + 1]);
+        if (t1 != null) {
+          var lo = t1;
+          if (i + 2 < words.length && unit(words[i + 2]) != null &&
+              unit(words[i + 2])! < 10) {
+            lo += unit(words[i + 2])!;
+          }
+          out.add('${hi * 100 + lo}');
+          if (t1 == 20 && hi == 20) out.add('2020');
+        } else if (u1 != null && words[i + 1] != 'zero') {
+          // "two ten" 210, "one nineteen" 119, "twenty oh two" handled below
+          out.add('${hi * 100 + u1}');
+        }
+        if (words[i + 1] == 'oh' && i + 2 < words.length &&
+            unit(words[i + 2]) != null) {
+          out.add('${hi * 100 + unit(words[i + 2])!}');
+        }
+      }
+    }
+    return out;
   }
 
   /// All numbers stated in the transcript, as canonical digit strings —

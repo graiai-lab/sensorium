@@ -97,10 +97,17 @@ void main() {
       expect(probeFor('Everything', 'v0'), isNotNull);
       final base = baselineProbes.map((p) => p.section).toSet();
       expect(base.contains('Everything'), isFalse);
-      expect(allProbes.length,
-          baselineProbes.length + combinedProbes.length +
-              multipassProbes.length + multipassRestProbes.length +
-              extractionProbes.length);
+      expect(
+        allProbes.length,
+        baselineProbes.length +
+            combinedProbes.length +
+            multipassProbes.length +
+            multipassRestProbes.length +
+            multipassConciseProbes.length +
+            groupedProbes.length +
+            tenSectionProbes.length +
+            extractionProbes.length,
+      );
     });
   });
 
@@ -182,7 +189,13 @@ void main() {
       // The arm's whole claim is that only the section name varies across
       // turns. If the furniture drifted, a per-section difference could not
       // be attributed to the section.
-      final all = [...multipassProbes, ...multipassRestProbes];
+      // m1..m10 are the ten turns of the arm. The other variants in these
+      // lists (m1b, m1c, h1, h1n, h1e, m8b) each declare ONE change from a
+      // turn and are excluded here by design.
+      final ten = RegExp(r'^m(10|[1-9])$');
+      final all = [...multipassProbes, ...multipassRestProbes]
+          .where((p) => ten.hasMatch(p.variant))
+          .toList();
       expect(all.length, 10);
       for (final p in all) {
         for (final clause in const [
@@ -263,10 +276,17 @@ void main() {
       final pairs = allProbes.map((p) => '${p.section}/${p.variant}');
       expect(pairs.toSet().length, allProbes.length,
           reason: 'a section/variant pair is duplicated');
-      expect(allProbes.length,
-          baselineProbes.length + combinedProbes.length +
-              multipassProbes.length + multipassRestProbes.length +
-              extractionProbes.length);
+      expect(
+        allProbes.length,
+        baselineProbes.length +
+            combinedProbes.length +
+            multipassProbes.length +
+            multipassRestProbes.length +
+            multipassConciseProbes.length +
+            groupedProbes.length +
+            tenSectionProbes.length +
+            extractionProbes.length,
+      );
     });
 
     test('v1 is v0 plus exactly one sentence pair', () {
