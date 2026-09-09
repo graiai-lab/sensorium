@@ -57,56 +57,65 @@ const List<SectionProbe> baselineProbes = [
   SectionProbe(
     section: 'Reason for Visit',
     variant: 'v0',
-    instruction: 'Write only the "## Reason for Visit" section of a clinical '
+    instruction:
+        'Write only the "## Reason for Visit" section of a clinical '
         'note for this visit, in one or two sentences. Output nothing else.',
   ),
   SectionProbe(
     section: 'Interval History',
     variant: 'v0',
-    instruction: 'Write only the "## Interval History" section of a clinical '
+    instruction:
+        'Write only the "## Interval History" section of a clinical '
         'note for this visit, as one paragraph. Output nothing else.',
   ),
   SectionProbe(
     section: 'Past Medical History',
     variant: 'v0',
-    instruction: 'Write only the "## Past Medical History" section of a '
+    instruction:
+        'Write only the "## Past Medical History" section of a '
         'clinical note for this visit. Output nothing else.',
   ),
   SectionProbe(
     section: 'Medications',
     variant: 'v0',
-    instruction: 'Write only the "## Medications" section of a clinical note '
+    instruction:
+        'Write only the "## Medications" section of a clinical note '
         'for this visit. Output nothing else.',
   ),
   SectionProbe(
     section: 'Social History',
     variant: 'v0',
-    instruction: 'Write only the "## Social History" section of a clinical '
+    instruction:
+        'Write only the "## Social History" section of a clinical '
         'note for this visit. Output nothing else.',
   ),
   SectionProbe(
     section: 'Review of Systems',
     variant: 'v0',
-    instruction: 'Write only the "## Review of Systems" section of a clinical '
+    instruction:
+        'Write only the "## Review of Systems" section of a clinical '
         'note for this visit. Output nothing else.',
   ),
   SectionProbe(
     section: 'Physical Exam',
     variant: 'v0',
-    instruction: 'Write only the "## Physical Exam" section of a clinical '
+    instruction:
+        'Write only the "## Physical Exam" section of a clinical '
         'note for this visit. Output nothing else.',
   ),
   SectionProbe(
     section: 'Data',
     variant: 'v0',
-    instruction: 'Write only the "## Data" section of a clinical note for '
+    instruction:
+        'Write only the "## Data" section of a clinical note for '
         'this visit: results that came back from elsewhere. Output nothing '
         'else.',
   ),
   SectionProbe(
     section: 'Assessment and Plan',
     variant: 'v0',
-    instruction: 'Write only the "## Assessment and Plan" section of a '
+    instruction:
+        'Write only the "## Assessment and Plan" section of a '
         'clinical note for this visit. Output nothing else.',
   ),
 ];
@@ -131,7 +140,8 @@ const List<SectionProbe> combinedProbes = [
   SectionProbe(
     section: 'Three Sections',
     variant: 'v0',
-    instruction: 'Write only these three sections of a clinical note for this '
+    instruction:
+        'Write only these three sections of a clinical note for this '
         'visit, in this order: "## Reason for Visit" in one or two sentences, '
         '"## Interval History" as one paragraph, then "## Assessment and '
         'Plan". Output nothing else.',
@@ -140,12 +150,14 @@ const List<SectionProbe> combinedProbes = [
   SectionProbe(
     section: 'Three Sections',
     variant: 'v1',
-    instruction: 'Write only these three sections of a clinical note for this '
+    instruction:
+        'Write only these three sections of a clinical note for this '
         'visit, in this order: "## Reason for Visit" in one or two sentences, '
         '"## Interval History" as one paragraph, then "## Assessment and '
         'Plan". Anything said in the conversation may go in the note. Anything '
         'else may not. Output nothing else.',
-    why: 'ONE change from v0: the contract sentence from NOTE-SPEC section 1, '
+    why:
+        'ONE change from v0: the contract sentence from NOTE-SPEC section 1, '
         'verbatim. Every read so far - rfv, hpi, ap and the v0 three-section '
         'run - lands on the same class: the model states things nobody said. '
         'v0 never tells it not to, so it is not disobeying. This is the '
@@ -155,13 +167,15 @@ const List<SectionProbe> combinedProbes = [
   SectionProbe(
     section: 'Three Sections',
     variant: 'v2',
-    instruction: 'Write only these three sections of a clinical note for this '
+    instruction:
+        'Write only these three sections of a clinical note for this '
         'visit, in this order: "## Reason for Visit" in one or two sentences, '
         '"## Interval History" as one paragraph, then "## Assessment and '
         'Plan". Anything said in the conversation may go in the note. Anything '
         'else may not. If nothing is mentioned just return [NOT MENTIONED]. '
         'Output nothing else.',
-    why: 'ONE change from v1: the second half of the intervention in npj '
+    why:
+        'ONE change from v1: the second half of the intervention in npj '
         'Digital Medicine 2025 (Experiment 3 to 8), which cut major '
         'hallucinations 75% and major omissions 58% across 12,999 '
         'clinician-annotated sentences. Their prompt pairs "do not include '
@@ -177,13 +191,15 @@ const List<SectionProbe> combinedProbes = [
   SectionProbe(
     section: 'Three Sections',
     variant: 'v3',
-    instruction: 'Write only these three sections of a clinical note for this '
+    instruction:
+        'Write only these three sections of a clinical note for this '
         'visit, in this order: "## Reason for Visit", "## Interval History", '
         'then "## Assessment and Plan". One fact per bullet point. Anything '
         'said in the conversation may go in the note. Anything else may not. '
         'If nothing is mentioned just return [NOT MENTIONED]. Output nothing '
         'else.',
-    why: 'ONE change from v2: the output FORM. Bullets instead of prose. '
+    why:
+        'ONE change from v2: the output FORM. Bullets instead of prose. '
         "Grey, 2026-09-03: \"bullet points are fine. I'd honestly rather read "
         'less most of the time, as long as all of the information is still '
         'there." The length qualifiers ("in one or two sentences", "as one '
@@ -228,7 +244,8 @@ const List<SectionProbe> multipassProbes = [
   SectionProbe(
     section: 'Reason for Visit',
     variant: 'm1',
-    instruction: 'Write the "## Reason for Visit" section of a clinical note '
+    instruction:
+        'Write the "## Reason for Visit" section of a clinical note '
         'for this visit. One fact per bullet point. Anything said in the '
         'conversation may go in the note. Anything else may not. If nothing '
         'is mentioned just return [NOT MENTIONED]. Output nothing else.',
@@ -237,12 +254,14 @@ const List<SectionProbe> multipassProbes = [
   SectionProbe(
     section: 'Reason for Visit',
     variant: 'm1b',
-    instruction: 'Write the "## Reason for Visit" section of a clinical note '
+    instruction:
+        'Write the "## Reason for Visit" section of a clinical note '
         'for this visit. One fact per bullet point, at most four bullet '
         'points, each at most eight words. Anything said in the conversation '
         'may go in the note. Anything else may not. If nothing is mentioned '
         'just return [NOT MENTIONED]. Output nothing else.',
-    why: 'ONE change from m1: a cap of four bullets of eight words. Measured '
+    why:
+        'ONE change from m1: a cap of four bullets of eight words. Measured '
         '2026-09-06 over the 40-case ten-turn run: this turn writes a median '
         '855 chars and 10 bullets of 12 words where the reference holds 3 '
         'items of about 4 words, 335 chars per reference item against 37-114 '
@@ -257,12 +276,14 @@ const List<SectionProbe> multipassProbes = [
   SectionProbe(
     section: 'Reason for Visit',
     variant: 'm1c',
-    instruction: 'Now write the "## Reason for Visit" section of the same '
+    instruction:
+        'Now write the "## Reason for Visit" section of the same '
         'note. One fact per bullet point, at most four bullet points, each at '
         'most eight words. Anything said in the conversation may go in the '
         'note. Anything else may not. If nothing is mentioned just return '
         '[NOT MENTIONED]. Output nothing else.',
-    why: 'm1b in later-turn form: "Now" and "of the same note", exactly as '
+    why:
+        'm1b in later-turn form: "Now" and "of the same note", exactly as '
         'm2-m10 differ from m1. For the arm where Reason for Visit is '
         'generated LAST. Measured 2026-09-06 on the first ten cases of the '
         'rfvcap arm: capping turn 1 capped EVERY later turn. Interval History '
@@ -277,11 +298,13 @@ const List<SectionProbe> multipassProbes = [
   SectionProbe(
     section: 'Interval History',
     variant: 'h1',
-    instruction: 'Write the "## Interval History" section of a clinical note '
+    instruction:
+        'Write the "## Interval History" section of a clinical note '
         'for this visit. One fact per bullet point. Anything said in the '
         'conversation may go in the note. Anything else may not. If nothing '
         'is mentioned just return [NOT MENTIONED]. Output nothing else.',
-    why: 'm2 in first-turn form: m1 with the section name swapped, nothing '
+    why:
+        'm2 in first-turn form: m1 with the section name swapped, nothing '
         'else. Needed because the arm that generates Reason for Visit last '
         'opens with Interval History, and "Now ... of the same note" has no '
         'referent on the first turn.',
@@ -289,7 +312,8 @@ const List<SectionProbe> multipassProbes = [
   SectionProbe(
     section: 'Interval History',
     variant: 'h1e',
-    instruction: 'EXAMPLE of a note from a longer encounter, showing the level '
+    instruction:
+        'EXAMPLE of a note from a longer encounter, showing the level '
         'of '
         'detail expected when the transcript supports it (transcript not '
         'shown):\n\n## Interval History\n* Productive cough for about ten '
@@ -343,7 +367,8 @@ const List<SectionProbe> multipassProbes = [
         'Anything said in the conversation may go in the note. Anything else '
         'may not. If nothing is mentioned just return [NOT MENTIONED]. Output '
         'nothing else.',
-    why: 'ONE change from h1: the August worked example (exemplar2, the '
+    why:
+        'ONE change from h1: the August worked example (exemplar2, the '
         'COPD/atrial fibrillation/CKD encounter) rewritten into the eight '
         'sections in bullet form, one fact per bullet, every fact kept and '
         'none added, placed on the FIRST turn where it reaches every later '
@@ -358,15 +383,85 @@ const List<SectionProbe> multipassProbes = [
   ),
   SectionProbe(
     section: 'Interval History',
+    variant: 'h1e2',
+    instruction:
+        'EXAMPLE of a note from a longer encounter, showing the level '
+        'of '
+        'detail expected when the transcript supports it (transcript not '
+        'shown):\n\n## Interval History\n* Productive cough for about ten '
+        'days, green sputum most mornings.\n* Not febrile.\n* Rescue inhaler '
+        'use up from about once a day to about twice a day.\n* Finished a '
+        'course of prednisone from the walk-in clinic four days ago; thinks it '
+        'helped a little.\n* Short of breath climbing the one flight of stairs '
+        'at home, which is his usual; no worse than that.\n* Taking apixaban '
+        'twice daily without missing doses.\n* No bleeding, no black stools, '
+        'no unusual bruising.\n* Declined the pneumococcal vaccination when '
+        'offered at the pharmacy; has never had a shot and does not intend to '
+        'start.\n* Vaccination discussed again today; declined again.\n* Renal '
+        'function checked at the end of last month elsewhere; told it was '
+        '"about the same"; does not have the number and it is not yet in the '
+        'record here.\n\n## Past Medical History\n* COPD.\n* Permanent atrial '
+        'fibrillation, on anticoagulation.\n* Chronic kidney disease.\n\n## '
+        'Social History\n[NOT MENTIONED]\n\n## Family History\n[NOT '
+        'MENTIONED]\n\n## Medications\n* Apixaban twice daily.\n* '
+        'Tiotropium inhaler once daily.\n* Salbutamol inhaler as needed, '
+        'currently about twice daily.\n* Prednisone, a course from the walk-in '
+        'clinic, completed four days ago.\n\n## Review of Systems\n[NOT '
+        'MENTIONED]\n\n## Physical Exam\n* Respiratory: scattered wheeze on '
+        'auscultation, no crackles.\n\n## Data\n* Renal function: checked at '
+        'the end of last month elsewhere; value not available today.\n\n## '
+        'Assessment and Plan\n* COPD exacerbation: ten days of productive '
+        'cough, rescue inhaler up from once to twice daily, no fever, no '
+        'change in exertional tolerance; already part-treated with a completed '
+        'prednisone course.\n* No further steroids and no antibiotic today, as '
+        'he is improving and afebrile.\n* Continue tiotropium daily and '
+        'salbutamol as needed.\n* Return if febrile, more breathless, or '
+        'needing the rescue inhaler more than four times a day.\n* Atrial '
+        'fibrillation on apixaban: rate irregular, no bleeding, no '
+        'missed doses.\n* Continue apixaban twice daily pending the renal '
+        'result.\n* Chronic kidney disease: last checked at the end of last '
+        'month elsewhere; value not available and the patient does not recall '
+        'it.\n* Repeat renal function today; confirm the apixaban dose is '
+        'correct for it once resulted.\n* Pneumococcal vaccination: offered '
+        'previously at the pharmacy and again today, DECLINED on both '
+        'occasions. Not given; will not be re-offered at every visit.\n\n## '
+        'Reason for Visit\n* Follow-up for COPD, atrial fibrillation and '
+        'chronic kidney disease.\n* Productive cough for the past ten '
+        'days.\n\nIn the example above the Physical Exam records only the '
+        'systems actually examined. Note that the vaccination he refused, '
+        'the steroid course he has already finished, the decision NOT to '
+        'prescribe an antibiotic, and the lab result that is missing rather '
+        'than normal all appear, each was established in the encounter, and a '
+        'later reader needs each of them.\n\nWrite the "## Interval History" '
+        'section of a clinical note for this visit. One fact per bullet point. '
+        'Anything said in the conversation may go in the note. Anything else '
+        'may not. If nothing is mentioned just return [NOT MENTIONED]. Output '
+        'nothing else.',
+    why:
+        'ONE change from h1e: the four digit-bearing values removed. The '
+        'apixaban dose (twice), the whole Vitals line and the rate of 88 are '
+        'gone; spelled-out durations stay. Measured 2026-09-08 on h1e, case '
+        'va_N685: the note carried the example Vitals line entire (BP 142/86, '
+        'HR 88 irregular, SpO2 94% on room air) for a transcript with no '
+        'vitals at all, while apixaban, tiotropium and pneumococcal leaked '
+        'nowhere. h1e is FALSIFIED by its own criterion. HYPOTHESIS: the '
+        'recall gain of h1e survives without its digits, and no note carries '
+        'an untraceable number the group arm did not. FALSIFIED if any '
+        'digit leaks or recall falls below h1e by more than a point.',
+  ),
+  SectionProbe(
+    section: 'Interval History',
     variant: 'h1n',
-    instruction: 'Write the "## Interval History" section of a clinical note '
+    instruction:
+        'Write the "## Interval History" section of a clinical note '
         'for this visit. One fact per bullet point. Anything said in the '
         'conversation may go in the note. Anything else may not. Include ALL '
         'important negations in the relevant sections (e.g. the patient has '
         'no fever) the clinician has elicited as well as all positive '
         'findings. If nothing is mentioned just return [NOT MENTIONED]. '
         'Output nothing else.',
-    why: 'ONE change from h1: the negations line from Asgari 2025 Experiment '
+    why:
+        'ONE change from h1: the negations line from Asgari 2025 Experiment '
         '8, verbatim. It goes on the FIRST turn because a rule on one turn '
         'reaches every turn after it (measured 2026-09-07: a cap on turn 1 '
         'shortened all ten, a cap on turn 7 halved turn 9, caps after A&P '
@@ -383,18 +478,21 @@ const List<SectionProbe> multipassProbes = [
   SectionProbe(
     section: 'Interval History',
     variant: 'm2',
-    instruction: 'Now write the "## Interval History" section of the same '
+    instruction:
+        'Now write the "## Interval History" section of the same '
         'note. One fact per bullet point. Anything said in the conversation '
         'may go in the note. Anything else may not. If nothing is mentioned '
         'just return [NOT MENTIONED]. Output nothing else.',
-    why: 'Turn 2 of 3. "Now" and "the same note" are the only additions, and '
+    why:
+        'Turn 2 of 3. "Now" and "the same note" are the only additions, and '
         'they exist because the model can see its own previous turns; without '
         'them it re-answers turn 1.',
   ),
   SectionProbe(
     section: 'Assessment and Plan',
     variant: 'm3',
-    instruction: 'Now write the "## Assessment and Plan" section of the same '
+    instruction:
+        'Now write the "## Assessment and Plan" section of the same '
         'note. One fact per bullet point. Anything said in the conversation '
         'may go in the note. Anything else may not. If nothing is mentioned '
         'just return [NOT MENTIONED]. Output nothing else.',
@@ -433,64 +531,76 @@ const List<SectionProbe> multipassRestProbes = [
   SectionProbe(
     section: 'Past Medical History',
     variant: 'm4',
-    instruction: 'Now write the "## Past Medical History" section of the same '
+    instruction:
+        'Now write the "## Past Medical History" section of the same '
         'note. One fact per bullet point. Anything said in the conversation '
         'may go in the note. Anything else may not. If nothing is mentioned '
         'just return [NOT MENTIONED]. Output nothing else.',
-    why: '193 anchored facts. Multipass reaches 0.72 of them today without '
+    why:
+        '193 anchored facts. Multipass reaches 0.72 of them today without '
         'asking, because a condition named in the A&P counts.',
   ),
   SectionProbe(
     section: 'Medications',
     variant: 'm5',
-    instruction: 'Now write the "## Medications" section of the same note. '
+    instruction:
+        'Now write the "## Medications" section of the same note. '
         'One fact per bullet point. Anything said in the conversation may go '
         'in the note. Anything else may not. If nothing is mentioned just '
         'return [NOT MENTIONED]. Output nothing else.',
-    why: '238 anchored facts, the second largest section and the widest gap '
+    why:
+        '238 anchored facts, the second largest section and the widest gap '
         'to the shipped prompt: 0.76 against 0.88.',
   ),
   SectionProbe(
     section: 'Social History',
     variant: 'm6',
-    instruction: 'Now write the "## Social History" section of the same note. '
+    instruction:
+        'Now write the "## Social History" section of the same note. '
         'One fact per bullet point. Anything said in the conversation may go '
         'in the note. Anything else may not. If nothing is mentioned just '
         'return [NOT MENTIONED]. Output nothing else.',
-    why: '108 anchored facts. Both arms are poor here, 0.56 and 0.54, so it '
+    why:
+        '108 anchored facts. Both arms are poor here, 0.56 and 0.54, so it '
         'is the section with the most room and no known cause yet.',
   ),
   SectionProbe(
     section: 'Family History',
     variant: 'm7',
-    instruction: 'Now write the "## Family History" section of the same note. '
+    instruction:
+        'Now write the "## Family History" section of the same note. '
         'One fact per bullet point. Anything said in the conversation may go '
         'in the note. Anything else may not. If nothing is mentioned just '
         'return [NOT MENTIONED]. Output nothing else.',
-    why: 'Only 11 anchored facts and empty in 37 of 40 cases, so this turn '
+    why:
+        'Only 11 anchored facts and empty in 37 of 40 cases, so this turn '
         'mostly tests whether the model will say [NOT MENTIONED] rather than '
         'invent a family history to fill the heading.',
   ),
   SectionProbe(
     section: 'Review of Systems',
     variant: 'm8',
-    instruction: 'Now write the "## Review of Systems" section of the same '
+    instruction:
+        'Now write the "## Review of Systems" section of the same '
         'note. One fact per bullet point. Anything said in the conversation '
         'may go in the note. Anything else may not. If nothing is mentioned '
         'just return [NOT MENTIONED]. Output nothing else.',
-    why: '23 anchored facts, empty in 34 of 40. Multipass gets 0.48 against '
+    why:
+        '23 anchored facts, empty in 34 of 40. Multipass gets 0.48 against '
         "the shipped prompt's 0.74. Same invention risk as family history: a "
         'ROS heading invites a march through body systems nobody discussed.',
   ),
   SectionProbe(
     section: 'Review of Systems',
     variant: 'm8b',
-    instruction: 'Now write the "## Review of Systems" section of the same '
+    instruction:
+        'Now write the "## Review of Systems" section of the same '
         'note. One fact per bullet point, at most four bullet points, each at '
         'most eight words. Anything said in the conversation may go in the '
         'note. Anything else may not. If nothing is mentioned just return '
         '[NOT MENTIONED]. Output nothing else.',
-    why: 'ONE change from m8: the same four-bullets-of-eight-words cap that '
+    why:
+        'ONE change from m8: the same four-bullets-of-eight-words cap that '
         'm1c carries. Measured 2026-09-06 over the ten-turn run: ROS is the '
         'other section out of proportion, 478 median chars and 7 bullets '
         'where the reference has no ROS item in the median case (empty in '
@@ -504,11 +614,13 @@ const List<SectionProbe> multipassRestProbes = [
   SectionProbe(
     section: 'Physical Exam',
     variant: 'm9',
-    instruction: 'Now write the "## Physical Exam" section of the same note. '
+    instruction:
+        'Now write the "## Physical Exam" section of the same note. '
         'One fact per bullet point. Anything said in the conversation may go '
         'in the note. Anything else may not. If nothing is mentioned just '
         'return [NOT MENTIONED]. Output nothing else.',
-    why: '78 anchored facts, empty in 14 of 40, and the worst section for '
+    why:
+        '78 anchored facts, empty in 14 of 40, and the worst section for '
         'multipass at 0.40 against 0.59. Grey: "I still don\'t have '
         'confidence its going to get it right." The digit screen found this '
         'is where invented vitals blocks appear - va_L538 and va_X848 both '
@@ -517,12 +629,14 @@ const List<SectionProbe> multipassRestProbes = [
   SectionProbe(
     section: 'Data',
     variant: 'm10',
-    instruction: 'Now write the "## Data" section of the same note, meaning '
+    instruction:
+        'Now write the "## Data" section of the same note, meaning '
         'results that came back from a test. One fact per bullet point. '
         'Anything said in the conversation may go in the note. Anything else '
         'may not. If nothing is mentioned just return [NOT MENTIONED]. '
         'Output nothing else.',
-    why: '67 anchored facts, empty in 11 of 40, 0.67 against 0.79. The gloss '
+    why:
+        '67 anchored facts, empty in 11 of 40, 0.67 against 0.79. The gloss '
         'on what Data means is the ONE place this arm deviates from the m1-m3 '
         'wording: without it the model files vital signs here, which the '
         'reference counts under exam. Deviation recorded so a difference in '
@@ -549,13 +663,15 @@ const List<SectionProbe> groupedProbes = [
   SectionProbe(
     section: 'Histories',
     variant: 'g1',
-    instruction: 'Now write these three sections of the same note, in this '
+    instruction:
+        'Now write these three sections of the same note, in this '
         'order: "## Past Medical History", "## Social History", then '
         '"## Family History". One fact per bullet point. Anything said in the '
         'conversation may go in the note. Anything else may not. If nothing '
         'is mentioned for a section just return [NOT MENTIONED] under its '
         'heading. Output nothing else.',
-    why: 'm4 + m6 + m7 as one ask. The model must write the three headings '
+    why:
+        'm4 + m6 + m7 as one ask. The model must write the three headings '
         'itself, as the single-call arms did, so the runner does not prepend '
         'one for this turn.',
   ),
@@ -586,7 +702,8 @@ const List<SectionProbe> multipassConciseProbes = [
   SectionProbe(
     section: 'Reason for Visit',
     variant: 'c1',
-    instruction: 'Write the "## Reason for Visit" section of a clinical note '
+    instruction:
+        'Write the "## Reason for Visit" section of a clinical note '
         'for this '
         'visit. One fact per bullet point. Anything said in the conversation '
         'may go in the note. Anything else may not. If nothing is mentioned '
@@ -597,7 +714,8 @@ const List<SectionProbe> multipassConciseProbes = [
   SectionProbe(
     section: 'Interval History',
     variant: 'c2',
-    instruction: 'Now write the "## Interval History" section of the same '
+    instruction:
+        'Now write the "## Interval History" section of the same '
         'note. One '
         'fact per bullet point. Anything said in the conversation may go in '
         'the note. Anything else may not. If nothing is mentioned just return '
@@ -608,7 +726,8 @@ const List<SectionProbe> multipassConciseProbes = [
   SectionProbe(
     section: 'Past Medical History',
     variant: 'c3',
-    instruction: 'Now write the "## Past Medical History" section of the same '
+    instruction:
+        'Now write the "## Past Medical History" section of the same '
         'note. One '
         'fact per bullet point. Anything said in the conversation may go in '
         'the note. Anything else may not. If nothing is mentioned just return '
@@ -619,7 +738,8 @@ const List<SectionProbe> multipassConciseProbes = [
   SectionProbe(
     section: 'Medications',
     variant: 'c4',
-    instruction: 'Now write the "## Medications" section of the same note. One '
+    instruction:
+        'Now write the "## Medications" section of the same note. One '
         'fact per '
         'bullet point. Anything said in the conversation may go in the note. '
         'Anything else may not. If nothing is mentioned just return [NOT '
@@ -630,7 +750,8 @@ const List<SectionProbe> multipassConciseProbes = [
   SectionProbe(
     section: 'Social History',
     variant: 'c5',
-    instruction: 'Now write the "## Social History" section of the same note. '
+    instruction:
+        'Now write the "## Social History" section of the same note. '
         'One fact '
         'per bullet point. Anything said in the conversation may go in the '
         'note. Anything else may not. If nothing is mentioned just return [NOT '
@@ -641,7 +762,8 @@ const List<SectionProbe> multipassConciseProbes = [
   SectionProbe(
     section: 'Family History',
     variant: 'c6',
-    instruction: 'Now write the "## Family History" section of the same note. '
+    instruction:
+        'Now write the "## Family History" section of the same note. '
         'One fact '
         'per bullet point. Anything said in the conversation may go in the '
         'note. Anything else may not. If nothing is mentioned just return [NOT '
@@ -652,7 +774,8 @@ const List<SectionProbe> multipassConciseProbes = [
   SectionProbe(
     section: 'Review of Systems',
     variant: 'c7',
-    instruction: 'Now write the "## Review of Systems" section of the same '
+    instruction:
+        'Now write the "## Review of Systems" section of the same '
         'note. One '
         'fact per bullet point. Anything said in the conversation may go in '
         'the note. Anything else may not. If nothing is mentioned just return '
@@ -663,7 +786,8 @@ const List<SectionProbe> multipassConciseProbes = [
   SectionProbe(
     section: 'Physical Exam',
     variant: 'c8',
-    instruction: 'Now write the "## Physical Exam" section of the same note. '
+    instruction:
+        'Now write the "## Physical Exam" section of the same note. '
         'One fact '
         'per bullet point. Anything said in the conversation may go in the '
         'note. Anything else may not. If nothing is mentioned just return [NOT '
@@ -674,7 +798,8 @@ const List<SectionProbe> multipassConciseProbes = [
   SectionProbe(
     section: 'Data',
     variant: 'c9',
-    instruction: 'Now write the "## Data" section of the same note, meaning '
+    instruction:
+        'Now write the "## Data" section of the same note, meaning '
         'results '
         'that came back from a test. One fact per bullet point. Anything said '
         'in the conversation may go in the note. Anything else may not. If '
@@ -686,7 +811,8 @@ const List<SectionProbe> multipassConciseProbes = [
   SectionProbe(
     section: 'Assessment and Plan',
     variant: 'c10',
-    instruction: 'Now write the "## Assessment and Plan" section of the same '
+    instruction:
+        'Now write the "## Assessment and Plan" section of the same '
         'note. One '
         'fact per bullet point. Anything said in the conversation may go in '
         'the note. Anything else may not. If nothing is mentioned just return '
@@ -720,7 +846,8 @@ const List<SectionProbe> tenSectionProbes = [
   SectionProbe(
     section: 'Ten Sections',
     variant: 'v0',
-    instruction: 'Write only these ten sections of a clinical note for this '
+    instruction:
+        'Write only these ten sections of a clinical note for this '
         'visit, in this order: "## Reason for Visit", "## Interval History", '
         '"## Past Medical History", "## Medications", "## Social History", '
         '"## Family History", "## Review of Systems", "## Physical Exam", '
@@ -729,7 +856,8 @@ const List<SectionProbe> tenSectionProbes = [
         'in the conversation may go in the note. Anything else may not. If '
         'nothing is mentioned for a section just return [NOT MENTIONED] under '
         'its heading. Output nothing else.',
-    why: 'The ten multipass asks, unchanged, in one generation. The only '
+    why:
+        'The ten multipass asks, unchanged, in one generation. The only '
         'wording not present in m1-m10 is "for a section" and "under its '
         'heading", which the [NOT MENTIONED] clause needs once ten sections '
         'share one answer: without it the model could read "if nothing is '
@@ -757,25 +885,27 @@ const List<SectionProbe> extractionProbes = [
   SectionProbe(
     section: 'Everything',
     variant: 'v0',
-    instruction: 'List every fact from this conversation that belongs in a '
+    instruction:
+        'List every fact from this conversation that belongs in a '
         'clinical note. One fact per bullet point. Do not organise them, do '
         'not use headings, do not write sentences. Output nothing else.',
-    why: 'Recall ceiling. No sections, no prose, no ordering - the only thing '
+    why:
+        'Recall ceiling. No sections, no prose, no ordering - the only thing '
         'being measured is whether the fact appears at all.',
   ),
 ];
 
 /// Every probe, baseline and combined.
 List<SectionProbe> get allProbes => [
-      ...baselineProbes,
-      ...combinedProbes,
-      ...multipassProbes,
-      ...multipassRestProbes,
-      ...multipassConciseProbes,
-      ...groupedProbes,
-      ...tenSectionProbes,
-      ...extractionProbes,
-    ];
+  ...baselineProbes,
+  ...combinedProbes,
+  ...multipassProbes,
+  ...multipassRestProbes,
+  ...multipassConciseProbes,
+  ...groupedProbes,
+  ...tenSectionProbes,
+  ...extractionProbes,
+];
 
 /// Look a probe up by `section/variant`, e.g. `Physical Exam/v0`.
 SectionProbe? probeFor(String section, String variant) {

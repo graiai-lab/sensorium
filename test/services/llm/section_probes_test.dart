@@ -66,7 +66,8 @@ void main() {
         expect(
           p.instruction.contains('## ${p.section}'),
           isTrue,
-          reason: '${p.section} must ask for its exact heading, or the output '
+          reason:
+              '${p.section} must ask for its exact heading, or the output '
               'cannot be checked for it',
         );
       }
@@ -85,8 +86,12 @@ void main() {
       // section ask would put it back.
       final p = extractionProbes.single.instruction;
       expect(p.contains('##'), isFalse);
-      for (final word in const ['Reason for Visit', 'Interval History',
-        'Assessment and Plan', 'section']) {
+      for (final word in const [
+        'Reason for Visit',
+        'Interval History',
+        'Assessment and Plan',
+        'section',
+      ]) {
         expect(p.contains(word), isFalse, reason: 'mentions $word');
       }
       expect(p.contains('bullet'), isTrue);
@@ -171,7 +176,8 @@ void main() {
       // Everything except the form is held fixed, so a difference in the
       // result is attributable to bullets.
       final v3 = probeFor('Three Sections', 'v3')!.instruction;
-      const contract = 'Anything said in the conversation may go in the '
+      const contract =
+          'Anything said in the conversation may go in the '
           'note. Anything else may not.';
       const gap = 'If nothing is mentioned just return [NOT MENTIONED].';
       for (final s in const [contract, gap]) {
@@ -193,31 +199,44 @@ void main() {
       // lists (m1b, m1c, h1, h1n, h1e, m8b) each declare ONE change from a
       // turn and are excluded here by design.
       final ten = RegExp(r'^m(10|[1-9])$');
-      final all = [...multipassProbes, ...multipassRestProbes]
-          .where((p) => ten.hasMatch(p.variant))
-          .toList();
+      final all = [
+        ...multipassProbes,
+        ...multipassRestProbes,
+      ].where((p) => ten.hasMatch(p.variant)).toList();
       expect(all.length, 10);
       for (final p in all) {
         for (final clause in const [
           'One fact per bullet point.',
-          'Anything said in the conversation may go in the note. '
-              'Anything else may not.',
+          'Anything said in the conversation may go in the note.',
+          'Anything else may not.',
           'If nothing is mentioned just return [NOT MENTIONED].',
           'Output nothing else.',
         ]) {
-          expect(p.instruction.contains(clause), isTrue,
-              reason: '${p.variant} is missing: $clause');
+          expect(
+            p.instruction.contains(clause),
+            isTrue,
+            reason: '${p.variant} is missing: $clause',
+          );
         }
-        expect(p.instruction.contains('"## ${p.section}"'), isTrue,
-            reason: '${p.variant} does not name its own section');
+        expect(
+          p.instruction.contains('"## ${p.section}"'),
+          isTrue,
+          reason: '${p.variant} does not name its own section',
+        );
       }
       // Turn 1 opens; every later turn says "Now" and "the same note", which
       // exist because the model can see its own previous turns.
       for (final p in all.skip(1)) {
-        expect(p.instruction.startsWith('Now write'), isTrue,
-            reason: '${p.variant} does not continue the note');
-        expect(p.instruction.contains('of the same note'), isTrue,
-            reason: '${p.variant} does not refer to the same note');
+        expect(
+          p.instruction.startsWith('Now write'),
+          isTrue,
+          reason: '${p.variant} does not continue the note',
+        );
+        expect(
+          p.instruction.contains('of the same note'),
+          isTrue,
+          reason: '${p.variant} does not refer to the same note',
+        );
       }
     });
 
@@ -226,13 +245,18 @@ void main() {
       // reference counts under exam. Recorded here so the deviation cannot
       // be forgotten and read later as a section-count effect.
       final data = probeFor('Data', 'm10')!;
-      expect(data.instruction.contains('meaning results that came back'),
-          isTrue);
+      expect(
+        data.instruction.contains('meaning results that came back'),
+        isTrue,
+      );
       expect(data.why.contains('deviates'), isTrue);
       for (final p in [...multipassProbes, ...multipassRestProbes]) {
         if (p.variant == 'm10') continue;
-        expect(p.instruction.contains('meaning results'), isFalse,
-            reason: '${p.variant} picked up a gloss of its own');
+        expect(
+          p.instruction.contains('meaning results'),
+          isFalse,
+          reason: '${p.variant} picked up a gloss of its own',
+        );
       }
     });
 
@@ -240,13 +264,21 @@ void main() {
       // ALL_SECTIONS in anchor_recall.py, minus 'notes' which holds the
       // author's remarks rather than note content.
       const refSections = {
-        'Reason for Visit', 'Interval History', 'Past Medical History',
-        'Medications', 'Social History', 'Family History',
-        'Review of Systems', 'Physical Exam', 'Data', 'Assessment and Plan',
+        'Reason for Visit',
+        'Interval History',
+        'Past Medical History',
+        'Medications',
+        'Social History',
+        'Family History',
+        'Review of Systems',
+        'Physical Exam',
+        'Data',
+        'Assessment and Plan',
       };
-      final asked = [...multipassProbes, ...multipassRestProbes]
-          .map((p) => p.section)
-          .toSet();
+      final asked = [
+        ...multipassProbes,
+        ...multipassRestProbes,
+      ].map((p) => p.section).toSet();
       expect(asked, refSections);
     });
 
@@ -260,8 +292,11 @@ void main() {
       // published constraint, so the ceiling rises with them; 80 still
       // forbids drifting toward the 11,735-character shipped prompt.
       for (final p in combinedProbes) {
-        expect(p.instructionWords, lessThan(80),
-            reason: '${p.section}/${p.variant} is ${p.instructionWords} words');
+        expect(
+          p.instructionWords,
+          lessThan(80),
+          reason: '${p.section}/${p.variant} is ${p.instructionWords} words',
+        );
       }
     });
 
@@ -274,8 +309,11 @@ void main() {
       // they ask for the same sections one turn at a time. The variant is
       // what separates them, which is why every lookup is keyed on the pair.
       final pairs = allProbes.map((p) => '${p.section}/${p.variant}');
-      expect(pairs.toSet().length, allProbes.length,
-          reason: 'a section/variant pair is duplicated');
+      expect(
+        pairs.toSet().length,
+        allProbes.length,
+        reason: 'a section/variant pair is duplicated',
+      );
       expect(
         allProbes.length,
         baselineProbes.length +
@@ -293,10 +331,13 @@ void main() {
       // The arm is only attributable if nothing else moved.
       final v0 = probeFor('Three Sections', 'v0')!.instruction;
       final v1 = probeFor('Three Sections', 'v1')!.instruction;
-      const added = 'Anything said in the conversation may go in the note. '
+      const added =
+          'Anything said in the conversation may go in the note. '
           'Anything else may not. ';
-      expect(v1, v0.replaceFirst(
-          'Output nothing else.', '${added}Output nothing else.'));
+      expect(
+        v1,
+        v0.replaceFirst('Output nothing else.', '${added}Output nothing else.'),
+      );
       expect(v1.length - v0.length, added.length);
     });
 
@@ -305,16 +346,23 @@ void main() {
       // the note. Anything else may not." Using the spec's own words keeps
       // this from being a rule invented to pass a case.
       final v1 = probeFor('Three Sections', 'v1')!.instruction;
-      expect(v1.contains('Anything said in the conversation may go in the '
-          'note. Anything else may not.'), isTrue);
+      expect(
+        v1.contains(
+          'Anything said in the conversation may go in the '
+          'note. Anything else may not.',
+        ),
+        isTrue,
+      );
     });
 
     test('v2 is v1 plus exactly one sentence', () {
       final v1 = probeFor('Three Sections', 'v1')!.instruction;
       final v2 = probeFor('Three Sections', 'v2')!.instruction;
       const added = 'If nothing is mentioned just return [NOT MENTIONED]. ';
-      expect(v2, v1.replaceFirst(
-          'Output nothing else.', '${added}Output nothing else.'));
+      expect(
+        v2,
+        v1.replaceFirst('Output nothing else.', '${added}Output nothing else.'),
+      );
       expect(v2.length - v1.length, added.length);
     });
 
@@ -324,8 +372,11 @@ void main() {
       final v0 = probeFor('Three Sections', 'v0')!.instruction;
       final head = v0.substring(0, v0.indexOf('Output nothing else.'));
       for (final p in combinedProbes.where((p) => p.variant != 'v3')) {
-        expect(p.instruction.startsWith(head), isTrue,
-            reason: '${p.variant} changed the section asks');
+        expect(
+          p.instruction.startsWith(head),
+          isTrue,
+          reason: '${p.variant} changed the section asks',
+        );
       }
     });
 
