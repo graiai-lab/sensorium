@@ -147,5 +147,76 @@ Follow-up for hypertension.
    - Hypertension -- stable.''';
       expect(renderNote(note).trim(), note.trim());
     });
+
+    test('multipass headings take their canonical places', () {
+      const note = '''
+## Interval History
+* a
+
+## Past Medical History
+* htn
+
+## Medications
+* x
+
+## Social History
+* smokes
+
+## Family History
+* dm
+
+## Review of Systems
+* none
+
+## Physical Exam
+**Vitals:** BP 120/80
+
+## Data
+* a1c 7
+
+## Assessment and Plan
+* plan
+
+## Reason for Visit
+* follow-up''';
+      final out = renderNote(note);
+      final headings = RegExp(r'^## (.+)$', multiLine: true)
+          .allMatches(out)
+          .map((m) => m.group(1))
+          .toList();
+      expect(headings, [
+        'Reason for Visit',
+        'Assessment and Plan',
+        'Interval History',
+        'Past Medical History',
+        'Medications',
+        'Social History',
+        'Family History',
+        'Review of Systems',
+        'Physical Exam',
+        'Data',
+      ]);
+    });
+
+    test('a [NOT MENTIONED] section is dropped, a bullet of it too', () {
+      const note = '''
+## Interval History
+* a
+
+## Data
+[NOT MENTIONED]
+
+## Physical Exam
+* [NOT MENTIONED]
+
+## Medications
+* lisinopril 10 mg
+* [NOT MENTIONED]''';
+      final out = renderNote(note);
+      expect(out, isNot(contains('## Data')));
+      expect(out, isNot(contains('## Physical Exam')));
+      expect(out, isNot(contains('NOT MENTIONED')));
+      expect(out, contains('## Medications\n* lisinopril 10 mg'));
+    });
   });
 }

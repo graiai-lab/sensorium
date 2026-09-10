@@ -31,6 +31,9 @@
 library;
 
 /// The order sections are emitted in, matching the prompt's own palette.
+/// The bare forms (`Past Medical History` without the abbreviation) are the
+/// multipass headings, written by the grouped Histories turn and by the
+/// section asks; they rank beside their abbreviated twins.
 const List<String> kCanonicalSectionOrder = [
   'Reason for Visit',
   'Reason for Consult',
@@ -39,12 +42,16 @@ const List<String> kCanonicalSectionOrder = [
   'Interval History',
   'History of Present Illness (HPI)',
   'Past Medical History (PMH)',
+  'Past Medical History',
   'Past Surgical History (PSH)',
   'Medications',
   'Allergies',
   'Social History (SH)',
+  'Social History',
   'Family History (FH)',
+  'Family History',
   'Review of Systems (ROS)',
+  'Review of Systems',
   'Physical Exam',
   'Data',
 ];
@@ -54,9 +61,14 @@ final RegExp _boldLabel = RegExp(r'^(\s*[-*]?\s*)(\*\*.+?:\*\*)(.*)$');
 final RegExp _plainLabel = RegExp(r'^[A-Z][A-Za-z /()]{0,30}:\s*');
 final RegExp _leadingBullet = RegExp(r'^[-*\s]*');
 final RegExp _emptyValue = RegExp(r'^[\s.\-–—?:;,]*$');
+// `not mentioned` is what a multipass turn answers when the visit had
+// nothing for its section (`[NOT MENTIONED]`, see multipass_note.dart);
+// a section that is only that is dropped here, the same as any other
+// placeholder-only section.
 final RegExp _placeholder = RegExp(
   r'\b(?:not documented|none discussed|none reported|not assessed|'
-  r'not applicable|not performed|not specified|unremarkable|n/a)\b',
+  'not applicable|not performed|not specified|not mentioned|'
+  r'unremarkable|n/a)\b',
   caseSensitive: false,
 );
 final RegExp _vitalsLabel = RegExp(r'^\*\*Vitals:\*\*', caseSensitive: false);
@@ -68,6 +80,8 @@ bool _isPlaceholderOnly(String text) {
   t = t.replaceFirst(RegExp(r'^\*\*.+?:\*\*\s*'), '');
   t = t.replaceFirst(_plainLabel, '');
   t = t.replaceAll(RegExp(r'\.$'), '').trim();
+  // `[NOT MENTIONED]` arrives bracketed.
+  t = t.replaceAll(RegExp(r'^\[|\]$'), '').trim();
   if (t.isEmpty) return false;
   final m = _placeholder.firstMatch(t);
   return m != null && m.start == 0 && m.end == t.length;
