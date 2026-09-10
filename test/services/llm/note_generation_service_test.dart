@@ -1,7 +1,40 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
+import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
+
+/// A scripted multi-turn conversation for the multipass path: records every
+/// ask and answers `turn N` (or whatever [reply] returns) as a few tokens.
+class FakeConversation implements LlmConversation {
+  FakeConversation(this.asks, this.reply);
+  final List<String> asks;
+  final String Function(int turn, String ask) reply;
+
+  @override
+  Future<TurnResult> ask(
+    String text, {
+    void Function(String token)? onToken,
+  }) async {
+    final i = asks.length;
+    asks.add(text);
+    final r = reply(i, text);
+    for (final t in r.split(' ')) {
+      onToken?.call('$t ');
+    }
+    return TurnResult(
+      text: r,
+      looped: false,
+      cancelled: false,
+      tokens: r.split(' ').length,
+      elapsedMs: 1,
+    );
+  }
+
+  @override
+  Future<void> close() async {}
+}
 
 /// Builds a transcript longer than the single-pass threshold (17KB) so
 /// map-reduce routing is triggered. ~22KB with explicit speaker boundaries.
@@ -21,6 +54,19 @@ class FakeLlmService extends LlmService {
 
   /// Function to build a response for any prompt. Override in tests.
   String Function(String prompt) response = (p) => 'MOCK NOTE';
+
+  /// Every ask sent through [openConversation], across conversations.
+  final List<String> conversationAsks = [];
+
+  /// Reply for the multipass turns. Override in tests.
+  String Function(int turn, String ask) turnReply = (i, a) => 'turn $i';
+
+  /// False simulates no loaded model: [openConversation] returns null.
+  bool haveModel = true;
+
+  @override
+  Future<LlmConversation?> openConversation() async =>
+      haveModel ? FakeConversation(conversationAsks, turnReply) : null;
 
   @override
   bool get repetitionDetected => false;
@@ -49,12 +95,20 @@ void main() {
       final svc = NoteGenerationService(fake);
 
       final buf = StringBuffer();
-      await svc.generateFromTranscript('short transcript').forEach(buf.write);
+      await svc
+          .generateFromTranscript(
+            'short transcript',
+            noteType: NoteType.outpatientInitial,
+          )
+          .forEach(buf.write);
 
       expect(fake.streamedFromPrompts, hasLength(1));
       expect(fake.generatedFromPrompts, isEmpty);
       expect(fake.streamedFromPrompts.first, contains('short transcript'));
-      expect(fake.streamedFromPrompts.first, contains('follow-up note'));
+      expect(
+        fake.streamedFromPrompts.first,
+        contains('comprehensive initial visit note'),
+      );
       expect(buf.toString().trim(), equals('CC: test. HPI: brief.'));
       expect(svc.currentOutput.trim(), equals('CC: test. HPI: brief.'));
     });
@@ -70,9 +124,9 @@ void main() {
       expect(fake.streamedFromPrompts.first, contains('History and Physical'));
     });
 
-    test('each note type produces a distinct prompt shape', () async {
+    test('each single-call note type produces a distinct prompt shape',
+        () async {
       for (final entry in {
-        NoteType.outpatientFollowup: 'follow-up note',
         NoteType.outpatientInitial: 'comprehensive initial visit note',
         NoteType.erInitial: 'emergency department note',
         NoteType.admissionHp: 'History and Physical',
@@ -109,6 +163,7 @@ void main() {
           .generateFromTranscript(
             'transcript',
             previousNote: 'prior note content',
+            noteType: NoteType.outpatientInitial,
           )
           .forEach(buf.write);
 
@@ -125,7 +180,13 @@ void main() {
       final fake = FakeLlmService();
       final svc = NoteGenerationService(fake);
 
-      await svc.generateFromTranscript('x', previousNote: '   ').drain<void>();
+      await svc
+          .generateFromTranscript(
+            'x',
+            previousNote: '   ',
+            noteType: NoteType.outpatientInitial,
+          )
+          .drain<void>();
 
       // Only 1 stream call, no silent generate.
       expect(fake.streamedFromPrompts, hasLength(1));
@@ -145,7 +206,9 @@ void main() {
       final svc = NoteGenerationService(fake);
 
       final buf = StringBuffer();
-      await svc.generateFromTranscript(long).forEach(buf.write);
+      await svc
+          .generateFromTranscript(long, noteType: NoteType.outpatientInitial)
+          .forEach(buf.write);
 
       // N silent generates (one per chunk), 1 streamed (merge).
       expect(fake.generatedFromPrompts.length, greaterThanOrEqualTo(2));
@@ -169,7 +232,11 @@ void main() {
 
         final buf = StringBuffer();
         await svc
-            .generateFromTranscript(long, previousNote: 'prior note')
+            .generateFromTranscript(
+              long,
+              previousNote: 'prior note',
+              noteType: NoteType.outpatientInitial,
+            )
             .forEach(buf.write);
 
         // N chunks + 1 merge = N+1 silent. 1 streamed (prior-merge).
@@ -211,7 +278,9 @@ void main() {
         }
       });
 
-      await svc.generateFromTranscript(long).drain<void>();
+      await svc
+          .generateFromTranscript(long, noteType: NoteType.outpatientInitial)
+          .drain<void>();
 
       expect(
         statuses.any((s) => s.contains('Processing chunk 1 of')),
@@ -230,11 +299,16 @@ void main() {
       final fake = FakeLlmService()..response = (p) => 'CC: test.';
       final svc = NoteGenerationService(fake);
 
-      await svc.generateFromTranscript('short transcript').drain<void>();
+      await svc
+          .generateFromTranscript(
+            'short transcript',
+            noteType: NoteType.outpatientInitial,
+          )
+          .drain<void>();
 
       final capture = svc.lastCapture;
       expect(capture, isNotNull);
-      expect(capture!.noteType, 'outpatientFollowup');
+      expect(capture!.noteType, 'outpatientInitial');
       expect(capture.transcript, 'short transcript');
       expect(capture.usedMapReduce, isFalse);
       expect(capture.singlePassPrompt, contains('short transcript'));
@@ -248,7 +322,9 @@ void main() {
       final fake = FakeLlmService()..response = (p) => 'PARTIAL NOTE';
       final svc = NoteGenerationService(fake);
 
-      await svc.generateFromTranscript(long).drain<void>();
+      await svc
+          .generateFromTranscript(long, noteType: NoteType.outpatientInitial)
+          .drain<void>();
 
       final capture = svc.lastCapture!;
       expect(capture.usedMapReduce, isTrue);
@@ -264,7 +340,11 @@ void main() {
       final svc = NoteGenerationService(fake);
 
       await svc
-          .generateFromTranscript('short', previousNote: 'PRIOR NOTE')
+          .generateFromTranscript(
+            'short',
+            previousNote: 'PRIOR NOTE',
+            noteType: NoteType.outpatientInitial,
+          )
           .drain<void>();
 
       final capture = svc.lastCapture!;
@@ -272,6 +352,121 @@ void main() {
       expect(capture.todayNote, 'MERGED');
       expect(capture.priorMergePrompt, contains('PRIOR NOTE'));
       expect(capture.rawStreamedOutput.trim(), 'MERGED');
+    });
+  });
+
+  group('multipass (outpatient follow-up)', () {
+    test('short transcript: one conversation, eight asks, live stream',
+        () async {
+      final fake = FakeLlmService();
+      final svc = NoteGenerationService(fake);
+
+      final buf = StringBuffer();
+      await svc
+          .generateFromTranscript('DOCTOR hello\n\nPATIENT hi')
+          .forEach(buf.write);
+
+      expect(fake.streamedFromPrompts, isEmpty);
+      expect(fake.generatedFromPrompts, isEmpty);
+      expect(fake.conversationAsks, hasLength(8));
+      expect(fake.conversationAsks.first, startsWith('DOCTOR hello'));
+      expect(fake.conversationAsks[1], isNot(contains('DOCTOR hello')));
+
+      // The live stream carries headings and tokens as they arrive.
+      final streamed = buf.toString();
+      expect(streamed, startsWith('## Interval History\nturn 0 '));
+      expect(streamed, contains('\n\n## Medications\nturn 2 '));
+      // Grouped Histories gets no heading of its own.
+      expect(streamed, isNot(contains('## Histories')));
+
+      // The assembled note is the one to keep, and currentOutput matches it.
+      expect(svc.finalNote, isNotNull);
+      expect(
+        svc.finalNote,
+        startsWith('## Interval History\nturn 0\n\nturn 1'),
+      );
+      expect(svc.finalNote, endsWith('## Reason for Visit\nturn 7'));
+      expect(svc.currentOutput, svc.finalNote);
+      expect(svc.progressStatus, 'Done');
+
+      final capture = svc.lastCapture!;
+      expect(capture.usedMultipass, isTrue);
+      expect(capture.usedMapReduce, isFalse);
+      expect(capture.multipassTurns, hasLength(8));
+      expect(capture.multipassTurns[1].variant, 'g1');
+      expect(capture.chunkChars, ['DOCTOR hello\n\nPATIENT hi'.length]);
+      expect(capture.multipassLoops, isEmpty);
+      expect(capture.multipassError, isNull);
+    });
+
+    test('long transcript: chunks run silently, note emitted once',
+        () async {
+      final long = _longTranscript();
+      final chunks = multipassChunks(long).length;
+      expect(chunks, greaterThan(1));
+      final fake = FakeLlmService();
+      final svc = NoteGenerationService(fake);
+
+      final items = <String>[];
+      await svc.generateFromTranscript(long).forEach(items.add);
+
+      expect(fake.conversationAsks, hasLength(8 * chunks));
+      expect(items, hasLength(1));
+      expect(items.single, svc.finalNote);
+      // The fake numbers asks across conversations: chunk 2 opens at 8.
+      expect(svc.finalNote, contains('## Interval History\nturn 0\nturn 8'));
+      expect(svc.lastCapture!.chunkChars, hasLength(chunks));
+      expect(svc.lastCapture!.multipassTurns, hasLength(8 * chunks));
+    });
+
+    test('with a prior note: multipass silent, prior-merge streams',
+        () async {
+      final fake = FakeLlmService()..response = (p) => 'PRIOR-MERGED';
+      final svc = NoteGenerationService(fake);
+
+      final buf = StringBuffer();
+      await svc
+          .generateFromTranscript('t', previousNote: 'PRIOR')
+          .forEach(buf.write);
+
+      expect(fake.conversationAsks, hasLength(8));
+      expect(fake.streamedFromPrompts, hasLength(1));
+      expect(fake.streamedFromPrompts.first, contains('<today_note>'));
+      expect(fake.streamedFromPrompts.first, contains('## Reason for Visit'));
+      expect(buf.toString().trim(), 'PRIOR-MERGED');
+      expect(svc.finalNote, isNull);
+      expect(
+        svc.lastCapture!.todayNote,
+        startsWith('## Interval History\nturn 0'),
+      );
+    });
+
+    test('no model loaded: the error is captured, nothing streams', () async {
+      final fake = FakeLlmService()..haveModel = false;
+      final svc = NoteGenerationService(fake);
+
+      final items = <String>[];
+      await svc.generateFromTranscript('t').forEach(items.add);
+
+      expect(fake.conversationAsks, isEmpty);
+      expect(items, isEmpty);
+      expect(svc.finalNote, '');
+      expect(svc.lastCapture!.multipassError, 'model not loaded');
+    });
+
+    test('capture round-trips through JSON', () async {
+      final fake = FakeLlmService();
+      final svc = NoteGenerationService(fake);
+      await svc.generateFromTranscript('t').drain<void>();
+
+      final back = NoteGenerationCapture.fromJson(svc.lastCapture!.toJson());
+      expect(back.usedMultipass, isTrue);
+      expect(back.multipassTurns, hasLength(8));
+      expect(back.multipassTurns[7].section, 'Reason for Visit');
+      expect(back.multipassTurns[7].output, 'turn 7');
+      expect(back.chunkChars, [1]);
+      expect(back.multipassLoops, isEmpty);
+      expect(back.multipassError, isNull);
     });
   });
 }

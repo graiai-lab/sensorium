@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
+import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:sensorium/services/llm/transcript_chunker.dart';
 
 // NoteType moved to models/note_type.dart so ClinicalPrompts can consume it
@@ -11,11 +14,15 @@ export 'package:sensorium/models/note_type.dart';
 
 /// Orchestrates clinical note generation from a transcript.
 ///
-/// Routes short transcripts (<= ~17KB) through a single-pass note-type
-/// prompt, and long transcripts through map-reduce (chunk -> partials ->
-/// merge). Optionally merges the generated note with prior notes using the
-/// precedence-aware prior-merge prompt (today wins on conflict, prior
-/// persists when today silent).
+/// Outpatient follow-up notes are generated MULTIPASS (Phase 15): one Gemma
+/// conversation, one ask per section, headings prepended in code; a long
+/// transcript is chunked at speaker turns and the chunks' sections are
+/// added together with no merge call. See `multipass_note.dart` for the
+/// measurements. The other note types keep the single-call path: a
+/// single-pass note-type prompt when the prompt fits, map-reduce (chunk ->
+/// partials -> merge) when it does not. Either way the generated note can
+/// then be merged with a prior note using the precedence-aware prior-merge
+/// prompt (today wins on conflict, prior persists when today silent).
 ///
 /// Exposes progress status and the final streamed output via ChangeNotifier.
 /// Intermediate chunk generations are NOT shown to listeners; only the final
@@ -33,6 +40,21 @@ class NoteGenerationService extends ChangeNotifier {
   String get progressStatus => _progressStatus;
   String get currentOutput => _outputBuffer.toString();
   bool get isGenerating => _isGenerating;
+
+  String? _finalNote;
+
+  /// The assembled note when the run was multipass: every turn already
+  /// repetition-trimmed and the headings placed. Null on the single-call
+  /// paths, where the streamed tokens ARE the note. The encounter screen
+  /// takes this over its token buffer, because a looped turn streams its
+  /// loop before the guard stops it and only the trimmed turn is kept.
+  String? get finalNote => _finalNote;
+
+  /// Which note types generate multipass. Outpatient follow-up is the note
+  /// type the reference facts were written for and the only one measured;
+  /// the others are unmeasured under multipass and keep the single call.
+  static bool usesMultipass(NoteType noteType) =>
+      noteType == NoteType.outpatientFollowup;
 
   NoteGenerationCapture? _lastCapture;
 
@@ -65,6 +87,7 @@ class NoteGenerationService extends ChangeNotifier {
     _isGenerating = true;
     _stopRequested = false;
     _outputBuffer.clear();
+    _finalNote = null;
     _progressStatus = 'Preparing...';
     notifyListeners();
 
@@ -86,7 +109,28 @@ class NoteGenerationService extends ChangeNotifier {
       // TranscriptChunker.singlePassThresholdChars.
       final singlePassPrompt = _buildNoteTypePrompt(noteType, transcript);
 
-      if (!TranscriptChunker.needsMapReduce(singlePassPrompt)) {
+      if (usesMultipass(noteType)) {
+        // --- Multipass path (Phase 15) -------------------------------
+        capture.usedMultipass = true;
+        final live = !hasPrior && multipassChunks(transcript).length == 1;
+        yield* _runMultipass(transcript, capture, live: live);
+        final result = _lastMultipass!;
+        if (result.cancelled) {
+          _progressStatus = 'Cancelled';
+          return;
+        }
+        if (!hasPrior) {
+          if (!live) {
+            _outputBuffer.write(result.note);
+            notifyListeners();
+            yield result.note;
+          }
+          _finalNote = result.note;
+          return;
+        }
+        todayNote = result.note;
+        capture.todayNote = todayNote;
+      } else if (!TranscriptChunker.needsMapReduce(singlePassPrompt)) {
         // --- Single-pass path ----------------------------------------
         final prompt = singlePassPrompt;
         capture.singlePassPrompt = prompt;
@@ -180,6 +224,66 @@ class NoteGenerationService extends ChangeNotifier {
       _outputBuffer.write(token);
       notifyListeners();
       yield token;
+    }
+  }
+
+  MultipassResult? _lastMultipass;
+
+  /// Run the eight turns over [transcript]. When [live], the single
+  /// conversation streams: a heading line before each non-grouped turn and
+  /// that turn's tokens as they arrive. Otherwise (a split, or a prior note
+  /// to merge after) the run is silent and only the status moves. The
+  /// result lands in [_lastMultipass]; on exit [currentOutput] is the
+  /// assembled note, not the streamed approximation.
+  Stream<String> _runMultipass(
+    String transcript,
+    NoteGenerationCapture capture, {
+    required bool live,
+  }) async* {
+    final runner = MultipassRunner(open: llmService.openConversation);
+    final controller = StreamController<String>();
+    var first = true;
+    final done = runner
+        .run(
+          transcript,
+          onTurnStart: (chunk, chunkCount, section) {
+            _progressStatus = chunkCount > 1
+                ? 'Writing $section, chunk ${chunk + 1} of $chunkCount...'
+                : 'Writing $section...';
+            notifyListeners();
+            if (!live) return;
+            final sep = first ? '' : '\n\n';
+            first = false;
+            controller.add(
+              kGroupedSections.contains(section) ? sep : '$sep## $section\n',
+            );
+          },
+          onToken: (chunk, section, token) {
+            if (live) controller.add(token);
+          },
+          stopRequested: () => _stopRequested,
+        )
+        .whenComplete(controller.close);
+    await for (final token in controller.stream) {
+      _outputBuffer.write(token);
+      notifyListeners();
+      yield token;
+    }
+    final result = await done;
+    _lastMultipass = result;
+    capture.multipassTurns.addAll(result.turns);
+    capture.chunkChars.addAll(result.chunks.map((c) => c.length));
+    capture.multipassLoops.addAll(result.loops);
+    capture.multipassError = result.error;
+    if (live) {
+      _outputBuffer
+        ..clear()
+        ..write(result.note);
+      notifyListeners();
+    }
+    if (result.error != null) {
+      _progressStatus = 'Error: ${result.error}';
+      notifyListeners();
     }
   }
 

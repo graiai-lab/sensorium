@@ -17,6 +17,64 @@ import 'package:sensorium/services/note/number_consistency_guard.dart';
 ///
 /// Mutable by design: NoteGenerationService fills stages as they run, and
 /// the encounter screen attaches the final trimmed note + number flags.
+/// One multipass turn as it ran (Phase 15): what was asked, what came
+/// back, and whether the loop guard fired.
+class MultipassTurnRecord {
+  const MultipassTurnRecord({
+    required this.chunk,
+    required this.section,
+    required this.variant,
+    required this.instruction,
+    required this.output,
+    required this.tokens,
+    required this.elapsedMs,
+    required this.looped,
+    required this.cancelled,
+    this.error,
+  });
+
+  /// Zero-based chunk index.
+  final int chunk;
+  final String section;
+  final String variant;
+  final String instruction;
+
+  /// The turn's text after repetition trimming.
+  final String output;
+  final int tokens;
+  final int elapsedMs;
+  final bool looped;
+  final bool cancelled;
+  final String? error;
+
+  Map<String, dynamic> toJson() => {
+    'chunk': chunk,
+    'section': section,
+    'variant': variant,
+    'instruction': instruction,
+    'output': output,
+    'tokens': tokens,
+    'elapsedMs': elapsedMs,
+    'looped': looped,
+    'cancelled': cancelled,
+    'error': error,
+  };
+
+  factory MultipassTurnRecord.fromJson(Map<String, dynamic> j) =>
+      MultipassTurnRecord(
+        chunk: (j['chunk'] as int?) ?? 0,
+        section: j['section'] as String,
+        variant: (j['variant'] as String?) ?? '',
+        instruction: (j['instruction'] as String?) ?? '',
+        output: (j['output'] as String?) ?? '',
+        tokens: (j['tokens'] as int?) ?? 0,
+        elapsedMs: (j['elapsedMs'] as int?) ?? 0,
+        looped: (j['looped'] as bool?) ?? false,
+        cancelled: (j['cancelled'] as bool?) ?? false,
+        error: j['error'] as String?,
+      );
+}
+
 class NoteGenerationCapture {
   NoteGenerationCapture({
     required this.noteType,
@@ -33,6 +91,8 @@ class NoteGenerationCapture {
       startedAt: DateTime.parse(json['startedAt'] as String),
     )
       ..usedMapReduce = (json['usedMapReduce'] as bool?) ?? false
+      ..usedMultipass = (json['usedMultipass'] as bool?) ?? false
+      ..multipassError = json['multipassError'] as String?
       ..singlePassPrompt = json['singlePassPrompt'] as String?
       ..mergePrompt = json['mergePrompt'] as String?
       ..todayNote = json['todayNote'] as String?
@@ -47,6 +107,17 @@ class NoteGenerationCapture {
     );
     capture.chunkPartials.addAll(
       ((json['chunkPartials'] as List<dynamic>?) ?? []).cast<String>(),
+    );
+    capture.multipassTurns.addAll(
+      ((json['multipassTurns'] as List<dynamic>?) ?? []).map(
+        (e) => MultipassTurnRecord.fromJson(e as Map<String, dynamic>),
+      ),
+    );
+    capture.chunkChars.addAll(
+      ((json['chunkChars'] as List<dynamic>?) ?? []).cast<int>(),
+    );
+    capture.multipassLoops.addAll(
+      ((json['multipassLoops'] as List<dynamic>?) ?? []).cast<String>(),
     );
     capture.numberFlags = ((json['numberFlags'] as List<dynamic>?) ?? [])
         .map((e) => NumberFlag.fromJson(e as Map<String, dynamic>))
@@ -69,6 +140,24 @@ class NoteGenerationCapture {
   /// Whether the transcript routed through map-reduce (chunk -> partials
   /// -> merge) instead of single-pass.
   bool usedMapReduce = false;
+
+  /// Whether the note came from the multipass conversation (outpatient
+  /// follow-up): one ask per section, headings prepended in code.
+  bool usedMultipass = false;
+
+  /// Every multipass turn, every chunk, in the order they ran.
+  final List<MultipassTurnRecord> multipassTurns = [];
+
+  /// Character count of each transcript chunk sent; one entry when the
+  /// transcript went whole.
+  final List<int> chunkChars = [];
+
+  /// Sections whose turn looped and was trimmed (`chunk N Section` when
+  /// split), as the harness records them.
+  final List<String> multipassLoops = [];
+
+  /// The first failed turn, if any; the note holds what was produced.
+  String? multipassError;
 
   /// The single-pass note-type prompt (single-pass path only).
   String? singlePassPrompt;
@@ -110,6 +199,11 @@ class NoteGenerationCapture {
     'previousNote': previousNote,
     'startedAt': startedAt.toIso8601String(),
     'usedMapReduce': usedMapReduce,
+    'usedMultipass': usedMultipass,
+    'multipassTurns': multipassTurns.map((t) => t.toJson()).toList(),
+    'chunkChars': chunkChars,
+    'multipassLoops': multipassLoops,
+    'multipassError': multipassError,
     'singlePassPrompt': singlePassPrompt,
     'chunkPrompts': chunkPrompts,
     'chunkPartials': chunkPartials,

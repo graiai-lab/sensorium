@@ -22,6 +22,7 @@
 /// fixtures under `test/fixtures/multipass_split/`.
 library;
 
+import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/section_probes.dart';
 import 'package:sensorium/services/llm/transcript_chunker.dart';
@@ -191,63 +192,6 @@ String renderMultipass(
       else
         '## $s\n${sections[s]!.trim()}',
 ].join('\n\n');
-
-/// One turn as it ran, for the capture and the bench.
-class MultipassTurnRecord {
-  const MultipassTurnRecord({
-    required this.chunk,
-    required this.section,
-    required this.variant,
-    required this.instruction,
-    required this.output,
-    required this.tokens,
-    required this.elapsedMs,
-    required this.looped,
-    required this.cancelled,
-    this.error,
-  });
-
-  /// Zero-based chunk index.
-  final int chunk;
-  final String section;
-  final String variant;
-  final String instruction;
-
-  /// The turn's text after repetition trimming.
-  final String output;
-  final int tokens;
-  final int elapsedMs;
-  final bool looped;
-  final bool cancelled;
-  final String? error;
-
-  Map<String, dynamic> toJson() => {
-    'chunk': chunk,
-    'section': section,
-    'variant': variant,
-    'instruction': instruction,
-    'output': output,
-    'tokens': tokens,
-    'elapsedMs': elapsedMs,
-    'looped': looped,
-    'cancelled': cancelled,
-    'error': error,
-  };
-
-  factory MultipassTurnRecord.fromJson(Map<String, dynamic> j) =>
-      MultipassTurnRecord(
-        chunk: (j['chunk'] as int?) ?? 0,
-        section: j['section'] as String,
-        variant: (j['variant'] as String?) ?? '',
-        instruction: (j['instruction'] as String?) ?? '',
-        output: (j['output'] as String?) ?? '',
-        tokens: (j['tokens'] as int?) ?? 0,
-        elapsedMs: (j['elapsedMs'] as int?) ?? 0,
-        looped: (j['looped'] as bool?) ?? false,
-        cancelled: (j['cancelled'] as bool?) ?? false,
-        error: j['error'] as String?,
-      );
-}
 
 /// What one transcript produced: every chunk's own sections, the summed
 /// sections, and the rendered note.

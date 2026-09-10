@@ -443,8 +443,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
     final existingNote = _noteService.currentNote;
     final previousNote = existingNote.trim().isEmpty ? null : existingNote;
 
-    // NoteGenerationService routes by length (<=17KB -> single-pass, > 17KB
-    // -> map-reduce) and does LLM-based merge with previousNote if given.
+    // NoteGenerationService routes outpatient follow-up through the
+    // multipass conversation and the other note types by prompt length
+    // (single-pass or map-reduce), then LLM-merges with previousNote if
+    // given.
     // Intermediate stages run silently; we stream only the FINAL stage.
     final buffer = StringBuffer();
     var lastPaint = DateTime.now();
@@ -480,8 +482,12 @@ class _EncounterScreenState extends State<EncounterScreen> {
           }
         });
 
-    var finalNote = buffer.toString();
-    if (_llmService.repetitionDetected) {
+    // Multipass (outpatient follow-up) hands over the assembled note: each
+    // turn already trimmed, headings placed. The token buffer is only the
+    // note on the single-call paths.
+    final assembled = _noteGenService.finalNote;
+    var finalNote = assembled ?? buffer.toString();
+    if (assembled == null && _llmService.repetitionDetected) {
       finalNote = LlmService.trimRepetition(finalNote);
     }
 
