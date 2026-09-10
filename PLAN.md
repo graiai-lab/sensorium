@@ -107,11 +107,11 @@ Applies to `NoteType.outpatientFollowup` only: that is the note type the
 reference facts were written for. The other five note types keep the
 single-call path, unmeasured under multipass.
 
-- [ ] **15.1** `LlmService.openConversation()` → `LlmConversation.ask(text)`: multi-turn on one `InferenceChat`, the app's sampler (temperature 0.1, topK 1), no system instruction. Loop guard v3 per turn: `hasRepetition` every 15 tokens → `chat.stopGeneration()`, drain to the end (never break the native stream), `trimRepetition` the turn. User stop drains the same way. Unit tests on a fake chat.
-- [ ] **15.2** `multipass_note.dart`: the eight turns as `(section, variant)` resolved through `probeFor` (one definition, in `section_probes.dart`); `MultipassRunner` drives a conversation per chunk (transcript + instruction on turn 1, instruction alone after); `sumChunks` / `renderMultipass` are line-for-line ports of `thalamus/harness/split_sum.py`. Parity tests: the Dart summation reproduces the harness `output` byte-for-byte on three `split2` rows carried as fixtures.
-- [ ] **15.3** `NoteGenerationService`: outpatient follow-up routes to the runner; single chunk streams each turn live under its heading, a split runs silently and emits the summed note; prior-merge unchanged after it. `NoteGenerationCapture` gains `usedMultipass`, per-turn rows (chunk, section, variant, instruction, output, ms, looped, error) and `chunkChars`, JSON round-trip. `finalNote` on the service so the encounter screen takes the trimmed assembly, not the token buffer.
-- [ ] **15.4** `note_renderer.dart`: the multipass headings (bare `Past Medical History`, `Social History`, `Family History`, `Review of Systems`) rank in canonical order; `[NOT MENTIONED]` is a placeholder body, so an empty section is dropped. Tests.
-- [ ] **15.5** Dev screen `/multipass-bench`: the production runner over `assets/harness_cases` (the 40 holdout), one JSONL row per case in the harness row shape, resumable, so `harness/score_multipass_arm.sh` scores the phone against `linux_multipass_group`. This is the phone diff and the first measurement of the multipass chunk target on device.
+- [x] **15.1** `LlmService.openConversation()` → `LlmConversation.ask(text)`: multi-turn on one `InferenceChat`, the app's sampler (temperature 0.1, topK 1), no system instruction. Loop guard v3 per turn: `hasRepetition` every 15 tokens → `chat.stopGeneration()`, drain to the end (never break the native stream), `trimRepetition` the turn. User stop drains the same way. Unit tests on a fake chat.
+- [x] **15.2** `multipass_note.dart`: the eight turns as `(section, variant)` resolved through `probeFor` (one definition, in `section_probes.dart`); `MultipassRunner` drives a conversation per chunk (transcript + instruction on turn 1, instruction alone after); `sumChunks` / `renderMultipass` are line-for-line ports of `thalamus/harness/split_sum.py`. Parity tests: the Dart summation reproduces the harness `output` byte-for-byte on three `split2` rows carried as fixtures.
+- [x] **15.3** `NoteGenerationService`: outpatient follow-up routes to the runner; single chunk streams each turn live under its heading, a split runs silently and emits the summed note; prior-merge unchanged after it. `NoteGenerationCapture` gains `usedMultipass`, per-turn rows (chunk, section, variant, instruction, output, ms, looped, error) and `chunkChars`, JSON round-trip. `finalNote` on the service so the encounter screen takes the trimmed assembly, not the token buffer.
+- [x] **15.4** `note_renderer.dart`: the multipass headings (bare `Past Medical History`, `Social History`, `Family History`, `Review of Systems`) rank in canonical order; `[NOT MENTIONED]` is a placeholder body, so an empty section is dropped. Tests.
+- [x] **15.5** The existing `/harness-arm` dev screen drives the production path, which is now multipass for its default note type; its rows carry the harness row shape (`output` before the renderer, `sections`, `chunks`, `loopTrimmed`, `perSectionSecs`, `turns`) plus `rendered`, written to `debug_captures/multipass_arm_*.jsonl`, resumable, so `harness/score_multipass_arm.sh` scores the phone against `linux_multipass_group`. The phone diff itself needs a device: NOT RUN yet.
 
 Open, decided in code and reported: a split produces one Reason for Visit
 and one A&P per chunk and sums them (measured, +0 / -1 facts); the chunk
@@ -124,5 +124,5 @@ unmeasured for eight turns sharing the 8192 context.
 - `lens/training/convert_to_onnx.py` needs fixing (wrong export class was used for conversation NER)
 
 ## Test Summary
-291 tests green across 29 test files (unit/integration/widget) as of 2026-07-05.
+475 tests green as of 2026-09-10 (Phase 15).
 Zero lint violations (very_good_analysis).

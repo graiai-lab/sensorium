@@ -6,8 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
+import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
 import 'package:sensorium/services/llm/note_renderer.dart';
 
@@ -21,13 +23,20 @@ import 'package:sensorium/services/llm/note_renderer.dart';
 /// machine we do not ship on. This closes that gap: the same 40 cases, the
 /// same scorers, generated where the product actually runs.
 ///
-/// Drives the REAL NoteGenerationService path, so map-reduce, chunking and
-/// the note renderer are all genuinely exercised.
+/// Drives the REAL NoteGenerationService path. Since Phase 15 that is the
+/// multipass conversation for outpatient follow-up (the default note type):
+/// eight asks per chunk, chunking at speaker turns, summation in code. So a
+/// run here IS the phone diff against
+/// `thalamus/harness/runs/linux_multipass_group.jsonl`, and the first
+/// measurement of the multipass chunk target on device.
 ///
-/// Writes `debug_captures/harness_arm_*.jsonl`, ONE LINE PER CASE, flushed
+/// Writes `debug_captures/multipass_arm_*.jsonl`, ONE LINE PER CASE, flushed
 /// immediately — a crash or a kill at case 30 still leaves 1-29 on disk.
-/// Records BOTH the raw stream and the rendered note, because the difference
-/// between them is exactly what render_note.dart is responsible for.
+/// Rows carry the harness row shape (`output` is the assembled note before
+/// the renderer, `sections`, `chunks`, `loopTrimmed`, `perSectionSecs`) so
+/// `harness/score_multipass_arm.sh` scores them unchanged, plus `rendered`,
+/// the note a clinician would see, because the difference between the two
+/// is exactly what note_renderer.dart is responsible for.
 ///
 /// `assets/harness_cases/` are real clinical transcripts, bundled for
 /// measurement only. Remove the pubspec entry before a release build.
@@ -137,7 +146,7 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
       final existing = dir
           .listSync()
           .whereType<File>()
-          .where((f) => f.path.contains('harness_arm_'))
+          .where((f) => f.path.contains('multipass_arm_'))
           .toList()
         ..sort((a, b) => a.path.compareTo(b.path));
       final File outFile;
@@ -153,7 +162,7 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
             '${done.length} already done');
       } else {
         final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-        outFile = File('${dir.path}/harness_arm_$stamp.jsonl');
+        outFile = File('${dir.path}/multipass_arm_$stamp.jsonl');
       }
       _say('${ids.length - done.length} cases to run -> ${outFile.path}');
 
@@ -176,24 +185,70 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
         sw.stop();
 
         final cap = _noteGen.lastCapture;
-        final raw = _noteGen.currentOutput;
-        // The same pass encounter_screen applies, so the scored note is the
-        // note a clinician would actually see.
-        final rendered = raw.isEmpty ? '' : renderNote(raw);
+        // The assembled note before the renderer: what the harness scored.
+        final output = _noteGen.finalNote ?? _noteGen.currentOutput;
+        // The same pass encounter_screen applies: the note a clinician sees.
+        final rendered = output.isEmpty ? '' : renderNote(output);
+
+        // Per chunk, the sections in turn order; the harness's `chunks`.
+        final turns = cap?.multipassTurns ?? const <MultipassTurnRecord>[];
+        final chunkCount = cap == null || cap.chunkChars.isEmpty
+            ? 1
+            : cap.chunkChars.length;
+        final chunkSections = List.generate(
+          chunkCount,
+          (k) => <String, String>{
+            for (final t in turns)
+              if (t.chunk == k) t.section: t.output,
+          },
+        );
+        final perSectionSecs = <String, double>{};
+        for (final t in turns) {
+          perSectionSecs[t.section] =
+              ((perSectionSecs[t.section] ?? 0) * 10 + t.elapsedMs / 100)
+                  .roundToDouble() /
+              10;
+        }
+        final Map<String, String> sections;
+        if (!(cap?.usedMultipass ?? false)) {
+          sections = const {};
+        } else if (chunkCount == 1) {
+          sections = chunkSections.first;
+        } else {
+          sections = sumChunks(chunkSections);
+        }
 
         final row = <String, dynamic>{
           'id': id,
           'transcriptChars': transcript.length,
           'wallClockMs': sw.elapsedMilliseconds,
-          'usedMapReduce': cap?.usedMapReduce,
-          'chunkCount': cap?.chunkPrompts.length,
-          'promptChars': cap?.singlePassPrompt?.length,
-          'rawChars': raw.length,
+          'perSectionSecs': perSectionSecs,
+          'sections': sections,
+          'output': output,
+          'outputChars': output.length,
+          'rendered': rendered,
           'renderedChars': rendered.length,
-          'raw': raw,
-          'note': rendered,
-          'repetitionDetected': cap?.repetitionDetected,
-          'error': error,
+          'error': error ?? cap?.multipassError,
+          'loopTrimmed': cap?.multipassLoops ?? const <String>[],
+          'nChunks': chunkCount,
+          'chunkChars': cap?.chunkChars ?? const <int>[],
+          'chunks': chunkCount > 1 ? chunkSections : null,
+          'turns': [
+            for (final t in turns)
+              {
+                'chunk': t.chunk,
+                'section': t.section,
+                'variant': t.variant,
+                'tokens': t.tokens,
+                'elapsedMs': t.elapsedMs,
+                'looped': t.looped,
+                'error': t.error,
+              },
+          ],
+          'usedMultipass': cap?.usedMultipass,
+          'usedMapReduce': cap?.usedMapReduce,
+          'runtime': 'litertlm-android-cpu-multipass',
+          'sampler': 'topk1-topp1.0-t0.1',
           'finishedAt': DateTime.now().toIso8601String(),
         };
         outFile.writeAsStringSync(
