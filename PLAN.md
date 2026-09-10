@@ -92,6 +92,32 @@ Dokotela/whisper.cpp branch `dtw-seek`; validation record
 - [x] **14.2** Feedback generation wiring (LlmService.generate streamed to feedback view; whisper-disposed-before-Gemma sequencing) + `sim_feedback` capture kind + bundle export
 - [x] **14.3** On-device validation (CPH2749, 2026-07-06): import sim → transcript (sustained RTF 0.89, WER 38.4 vs verified sim1) → six-section debrief, zero fabricated drugs. Debug captures (`sim_transcription`/`sim_feedback` JSONL) + saved encounter bundles now both exportable off-device via the home export action (`CaptureExportService` copies `debug_captures/*.jsonl` and `encounters/*.json` to `/sdcard/Android/data/<pkg>/files/sensorium_debug/`).
 
+## Phase 15: Multipass note generation (2026-09-10)
+Port the harness's winning shape into the app: one Gemma conversation per
+transcript, eight asks, one section each, headings prepended in code, greedy.
+Measured on the Linux LiteRT-LM server, 40 VA holdout, whole-record anchored
+recall: eight-turn `multipass_group` 0.843 vs the shipped single call 0.768
+(`thalamus/harness/runs/linux_multipass_group.jsonl`). Long transcripts are
+chunked at speaker turns, each chunk runs the eight turns in its own
+conversation, and sections are added together in code with no merge call
+(forced two-chunk split 0.863 vs 0.843, `linux_multipass_group_split2.jsonl`).
+Sampler closed at greedy (three t0.6 draws spread 47 facts, greedy inside).
+
+Applies to `NoteType.outpatientFollowup` only: that is the note type the
+reference facts were written for. The other five note types keep the
+single-call path, unmeasured under multipass.
+
+- [ ] **15.1** `LlmService.openConversation()` → `LlmConversation.ask(text)`: multi-turn on one `InferenceChat`, the app's sampler (temperature 0.1, topK 1), no system instruction. Loop guard v3 per turn: `hasRepetition` every 15 tokens → `chat.stopGeneration()`, drain to the end (never break the native stream), `trimRepetition` the turn. User stop drains the same way. Unit tests on a fake chat.
+- [ ] **15.2** `multipass_note.dart`: the eight turns as `(section, variant)` resolved through `probeFor` (one definition, in `section_probes.dart`); `MultipassRunner` drives a conversation per chunk (transcript + instruction on turn 1, instruction alone after); `sumChunks` / `renderMultipass` are line-for-line ports of `thalamus/harness/split_sum.py`. Parity tests: the Dart summation reproduces the harness `output` byte-for-byte on three `split2` rows carried as fixtures.
+- [ ] **15.3** `NoteGenerationService`: outpatient follow-up routes to the runner; single chunk streams each turn live under its heading, a split runs silently and emits the summed note; prior-merge unchanged after it. `NoteGenerationCapture` gains `usedMultipass`, per-turn rows (chunk, section, variant, instruction, output, ms, looped, error) and `chunkChars`, JSON round-trip. `finalNote` on the service so the encounter screen takes the trimmed assembly, not the token buffer.
+- [ ] **15.4** `note_renderer.dart`: the multipass headings (bare `Past Medical History`, `Social History`, `Family History`, `Review of Systems`) rank in canonical order; `[NOT MENTIONED]` is a placeholder body, so an empty section is dropped. Tests.
+- [ ] **15.5** Dev screen `/multipass-bench`: the production runner over `assets/harness_cases` (the 40 holdout), one JSONL row per case in the harness row shape, resumable, so `harness/score_multipass_arm.sh` scores the phone against `linux_multipass_group`. This is the phone diff and the first measurement of the multipass chunk target on device.
+
+Open, decided in code and reported: a split produces one Reason for Visit
+and one A&P per chunk and sums them (measured, +0 / -1 facts); the chunk
+target for a multipass conversation is 15,000 chars, the single-call figure,
+unmeasured for eight turns sharing the 8192 context.
+
 ## Known Cleanup
 - Gemma adds "Explanation of Changes" to notes — needs trimming
 - Model activation on app restart — needs automatic re-initialization
