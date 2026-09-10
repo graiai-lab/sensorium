@@ -3,6 +3,117 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 
+/// What one turn of an [LlmConversation] produced.
+class TurnResult {
+  const TurnResult({
+    required this.text,
+    required this.looped,
+    required this.cancelled,
+    required this.tokens,
+    required this.elapsedMs,
+    this.error,
+  });
+
+  /// The turn's text, repetition-trimmed when [looped].
+  final String text;
+
+  /// The repetition guard fired and generation was stopped and drained.
+  final bool looped;
+
+  /// The user stopped generation during this turn.
+  final bool cancelled;
+
+  /// Tokens received, including any drained after a stop.
+  final int tokens;
+
+  final int elapsedMs;
+
+  /// The native stream failed; [text] holds whatever arrived before it.
+  final String? error;
+}
+
+/// One multi-turn chat on the loaded model: the transcript rides on the
+/// first ask and every later ask is an instruction alone, the way the
+/// harness's `run_section_multipass.py` drives the LiteRT-LM server.
+abstract class LlmConversation {
+  /// Send [text] as the next user turn and stream the reply.
+  ///
+  /// [onToken] sees each token as it arrives, up to the point a loop or a
+  /// user stop silences the stream; the returned [TurnResult.text] is the
+  /// trimmed turn and is the one to keep.
+  Future<TurnResult> ask(String text, {void Function(String token)? onToken});
+
+  /// Release the conversation. The service keeps the native session alive
+  /// (freeing it under LiteRT-LM can SEGV); the next open replaces it.
+  Future<void> close();
+}
+
+class _GemmaConversation implements LlmConversation {
+  _GemmaConversation(this._service, this._chat);
+
+  final LlmService _service;
+  final InferenceChat _chat;
+  bool _open = true;
+
+  @override
+  Future<TurnResult> ask(
+    String text, {
+    void Function(String token)? onToken,
+  }) async {
+    if (!_open) {
+      return const TurnResult(
+        text: '',
+        looped: false,
+        cancelled: false,
+        tokens: 0,
+        elapsedMs: 0,
+        error: 'conversation closed',
+      );
+    }
+    _service._status('Turn: sending ${text.length} chars...');
+    try {
+      await _chat.addQueryChunk(Message.text(text: text, isUser: true));
+      final tokens = _chat
+          .generateChatResponseAsync()
+          .where((r) => r is TextResponse)
+          .map((r) => (r as TextResponse).token);
+      final result = await LlmService.driveTurn(
+        tokens,
+        stop: _chat.stopGeneration,
+        stopRequested: () => _service._stopRequested,
+        onToken: (t) {
+          _service._currentOutput += t;
+          onToken?.call(t);
+        },
+      );
+      if (result.looped) _service._repetitionDetected = true;
+      _service._status(
+        result.looped
+            ? 'Turn done: loop at ${result.tokens} tokens, trimmed'
+            : 'Turn done: ${result.tokens} tokens',
+      );
+      return result;
+    } on Exception catch (e) {
+      _service._status('Turn error: $e');
+      return TurnResult(
+        text: _service._currentOutput,
+        looped: false,
+        cancelled: false,
+        tokens: 0,
+        elapsedMs: 0,
+        error: e.toString(),
+      );
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    if (!_open) return;
+    _open = false;
+    _service._endConversation();
+  }
+}
+
 class LlmService extends ChangeNotifier {
   final ModelManager modelManager;
   bool _isGenerating = false;
@@ -103,6 +214,99 @@ class LlmService extends ChangeNotifier {
       result = result.substring(0, result.length - 30).trimRight();
     }
     return result;
+  }
+
+  void _status(String line) {
+    _debugInfo = line;
+    notifyListeners();
+  }
+
+  void _endConversation() {
+    _isGenerating = false;
+    _stopRequested = false;
+    notifyListeners();
+  }
+
+  /// Open a multi-turn conversation on the loaded model, the app's sampler
+  /// (temperature 0.1 on flutter_gemma's default topK 1: greedy) and no
+  /// system instruction, which is exactly how every multipass arm was
+  /// measured on the Linux server. Null when the model is not loaded or a
+  /// generation is already running.
+  Future<LlmConversation?> openConversation() async {
+    if (_isGenerating || _model == null) return null;
+    _isGenerating = true;
+    _stopRequested = false;
+    _repetitionDetected = false;
+    _currentOutput = '';
+    if (_activeChat != null) {
+      try {
+        await _activeChat!.session.close();
+      } on Exception catch (_) {}
+      _activeChat = null;
+    }
+    try {
+      final chat = await _model!.createChat(
+        temperature: 0.1,
+        modelType: ModelType.gemmaIt,
+      );
+      _activeChat = chat;
+      _debugInfo = 'Conversation opened';
+      notifyListeners();
+      return _GemmaConversation(this, chat);
+    } on Exception catch (e) {
+      _isGenerating = false;
+      _debugInfo = 'Conversation open failed: $e';
+      notifyListeners();
+      return null;
+    }
+  }
+
+  /// One turn's token stream, with the loop guard, as the harness's `ask()`
+  /// does it: every 15 tokens check [hasRepetition]; on a loop, or on a user
+  /// stop, ask the engine to stop and keep DRAINING to the end of the
+  /// stream. Breaking out of the native stream cancels the whole session
+  /// (every later turn then fails at prefill), and a turn left to loop fills
+  /// the 8192-token context and crashes the engine at the next prefill.
+  /// Pure over the stream so it is testable without a model.
+  static Future<TurnResult> driveTurn(
+    Stream<String> tokens, {
+    required Future<void> Function() stop,
+    bool Function()? stopRequested,
+    void Function(String token)? onToken,
+  }) async {
+    final sw = Stopwatch()..start();
+    final out = StringBuffer();
+    var n = 0;
+    var looped = false;
+    var cancelled = false;
+    var silenced = false;
+    await for (final token in tokens) {
+      n++;
+      if (silenced) continue;
+      if (stopRequested?.call() ?? false) {
+        cancelled = true;
+        silenced = true;
+        await stop();
+        continue;
+      }
+      out.write(token);
+      onToken?.call(token);
+      if (n % 15 == 0 && hasRepetition(out.toString())) {
+        looped = true;
+        silenced = true;
+        await stop();
+        continue;
+      }
+    }
+    var text = out.toString();
+    if (looped) text = trimRepetition(text);
+    return TurnResult(
+      text: text,
+      looped: looped,
+      cancelled: cancelled,
+      tokens: n,
+      elapsedMs: sw.elapsedMilliseconds,
+    );
   }
 
   /// Where a clinical prompt stops being instructions and starts being the
