@@ -12,6 +12,7 @@ import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
 import 'package:sensorium/services/llm/note_renderer.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// DEV-ONLY: run the harness dev set THROUGH THE DEVICE and write real notes.
 ///
@@ -106,6 +107,11 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
   Future<void> _run() async {
     if (_running) return;
     setState(() => _running = true);
+    // Hold the screen on for the whole run. With the screen off OxygenOS
+    // killed the app mid-run (2026-09-13, 21:24, 'has died: fg BKUP',
+    // 16 of 40 rows in), the same way encounter_screen holds it while a
+    // note generates.
+    await WakelockPlus.enable();
 
     try {
       if (!_modelReady) {
@@ -263,6 +269,7 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
       }
       _say('DONE — pull with adb from debug_captures/.');
     } finally {
+      await WakelockPlus.disable();
       if (mounted) setState(() => _running = false);
     }
   }
