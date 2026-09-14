@@ -25,9 +25,18 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 THALAMUS="$HERE/../thalamus"
 OUT="$THALAMUS/harness/runs/phone_multipass_group.jsonl"
 
+# adb shell re-splits its argument on the phone, so quoting a compound
+# command for run-as is fragile; list the directory and filter here.
 newest() {
-  "${ADB[@]}" shell run-as "$PKG" sh -c \
-    "ls -t app_flutter/debug_captures/multipass_arm_*.jsonl 2>/dev/null | head -n 1"
+  "${ADB[@]}" shell "run-as $PKG ls -t app_flutter/debug_captures 2>/dev/null" \
+    | tr -d '\r' | grep '^multipass_arm_.*\.jsonl$' | head -n 1 \
+    | sed 's#^#app_flutter/debug_captures/#'
+}
+
+# Copy a phone file here byte-exact: exec-out + dd, stderr silenced (the
+# proven way to get an app-private file off the phone).
+fetch() {
+  "${ADB[@]}" exec-out "run-as $PKG dd if=$1 2>/dev/null"
 }
 
 case "$STEP" in
@@ -47,7 +56,7 @@ case "$STEP" in
   status)
     f="$(newest)"
     if [ -z "$f" ]; then echo "no multipass_arm file yet"; exit 0; fi
-    n="$("${ADB[@]}" shell run-as "$PKG" sh -c "grep -c . '$f'" | tr -d '\r')"
+    n="$(fetch "$f" | grep -c .)"
     echo "$f: ${n:-0}/40 rows"
     ;;
   pull)
@@ -55,7 +64,7 @@ case "$STEP" in
     [ -n "$f" ] || { echo "no multipass_arm file on the phone"; exit 1; }
     # exec-out + dd, stderr silenced: the proven way to get an app-private
     # file off the phone byte-exact (see memory calyx_capture_system).
-    "${ADB[@]}" exec-out run-as "$PKG" sh -c "dd if='$f' 2>/dev/null" > "$OUT"
+    fetch "$f" > "$OUT"
     python3 - "$OUT" <<'PY'
 import json, sys
 p = sys.argv[1]
