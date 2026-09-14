@@ -29,7 +29,7 @@ OUT="$THALAMUS/harness/runs/phone_multipass_group.jsonl"
 # command for run-as is fragile; list the directory and filter here.
 newest() {
   "${ADB[@]}" shell "run-as $PKG ls -t app_flutter/debug_captures 2>/dev/null" \
-    | tr -d '\r' | grep '^multipass_arm_.*\.jsonl$' | head -n 1 \
+    | tr -d '\r' | { grep '^multipass_arm_.*\.jsonl$' || true; } | head -n 1 \
     | sed 's#^#app_flutter/debug_captures/#'
 }
 
