@@ -45,6 +45,11 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
     defaultValue: 'stop',
   );
 
+  static const String _chatKind = String.fromEnvironment(
+    'CANCEL_CHAT',
+    defaultValue: 'create',
+  );
+
   /// The shortest bundled transcript (5577 chars), to keep prefill short.
   static const String _caseId = 'va_L538';
   static const int _stopAt = 30;
@@ -77,7 +82,7 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
     await WakelockPlus.enable();
     try {
       FlutterGemma.logLevel = GemmaLogLevel.info;
-      _say('arm=$_arm case=$_caseId stopAt=$_stopAt');
+      _say('arm=$_arm chat=$_chatKind case=$_caseId stopAt=$_stopAt');
       await _modelManager.loadSelection();
       await _modelManager.downloadModel();
       final model = await FlutterGemma.getActiveModel(
@@ -90,17 +95,27 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
       final dir = Directory('${docs.path}/debug_captures');
       if (!dir.existsSync()) dir.createSync(recursive: true);
       final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-      final out = File('${dir.path}/cancel_probe_${_arm}_$stamp.jsonl');
+      final out = File(
+        '${dir.path}/cancel_probe_${_arm}_${_chatKind}_$stamp.jsonl',
+      );
 
       final transcript = await rootBundle.loadString(
         'assets/harness_cases/$_caseId.txt',
       );
       final probes = multipassTurnProbes();
       // Same sampler and model type as LlmService.openConversation.
-      final chat = await model.createChat(
-        temperature: 0.1,
-        modelType: ModelType.gemmaIt,
-      );
+      // CANCEL_CHAT=open uses openChat (a virtual session whose history
+      // is held in Dart and replayed when the native conversation is
+      // rebuilt) instead of createChat (one native conversation).
+      final chat = _chatKind == 'open'
+          ? await model.openChat(
+              temperature: 0.1,
+              modelType: ModelType.gemmaIt,
+            )
+          : await model.createChat(
+              temperature: 0.1,
+              modelType: ModelType.gemmaIt,
+            );
 
       for (var j = 0; j < _turns; j++) {
         final p = probes[j];
@@ -139,6 +154,7 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
         }
         final row = <String, dynamic>{
           'arm': _arm,
+          'chat': _chatKind,
           'case': _caseId,
           'turn': j,
           'section': p.section,
