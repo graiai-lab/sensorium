@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
+import 'package:sensorium/screens/cancel_probe_screen.dart';
 import 'package:sensorium/screens/gemma_asr_test_screen.dart';
 import 'package:sensorium/screens/gen_bench_screen.dart';
 import 'package:sensorium/screens/harness_arm_screen.dart';
@@ -57,6 +58,9 @@ class SensoriumApp extends StatelessWidget {
         // One section at a time, minimal prompt. See
         // services/llm/section_probes.dart for why.
         '/section-probe': (_) => const SectionProbeScreen(),
+        // What a conversation returns on the turn after a stop. See
+        // screens/cancel_probe_screen.dart.
+        '/cancel-probe': (_) => const CancelProbeScreen(),
       },
     );
   }
