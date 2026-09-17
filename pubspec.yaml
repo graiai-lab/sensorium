@@ -17,7 +17,10 @@ dependencies:
   # flutter_gemma 1.x split the engines out: .litertlm support is
   # this package, and FlutterGemma.initialize must be given it or
   # every load throws "No inference engine can handle this model".
-  flutter_gemma_litertlm: ^1.6.1
+  # Path-vendored 1.6.1 with one patch (see third_party/README.md): a
+  # conversation is rebuilt from its history after a mid-flight cancel.
+  flutter_gemma_litertlm:
+    path: third_party/flutter_gemma_litertlm
   http: ^1.2.0
   lens:
     path: ../lens/dart
