@@ -23,7 +23,10 @@ ADB=(adb -s "$SERIAL")
 PKG=ai.graiai.sensorium
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 THALAMUS="$HERE/../thalamus"
-OUT="$THALAMUS/harness/runs/phone_multipass_group.jsonl"
+# ARM names the run file, so a second phone run does not overwrite the first:
+#   ARM=multipass_group_openchat tool/phone_multipass_arm.sh pull
+ARM="${ARM:-multipass_group}"
+OUT="$THALAMUS/harness/runs/phone_$ARM.jsonl"
 
 # adb shell re-splits its argument on the phone, so quoting a compound
 # command for run-as is fragile; list the directory and filter here.
@@ -79,7 +82,7 @@ print(f'{p}: {len(rows)} rows, {bad} unparseable', flush=True)
 PY
     ;;
   score)
-    cd "$THALAMUS" && harness/score_multipass_arm.sh phone_multipass_group
+    cd "$THALAMUS" && harness/score_multipass_arm.sh "phone_$ARM"
     ;;
   *) echo "unknown step $STEP"; exit 2 ;;
 esac

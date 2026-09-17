@@ -245,7 +245,12 @@ class LlmService extends ChangeNotifier {
       _activeChat = null;
     }
     try {
-      final chat = await _model!.createChat(
+      // openChat, not createChat: after the loop guard stops a turn the
+      // native conversation is dead (every later turn returns 0 tokens, no
+      // error; measured on the phone 2026-09-17). openChat keeps the history
+      // in Dart and the vendored flutter_gemma_litertlm rebuilds the
+      // conversation from it. See third_party/README.md.
+      final chat = await _model!.openChat(
         temperature: 0.1,
         modelType: ModelType.gemmaIt,
       );
