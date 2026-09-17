@@ -74,3 +74,52 @@ One process, ONE ONNX Runtime: the copy vendored by sherpa_onnx_android
   more ORT-bundling packages; if the vad package ever loads the wrong copy,
   vendor it like sherpa instead of adding pickFirst rules.
 - Whisper (sim ASR) is ggml — zero ORT surface, immune to all of the above.
+
+## flutter_gemma_litertlm (one patch: rebuild a conversation after a mid-flight cancel)
+
+A byte copy of pub.dev `flutter_gemma_litertlm` 1.6.1 plus ONE patch in
+`lib/src/ffi/litert_lm_client.dart`, marked `SENSORIUM PATCH`.
+
+### The bug
+
+Measured on the OnePlus (Android, CPU, Gemma 4 E4B), 2026-09-17, with
+`/cancel-probe` (`lib/screens/cancel_probe_screen.dart`), va_L538, stop at
+token 30 of turn 1:
+
+| arm | turn 2 | turn 3 |
+|---|---|---|
+| `createChat`, no stop | 89 tokens, 11.1 s | 28 tokens, 5.0 s |
+| `createChat`, stop | 0 tokens, 12 ms, no error | 0 tokens, 2 ms, no error |
+| `openChat`, stop, unpatched | 0 tokens, 9 ms, no error | 0 tokens, 1 ms, no error |
+| `openChat`, stop, **patched** | 145 tokens, 52.0 s | 28 tokens, 5.0 s |
+
+After `stopGeneration()` lands mid-generation, every later send on the same
+native conversation ends at once with no tokens and no error. In the
+multipass note that silently dropped every section after a loop-guard stop
+(phone run 2026-09-13/17: va_P829 kept 1 section of 8, va_Y484 lost Data,
+Assessment and Plan and Reason for Visit).
+
+### The patch
+
+`openChat`/`openSession` sessions keep their history in Dart with user and
+assistant roles and replay it whenever the shared native conversation is
+rebuilt. The patch marks a virtual turn that was cancelled while in flight,
+and at that turn's cleanup deletes the native conversation, so the next turn
+rebuilds from history. The rebuild re-prefills the transcript (the 52 s
+above against 11 s). An idle cancel, which the library issues after every
+finished turn, is not counted.
+
+`createChat` holds one native conversation and no Dart-side history, so it
+cannot be repaired this way; multipass must use `openChat`.
+
+### Upstream
+
+Not fixed as of 1.6.4 (`litert_lm_client.dart` and `ffi_inference_model.dart`
+are byte-identical to 1.6.1). Adjacent report: google-ai-edge/LiteRT-LM#2422,
+"Mid-stream `CancelProcess()` wedges the single-session slot". NOT YET
+REPORTED to DenisovAV/flutter_gemma.
+
+### When to delete
+
+When a published flutter_gemma_litertlm passes the `openChat` stop arm of
+`/cancel-probe` unpatched. Logs: `fusion_debug/cancel_probe/` (gitignored).

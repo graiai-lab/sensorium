@@ -1344,6 +1344,10 @@ class LiteRtLmFfiClient {
   /// live stream (use-after-free).
   bool _virtualTurnInFlight = false;
 
+  /// SENSORIUM PATCH: the live virtual conversation was cancelled while a
+  /// turn was in flight, and must be rebuilt before it is used again.
+  bool _virtualConvCancelled = false;
+
   /// Token of a session that asked to release the live conversation while a
   /// turn was in flight. The teardown is deferred to the turn's cleanup.
   Object? _pendingReleaseToken;
@@ -1377,6 +1381,22 @@ class LiteRtLmFfiClient {
 
     Future<void> releaseAndCleanup() async {
       _virtualTurnInFlight = false;
+      // SENSORIUM PATCH: drop a conversation that was cancelled mid-flight.
+      // `_virtualConv == null` makes the next turn rebuild it, replaying the
+      // session's history (user and assistant roles) as the preface.
+      if (_virtualConvCancelled) {
+        _virtualConvCancelled = false;
+        final dead = _virtualConv;
+        if (dead != null) {
+          _deleteConversation(dead);
+          _virtualConv = null;
+          _virtualActiveToken = null;
+          gemmaLog(
+            '[LiteRtLmFfi] Cancelled conversation dropped; next turn '
+            'rebuilds from history',
+          );
+        }
+      }
       // Honor a teardown that a closing session deferred while we held the lock.
       if (_pendingReleaseToken != null) {
         final pending = _pendingReleaseToken;
@@ -1506,7 +1526,16 @@ class LiteRtLmFfiClient {
   void cancelVirtualTurn(Object conversationToken) {
     if (_virtualActiveToken != conversationToken) return;
     final conv = _virtualConv;
-    if (conv != null) _cancelOn(conv);
+    if (conv == null) return;
+    // SENSORIUM PATCH (third_party/README.md): a conversation cancelled
+    // MID-FLIGHT is dead. Measured on Android CPU, 2026-09-17: after one
+    // such cancel every later send on the same native conversation ends at
+    // once with no chunks and no error. Mark it so the turn's cleanup drops
+    // it and the next turn rebuilds from this session's history. An idle
+    // cancel (the raw stream's close hook after a finished turn) is harmless
+    // and must not count, hence the in-flight test.
+    if (_virtualTurnInFlight) _virtualConvCancelled = true;
+    _cancelOn(conv);
   }
 
   /// Tear down the live virtual conversation if it belongs to
