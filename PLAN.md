@@ -118,11 +118,30 @@ and one A&P per chunk and sums them (measured, +0 / -1 facts); the chunk
 target for a multipass conversation is 15,000 chars, the single-call figure,
 unmeasured for eight turns sharing the 8192 context.
 
+### Phase 15 on the phone (2026-09-13 → 09-17)
+- [x] **15.6** Phone diff run: `phone_multipass_group` 0.819 vs Linux 0.843 (1348 vs 1387 of 1645). Digits 0 of 343 untraceable. 19 of the 39 missing facts were 15.7.
+- [x] **15.7** A loop stop killed the conversation: after `stopGeneration()` mid-turn every later turn returned 0 tokens, no error (va_P829 kept 1 section of 8). Reproduced with `/cancel-probe`; fixed by `openChat` plus a one-patch vendored `flutter_gemma_litertlm` 1.6.1 (`third_party/README.md`). Rerun `phone_multipass_group_openchat` in progress.
+- [x] **15.8** Repetition guard replaced: a loop is three contiguous exact copies of a 10-200 char unit. The old rule fired on bullets sharing a stem (378 of 10,013 stored multipass sections vs 8, all 8 genuine). Shared fixtures with `thalamus/harness/guards.py`; end-of-turn check; `rawText` / `rawOutput` keep the text as generated. Linux baseline re-run on it in progress (`linux_multipass_group_pguard`).
+- [ ] **15.9** One phone run on the new guard, after 15.7's rerun and 15.8's Linux run are both scored.
+
+## Phase 16: Survive being backgrounded (planned 2026-09-17)
+Measured 2026-09-17 09:35-09:39 on the OnePlus: the app was backgrounded
+mid-generation and OxygenOS killed it 3.5 min later (`am_kill ... o-kill(79)
+... with abnormal memory java process`, ~9 GB). The manifest has no service
+of ours, `wakelock_plus` is only `KEEP_SCREEN_ON`, and the `record` plugin's
+own `doc/bg_recording.md` says background recording "is not supported by the
+plugin itself". A clinician who switches apps during a 2-5 min note loses it.
+
+- [ ] **16.1** THE EXPERIMENT THAT DECIDES THE DESIGN. Whether a foreground service exempts a ~9 GB process from the OEM kill is untested. Smallest service that answers it: a Kotlin `Service` in `android/app`, type `dataSync` (Android lists "Local file processing" under it; 6 h per 24 h, reset when the user opens the app), started and stopped over a MethodChannel around the `/harness-arm` run. Background the app mid-note, watch `am_kill` for 10 min. Control: the 3.5 min kill already measured without one.
+- [ ] **16.2** If 16.1 holds: start/stop the service around every generation in `NoteGenerationService` (all note types), with an ongoing notification; tests on the channel contract.
+- [ ] **16.3** Recording: a `microphone`-type service (needs `RECORD_AUDIO`, must start while the app is visible). First measure whether recording survives backgrounding today: UNTESTED.
+- [ ] **16.4** If 16.1 fails: the kill is OEM policy a service does not lift. Look up OxygenOS's documented exemptions (battery optimisation, auto-launch) before designing anything.
+
 ## Known Cleanup
 - Gemma adds "Explanation of Changes" to notes — needs trimming
 - Model activation on app restart — needs automatic re-initialization
 - `lens/training/convert_to_onnx.py` needs fixing (wrong export class was used for conversation NER)
 
 ## Test Summary
-475 tests green as of 2026-09-10 (Phase 15).
+492 tests green as of 2026-09-17 (Phase 15.8).
 Zero lint violations (very_good_analysis).
