@@ -132,8 +132,8 @@ of ours, `wakelock_plus` is only `KEEP_SCREEN_ON`, and the `record` plugin's
 own `doc/bg_recording.md` says background recording "is not supported by the
 plugin itself". A clinician who switches apps during a 2-5 min note loses it.
 
-- [ ] **16.1** THE EXPERIMENT THAT DECIDES THE DESIGN. Whether a foreground service exempts a ~9 GB process from the OEM kill is untested. Smallest service that answers it: a Kotlin `Service` in `android/app`, type `dataSync` (Android lists "Local file processing" under it; 6 h per 24 h, reset when the user opens the app), started and stopped over a MethodChannel around the `/harness-arm` run. Background the app mid-note, watch `am_kill` for 10 min. Control: the 3.5 min kill already measured without one.
-- [ ] **16.2** If 16.1 holds: start/stop the service around every generation in `NoteGenerationService` (all note types), with an ongoing notification; tests on the channel contract.
+- [x] **16.1** RESULT 2026-09-17 18:20: with the service the app was alive after 18 min not visible (phone dozing, lock screen up), 5 cases generated, process state `FGS`; without it, dead at 3.5 and ~5 min. One run, one device. The experiment as planned: whether a foreground service exempts a ~9 GB process from the OEM kill is untested. Smallest service that answers it: a Kotlin `Service` in `android/app`, type `dataSync` (Android lists "Local file processing" under it; 6 h per 24 h, reset when the user opens the app), started and stopped over a MethodChannel around the `/harness-arm` run. Background the app mid-note, watch `am_kill` for 10 min. Control: the 3.5 min kill already measured without one.
+- [x] **16.2** `NoteGenerationService` holds the service for every generation (injectable hold/release, released in finally, a failed hold never stops the note); three tests. OPEN: the app does not yet request `POST_NOTIFICATIONS`, so the ongoing notification may be hidden; not yet exercised on the phone through the encounter screen.
 - [ ] **16.3** Recording: a `microphone`-type service (needs `RECORD_AUDIO`, must start while the app is visible). First measure whether recording survives backgrounding today: UNTESTED.
 - [ ] **16.4** If 16.1 fails: the kill is OEM policy a service does not lift. Look up OxygenOS's documented exemptions (battery optimisation, auto-launch) before designing anything.
 
@@ -143,5 +143,5 @@ plugin itself". A clinician who switches apps during a 2-5 min note loses it.
 - `lens/training/convert_to_onnx.py` needs fixing (wrong export class was used for conversation NER)
 
 ## Test Summary
-492 tests green as of 2026-09-17 (Phase 15.8).
+495 tests green as of 2026-09-17 (Phase 16.2).
 Zero lint violations (very_good_analysis).
