@@ -354,6 +354,11 @@ class LlmService extends ChangeNotifier {
       }
     }
     final raw = out.toString();
+    // The model can finish a turn on a loop between two 15-token checks
+    // (Linux va_E485 Medications, 2026-09-17: one bullet three times,
+    // then end of turn). Nothing is left to stop; the text still needs
+    // the trim.
+    if (!looped && !cancelled && hasRepetition(raw)) looped = true;
     final text = looped ? trimRepetition(raw) : raw;
     return TurnResult(
       text: text,

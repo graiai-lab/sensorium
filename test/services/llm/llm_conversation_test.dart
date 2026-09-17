@@ -74,6 +74,23 @@ void main() {
       expect(r.rawText, seen.toString());
     });
 
+    test('a loop the model ends between checks is still trimmed', () async {
+      // Linux va_E485 Medications, 2026-09-17: the same bullet three times,
+      // then the model ended the turn before the next 15-token check.
+      const lead = '* Patient is taking medication for heart problems.\n';
+      const unit = '* Patient is taking medications for a heart condition.\n';
+      final feed = _Feed([lead, unit, unit, unit]);
+      var stops = 0;
+      final r = await LlmService.driveTurn(
+        feed.stream(),
+        stop: () async => stops++,
+      );
+      expect(stops, 0, reason: 'the stream had already ended');
+      expect(r.looped, isTrue);
+      expect(r.text, (lead + unit).trimRight());
+      expect(r.rawText, lead + unit * 3);
+    });
+
     test('user stop: cancelled, stop called, drained, text kept', () async {
       final feed = _Feed(List.generate(40, (i) => 'w$i '));
       var stops = 0;
