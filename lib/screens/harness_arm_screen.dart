@@ -12,6 +12,7 @@ import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
 import 'package:sensorium/services/llm/note_renderer.dart';
+import 'package:sensorium/services/platform/generation_foreground_service.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// DEV-ONLY: run the harness dev set THROUGH THE DEVICE and write real notes.
@@ -112,6 +113,21 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
     // 16 of 40 rows in), the same way encounter_screen holds it while a
     // note generates.
     await WakelockPlus.enable();
+    // PLAN.md 16.1: --dart-define=FGS=1 holds the Android foreground
+    // service for the run, so that it is the one variable between a run
+    // that is killed in the background and one that is not.
+    const fgs = String.fromEnvironment('FGS');
+    if (fgs == '1' || fgs == 'true') {
+      final started = await GenerationForegroundService.start();
+      final why = GenerationForegroundService.lastError;
+      _say(
+        started
+            ? 'foreground service: started'
+            : 'foreground service: NOT started ($why)',
+      );
+    } else {
+      _say('foreground service: off');
+    }
 
     try {
       if (!_modelReady) {
@@ -270,6 +286,7 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
       }
       _say('DONE — pull with adb from debug_captures/.');
     } finally {
+      await GenerationForegroundService.stop();
       await WakelockPlus.disable();
       if (mounted) setState(() => _running = false);
     }
