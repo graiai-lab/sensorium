@@ -11,11 +11,18 @@ class TurnResult {
     required this.cancelled,
     required this.tokens,
     required this.elapsedMs,
+    this.rawText,
     this.error,
   });
 
   /// The turn's text, repetition-trimmed when [looped].
   final String text;
+
+  /// The text as generated up to the stop, before the trim; null unless
+  /// [looped]. Kept so a loop stop can be audited: until 2026-09-17 only the
+  /// trimmed text was saved, and whether a recorded loop was one could only
+  /// be guessed from where it was cut.
+  final String? rawText;
 
   /// The repetition guard fired and generation was stopped and drained.
   final bool looped;
@@ -180,40 +187,83 @@ class LlmService extends ChangeNotifier {
     _stopRequested = true;
   }
 
-  /// True when the tail of [output] recurs ADJACENTLY — the loop
-  /// signature of degenerate generation (the same chunk emitted
-  /// back-to-back, at any period up to ~2 window widths).
-  ///
-  /// Deliberately NOT "tail appears anywhere earlier": clinical notes
-  /// legitimately restate content at a distance (the med list under
-  /// "## Medications" and again in the plan). The anywhere-match
-  /// heuristic aborted generation and amputated a valid note at the
-  /// first restated med list (2026-07-20 demo take), which also gutted
-  /// the MDM analysis to 0 entities.
-  static bool hasRepetition(String output) {
-    for (var w = 30; w <= 100; w += 10) {
-      if (output.length < w * 3) continue;
-      final tail = output.substring(output.length - w);
-      // Search only the 2w chars immediately preceding the tail:
-      // catches loops with period <= 2w, ignores distant restatement.
-      final local = output.substring(
-        output.length - 3 * w,
-        output.length - w,
-      );
-      if (local.contains(tail)) return true;
+  /// Shortest looped unit the guard looks for, in characters.
+  static const int repetitionMinPeriod = 10;
+
+  /// Longest looped unit the guard looks for, in characters.
+  static const int repetitionMaxPeriod = 200;
+
+  /// Contiguous exact copies of a unit that make a loop.
+  static const int repetitionCopies = 3;
+
+  /// Smallest period whose unit ends [output] [repetitionCopies] times
+  /// over; 0 when there is none.
+  static int _loopPeriod(String output) {
+    final n = output.length;
+    for (var p = repetitionMinPeriod; p <= repetitionMaxPeriod; p++) {
+      if (n < repetitionCopies * p) break;
+      final unit = output.substring(n - p);
+      var all = true;
+      for (var k = 1; k < repetitionCopies && all; k++) {
+        all = output.substring(n - (k + 1) * p, n - k * p) == unit;
+      }
+      if (all) return p;
     }
-    return false;
+    return 0;
   }
 
-  /// Strips a trailing degenerate loop, keeping everything before it
-  /// (plus roughly one copy of the looped unit). No-op when the text
-  /// has no adjacent repetition.
+  /// True when [output] ends in three contiguous EXACT copies of one unit
+  /// of 10-200 characters: the signature of a degenerate loop.
+  ///
+  /// All five true loops held in full (13K-28K chars; thalamus
+  /// `reports/guard_periodic_validation.log`) are exactly periodic, period
+  /// 30-106. The rule this replaced (the last 30-100 chars found anywhere
+  /// in the 2w before them) fired on two bullets sharing a stem,
+  /// `* Patient has a history of X.\n* Patient has a history of `, and cut
+  /// legitimate sections mid-bullet: 378 of 10,013 stored multipass
+  /// sections against 8 for this rule, all 8 genuine repeats (2026-09-17).
+  /// Distant restatement (the med list again in the plan) is not a loop
+  /// under either rule. Python twin: thalamus `harness/guards.py`, held to
+  /// this by `test/fixtures/repetition_guard/cases.json`.
+  static bool hasRepetition(String output) => _loopPeriod(output) > 0;
+
+  /// Everything before the loop plus ONE copy of the looped unit. No-op
+  /// when [output] does not end in a loop.
+  ///
+  /// The periodic region is grown backwards as far as it holds and one
+  /// period of it is kept. Growing backwards can swallow the end of the
+  /// text before the loop when it ends the way the unit does (`.\n`, `. `),
+  /// which leaves the kept copy short by those characters, so a cut that
+  /// lands mid-line is completed to the end of the line, or in prose with
+  /// no newline, to the end of the sentence.
   static String trimRepetition(String output) {
-    var result = output;
-    while (hasRepetition(result)) {
-      result = result.substring(0, result.length - 30).trimRight();
+    final p = _loopPeriod(output);
+    if (p == 0) return output;
+    final n = output.length;
+    var s = n - p;
+    while (s > 0 && output[s - 1] == output[s - 1 + p]) {
+      s--;
     }
-    return result;
+    var cut = s + p;
+    final kept = output.substring(0, cut).replaceFirst(RegExp(r' +$'), '');
+    final atBoundary =
+        kept.endsWith('\n') ||
+        kept.endsWith('.') ||
+        kept.endsWith('!') ||
+        kept.endsWith('?');
+    if (!atBoundary) {
+      final window = output.substring(cut, cut + p > n ? n : cut + p);
+      final nl = window.indexOf('\n');
+      if (nl >= 0) {
+        cut += nl + 1;
+      } else {
+        final ends = [
+          for (final m in const ['. ', '! ', '? ']) window.indexOf(m),
+        ].where((i) => i >= 0).toList()..sort();
+        if (ends.isNotEmpty) cut += ends.first + 1;
+      }
+    }
+    return output.substring(0, cut).trimRight();
   }
 
   void _status(String line) {
@@ -303,10 +353,11 @@ class LlmService extends ChangeNotifier {
         continue;
       }
     }
-    var text = out.toString();
-    if (looped) text = trimRepetition(text);
+    final raw = out.toString();
+    final text = looped ? trimRepetition(raw) : raw;
     return TurnResult(
       text: text,
+      rawText: looped ? raw : null,
       looped: looped,
       cancelled: cancelled,
       tokens: n,

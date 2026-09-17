@@ -30,6 +30,7 @@ class MultipassTurnRecord {
     required this.elapsedMs,
     required this.looped,
     required this.cancelled,
+    this.rawOutput,
     this.error,
   });
 
@@ -41,6 +42,9 @@ class MultipassTurnRecord {
 
   /// The turn's text after repetition trimming.
   final String output;
+
+  /// The text as generated before the trim; null unless [looped].
+  final String? rawOutput;
   final int tokens;
   final int elapsedMs;
   final bool looped;
@@ -53,6 +57,7 @@ class MultipassTurnRecord {
     'variant': variant,
     'instruction': instruction,
     'output': output,
+    'rawOutput': rawOutput,
     'tokens': tokens,
     'elapsedMs': elapsedMs,
     'looped': looped,
@@ -67,6 +72,7 @@ class MultipassTurnRecord {
         variant: (j['variant'] as String?) ?? '',
         instruction: (j['instruction'] as String?) ?? '',
         output: (j['output'] as String?) ?? '',
+        rawOutput: j['rawOutput'] as String?,
         tokens: (j['tokens'] as int?) ?? 0,
         elapsedMs: (j['elapsedMs'] as int?) ?? 0,
         looped: (j['looped'] as bool?) ?? false,

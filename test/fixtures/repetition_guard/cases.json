@@ -1,0 +1,92 @@
+[
+ {
+  "name": "legit va_T505 Histories (linux_multipass_group.jsonl)",
+  "text": "## Past Medical History\n* Patient has a history of allergies.\n* Patient has a history of dizziness.\n* Patient has a history of a colonoscopy in 07.\n* Patient has a history of being treated for groin itching/scratching.\n\n## Social History\n* Patient has not been smoking for four years.\n* Patient reports using medications.\n* Patient has no pets.\n* Patient washes sheets once a week.\n\n## Family History\n[NOT MENTIONED]",
+  "looped": false,
+  "trimmed": "## Past Medical History\n* Patient has a history of allergies.\n* Patient has a history of dizziness.\n* Patient has a history of a colonoscopy in 07.\n* Patient has a history of being treated for groin itching/scratching.\n\n## Social History\n* Patient has not been smoking for four years.\n* Patient reports using medications.\n* Patient has no pets.\n* Patient washes sheets once a week.\n\n## Family History\n[NOT MENTIONED]"
+ },
+ {
+  "name": "legit va_N685 Physical Exam (linux_multipass_group.jsonl)",
+  "text": "## Physical Exam\n* Blood pressure appears great.\n* Pulse is a little fast.\n* Patient has strong pulses in her foot.\n* Patient has no pus coming from her mouth.\n* Patient has no pain in her lower jaw.\n* Patient has no pain in her neck/throat area.",
+  "looped": false,
+  "trimmed": "## Physical Exam\n* Blood pressure appears great.\n* Pulse is a little fast.\n* Patient has strong pulses in her foot.\n* Patient has no pus coming from her mouth.\n* Patient has no pain in her lower jaw.\n* Patient has no pain in her neck/throat area."
+ },
+ {
+  "name": "legit va_U677 Physical Exam (linux_multipass_group.jsonl)",
+  "text": "## Physical Exam\n* Patient was asked to take a deep breath.\n* Patient reported a light in the head.\n* Patient was assessed for bleeding from anywhere.\n* Patient was assessed for black stool.\n* Patient was assessed for blood from the top or rectum.",
+  "looped": false,
+  "trimmed": "## Physical Exam\n* Patient was asked to take a deep breath.\n* Patient reported a light in the head.\n* Patient was assessed for bleeding from anywhere.\n* Patient was assessed for black stool.\n* Patient was assessed for blood from the top or rectum."
+ },
+ {
+  "name": "legit va_H817 Medications (phone_multipass_group.jsonl)",
+  "text": "## Medications\n* Motrin, Naproxen, Advil (advised to use in moderation).\n* Tylenol (advised to use in moderation).\n* Vitamin supplement (currently taking, but doctor is starting Vitamin D).\n* Stool softener (currently taking, but doctor is prescribing Miralax).",
+  "looped": false,
+  "trimmed": "## Medications\n* Motrin, Naproxen, Advil (advised to use in moderation).\n* Tylenol (advised to use in moderation).\n* Vitamin supplement (currently taking, but doctor is starting Vitamin D).\n* Stool softener (currently taking, but doctor is prescribing Miralax)."
+ },
+ {
+  "name": "legit va_F017 Medications (phone_multipass_group.jsonl)",
+  "text": "## Medications\n* Clopidogrel (Plavix): Ran out two days ago.\n* Metoprolol: Running low, only about a week's worth left.\n* Glipizide: Only one refill remaining.\n* Metformin: Only one refill remaining.\n* Insulin: Currently taking 18 units per day.\n* Lisinopril: Currently taking, but dose will be increased to 40mg and then changed.\n* Doxazosin: Currently taking.\n* Iron supplements: Currently taking.\n* Simvastatin: Patient unsure if he is taking it.\n* Tylenol: Recommended for pain management.\n* Flonase: Nasal inhaler recommended for cough/runny nose.",
+  "looped": false,
+  "trimmed": "## Medications\n* Clopidogrel (Plavix): Ran out two days ago.\n* Metoprolol: Running low, only about a week's worth left.\n* Glipizide: Only one refill remaining.\n* Metformin: Only one refill remaining.\n* Insulin: Currently taking 18 units per day.\n* Lisinopril: Currently taking, but dose will be increased to 40mg and then changed.\n* Doxazosin: Currently taking.\n* Iron supplements: Currently taking.\n* Simvastatin: Patient unsure if he is taking it.\n* Tylenol: Recommended for pain management.\n* Flonase: Nasal inhaler recommended for cough/runny nose."
+ },
+ {
+  "name": "legit va_O905 Data (phone_multipass_group.jsonl)",
+  "text": "## Data\n* Recent A1c is extremely high, reported as 11%.\n* Previous A1c was reported as 7.3% when doing well.\n* Recent blood work showed LDL and cholesterol were good.\n* Recent blood work showed triglycerides were high at 473.\n* Previous triglyceride level was reported as 1100.\n* Previous blood sugar was reported as 200 and something.\n* Previous blood sugar was reported as over 250.",
+  "looped": false,
+  "trimmed": "## Data\n* Recent A1c is extremely high, reported as 11%.\n* Previous A1c was reported as 7.3% when doing well.\n* Recent blood work showed LDL and cholesterol were good.\n* Recent blood work showed triglycerides were high at 473.\n* Previous triglyceride level was reported as 1100.\n* Previous blood sugar was reported as 200 and something.\n* Previous blood sugar was reported as over 250."
+ },
+ {
+  "name": "legit va_K791 Review of Systems (linux_multipass_exemplar.jsonl)",
+  "text": "## Review of Systems\n* **Constitutional:** No mention of fever.\n* **Cardiovascular:** No specific complaints mentioned.\n* **Respiratory:** No specific complaints mentioned.\n* **Gastrointestinal:** No specific complaints mentioned.\n* **Genitourinary:** No",
+  "looped": false,
+  "trimmed": "## Review of Systems\n* **Constitutional:** No mention of fever.\n* **Cardiovascular:** No specific complaints mentioned.\n* **Respiratory:** No specific complaints mentioned.\n* **Gastrointestinal:** No specific complaints mentioned.\n* **Genitourinary:** No"
+ },
+ {
+  "name": "legit parallel exam bullets (phone va_Y484 shape)",
+  "text": "## Physical Exam\n* Lungs: Exam performed; no immediate concerns noted.\n* Heart: Exam performed; no immediate concerns noted.\n* Abdomen: Soft.",
+  "looped": false,
+  "trimmed": "## Physical Exam\n* Lungs: Exam performed; no immediate concerns noted.\n* Heart: Exam performed; no immediate concerns noted.\n* Abdomen: Soft."
+ },
+ {
+  "name": "one-line loop, period 30 (va_U677 Everything_v0)",
+  "text": "## Interval History\nPatient is here for follow-up.\nPatient reports no new issues\nPatient reports no new issues\nPatient reports no new issues\nPatient reports no new issues\nPatient reports no new issues\nPatient reports no new issues\nPatient rep",
+  "looped": true,
+  "trimmed": "## Interval History\nPatient is here for follow-up.\nPatient reports no new issues"
+ },
+ {
+  "name": "one-line loop, period 94 (va_E485 neg arm)",
+  "text": "* Patient reports chest pressure with exertion.\n* Patient reports having a history of heart problems and has been medicating for over a year.\n* Patient reports having a history of heart problems and has been medicating for over a year.\n* Patient reports having a history of heart problems and has been medicating for over a year.\n* Patient reports having a history of he",
+  "looped": true,
+  "trimmed": "* Patient reports chest pressure with exertion.\n* Patient reports having a history of heart problems and has been medicating for over a year."
+ },
+ {
+  "name": "alternating pair (va_Q228 all_greedy)",
+  "text": "* Patient reports wheezing at night.\n* Patient reports being on a breathing machine and a lung machine previously.\n* Patient reports being on a breathing machine and a heart machine previously.\n* Patient reports being on a breathing machine and a lung machine previously.\n* Patient reports being on a breathing machine and a heart machine previously.\n* Patient reports being on a breathing machine and a lung machine previously.\n* Patient reports being on a breathing machine and a heart machine previously.\n",
+  "looped": true,
+  "trimmed": "* Patient reports wheezing at night.\n* Patient reports being on a breathing machine and a lung machine previously.\n* Patient reports being on a breathing machine and a heart machine previously."
+ },
+ {
+  "name": "placeholder loop (va_K664 multipass_all)",
+  "text": "## Physical Exam\n* [NOT MENTIONED]\n* [NOT MENTIONED]\n* [NOT MENTIONED]\n",
+  "looped": true,
+  "trimmed": "## Physical Exam\n* [NOT MENTIONED]"
+ },
+ {
+  "name": "prose loop with no newline",
+  "text": "PLAN: Recheck blood pressure in six weeks. She states the headache started yesterday. She states the headache started yesterday. She states the headache started yesterday. ",
+  "looped": true,
+  "trimmed": "PLAN: Recheck blood pressure in six weeks. She states the headache started yesterday."
+ },
+ {
+  "name": "the same bullet twice is not a loop",
+  "text": "* Patient has a positive TB test.\n* Patient has a positive TB test.\n",
+  "looped": false,
+  "trimmed": "* Patient has a positive TB test.\n* Patient has a positive TB test.\n"
+ },
+ {
+  "name": "prose loop whose kept copy already ends its sentence",
+  "text": "Plan as follows:\nShe states the headache started yesterday. She states the headache started yesterday. She states the headache started yesterday. She states the headache started yesterday. She state",
+  "looped": true,
+  "trimmed": "Plan as follows:\nShe states the headache started yesterday."
+ }
+]

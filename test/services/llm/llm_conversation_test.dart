@@ -44,6 +44,7 @@ void main() {
       expect(r.looped, isFalse);
       expect(r.cancelled, isFalse);
       expect(stops, 0);
+      expect(r.rawText, isNull);
       expect(r.tokens, 5);
       expect(feed.pulled, 5);
     });
@@ -68,6 +69,9 @@ void main() {
       expect(r.text, startsWith('Patient reports headache'));
       expect(r.text.length, lessThan(seen.length));
       expect(LlmService.hasRepetition(r.text), isFalse);
+      // The text as generated, before the trim, is kept for audit: it is
+      // exactly what the caller saw up to the stop.
+      expect(r.rawText, seen.toString());
     });
 
     test('user stop: cancelled, stop called, drained, text kept', () async {

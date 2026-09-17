@@ -1,7 +1,33 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 
 void main() {
+  group('repetition guard fixtures (shared with thalamus guards.py)', () {
+    final cases =
+        (jsonDecode(
+                  File(
+                    'test/fixtures/repetition_guard/cases.json',
+                  ).readAsStringSync(),
+                )
+                as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the fixture file carries every case', () {
+      expect(cases.length, greaterThanOrEqualTo(15));
+    });
+
+    for (final c in cases) {
+      test(c['name'] as String, () {
+        final text = c['text'] as String;
+        expect(LlmService.hasRepetition(text), c['looped']);
+        expect(LlmService.trimRepetition(text), c['trimmed']);
+      });
+    }
+  });
+
   group('LlmService.trimRepetition', () {
     test('returns original text when no repetition', () {
       const text =

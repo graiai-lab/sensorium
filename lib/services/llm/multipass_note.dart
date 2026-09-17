@@ -292,6 +292,7 @@ class MultipassRunner {
               variant: p.variant,
               instruction: p.instruction,
               output: r.text,
+              rawOutput: r.rawText,
               tokens: r.tokens,
               elapsedMs: r.elapsedMs,
               looped: r.looped,
