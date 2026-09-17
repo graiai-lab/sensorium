@@ -7,6 +7,7 @@ import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:sensorium/services/llm/transcript_chunker.dart';
+import 'package:sensorium/services/platform/generation_foreground_service.dart';
 
 // NoteType moved to models/note_type.dart so ClinicalPrompts can consume it
 // without an import cycle. Re-exported so existing importers are unaffected.
@@ -28,9 +29,23 @@ export 'package:sensorium/models/note_type.dart';
 /// Intermediate chunk generations are NOT shown to listeners; only the final
 /// stage streams tokens to [currentOutput] as they arrive.
 class NoteGenerationService extends ChangeNotifier {
-  NoteGenerationService(this.llmService);
+  NoteGenerationService(
+    this.llmService, {
+    Future<void> Function()? holdForeground,
+    Future<void> Function()? releaseForeground,
+  }) : _holdForeground = holdForeground ?? GenerationForegroundService.start,
+       _releaseForeground =
+           releaseForeground ?? GenerationForegroundService.stop;
 
   final LlmService llmService;
+
+  /// Held for the whole of a generation and released when it ends, however
+  /// it ends. On Android this is the foreground service that keeps the
+  /// process out of the cached class: backgrounded mid-note without it,
+  /// the app was killed after 3.5 and ~5 minutes (2026-09-17). A hold that
+  /// fails never stops the note.
+  final Future<void> Function() _holdForeground;
+  final Future<void> Function() _releaseForeground;
 
   String _progressStatus = '';
   final StringBuffer _outputBuffer = StringBuffer();
@@ -100,6 +115,11 @@ class NoteGenerationService extends ChangeNotifier {
     final captureTimer = Stopwatch()..start();
 
     try {
+      try {
+        await _holdForeground();
+      } on Object catch (e) {
+        debugPrint('[notegen] foreground hold failed: $e');
+      }
       final hasPrior = previousNote != null && previousNote.trim().isNotEmpty;
       String todayNote;
 
@@ -201,6 +221,11 @@ class NoteGenerationService extends ChangeNotifier {
       capture.priorMergePrompt = priorMergePrompt;
       yield* _streamToOutput(priorMergePrompt);
     } finally {
+      try {
+        await _releaseForeground();
+      } on Object catch (e) {
+        debugPrint('[notegen] foreground release failed: $e');
+      }
       capture
         ..rawStreamedOutput = _outputBuffer.toString()
         ..repetitionDetected = llmService.repetitionDetected

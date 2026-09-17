@@ -89,6 +89,68 @@ class FakeLlmService extends LlmService {
 }
 
 void main() {
+  group('foreground hold (PLAN.md 16.2)', () {
+    test('held before the first token and released when the note is done',
+        () async {
+      final events = <String>[];
+      final fake = FakeLlmService()..response = (p) => 'CC: test.';
+      final svc = NoteGenerationService(
+        fake,
+        holdForeground: () async => events.add('hold'),
+        releaseForeground: () async => events.add('release'),
+      );
+      await svc
+          .generateFromTranscript(
+            'short transcript',
+            noteType: NoteType.outpatientInitial,
+          )
+          .forEach((_) => events.add('token'));
+      expect(events.first, 'hold');
+      expect(events.last, 'release');
+      expect(events.where((e) => e == 'hold'), hasLength(1));
+      expect(events.where((e) => e == 'release'), hasLength(1));
+      expect(events, contains('token'));
+    });
+
+    test('released when generation throws', () async {
+      final events = <String>[];
+      final fake = FakeLlmService()
+        ..response = (p) => throw StateError('engine died');
+      final svc = NoteGenerationService(
+        fake,
+        holdForeground: () async => events.add('hold'),
+        releaseForeground: () async => events.add('release'),
+      );
+      await expectLater(
+        svc
+            .generateFromTranscript(
+              'short transcript',
+              noteType: NoteType.outpatientInitial,
+            )
+            .drain<void>(),
+        throwsStateError,
+      );
+      expect(events, ['hold', 'release']);
+    });
+
+    test('a hold that fails does not stop the note', () async {
+      final fake = FakeLlmService()..response = (p) => 'CC: test.';
+      final svc = NoteGenerationService(
+        fake,
+        holdForeground: () async => throw StateError('no service'),
+        releaseForeground: () async {},
+      );
+      final buf = StringBuffer();
+      await svc
+          .generateFromTranscript(
+            'short transcript',
+            noteType: NoteType.outpatientInitial,
+          )
+          .forEach(buf.write);
+      expect(buf.toString().trim(), 'CC: test.');
+    });
+  });
+
   group('single-pass, no prior', () {
     test('short transcript routes to single-pass, streams to output', () async {
       final fake = FakeLlmService()..response = (p) => 'CC: test. HPI: brief.';
