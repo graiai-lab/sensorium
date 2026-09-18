@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:sensorium/models/encounter.dart';
+import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/screens/encounter_screen.dart';
 import 'package:sensorium/screens/encounter_viewer_screen.dart';
 import 'package:sensorium/services/debug/capture_export_service.dart';
@@ -84,6 +85,36 @@ class _HomeScreenState extends State<HomeScreen> {
           isDemo: _settingsService.isDemoMode,
           initialSimTranscript: loaded.transcript,
           initialSimFeedback: loaded.feedback,
+        ),
+      ),
+    );
+    await _loadEncounters();
+  }
+
+  /// Reopen an encounter whose note generation was killed mid-way, with its
+  /// transcript verbatim, and let the note resume from its journal.
+  Future<void> _resumeInterruptedNote(Map<String, dynamic> e) async {
+    final bundle = await _noteService.loadEncounterBundle(e['id'] as String);
+    if (!mounted) return;
+    final transcript = bundle?.transcript;
+    if (transcript == null || transcript.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('That encounter has no transcript.')),
+      );
+      return;
+    }
+    final typeName = e['interruptedNoteType'] as String?;
+    final type = NoteType.values.firstWhere(
+      (t) => t.name == typeName,
+      orElse: () => NoteType.outpatientFollowup,
+    );
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EncounterScreen(
+          mode: EncounterMode.conversation,
+          isDemo: _settingsService.isDemoMode,
+          initialTranscript: transcript,
+          resumeNoteType: type,
         ),
       ),
     );
@@ -339,15 +370,23 @@ class _HomeScreenState extends State<HomeScreen> {
                         'sim' => (Icons.monitor_heart, 'Code/Sim'),
                         _ => (Icons.mic, 'Dictation'),
                       };
+                      final interrupted =
+                          encounter['noteInterrupted'] == true;
                       return ListTile(
-                        leading: Icon(modeIcon),
+                        leading: Icon(
+                          interrupted ? Icons.restart_alt : modeIcon,
+                        ),
                         title: Text(modeTitle),
                         subtitle: Text(
-                          (encounter['startTime'] as String?) ?? '',
+                          interrupted
+                              ? 'Note interrupted. Tap to resume.'
+                              : (encounter['startTime'] as String?) ?? '',
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => unawaited(
-                          mode == 'sim'
+                          interrupted
+                              ? _resumeInterruptedNote(encounter)
+                              : mode == 'sim'
                               ? _openSimEncounter(encounter['id'] as String)
                               : _openEncounterViewer(
                                   encounter['id'] as String,

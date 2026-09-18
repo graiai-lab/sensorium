@@ -6,6 +6,7 @@ import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/models/mdm_result.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/models/transcription_segment.dart';
+import 'package:sensorium/services/llm/multipass_journal.dart';
 import 'package:sensorium/services/note/note_service.dart';
 
 void main() {
@@ -213,6 +214,34 @@ void main() {
       expect(listed, hasLength(1));
       expect(listed.first['id'], encounter.id);
       expect(listed.first['mode'], 'conversation');
+    });
+
+    test('listEncounters marks an encounter whose note was interrupted',
+        () async {
+      // Transcript saved, no note, and a journal for its inputs: the app
+      // was killed mid-generation (PLAN.md 16.5d).
+      final encounter = buildFullEncounter();
+      service.startEmpty();
+      await service.saveEncounter(encounter);
+      final key = MultipassJournal.keyFor(
+        noteType: 'outpatientFollowup',
+        transcript: encounter.transcriptText,
+        previousNote: null,
+      );
+      final journal = MultipassJournal(
+        root: Directory('${tempDir.path}/generation_journal'),
+        key: key,
+      );
+      await journal.append(chunk: 0, section: 'Interval History', text: '* a');
+
+      final listed = await service.listEncounters();
+      expect(listed.single['noteInterrupted'], isTrue);
+      expect(listed.single['interruptedNoteType'], 'outpatientFollowup');
+
+      // Once the note is saved, or the journal gone, it is no longer marked.
+      await journal.delete();
+      final after = await service.listEncounters();
+      expect(after.single['noteInterrupted'], isFalse);
     });
 
     test('loadEncounterBundle restores note, transcript, and MDM', () async {

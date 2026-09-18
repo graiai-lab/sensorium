@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/models/mdm_result.dart';
+import 'package:sensorium/models/note_type.dart';
+import 'package:sensorium/services/llm/multipass_journal.dart';
 import 'package:sensorium/services/note/note_merger.dart';
 
 /// Manages note state, merging, and persistence.
@@ -114,11 +116,34 @@ class NoteService extends ChangeNotifier {
         try {
           final data =
               jsonDecode(await entity.readAsString()) as Map<String, dynamic>;
+          final hasNote = (data['note'] as String? ?? '').trim().isNotEmpty;
+          final transcript = data['transcript'] as String? ?? '';
+          // A transcript with no note and a generation journal for it: the
+          // app was killed mid-generation; the note can be resumed
+          // (PLAN.md 16.5). Checked for every note type, since the journal
+          // key carries the type the clinician had chosen.
+          String? interrupted;
+          if (!hasNote && transcript.isNotEmpty) {
+            for (final noteType in NoteType.values) {
+              final key = MultipassJournal.keyFor(
+                noteType: noteType.name,
+                transcript: transcript,
+                previousNote: null,
+              );
+              final f = File('${dir.path}/generation_journal/$key.jsonl');
+              if (f.existsSync()) {
+                interrupted = noteType.name;
+                break;
+              }
+            }
+          }
           encounters.add({
             'id': data['id'],
             'startTime': data['startTime'],
             'mode': data['mode'],
-            'hasNote': (data['note'] as String? ?? '').trim().isNotEmpty,
+            'hasNote': hasNote,
+            'noteInterrupted': interrupted != null,
+            'interruptedNoteType': interrupted,
           });
         } on Exception catch (_) {}
       }

@@ -52,12 +52,21 @@ class EncounterScreen extends StatefulWidget {
   /// Pre-seeds the sim debrief feedback shown alongside a reopened sim.
   final String? initialSimFeedback;
 
+  /// Reopens a conversation whose note was interrupted (the app was killed
+  /// mid-generation): the saved transcript, verbatim, so the generation
+  /// journal's key matches and the note resumes at its next turn
+  /// (PLAN.md 16.5). With [resumeNoteType], generation starts on open.
+  final String? initialTranscript;
+  final NoteType? resumeNoteType;
+
   const EncounterScreen({
     super.key,
     required this.mode,
     this.isDemo = false,
     this.initialNote,
     this.initialSimTranscript,
+    this.initialTranscript,
+    this.resumeNoteType,
     this.initialSimFeedback,
   });
 
@@ -144,6 +153,29 @@ class _EncounterScreenState extends State<EncounterScreen> {
           ..finalize(),
       );
       _encounter.simFeedback = widget.initialSimFeedback ?? '';
+    }
+
+    // Interrupted note: the transcript as one segment, verbatim, so
+    // transcriptText is byte-identical to what was journaled.
+    final resumeSeed = widget.initialTranscript;
+    if (resumeSeed != null && resumeSeed.isNotEmpty) {
+      _encounter.segments.add(
+        TranscriptionSegment(
+          startTime: Duration.zero,
+          endTime: Duration.zero,
+          initialText: resumeSeed,
+        )
+          ..completeStream1()
+          ..setFusedText(resumeSeed, 1)
+          ..finalize(),
+      );
+      final type = widget.resumeNoteType;
+      if (type != null) {
+        _noteType = type;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_generateNote());
+        });
+      }
     }
 
     if (!widget.isDemo) {
@@ -443,6 +475,16 @@ class _EncounterScreenState extends State<EncounterScreen> {
     final existingNote = _noteService.currentNote;
     final previousNote = existingNote.trim().isEmpty ? null : existingNote;
 
+    // The transcript goes to disk before the first turn, so a note the
+    // system kills mid-way can be found in the encounter list and resumed
+    // from its journal (PLAN.md 16.5). The Save button overwrites this
+    // bundle later with the note in it.
+    try {
+      await _noteService.saveEncounter(_encounter);
+    } on Exception catch (e) {
+      debugPrint('pre-generation save failed: $e');
+    }
+
     // NoteGenerationService routes outpatient follow-up through the
     // multipass conversation and the other note types by prompt length
     // (single-pass or map-reduce), then LLM-merges with previousNote if
@@ -621,6 +663,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
   Future<void> _saveEncounter() async {
     _encounter.note = _noteService.currentNote;
     final path = await _noteService.saveEncounter(_encounter);
+    // The note is on disk; its generation journal has done its job.
+    await _noteGenService.discardJournal();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Saved to $path')),
