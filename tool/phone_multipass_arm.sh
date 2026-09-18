@@ -39,8 +39,22 @@ newest() {
 
 # Copy a phone file here byte-exact: exec-out + dd, stderr silenced (the
 # proven way to get an app-private file off the phone).
+# Verified against the file's size on the phone and retried: on 2026-09-18 a
+# single exec-out returned 14 rows of a 29-row, 343,002-byte file right after
+# the phone reconnected, and `status` reported 14/40.
 fetch() {
-  "${ADB[@]}" exec-out "run-as $PKG dd if=$1 2>/dev/null"
+  local want got tmp
+  want="$("${ADB[@]}" shell "run-as $PKG stat -c %s $1" | tr -d '\r')"
+  tmp="$(mktemp)"
+  for _ in 1 2 3 4 5; do
+    "${ADB[@]}" exec-out "run-as $PKG dd if=$1 2>/dev/null" > "$tmp"
+    got="$(stat -c %s "$tmp")"
+    if [ -n "$want" ] && [ "$got" = "$want" ]; then cat "$tmp"; rm -f "$tmp"; return 0; fi
+    sleep 2
+  done
+  rm -f "$tmp"
+  echo "fetch: got $got bytes, phone has $want" >&2
+  return 1
 }
 
 case "$STEP" in
