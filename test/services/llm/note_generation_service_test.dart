@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
+import 'package:sensorium/services/llm/multipass_journal.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
 
@@ -97,6 +100,91 @@ class FakeLlmService extends LlmService {
 }
 
 void main() {
+  late Directory journalRoot;
+  Future<Directory> journalDir() async => journalRoot;
+  setUp(() async {
+    journalRoot = await Directory.systemTemp.createTemp('notegen_journal_');
+  });
+  tearDown(() async {
+    await journalRoot.delete(recursive: true);
+  });
+
+  group('generation journal (PLAN.md 16.5d)', () {
+    late Directory dir;
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('notegen_journal_');
+    });
+    tearDown(() async {
+      await dir.delete(recursive: true);
+    });
+
+    test('a multipass run is journaled under the key of its inputs',
+        () async {
+      final fake = FakeLlmService()..turnReply = (i, a) => '* fact';
+      final svc = NoteGenerationService(
+        fake,
+        journalDirProvider: () async => dir,
+        holdForeground: () async {},
+        releaseForeground: () async {},
+      );
+      await svc
+          .generateFromTranscript('DOCTOR hi\n\nPATIENT hello')
+          .drain<void>();
+      final key = MultipassJournal.keyFor(
+        noteType: 'outpatientFollowup',
+        transcript: 'DOCTOR hi\n\nPATIENT hello',
+        previousNote: null,
+      );
+      final turns = await MultipassJournal(root: dir, key: key).load();
+      expect(turns, hasLength(8));
+      expect(svc.lastCapture!.multipassTurns.where((t) => t.resumed), isEmpty);
+    });
+
+    test('a second run after a kill resumes from the journal, silently',
+        () async {
+      const transcript = 'DOCTOR hi\n\nPATIENT hello';
+      final key = MultipassJournal.keyFor(
+        noteType: 'outpatientFollowup',
+        transcript: transcript,
+        previousNote: null,
+      );
+      final j = MultipassJournal(root: dir, key: key);
+      await j.append(chunk: 0, section: 'Interval History', text: '* before');
+      await j.append(chunk: 0, section: 'Histories', text: '## PMH\n* old');
+      final fake = FakeLlmService()..turnReply = (i, a) => '* after';
+      final svc = NoteGenerationService(
+        fake,
+        journalDirProvider: () async => dir,
+        holdForeground: () async {},
+        releaseForeground: () async {},
+      );
+      final streamed = StringBuffer();
+      await svc.generateFromTranscript(transcript).forEach(streamed.write);
+      final turns = svc.lastCapture!.multipassTurns;
+      expect(turns.where((t) => t.resumed), hasLength(2));
+      expect(fake.conversationAsks, hasLength(6));
+      expect(svc.finalNote, contains('* before'));
+      expect(svc.finalNote, contains('* after'));
+      // Resumed runs do not stream turn by turn: the note arrives whole.
+      expect(streamed.toString(), svc.finalNote);
+      expect(await j.load(), hasLength(8));
+    });
+
+    test("discardJournal removes the run's journal", () async {
+      final fake = FakeLlmService()..turnReply = (i, a) => '* fact';
+      final svc = NoteGenerationService(
+        fake,
+        journalDirProvider: () async => dir,
+        holdForeground: () async {},
+        releaseForeground: () async {},
+      );
+      await svc.generateFromTranscript('t').drain<void>();
+      expect(dir.listSync().whereType<File>(), hasLength(1));
+      await svc.discardJournal();
+      expect(dir.listSync().whereType<File>(), isEmpty);
+    });
+  });
+
   group('foreground hold (PLAN.md 16.2)', () {
     test('held before the first token and released when the note is done',
         () async {
@@ -162,7 +250,7 @@ void main() {
   group('single-pass, no prior', () {
     test('short transcript routes to single-pass, streams to output', () async {
       final fake = FakeLlmService()..response = (p) => 'CC: test. HPI: brief.';
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       final buf = StringBuffer();
       await svc
@@ -185,7 +273,7 @@ void main() {
 
     test('uses note type specified', () async {
       final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       await svc
           .generateFromTranscript('x', noteType: NoteType.admissionHp)
@@ -204,7 +292,7 @@ void main() {
         NoteType.consultSpecialty: 'specialty consultation note',
       }.entries) {
         final fake = FakeLlmService();
-        final svc = NoteGenerationService(fake);
+        final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
         await svc
             .generateFromTranscript('x', noteType: entry.key)
             .drain<void>();
@@ -226,7 +314,7 @@ void main() {
           }
           return 'TODAY ONLY NOTE';
         };
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       final buf = StringBuffer();
       await svc
@@ -248,7 +336,7 @@ void main() {
 
     test('empty previousNote treated as no prior (single-pass only)', () async {
       final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       await svc
           .generateFromTranscript(
@@ -273,7 +361,7 @@ void main() {
           if (p.contains('<task>Merge')) return 'MERGED FROM CHUNKS';
           return 'CHUNK PARTIAL';
         };
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       final buf = StringBuffer();
       await svc
@@ -298,7 +386,7 @@ void main() {
             if (p.contains('<task>Merge')) return 'CHUNK-MERGED TODAY';
             return 'CHUNK PARTIAL';
           };
-        final svc = NoteGenerationService(fake);
+        final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
         final buf = StringBuffer();
         await svc
@@ -322,7 +410,7 @@ void main() {
   group('NoteGenerationService progress reporting', () {
     test('notifies listeners with progress status during generation', () async {
       final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       final statuses = <String>[];
       svc.addListener(() {
@@ -338,7 +426,7 @@ void main() {
     test('map-reduce emits per-chunk status', () async {
       final long = _longTranscript();
       final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       final statuses = <String>[];
       svc.addListener(() {
@@ -367,7 +455,7 @@ void main() {
   group('generation capture (debug storage)', () {
     test('single-pass run captures prompt and raw output', () async {
       final fake = FakeLlmService()..response = (p) => 'CC: test.';
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       await svc
           .generateFromTranscript(
@@ -390,7 +478,7 @@ void main() {
     test('map-reduce run captures every chunk prompt and partial', () async {
       final long = _longTranscript();
       final fake = FakeLlmService()..response = (p) => 'PARTIAL NOTE';
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       await svc
           .generateFromTranscript(long, noteType: NoteType.outpatientInitial)
@@ -407,7 +495,7 @@ void main() {
 
     test('prior-merge run captures todayNote and the merge prompt', () async {
       final fake = FakeLlmService()..response = (p) => 'MERGED';
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       await svc
           .generateFromTranscript(
@@ -429,7 +517,7 @@ void main() {
     test('short transcript: one conversation, eight asks, live stream',
         () async {
       final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       final buf = StringBuffer();
       await svc
@@ -475,7 +563,7 @@ void main() {
       final chunks = multipassChunks(long).length;
       expect(chunks, greaterThan(1));
       final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       final items = <String>[];
       await svc.generateFromTranscript(long).forEach(items.add);
@@ -492,7 +580,7 @@ void main() {
     test('with a prior note: multipass silent, prior-merge streams',
         () async {
       final fake = FakeLlmService()..response = (p) => 'PRIOR-MERGED';
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       final buf = StringBuffer();
       await svc
@@ -513,7 +601,7 @@ void main() {
 
     test('no model loaded: the error is captured, nothing streams', () async {
       final fake = FakeLlmService()..haveModel = false;
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       final items = <String>[];
       await svc.generateFromTranscript('t').forEach(items.add);
@@ -526,7 +614,7 @@ void main() {
 
     test('capture round-trips through JSON', () async {
       final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake);
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
       await svc.generateFromTranscript('t').drain<void>();
 
       final back = NoteGenerationCapture.fromJson(svc.lastCapture!.toJson());

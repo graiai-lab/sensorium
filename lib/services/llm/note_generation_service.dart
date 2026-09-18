@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
+import 'package:sensorium/services/llm/multipass_journal.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:sensorium/services/llm/transcript_chunker.dart';
 import 'package:sensorium/services/platform/generation_foreground_service.dart';
@@ -33,9 +36,27 @@ class NoteGenerationService extends ChangeNotifier {
     this.llmService, {
     Future<void> Function()? holdForeground,
     Future<void> Function()? releaseForeground,
+    Future<Directory> Function()? journalDirProvider,
   }) : _holdForeground = holdForeground ?? GenerationForegroundService.start,
        _releaseForeground =
-           releaseForeground ?? GenerationForegroundService.stop;
+           releaseForeground ?? GenerationForegroundService.stop,
+       _journalDir = journalDirProvider ?? _defaultJournalDir;
+
+  static Future<Directory> _defaultJournalDir() async {
+    final docs = await getApplicationDocumentsDirectory();
+    return Directory('${docs.path}/generation_journal');
+  }
+
+  /// Where multipass runs journal their turns (PLAN.md 16.5).
+  final Future<Directory> Function() _journalDir;
+
+  MultipassJournal? _journal;
+
+  /// Remove the current run's journal: the note was saved, or abandoned.
+  Future<void> discardJournal() async {
+    await _journal?.delete();
+    _journal = null;
+  }
 
   final LlmService llmService;
 
@@ -132,8 +153,32 @@ class NoteGenerationService extends ChangeNotifier {
       if (usesMultipass(noteType)) {
         // --- Multipass path (Phase 15) -------------------------------
         capture.usedMultipass = true;
-        final live = !hasPrior && multipassChunks(transcript).length == 1;
-        yield* _runMultipass(transcript, capture, live: live);
+        // Every turn goes to the journal as it lands, so a kill costs one
+        // turn: a run with the same inputs picks up at the first missing
+        // turn. A resumed run does not stream turn by turn (the resumed
+        // sections never pass through the stream); the note arrives whole.
+        final journal = MultipassJournal(
+          root: await _journalDir(),
+          key: MultipassJournal.keyFor(
+            noteType: noteType.name,
+            transcript: transcript,
+            previousNote: previousNote,
+          ),
+        );
+        _journal = journal;
+        final resuming = (await journal.load()).isNotEmpty;
+        if (resuming) {
+          _progressStatus = 'Resuming the note...';
+          notifyListeners();
+        }
+        final live =
+            !hasPrior && !resuming && multipassChunks(transcript).length == 1;
+        yield* _runMultipass(
+          transcript,
+          capture,
+          live: live,
+          journal: journal,
+        );
         final result = _lastMultipass!;
         if (result.cancelled) {
           _progressStatus = 'Cancelled';
@@ -264,6 +309,7 @@ class NoteGenerationService extends ChangeNotifier {
     String transcript,
     NoteGenerationCapture capture, {
     required bool live,
+    MultipassJournal? journal,
   }) async* {
     final runner = MultipassRunner(open: llmService.openConversation);
     final controller = StreamController<String>();
@@ -287,6 +333,7 @@ class NoteGenerationService extends ChangeNotifier {
             if (live) controller.add(token);
           },
           stopRequested: () => _stopRequested,
+          journal: journal,
         )
         .whenComplete(controller.close);
     await for (final token in controller.stream) {
