@@ -207,6 +207,49 @@ void main() {
     });
   });
 
+  // SENSORIUM PATCH tests (third_party/README.md).
+  group('seedHistory', () {
+    test('a createSession-style handle cannot be seeded', () async {
+      final session = FfiInferenceModelSession(
+        handle: _FakeConversationHandle(['x']),
+        modelType: ModelType.gemmaIt,
+        fileType: ModelFileType.litertlm,
+        supportImage: false,
+        supportAudio: false,
+        onClose: () {},
+      );
+      expect(
+        session.seedHistory([(role: 'user', text: 'hi')]),
+        isFalse,
+      );
+    });
+
+    test('an openSession session accepts a seed, and not after close',
+        () async {
+      // openSession makes no native call, so a client with no engine works.
+      final model = FfiInferenceModel(
+        ffiClient: LiteRtLmFfiClient(),
+        maxTokens: 256,
+        modelType: ModelType.gemmaIt,
+        activeBackend: null,
+        onClose: () {},
+      );
+      final session = await model.openSession() as FfiInferenceModelSession;
+      expect(
+        session.seedHistory([
+          (role: 'user', text: 'transcript + ask 1'),
+          (role: 'assistant', text: '* turn 1'),
+        ]),
+        isTrue,
+      );
+      await session.close();
+      expect(
+        () => session.seedHistory([(role: 'user', text: 'x')]),
+        throwsStateError,
+      );
+    });
+  });
+
   group('FfiInferenceModel maxConcurrentSessions cap', () {
     test('openSession throws StateError when cap is reached', () async {
       // cap=0 means the very first openSession exceeds the cap. The check

@@ -16,7 +16,7 @@ platforms:
   windows:
   linux:
 
-resolution: workspace
+# resolution: workspace  # upstream monorepo setting; vendored here standalone so its tests can run (SENSORIUM PATCH)
 
 environment:
   sdk: '>=3.12.0 <4.0.0'

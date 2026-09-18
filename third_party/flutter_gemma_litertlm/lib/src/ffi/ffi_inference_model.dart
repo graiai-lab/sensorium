@@ -375,6 +375,18 @@ class FfiInferenceModelSession extends InferenceModelSession
     }
   }
 
+  /// SENSORIUM PATCH: seed this session with completed turns. True when the
+  /// session can (an `openSession` virtual session); false for a
+  /// `createSession` session, which owns one native conversation and has no
+  /// replayable history.
+  bool seedHistory(List<({String role, String text})> turns) {
+    _assertNotClosed();
+    final h = handle;
+    if (h is! _VirtualConversationHandle) return false;
+    h.seedHistory(turns);
+    return true;
+  }
+
   @override
   Future<void> addQueryChunk(Message message) async {
     _assertNotClosed();
@@ -778,6 +790,22 @@ class _VirtualConversationHandle implements ConversationHandle {
 
   @override
   void cancelGeneration() => client.cancelVirtualTurn(token);
+
+  /// SENSORIUM PATCH (third_party/README.md): replace this session's history
+  /// with completed [turns] (`role` 'user' or 'assistant'), so the next turn
+  /// rebuilds the native conversation from them as its preface, the same
+  /// way a session switch or a cancelled turn rebuilds. Lets a note that was
+  /// killed mid-way carry on at its next turn with the history an
+  /// uninterrupted run would have had.
+  void seedHistory(List<({String role, String text})> turns) {
+    if (_closed) throw StateError('Conversation handle is closed');
+    _history
+      ..clear()
+      ..addAll(turns);
+    // Drop a live native conversation that belongs to this session: it holds
+    // the old history. If none is live this is a no-op.
+    client.releaseVirtualConversation(token);
+  }
 
   @override
   SessionMetrics getSessionMetrics() => SessionMetrics();
