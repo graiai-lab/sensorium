@@ -1,0 +1,84 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+
+/// One journaled turn.
+typedef JournaledTurn = ({int chunk, String section, String text});
+
+/// Every finished multipass turn, on disk the moment it finishes.
+///
+/// Why: on the OnePlus, OxygenOS kills the app within a minute of the phone
+/// being unplugged while a note generates, foreground service or not
+/// (exit record 2026-09-17 19:46:26, `o-kill(79)` at importance 125), and
+/// the OnePlus page at dontkillmyapp.com says there is no developer-side
+/// fix. So a kill has to cost one turn, not the note: the runner replays
+/// these turns into a fresh conversation and carries on at the first one
+/// missing (PLAN.md 16.5).
+///
+/// One file per [key] under `<root>/<key>.jsonl`, one JSON object per line,
+/// flushed on every append. The key is a hash of everything that shapes the
+/// note, so a journal can never resume a different transcript's note.
+class MultipassJournal {
+  MultipassJournal({required this.root, required this.key});
+
+  final Directory root;
+  final String key;
+
+  File get _file => File('${root.path}/$key.jsonl');
+
+  /// sha256 over the inputs that determine the note.
+  static String keyFor({
+    required String noteType,
+    required String transcript,
+    required String? previousNote,
+  }) {
+    final bytes = utf8.encode(
+      jsonEncode({
+        'noteType': noteType,
+        'transcript': transcript,
+        'previousNote': previousNote,
+      }),
+    );
+    return sha256.convert(bytes).toString();
+  }
+
+  /// Append one finished turn and flush it to disk.
+  Future<void> append({
+    required int chunk,
+    required String section,
+    required String text,
+  }) async {
+    if (!root.existsSync()) root.createSync(recursive: true);
+    final line = jsonEncode({'chunk': chunk, 'section': section, 'text': text});
+    await _file.writeAsString('$line\n', mode: FileMode.append, flush: true);
+  }
+
+  /// Every turn on disk, in the order written. A torn last line (the app
+  /// died mid-write) is dropped.
+  Future<List<JournaledTurn>> load() async {
+    if (!_file.existsSync()) return const [];
+    final turns = <JournaledTurn>[];
+    for (final line in await _file.readAsLines()) {
+      if (line.trim().isEmpty) continue;
+      final Object? decoded;
+      try {
+        decoded = jsonDecode(line);
+      } on FormatException {
+        break;
+      }
+      if (decoded is! Map<String, dynamic>) break;
+      final chunk = decoded['chunk'];
+      final section = decoded['section'];
+      final text = decoded['text'];
+      if (chunk is! int || section is! String || text is! String) break;
+      turns.add((chunk: chunk, section: section, text: text));
+    }
+    return turns;
+  }
+
+  /// Remove the journal; the note was saved, or abandoned.
+  Future<void> delete() async {
+    if (_file.existsSync()) await _file.delete();
+  }
+}

@@ -8,6 +8,8 @@ environment:
   sdk: ^3.10.7
 
 dependencies:
+  # sha256 of (note type, transcript, previous note): the generation journal's key.
+  crypto: ^3.0.0
   cupertino_icons: ^1.0.8
   ffi: ^2.1.0
   file_picker: ^8.1.0
