@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
+import 'package:sensorium/services/llm/multipass_journal.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
 
 /// A scripted conversation: answers each ask from [replies] in order and
@@ -27,9 +28,11 @@ class _FakeConversation implements LlmConversation {
       onToken?.call('$t ');
     }
     final section = text.split('\n').last;
+    final looped = loopOn != null && section.contains(loopOn!);
     return TurnResult(
       text: reply,
-      looped: loopOn != null && section.contains(loopOn!),
+      rawText: looped ? '$reply $reply $reply' : null,
+      looped: looped,
       cancelled: false,
       tokens: reply.split(' ').length,
       elapsedMs: 1,
@@ -235,6 +238,124 @@ void main() {
       expect(r.sections['Medications'], '* m\n* m');
       expect(r.loops, ['chunk 1 Medications', 'chunk 2 Medications']);
       expect(r.turns.where((t) => t.chunk == 1), hasLength(8));
+    });
+
+    group('journal and resume (16.5c)', () {
+      late Directory dir;
+      setUp(() async {
+        dir = await Directory.systemTemp.createTemp('runner_journal_');
+      });
+      tearDown(() async {
+        await dir.delete(recursive: true);
+      });
+
+      test('every finished turn is journaled as it lands', () async {
+        final journal = MultipassJournal(root: dir, key: 'j');
+        final runner = MultipassRunner(
+          open: () async => _FakeConversation(
+            ['reply', '* l'],
+            <String>[],
+            loopOn: 'Medications',
+          ),
+          probes: probes,
+        );
+        await runner.run('T', journal: journal);
+        final turns = await journal.load();
+        expect(turns, hasLength(8));
+        expect(turns.first.section, 'Interval History');
+        expect(turns[2].section, 'Medications');
+        // The looped turn keeps its raw text beside the trimmed one.
+        expect(turns[2].raw, isNotNull);
+        expect(turns.first.raw, isNull);
+      });
+
+      test('resume: journaled turns are not asked, history is seeded',
+          () async {
+        final journal = MultipassJournal(root: dir, key: 'j');
+        await journal.append(chunk: 0, section: 'Interval History', text: 'ih');
+        await journal.append(
+          chunk: 0,
+          section: 'Histories',
+          text: 'hist',
+          raw: 'hist hist hist',
+        );
+        await journal.append(chunk: 0, section: 'Medications', text: 'meds');
+        final log = <String>[];
+        _FakeConversation? conv;
+        final runner = MultipassRunner(
+          open: () async => conv = _FakeConversation(['r'], log),
+          probes: probes,
+        );
+        final r = await runner.run('T', journal: journal);
+        // Five asks, from Review of Systems on.
+        expect(log, hasLength(5));
+        expect(log.first, probes[3].instruction);
+        // The seed is the three completed turns, user then assistant, with
+        // the transcript on the first user turn and RAW text where kept.
+        expect(conv!.seeded, hasLength(6));
+        expect(conv!.seeded[0].role, 'user');
+        expect(conv!.seeded[0].text, 'T\n\n${probes[0].instruction}');
+        expect(conv!.seeded[1], (role: 'assistant', text: 'ih'));
+        expect(conv!.seeded[2].text, probes[1].instruction);
+        expect(conv!.seeded[3], (role: 'assistant', text: 'hist hist hist'));
+        expect(conv!.seeded[5], (role: 'assistant', text: 'meds'));
+        // The note carries the journaled sections and the new ones.
+        expect(r.sections['Interval History'], 'ih');
+        expect(r.sections['Histories'], 'hist');
+        expect(r.sections['Review of Systems'], 'r');
+        expect(r.turns, hasLength(8));
+        expect(r.turns.take(3).every((t) => t.resumed), isTrue);
+        expect(r.turns[3].resumed, isFalse);
+        // The journal now holds all eight.
+        expect(await journal.load(), hasLength(8));
+      });
+
+      test('resume: a fully journaled chunk opens no conversation', () async {
+        final journal = MultipassJournal(root: dir, key: 'j');
+        for (final p in probes) {
+          await journal.append(chunk: 0, section: p.section, text: 'c0');
+        }
+        await journal.append(chunk: 1, section: 'Interval History', text: 'c1');
+        var opened = 0;
+        final log = <String>[];
+        _FakeConversation? conv;
+        final runner = MultipassRunner(
+          open: () async {
+            opened++;
+            return conv = _FakeConversation(['r'], log);
+          },
+          probes: probes,
+          split: (t) => t.split('|'),
+        );
+        final r = await runner.run('a|b', journal: journal);
+        expect(opened, 1);
+        expect(log, hasLength(7));
+        expect(conv!.seeded, hasLength(2));
+        expect(conv!.seeded[0].text, 'b\n\n${probes[0].instruction}');
+        expect(r.chunkSections[0]['Reason for Visit'], 'c0');
+        expect(r.chunkSections[1]['Interval History'], 'c1');
+        expect(r.chunkSections[1]['Histories'], 'r');
+      });
+
+      test('resume: everything journaled means no model call at all',
+          () async {
+        final journal = MultipassJournal(root: dir, key: 'j');
+        for (final p in probes) {
+          await journal.append(chunk: 0, section: p.section, text: 'done');
+        }
+        var opened = 0;
+        final runner = MultipassRunner(
+          open: () async {
+            opened++;
+            return null;
+          },
+          probes: probes,
+        );
+        final r = await runner.run('T', journal: journal);
+        expect(opened, 0);
+        expect(r.error, isNull);
+        expect(r.sections['Reason for Visit'], 'done');
+      });
     });
 
     test('a failed turn ends its chunk and is reported', () async {

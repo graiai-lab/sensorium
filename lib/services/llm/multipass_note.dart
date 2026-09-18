@@ -24,6 +24,7 @@ library;
 
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
+import 'package:sensorium/services/llm/multipass_journal.dart';
 import 'package:sensorium/services/llm/section_probes.dart';
 import 'package:sensorium/services/llm/transcript_chunker.dart';
 
@@ -248,11 +249,20 @@ class MultipassRunner {
   /// [onTurnStart] fires before each ask; [onToken] sees the tokens of that
   /// turn as they arrive (chunk index first, so a caller can stream only
   /// the single-chunk case live); [stopRequested] is polled per turn.
+  ///
+  /// With a [journal], every finished turn is appended to it as it lands,
+  /// and turns already in it are not asked again: they are recorded as
+  /// resumed, their text goes into the note, and the conversation for that
+  /// chunk is seeded with them (raw text where a turn was loop-trimmed, the
+  /// history the model itself would have held) before the first missing
+  /// turn is asked. A chunk whose turns are all journaled opens no
+  /// conversation. PLAN.md 16.5.
   Future<MultipassResult> run(
     String transcript, {
     void Function(int chunk, int chunkCount, String section)? onTurnStart,
     void Function(int chunk, String section, String token)? onToken,
     bool Function()? stopRequested,
+    MultipassJournal? journal,
   }) async {
     final chunks = split(transcript);
     final chunkSections = <Map<String, String>>[];
@@ -262,17 +272,69 @@ class MultipassRunner {
     var cancelled = false;
     final many = chunks.length > 1;
 
+    final journaled = <(int, String), JournaledTurn>{};
+    if (journal != null) {
+      for (final j in await journal.load()) {
+        journaled[(j.chunk, j.section)] = j;
+      }
+    }
+
     for (var k = 0; k < chunks.length && !cancelled; k++) {
       final sections = <String, String>{};
       chunkSections.add(sections);
       final tag = many ? 'chunk ${k + 1} ' : '';
+
+      // Turns already done for this chunk, in order, up to the first missing.
+      final seed = <({String role, String text})>[];
+      var j = 0;
+      for (; j < probes.length; j++) {
+        final p = probes[j];
+        final done = journaled[(k, p.section)];
+        if (done == null) break;
+        turns.add(
+          MultipassTurnRecord(
+            chunk: k,
+            section: p.section,
+            variant: p.variant,
+            instruction: p.instruction,
+            output: done.text,
+            rawOutput: done.raw,
+            tokens: 0,
+            elapsedMs: 0,
+            looped: done.raw != null,
+            cancelled: false,
+            resumed: true,
+          ),
+        );
+        if (done.raw != null) loops.add('$tag${p.section}');
+        sections[p.section] = done.text;
+        seed
+          ..add((
+            role: 'user',
+            text: turnMessage(
+              index: j,
+              transcript: chunks[k],
+              instruction: p.instruction,
+            ),
+          ))
+          ..add((role: 'assistant', text: done.raw ?? done.text));
+      }
+      if (j == probes.length) continue;
+
       final conv = await open();
       if (conv == null) {
         errors.add('${tag}model not loaded');
         break;
       }
       try {
-        for (var j = 0; j < probes.length; j++) {
+        if (seed.isNotEmpty) {
+          final ok = await conv.seedHistory(seed);
+          if (!ok) {
+            errors.add('${tag}conversation cannot be seeded to resume');
+            break;
+          }
+        }
+        for (; j < probes.length; j++) {
           final p = probes[j];
           onTurnStart?.call(k, chunks.length, p.section);
           final r = await conv.ask(
@@ -309,6 +371,14 @@ class MultipassRunner {
           if (r.cancelled || (stopRequested?.call() ?? false)) {
             cancelled = true;
             break;
+          }
+          if (journal != null) {
+            await journal.append(
+              chunk: k,
+              section: p.section,
+              text: r.text,
+              raw: r.rawText,
+            );
           }
         }
       } finally {

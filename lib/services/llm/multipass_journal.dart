@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 
 /// One journaled turn.
-typedef JournaledTurn = ({int chunk, String section, String text});
+/// `raw` is the text as generated when the turn was loop-trimmed (what the
+/// model's own history held), null otherwise.
+typedef JournaledTurn = ({int chunk, String section, String text, String? raw});
 
 /// Every finished multipass turn, on disk the moment it finishes.
 ///
@@ -48,9 +50,15 @@ class MultipassJournal {
     required int chunk,
     required String section,
     required String text,
+    String? raw,
   }) async {
     if (!root.existsSync()) root.createSync(recursive: true);
-    final line = jsonEncode({'chunk': chunk, 'section': section, 'text': text});
+    final line = jsonEncode({
+      'chunk': chunk,
+      'section': section,
+      'text': text,
+      'raw': ?raw,
+    });
     await _file.writeAsString('$line\n', mode: FileMode.append, flush: true);
   }
 
@@ -71,8 +79,10 @@ class MultipassJournal {
       final chunk = decoded['chunk'];
       final section = decoded['section'];
       final text = decoded['text'];
+      final raw = decoded['raw'];
       if (chunk is! int || section is! String || text is! String) break;
-      turns.add((chunk: chunk, section: section, text: text));
+      if (raw != null && raw is! String) break;
+      turns.add((chunk: chunk, section: section, text: text, raw: raw));
     }
     return turns;
   }

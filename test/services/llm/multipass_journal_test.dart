@@ -62,9 +62,9 @@ void main() {
     final again = MultipassJournal(root: dir, key: 'k1');
     final turns = await again.load();
     expect(turns, [
-      (chunk: 0, section: 'Interval History', text: '* a\n* b'),
-      (chunk: 0, section: 'Histories', text: '## PMH\n* c'),
-      (chunk: 1, section: 'Interval History', text: '* d'),
+      (chunk: 0, section: 'Interval History', text: '* a\n* b', raw: null),
+      (chunk: 0, section: 'Histories', text: '## PMH\n* c', raw: null),
+      (chunk: 1, section: 'Interval History', text: '* d', raw: null),
     ]);
   });
 
@@ -91,6 +91,19 @@ void main() {
     await j.delete();
     expect(File('${dir.path}/k4.jsonl').existsSync(), isFalse);
     expect(await j.load(), isEmpty);
+  });
+
+  test('a trimmed turn keeps its raw text beside it', () async {
+    final j = MultipassJournal(root: dir, key: 'k6');
+    await j.append(
+      chunk: 0,
+      section: 'Data',
+      text: '* x',
+      raw: '* x\n* x\n* x',
+    );
+    final t = (await j.load()).single;
+    expect(t.text, '* x');
+    expect(t.raw, '* x\n* x\n* x');
   });
 
   test('text with newlines and quotes survives the round trip', () async {
