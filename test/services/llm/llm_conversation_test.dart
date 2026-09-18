@@ -29,6 +29,27 @@ List<String> _loopTokens() {
 }
 
 void main() {
+  group('LlmService.filterTurn', () {
+    test('plain tokens come through with their text intact', () async {
+      final out = await LlmService.filterTurn(
+        Stream.fromIterable(['* BP ', '120/80', '\n', '* HR ', '72']),
+      ).join();
+      expect(out, '* BP 120/80\n* HR 72');
+    });
+
+    test('a Gemma thought block is removed, the note text kept', () async {
+      final out = await LlmService.filterTurn(
+        Stream.fromIterable([
+          '<|channel>thought\n',
+          'let me think',
+          '<channel|>',
+          '* Patient reports headache.',
+        ]),
+      ).join();
+      expect(out, '* Patient reports headache.');
+    });
+  });
+
   group('LlmService.driveTurn', () {
     test('clean stream: every token forwarded, no stop, not looped', () async {
       final feed = _Feed(['* BP ', '120/80', '\n', '* HR ', '72']);

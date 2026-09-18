@@ -14,6 +14,12 @@ library flutter_gemma_litertlm;
 export 'src/litert_lm_engine_web.dart'
     if (dart.library.ffi) 'src/litert_lm_engine.dart';
 
+// SENSORIUM PATCH: the session class, so an app can seed an openSession
+// session's history (FfiInferenceModelSession.seedHistory).
+// Unconditional (no web stub carries the class): sensorium builds for
+// Android, iOS, Linux, macOS, never web.
+export 'src/ffi/ffi_inference_model.dart' show FfiInferenceModelSession;
+
 // LiteRt interpreter FFI (arbitrary `.tflite` models) — used by
 // flutter_gemma_embeddings and flutter_gemma_speech. `dart.library.ffi`-only;
 // the web stub exports no symbols (web leaves use their own JS arm).

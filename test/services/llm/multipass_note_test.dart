@@ -37,6 +37,14 @@ class _FakeConversation implements LlmConversation {
     );
   }
 
+  final List<({String role, String text})> seeded = [];
+
+  @override
+  Future<bool> seedHistory(List<({String role, String text})> turns) async {
+    seeded.addAll(turns);
+    return true;
+  }
+
   @override
   Future<void> close() async => closed = true;
 }

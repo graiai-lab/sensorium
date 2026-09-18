@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_gemma/core/extensions.dart' show ModelThinkingFilter;
 import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart'
+    show FfiInferenceModelSession;
 import 'package:sensorium/services/llm/model_manager.dart';
 
 /// What one turn of an [LlmConversation] produced.
@@ -50,16 +53,29 @@ abstract class LlmConversation {
   /// trimmed turn and is the one to keep.
   Future<TurnResult> ask(String text, {void Function(String token)? onToken});
 
+  /// Give a fresh conversation completed turns, role-preserving, so the
+  /// model sees the history an uninterrupted run would have had. False when
+  /// this conversation cannot be seeded. Used to resume a note after the
+  /// app was killed mid-way (PLAN.md 16.5).
+  Future<bool> seedHistory(List<({String role, String text})> turns);
+
   /// Release the conversation. The service keeps the native session alive
   /// (freeing it under LiteRT-LM can SEGV); the next open replaces it.
   Future<void> close();
 }
 
-class _GemmaConversation implements LlmConversation {
-  _GemmaConversation(this._service, this._chat);
+/// A conversation on an `openSession` session, driven directly: the user
+/// message goes in with `addQueryChunk`, the reply streams from
+/// `getResponseAsync` through the same two filters `InferenceChat` applies
+/// to plain text (thinking markers, iOS stop token), and the loop guard runs
+/// in [LlmService.driveTurn]. Not `InferenceChat`: it keeps its own copy of
+/// the history that a seeded session would not have, and recreates the
+/// session behind our back at its token limit.
+class _SessionConversation implements LlmConversation {
+  _SessionConversation(this._service, this._session);
 
   final LlmService _service;
-  final InferenceChat _chat;
+  final InferenceModelSession _session;
   bool _open = true;
 
   @override
@@ -79,14 +95,11 @@ class _GemmaConversation implements LlmConversation {
     }
     _service._status('Turn: sending ${text.length} chars...');
     try {
-      await _chat.addQueryChunk(Message.text(text: text, isUser: true));
-      final tokens = _chat
-          .generateChatResponseAsync()
-          .where((r) => r is TextResponse)
-          .map((r) => (r as TextResponse).token);
+      await _session.addQueryChunk(Message.text(text: text, isUser: true));
+      final tokens = LlmService.filterTurn(_session.getResponseAsync());
       final result = await LlmService.driveTurn(
         tokens,
-        stop: _chat.stopGeneration,
+        stop: _session.stopGeneration,
         stopRequested: () => _service._stopRequested,
         onToken: (t) {
           _service._currentOutput += t;
@@ -114,6 +127,14 @@ class _GemmaConversation implements LlmConversation {
   }
 
   @override
+  Future<bool> seedHistory(List<({String role, String text})> turns) async {
+    if (!_open) return false;
+    final s = _session;
+    if (s is! FfiInferenceModelSession) return false;
+    return s.seedHistory(turns);
+  }
+
+  @override
   Future<void> close() async {
     if (!_open) return;
     _open = false;
@@ -127,7 +148,11 @@ class LlmService extends ChangeNotifier {
   bool _stopRequested = false;
   String _currentOutput = '';
   InferenceModel? _model;
+  /// The single-call path's chat (generateStream).
   InferenceChat? _activeChat;
+
+  /// The multipass path's session (openConversation).
+  InferenceModelSession? _activeSession;
   String _debugInfo = '';
   bool _repetitionDetected = false;
 
@@ -288,32 +313,45 @@ class LlmService extends ChangeNotifier {
     _stopRequested = false;
     _repetitionDetected = false;
     _currentOutput = '';
-    if (_activeChat != null) {
+    if (_activeSession != null) {
       try {
-        await _activeChat!.session.close();
+        await _activeSession!.close();
       } on Exception catch (_) {}
-      _activeChat = null;
+      _activeSession = null;
     }
     try {
-      // openChat, not createChat: after the loop guard stops a turn the
+      // openSession, not createChat: after the loop guard stops a turn the
       // native conversation is dead (every later turn returns 0 tokens, no
-      // error; measured on the phone 2026-09-17). openChat keeps the history
-      // in Dart and the vendored flutter_gemma_litertlm rebuilds the
-      // conversation from it. See third_party/README.md.
-      final chat = await _model!.openChat(
-        temperature: 0.1,
-        modelType: ModelType.gemmaIt,
-      );
-      _activeChat = chat;
+      // error; measured on the phone 2026-09-17). An openSession session
+      // keeps its history in Dart and the vendored flutter_gemma_litertlm
+      // rebuilds the conversation from it; the same history is what
+      // seedHistory sets to resume a killed note. See third_party/README.md.
+      final session = await _model!.openSession(temperature: 0.1);
+      _activeSession = session;
       _debugInfo = 'Conversation opened';
       notifyListeners();
-      return _GemmaConversation(this, chat);
+      return _SessionConversation(this, session);
     } on Exception catch (e) {
       _isGenerating = false;
       _debugInfo = 'Conversation open failed: $e';
       notifyListeners();
       return null;
     }
+  }
+
+  /// The text tokens of a session's reply, filtered the way `InferenceChat`
+  /// filters plain text: Gemma thinking markers removed, and on iOS the
+  /// `<end_of_turn>` stop token. Pure over the stream so it is testable.
+  static Stream<String> filterTurn(Stream<String> raw) {
+    final responses = raw.map<ModelResponse>(TextResponse.new);
+    final noThinking = ModelThinkingFilter.filterThinkingStream(
+      responses,
+      modelType: ModelType.gemmaIt,
+    ).where((r) => r is! ThinkingResponse);
+    return StopTokenFilter.filterStopTokens(
+      noThinking,
+      fileType: ModelFileType.litertlm,
+    ).where((r) => r is TextResponse).map((r) => (r as TextResponse).token);
   }
 
   /// One turn's token stream, with the loop guard, as the harness's `ask()`
@@ -530,6 +568,10 @@ class LlmService extends ChangeNotifier {
       unawaited(_activeChat!.session.close());
       _activeChat = null;
     }
+    if (_activeSession != null) {
+      unawaited(_activeSession!.close());
+      _activeSession = null;
+    }
     _model = null;
     super.dispose();
   }
@@ -540,6 +582,12 @@ class LlmService extends ChangeNotifier {
         await _activeChat!.session.close();
       } on Exception catch (_) {}
       _activeChat = null;
+    }
+    if (_activeSession != null) {
+      try {
+        await _activeSession!.close();
+      } on Exception catch (_) {}
+      _activeSession = null;
     }
     _model = null;
     modelManager.setStatus(ModelStatus.downloaded);
