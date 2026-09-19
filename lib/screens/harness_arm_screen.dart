@@ -264,6 +264,7 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
                 'tokens': t.tokens,
                 'elapsedMs': t.elapsedMs,
                 'looped': t.looped,
+                'resumed': t.resumed,
                 'rawOutput': t.rawOutput,
                 'error': t.error,
               },
