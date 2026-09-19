@@ -84,6 +84,12 @@ class _EncounterScreenState extends State<EncounterScreen> {
   final SimAsrService _simAsr = SimAsrService();
   final MdmNerService _mdmNer = MdmNerService();
   final ModelManager _modelManager = ModelManager();
+
+  /// The model-on-disk check started in initState. The resume auto-start
+  /// waits for it: until it completes the status reads notDownloaded, and
+  /// _generateNote would return with "LLM model not installed" (measured on
+  /// the phone 2026-09-19: an interrupted note opened and generated nothing).
+  Future<void> _modelChecked = Future<void>.value();
   late final LlmService _llmService;
   late final NoteGenerationService _noteGenService;
   final NoteService _noteService = NoteService();
@@ -173,7 +179,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
       if (type != null) {
         _noteType = type;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) unawaited(_generateNote());
+          unawaited(
+            _modelChecked.whenComplete(() {
+              if (mounted) unawaited(_generateNote());
+            }),
+          );
         });
       }
     }
@@ -216,7 +226,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
           };
       }
     }
-    unawaited(_modelManager.checkModelExists());
+    _modelChecked = _modelManager.checkModelExists();
   }
 
   @override
