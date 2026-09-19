@@ -9,7 +9,7 @@
 # Writes the schedule as it goes, one line per kill, to SCHEDULE (default
 # thalamus/harness/runs/phone_kill_resume_schedule.tsv): journal key, kill
 # point, time. Run from anywhere; the phone must stay on USB.
-# Usage: tool/phone_kill_resume_arm.sh [serial]
+# Usage: [KILL_AT=k] [SCHEDULE=file] tool/phone_kill_resume_arm.sh [serial]
 set -u
 # One watcher at a time: on 2026-09-18 two copies ran and killed the first two
 # cases twice each. The lock lives beside the schedule.
@@ -51,7 +51,7 @@ while true; do
   for j in $(journals); do
     key="${j%.jsonl}"
     [ -n "${done_keys[$key]:-}" ] && continue
-    k=$(( seen % 7 + 1 ))
+    k=${KILL_AT:-$(( seen % 7 + 1 ))}  # KILL_AT=5 pins one kill point
     have=$(lines_of "$j"); have=${have:-0}
     if [ "$have" -ge "$k" ]; then
       "${A[@]}" shell am force-stop "$PKG"
