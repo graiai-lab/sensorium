@@ -11,6 +11,8 @@
 # point, time. Run from anywhere; the phone must stay on USB.
 # Usage: tool/phone_kill_resume_arm.sh [serial]
 set -u
+# One watcher at a time: on 2026-09-18 two copies ran and killed the first two
+# cases twice each. The lock lives beside the schedule.
 SERIAL="${1:-3C15B1003EJ00000}"
 A=(adb -s "$SERIAL")
 PKG=ai.graiai.sensorium
@@ -28,6 +30,8 @@ rows() {
   "$HERE/tool/phone_multipass_arm.sh" status "$SERIAL" 2>/dev/null | sed -n 's#.*: \([0-9]*\)/40 rows#\1#p'
 }
 
+exec 9>"$SCHEDULE.lock"
+flock -n 9 || { echo "another watcher holds $SCHEDULE.lock; exiting" >&2; exit 1; }
 [ -f "$SCHEDULE" ] || printf 'journal_key\tkill_after_turn\tkilled_at\n' > "$SCHEDULE"
 declare -A done_keys
 while IFS=$'\t' read -r k _ _; do [ "$k" = journal_key ] || done_keys[$k]=1; done < "$SCHEDULE"
