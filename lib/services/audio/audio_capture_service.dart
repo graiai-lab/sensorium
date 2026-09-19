@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -72,6 +73,17 @@ class AudioCaptureService extends ChangeNotifier {
   int _rawBytesReceived = 0;
   int _segmentsCommitted = 0;
 
+  // Debug-only input level meter (PLAN.md 16.3). Android documents that a
+  // capturing app without a foreground service or visible UI "continued
+  // running but received silence", so a byte count cannot tell a live
+  // microphone from a silenced one. Every 5 s this logs the RMS, the peak
+  // and the share of exactly-zero samples of what the recorder delivered.
+  int _levelSamples = 0;
+  int _levelZeros = 0;
+  int _levelPeak = 0;
+  double _levelSumSq = 0;
+  int _levelWindows = 0;
+
   // Subscriptions
   StreamSubscription<Uint8List>? _rawStreamSub;
   StreamSubscription<void>? _onSpeechStartSub;
@@ -127,6 +139,11 @@ class AudioCaptureService extends ChangeNotifier {
     _totalSamplesProcessed = 0;
     _segmentStartSample = 0;
     _rawBytesReceived = 0;
+    _levelSamples = 0;
+    _levelZeros = 0;
+    _levelPeak = 0;
+    _levelSumSq = 0;
+    _levelWindows = 0;
     _segmentsCommitted = 0;
     _currentSegmentAudio.clear();
     _preRollBuffer.clear();
@@ -232,6 +249,7 @@ class AudioCaptureService extends ChangeNotifier {
 
   void _handleRawAudio(Uint8List bytes) {
     _rawBytesReceived += bytes.length;
+    if (kDebugMode) _meterLevel(bytes);
     final samples = _int16ToFloat32(bytes);
     _totalSamplesProcessed += samples.length;
 
@@ -261,6 +279,30 @@ class AudioCaptureService extends ChangeNotifier {
       // Between utterances: keep pre-roll so we have lead-in context
       // when the next speech start fires.
       _preRollBuffer.write(samples);
+    }
+  }
+
+  void _meterLevel(Uint8List bytes) {
+    final pcm = bytes.buffer.asByteData(bytes.offsetInBytes, bytes.length);
+    for (var i = 0; i + 1 < bytes.length; i += 2) {
+      final v = pcm.getInt16(i, Endian.little);
+      if (v == 0) _levelZeros++;
+      final a = v.abs();
+      if (a > _levelPeak) _levelPeak = a;
+      _levelSumSq += v * v;
+      _levelSamples++;
+    }
+    if (_levelSamples >= _sampleRate * 5) {
+      _levelWindows++;
+      final rms = math.sqrt(_levelSumSq / _levelSamples);
+      final zeros = 100 * _levelZeros / _levelSamples;
+      debugPrint('[mic-level] t=${_levelWindows * 5}s '
+          'rms=${rms.toStringAsFixed(1)} peak=$_levelPeak '
+          'zeros=${zeros.toStringAsFixed(1)}% bytes=$_rawBytesReceived');
+      _levelSamples = 0;
+      _levelZeros = 0;
+      _levelPeak = 0;
+      _levelSumSq = 0;
     }
   }
 
