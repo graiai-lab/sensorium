@@ -66,5 +66,5 @@ while true; do
     fi
     break  # only the newest journal is the live case
   done
-  sleep 5
+  sleep 1  # a turn can finish in under 5 s; a slower poll overshoots the kill point
 done
