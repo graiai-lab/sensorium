@@ -36,6 +36,20 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, RECORDING_SERVICE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                val intent = Intent(this, RecordingService::class.java)
+                when (call.method) {
+                    "start" -> try {
+                        startForegroundService(intent)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("START_FAILED", e.toString(), null)
+                    }
+                    "stop" -> result.success(stopService(intent))
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     private fun handleExport(call: MethodCall, result: MethodChannel.Result) {
@@ -121,6 +135,7 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val DEBUG_EXPORT_CHANNEL = "ai.graiai.sensorium/debug_export"
         private const val GENERATION_SERVICE_CHANNEL = "ai.graiai.sensorium/generation_service"
+        private const val RECORDING_SERVICE_CHANNEL = "ai.graiai.sensorium/recording_service"
         private const val DOWNLOADS = "Download"
     }
 }

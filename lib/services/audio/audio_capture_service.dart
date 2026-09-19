@@ -9,6 +9,7 @@ import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/services/asr/circular_buffer.dart';
 import 'package:sensorium/services/asr/conversation_asr_service.dart';
 import 'package:sensorium/services/asr/dictation_asr_service.dart';
+import 'package:sensorium/services/platform/recording_foreground_service.dart';
 import 'package:vad/vad.dart';
 
 /// Audio capture service — bridges microphone input to ASR services.
@@ -165,6 +166,15 @@ class AudioCaptureService extends ChangeNotifier {
       ),
     );
 
+    // The microphone-type foreground service keeps the input live if the
+    // app is backgrounded mid-recording (PLAN.md 16.3: without it every
+    // sample is zero). Android only creates it while the app is visible,
+    // which it is here: this runs from the Rec tap. A failed start leaves
+    // the recording unprotected, never stopped.
+    final held = await RecordingForegroundService.start();
+    debugPrint('recording service: ${held ? 'started' : 'NOT started '
+        '(${RecordingForegroundService.lastError})'}');
+
     final rawStream = (await _recorder.startStream(config)).asBroadcastStream();
 
     // Our own subscription drives segment accumulation.
@@ -237,6 +247,7 @@ class AudioCaptureService extends ChangeNotifier {
     _onSpeechEndSub = null;
 
     await _recorder.stop();
+    await RecordingForegroundService.stop();
 
     debugPrint(
       'Audio capture stopped '
