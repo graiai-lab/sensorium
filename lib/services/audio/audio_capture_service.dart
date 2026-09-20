@@ -9,6 +9,7 @@ import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/services/asr/circular_buffer.dart';
 import 'package:sensorium/services/asr/conversation_asr_service.dart';
 import 'package:sensorium/services/asr/dictation_asr_service.dart';
+import 'package:sensorium/services/platform/battery_exemption.dart';
 import 'package:sensorium/services/platform/recording_foreground_service.dart';
 import 'package:vad/vad.dart';
 
@@ -176,6 +177,12 @@ class AudioCaptureService extends ChangeNotifier {
         '(${RecordingForegroundService.lastError})'}');
 
     final rawStream = (await _recorder.startStream(config)).asBroadcastStream();
+
+    // OxygenOS kills this process within a minute of the cable coming
+    // out unless the user has exempted it (PLAN.md 16.4). Asked once per
+    // process, after the service is holding, so the dialog cannot delay
+    // the start of the recording.
+    unawaited(BatteryExemption.askOnce());
 
     // Our own subscription drives segment accumulation.
     _rawStreamSub = rawStream.listen(_handleRawAudio);

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:sensorium/services/platform/battery_exemption.dart';
 
 /// Starts and stops the Android foreground service that holds the process
 /// in the foreground while a note generates (`GenerationService.kt`).
@@ -54,6 +55,9 @@ class GenerationForegroundService {
         }),
       );
     }
+    // See BatteryExemption: unplugged, the OEM kills this process in
+    // under a minute without the user's exemption (PLAN.md 16.4).
+    unawaited(BatteryExemption.askOnce());
     return _call('start');
   }
 
