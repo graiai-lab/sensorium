@@ -59,6 +59,11 @@ class EncounterScreen extends StatefulWidget {
   final String? initialTranscript;
   final NoteType? resumeNoteType;
 
+  /// Stands in for the screen's own [ModelManager] in tests, so the resume
+  /// auto-start can be driven without the Gemma plugin.
+  @visibleForTesting
+  final ModelManager? modelManagerOverride;
+
   const EncounterScreen({
     super.key,
     required this.mode,
@@ -68,6 +73,7 @@ class EncounterScreen extends StatefulWidget {
     this.initialTranscript,
     this.resumeNoteType,
     this.initialSimFeedback,
+    this.modelManagerOverride,
   });
 
   @override
@@ -83,7 +89,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
   final DictationAsrService _dictationAsr = DictationAsrService();
   final SimAsrService _simAsr = SimAsrService();
   final MdmNerService _mdmNer = MdmNerService();
-  final ModelManager _modelManager = ModelManager();
+  late final ModelManager _modelManager =
+      widget.modelManagerOverride ?? ModelManager();
 
   /// The model-on-disk check started in initState. The resume auto-start
   /// waits for it: until it completes the status reads notDownloaded, and
