@@ -1,0 +1,165 @@
+DOCTOR: Good morning, Mr. Barker. I'm Dr. Chapman-Hussain. I'm the attending physician on the internal medicine team. I've had a look at the notes from the emergency department, but I'd like to hear what's been going on directly from you.
+
+PATIENT: Morning, Doctor. Okay. It's... well, it's this pain in my chest. And I'm just so out of breath lately.
+
+DOCTOR: Okay, let's start with the chest pain. When did that begin?
+
+PATIENT: About two weeks ago, I'd say. It's been there ever since.
+
+DOCTOR: And where exactly is the pain? Can you point to it for me?
+
+PATIENT: Yeah, it's right here, on the left side. It doesn't really move around.
+
+DOCTOR: What does the pain feel like? Is it a pressure, a dull ache, or something else?
+
+PATIENT: It’s sharp. A really sharp pain, especially when I try to take a deep breath.
+
+DOCTOR: So it gets worse with a deep breath? What about coughing?
+
+PATIENT: Oh yeah, coughing makes it a lot worse. It really grabs me then.
+
+DOCTOR: I see. And you mentioned a cough. Is that new as well?
+
+PATIENT: Yes, it started around the same time as the pain. Just a dry, hacking kind of cough. Nothing comes up.
+
+DOCTOR: Have you been coughing up any blood?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Any fevers, or have you been waking up drenched in sweat at night?
+
+PATIENT: No, no fevers, no chills, no sweats. None of that.
+
+DOCTOR: Okay. Now tell me more about the shortness of breath. You have COPD, so you're used to some level of breathlessness. How is this different?
+
+PATIENT: Well, I'm used to getting winded if I'm, you know, really exerting myself at work or something. But this is different. The last couple of weeks, I get out of breath just walking from the couch to the kitchen. It's gotten a lot worse.
+
+DOCTOR: Was there anything specific that triggered this two weeks ago? A fall, an illness?
+
+PATIENT: No, I can't think of anything. It just... started.
+
+DOCTOR: Any problems with breathing when you lie down flat? Or do you find yourself waking up suddenly at night feeling like you can't breathe?
+
+PATIENT: No, I sleep fine, propped up on my usual pillows. Nothing new there.
+
+DOCTOR: And have you noticed any swelling in your legs or feet?
+
+PATIENT: Nope, they look normal to me.
+
+DOCTOR: Any recent long trips in a car or on a plane? Or any time you've been stuck in bed recently?
+
+PATIENT: No, I've been working. I'm in construction, so I'm on my feet most of the day.
+
+DOCTOR: Have you been around anyone who's been sick?
+
+PATIENT: Not that I know of.
+
+DOCTOR: Okay, let's go over your medical history. I see you have COPD. Anything else?
+
+PATIENT: That's the main thing.
+
+DOCTOR: And any surgeries in the past?
+
+PATIENT: Nope, never been under the knife.
+
+DOCTOR: Can you tell me what medications you take at home?
+
+PATIENT: I use my Albuterol inhaler when I get short of breath. Then I have a daily one... Tiotropium, I think? And I take a small steroid pill every day, Prednisone.
+
+DOCTOR: How much Prednisone?
+
+PATIENT: Just a small one, 10 milligrams.
+
+DOCTOR: And are you allergic to any medications?
+
+PATIENT: Not that I know of.
+
+DOCTOR: Okay. Now, I have to ask about smoking. Are you still smoking?
+
+PATIENT: Yeah... I am. About a pack a day. I've been smoking for a long time.
+
+DOCTOR: I understand. We can talk more about that later. Do you drink any alcohol?
+
+PATIENT: Socially, you know. A couple of beers on the weekend maybe.
+
+DOCTOR: Any use of other drugs?
+
+PATIENT: No, never.
+
+DOCTOR: And what's your home situation like? Who do you live with?
+
+PATIENT: I live with my wife. She's my rock. I'm still working, too.
+
+DOCTOR: That's good to hear. Lastly, can you tell me a bit about your family's health history? Your parents, specifically?
+
+PATIENT: My dad... he passed from lung cancer. He was 68. My mom had heart problems, died when she was 72.
+
+DOCTOR: Thank you, Mr. Barker. That's all very helpful. I'm just going to run through a few more quick questions. Any headaches or vision changes? Nausea or belly pain? Any trouble with urination? Joint pains?
+
+PATIENT: No to all of that. I feel fine, except for my breathing and this pain.
+
+DOCTOR: Understood. I'm going to do a physical exam now, if that's alright. I'll just check your vitals first. Your temperature is 98.4, blood pressure is 128 over 82, and your heart rate is 80. All very stable. Your oxygen level is 99% on the air in the room, which is excellent.
+
+PATIENT: That's good, I guess.
+
+DOCTOR: It is. Now I'm just going to have a listen to your heart and lungs. Can you sit up for me? Go ahead and just breathe normally.
+
+PATIENT: Okay.
+
+DOCTOR: Your heart has a nice, regular rhythm. No murmurs. Okay, now I want you to take a big, deep breath in... and out.
+
+PATIENT: Ouch, okay.
+
+DOCTOR: Sorry, I know it hurts. Let's try one more. Deep breath in... and out. Hmm. Okay, you can breathe normally again.
+
+PATIENT: What is it?
+
+DOCTOR: The breath sounds on your left side, sort of in the middle of your lung, are much quieter than on the right.
+
+PATIENT: Is that bad?
+
+DOCTOR: It just tells us that something is preventing that part of the lung from filling with air as well as it should. Let me just check a few other things. I'm going to press on your abdomen. Let me know if anything hurts.
+
+PATIENT: Nope, that's fine.
+
+DOCTOR: Good. And I'm just checking your legs for any swelling or tenderness. They look perfectly fine. Pulses are strong. You can lie back.
+
+PATIENT: So what do you think is going on, Doc?
+
+DOCTOR: Well, I've had a chance to look at the tests from the ER. Your EKG, which is a tracing of your heart, was normal. So we don't think this is a heart attack. Your blood work was mostly okay, though your platelet count, the cells that help with clotting, was a bit high. That can happen with inflammation.
+
+PATIENT: Okay...
+
+DOCTOR: The most important piece of the puzzle right now is your chest X-ray. It shows what we call atelectasis on that left side. It basically means a section of your lung isn't fully inflated. It's lost some volume.
+
+PATIENT: And that's what's causing the pain?
+
+DOCTOR: It's very likely, yes. The question is *why* it's not inflating properly. Given your long history of smoking, and your father's history of lung cancer, we have to be very thorough and make sure there isn't something blocking one of the small airways to that part of the lung.
+
+PATIENT: Blocking it? Like... a tumor?
+
+DOCTOR: That is a possibility we have to rule out. It could also be from inflammation or a mucus plug. A chest X-ray doesn't give us enough detail to know for sure. So, our plan is to get a CT scan of your chest. That's a much more detailed, three-dimensional picture of your lungs, and it will give us a much better idea of what's happening.
+
+PATIENT: Okay. A CT scan.
+
+DOCTOR: Yes. We're also going to ask the lung specialists, the pulmonology team, to come and see you. They may want to do a procedure called a bronchoscopy, where they use a small camera to look directly into your airways.
+
+PATIENT: Alright.
+
+DOCTOR: For now, we'll keep you in the hospital for this workup. We'll continue your home inhalers to help with your COPD. We'll also really need to talk seriously about quitting smoking. It's the single most important thing you can do for your lungs.
+
+PATIENT: I know, I know. It's just... hard.
+
+DOCTOR: I understand completely, and we have a lot of resources to help when you're ready. Finally, I need to ask a difficult but standard question. If your heart were to stop or you were to stop breathing, would you want us to perform CPR and put you on a breathing machine? We call that being a "full code."
+
+PATIENT: Yes. Yes, of course. Do everything.
+
+DOCTOR: Okay, we'll document that. Mr. Barker, do you have any questions for me right now?
+
+PATIENT: So I'm staying here, getting a CT scan, and seeing a lung doctor.
+
+DOCTOR: That's the plan exactly. We'll try to get the CT scan done today if possible. Just try to rest, and let the nurses know if the pain gets worse or your breathing changes.
+
+PATIENT: Okay, doctor. Thank you.
+
+DOCTOR: You're welcome. I'll be back to check on you later today.

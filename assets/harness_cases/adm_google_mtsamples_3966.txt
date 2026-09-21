@@ -1,0 +1,130 @@
+DOCTOR: Hi there, I’m Dr. Lacroix, one of the hospitalists working with the surgical team. You must be Mr. A? 
+PATIENT: Yeah, that’s me. Hi, doctor. 
+DOCTOR: Hi. I know you’re here for your scheduled hiatal hernia repair today, right? 
+PATIENT: Right. They said I needed to come in early before surgery. 
+DOCTOR: Perfect. I just want to go through your history, make sure we have everything right before you head to the OR. Sound good? 
+PATIENT: Sure, yeah. 
+
+DOCTOR: So, can you tell me in your own words what’s been going on? 
+PATIENT: Well, I’ve had reflux since I was a kid. I had that wrap surgery when I was about twelve, and it helped a lot for a while. But then, like a year ago, I got into a car accident, and after that they found a hernia. 
+DOCTOR: I see. You were the driver? 
+PATIENT: Yeah, I was wearing my seatbelt. It wasn’t too bad, but they did a bunch of scans in the ER, and that’s when they told me about the hernia thing. 
+
+DOCTOR: Got it. Since then, what kind of symptoms have you been dealing with? 
+PATIENT: Mostly this pressure in my chest after I eat, especially if I eat a big meal. Sometimes it’s like a tight feeling, right behind my breastbone. 
+DOCTOR: Does the pain go anywhere else—like to your arm, jaw, or back? 
+PATIENT: No, it just stays right in the middle. 
+DOCTOR: And you mentioned it happens mostly after meals? 
+PATIENT: Yeah, pretty much every time I eat something bigger. 
+
+DOCTOR: Any trouble breathing or shortness of breath when that happens? 
+PATIENT: Yeah, actually. It’s weird—I feel like I can’t take a full breath, like food is pressing on my lungs or something. 
+DOCTOR: Does that happen with exercise too, or only after eating? 
+PATIENT: Only after eating. If I’m active or playing sports, I’m fine. 
+
+DOCTOR: Okay. How about heartburn or anything coming back up into your throat? 
+PATIENT: Yeah, lately it’s been bad again. I get burning in my chest, sometimes stuff comes up if I lie down after eating. 
+DOCTOR: That sounds really uncomfortable. Have you noticed any nausea, vomiting, or trouble swallowing? 
+PATIENT: Nope, none of that. Just the burning and pressure. 
+
+DOCTOR: When was the last time you ate or drank anything? 
+PATIENT: Last night, around midnight. They told me not to have anything after that. 
+DOCTOR: Great, you followed instructions perfectly. 
+
+DOCTOR: What have you tried to help with the symptoms? 
+PATIENT: I’ve been on omeprazole, like 40 milligrams every day. I also use Tums sometimes, but they don’t really do much anymore. 
+DOCTOR: So the medicine isn’t helping anymore? 
+PATIENT: Not really. That’s why my GI doctor and the surgeon said surgery might be the next step. 
+
+DOCTOR: Understood. How has this been affecting your daily life? 
+PATIENT: A lot, honestly. I can’t eat like I used to. I used to play football—still do, I guess—but I can’t play this season because of the surgery. And just day to day, I feel uncomfortable after meals all the time. 
+DOCTOR: I can imagine that’s frustrating. 
+
+DOCTOR: Let’s go through some of your medical history. Other than reflux and the hernia, any other medical problems? 
+PATIENT: Nope. Just those. 
+DOCTOR: Any surgeries besides the wrap you had at twelve? 
+PATIENT: No, that’s the only one. 
+
+DOCTOR: Any allergies to medicines? 
+PATIENT: No, none that I know of. 
+DOCTOR: Great. 
+
+DOCTOR: Now, I just want to ask a few questions about your general health. Any fevers, chills, or weight loss recently? 
+PATIENT: No, I’ve been fine otherwise. 
+DOCTOR: Chest pain when exercising or climbing stairs? 
+PATIENT: No, only after I eat. 
+DOCTOR: Palpitations or swelling in your legs? 
+PATIENT: No. 
+DOCTOR: Cough, coughing up blood, or wheezing? 
+PATIENT: No, none of that. 
+DOCTOR: Any issues with your stomach besides the reflux—like nausea, vomiting, dark stools, or trouble swallowing? 
+PATIENT: Nope. My last bowel movement was yesterday. Everything’s normal there. 
+DOCTOR: Good to know. 
+
+DOCTOR: Any problems when you pee—burning, going a lot, or urgency? 
+PATIENT: No, that’s all normal. 
+DOCTOR: Headaches, dizziness, or weakness anywhere? 
+PATIENT: No. 
+DOCTOR: Muscle or joint pain? 
+PATIENT: Nope. 
+DOCTOR: Rashes or skin changes? 
+PATIENT: No. 
+
+DOCTOR: Alright, let’s talk about your family history. Anyone in your family with similar issues? 
+PATIENT: My dad has reflux too, but not as bad. 
+DOCTOR: Anyone with heart disease or anything like that? 
+PATIENT: No, not that I know of. 
+
+DOCTOR: Okay. How about your social history—do you smoke, drink, or use any drugs? 
+PATIENT: No, I don’t do any of that. 
+DOCTOR: You’re still in school, right? 
+PATIENT: Yeah, I’m starting my senior year in a few weeks. 
+DOCTOR: Exciting. And you live with your parents? 
+PATIENT: Yeah, they’re here today too. 
+
+DOCTOR: Great, sounds like you’ve got good support. 
+
+DOCTOR: Alright, I’m going to do a quick physical exam while we talk, if that’s okay. 
+PATIENT: Sure. 
+DOCTOR: Heart sounds are regular, no murmurs. Lungs are nice and clear, no wheezes or crackles. 
+PATIENT: That’s good. 
+DOCTOR: Abdomen feels soft, not tender. I can feel some old scars from your last surgery—well healed. No sign of swelling or enlargement. Everything looks good. 
+
+DOCTOR: I see your vital signs are all normal—temperature 98.4, heart rate 72, blood pressure 118 over 74, oxygen 99%. Perfect. 
+PATIENT: Awesome. 
+
+DOCTOR: I also reviewed your bloodwork from this morning—everything looks normal. Kidneys, electrolytes, blood counts—all good for surgery. 
+PATIENT: Good to hear. 
+DOCTOR: And I looked at your prior CT and barium study; they both showed a large hiatal hernia with part of your stomach up in the chest and that your wrap had come undone. So surgery definitely makes sense. 
+PATIENT: Yeah, that’s what they told me. 
+
+DOCTOR: So, just to summarize—you’ve got a recurrent hiatal hernia and reflux that isn’t getting better with medicine. The plan is for Dr. Baron and the surgical team to do a laparoscopic repair and redo the wrap today. 
+PATIENT: Okay. 
+DOCTOR: You’ll stay NPO until after surgery. We’ll start you on IV fluids—Lactated Ringer’s—and you’ll get antibiotics just before surgery. 
+
+PATIENT: Got it. 
+DOCTOR: After surgery, you’ll go to the adolescent floor. You’ll probably have a tube in your nose for a bit to help your stomach rest. We’ll watch for things like pain, nausea, or trouble urinating. 
+PATIENT: Okay… will that tube hurt? 
+DOCTOR: It’s a little uncomfortable, but temporary. We’ll remove it once your stomach starts working again—when you pass gas or have bowel sounds. 
+
+PATIENT: Alright. 
+DOCTOR: You’ll get pain medication through a PCA pump, so you can control it safely. We’ll also give something for nausea if you need it. 
+
+PATIENT: Sounds good. 
+DOCTOR: We’ll encourage you to get up and walk early—starting tomorrow—to help prevent complications. 
+PATIENT: Okay, I can do that. 
+
+DOCTOR: We’ll also have compression sleeves on your legs while you’re in bed to prevent blood clots. 
+PATIENT: Those air-pumping things, right? 
+DOCTOR: Exactly. 
+
+DOCTOR: Before we finish, I want to confirm your code status—you’re a full code, meaning if your heart or breathing were to stop, we’d do everything to resuscitate you. Is that correct? 
+PATIENT: Yeah, that’s fine. 
+DOCTOR: Good. I’ve discussed the plan with Dr. Baron, and we’re on the same page. I’ll follow along after surgery to help manage your recovery. 
+
+PATIENT: Thanks, doctor. 
+DOCTOR: You’re welcome. Any last questions before you head to pre-op? 
+PATIENT: No, I think you covered everything. Just ready to get it over with. 
+DOCTOR: Totally understandable. You’re in good hands. We’ll see you after surgery, okay? 
+PATIENT: Alright. Thanks again. 
+DOCTOR: You bet. Take care, and good luck in the OR.

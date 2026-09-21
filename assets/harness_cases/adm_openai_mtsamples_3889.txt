@@ -1,0 +1,249 @@
+DOCTOR: Good morning! Mrs. Mohan, is it?
+
+PATIENT: Yes, that's right. Netra Mohan.
+
+DOCTOR: Nice to meet you, Mrs. Mohan. I'm Dr. Zachariah. I understand you're not feeling well today. What brings you in?
+
+PATIENT: Well, I've been feeling terrible for about two days now. I've had a fever, chills, just feeling really weak and tired.
+
+DOCTOR: I'm sorry to hear that. When you say fever, have you taken your temperature at home?
+
+PATIENT: Yes, it was 102 yesterday.
+
+DOCTOR: Okay, that's pretty high. Tell me more about what else you've been experiencing.
+
+PATIENT: Um, well, I've noticed my urine looks really cloudy and it smells bad. It's draining from my, uh, the thing I have... the ileal conduit.
+
+DOCTOR: Right, I see from your chart you have an ileal conduit with a Foley catheter. When was that last changed?
+
+PATIENT: About three weeks ago, I think.
+
+DOCTOR: And have you had any pain? Any discomfort anywhere?
+
+PATIENT: Yes, actually. I have some pain on my right side, kind of in my flank area, and also down low, above where my bladder used to be.
+
+DOCTOR: The suprapubic area. Is it severe pain or more of a discomfort?
+
+PATIENT: More like a discomfort. It's mild, not terrible.
+
+DOCTOR: Have you noticed any blood in your urine?
+
+PATIENT: No, no blood. Just cloudy and smelly.
+
+DOCTOR: Okay. Any burning when the urine drains?
+
+PATIENT: Well, it's hard to say exactly, but yeah, I guess I've had some dysuria.
+
+DOCTOR: Any nausea or vomiting?
+
+PATIENT: No vomiting, but I haven't had much of an appetite the last couple days.
+
+DOCTOR: How about cough, shortness of breath, chest pain?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Abdominal pain?
+
+PATIENT: No, not really.
+
+DOCTOR: Now, I want to make sure I understand your medical history. You had uterine cancer, correct?
+
+PATIENT: Yes, back in 2005. They did a big surgery and removed everything and created this ileal conduit for my urine.
+
+DOCTOR: A total abdominal hysterectomy with the conduit. And since then, have you had problems with urinary tract infections?
+
+PATIENT: No, actually this is the first time I've had something like this since the surgery.
+
+DOCTOR: That's good to know. What other medical problems do you have?
+
+PATIENT: I have high blood pressure, and my doctors have told me my kidneys don't work perfectly. And I've been anemic for a while now.
+
+DOCTOR: Do you know what your baseline kidney function is?
+
+PATIENT: Um, I think my creatinine is usually around 1.5 to 1.8, something like that.
+
+DOCTOR: And the anemia, what's your hemoglobin usually run?
+
+PATIENT: Around 9 or 10, I think. They have me on iron pills.
+
+DOCTOR: Speaking of medications, what are you taking at home?
+
+PATIENT: Let's see... lisinopril, amlodipine for my blood pressure, the iron pills – ferrous sulfate – and sometimes Tylenol when I need it.
+
+DOCTOR: Any antibiotics currently?
+
+PATIENT: No, no antibiotics.
+
+DOCTOR: Any drug allergies?
+
+PATIENT: No, none that I know of.
+
+DOCTOR: Good. Now, I noticed in your chart something about knee pain?
+
+PATIENT: Oh yes! That just started yesterday. My right knee, right in the front, has been really tender.
+
+DOCTOR: Is it swollen or red?
+
+PATIENT: No, it doesn't look any different. It just hurts when I touch it or move it.
+
+DOCTOR: Any warmth to it?
+
+PATIENT: No, I don't think so.
+
+DOCTOR: Have you had knee problems before?
+
+PATIENT: Well, I have a little arthritis in that knee. I use a cane to walk because of it.
+
+DOCTOR: I see. Let me ask you a few more questions. Any headaches, vision changes?
+
+PATIENT: No.
+
+DOCTOR: Any rash or skin changes?
+
+PATIENT: No.
+
+DOCTOR: Confusion or dizziness?
+
+PATIENT: No, I feel clear-headed, just weak.
+
+DOCTOR: Tell me about your living situation. Do you live alone?
+
+PATIENT: Yes, I live by myself in a one-story house. But my daughter lives nearby and comes to see me every day.
+
+DOCTOR: That's good. Are you able to take care of yourself at home?
+
+PATIENT: Yes, I'm pretty independent. I can do most things myself with my cane.
+
+DOCTOR: Do you smoke or drink alcohol?
+
+PATIENT: No, never have.
+
+DOCTOR: Any recent travel or been around anyone who's sick?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Alright, Mrs. Mohan. Let me examine you now. Let me start by checking your vital signs... Your temperature is 101.8, blood pressure is 148 over 88, heart rate is 98, and you're breathing normally at 18 breaths per minute. Your oxygen level is 98% on room air.
+
+PATIENT: Is that okay?
+
+DOCTOR: Well, you still have a fever, and your blood pressure is a little elevated, but overall your vital signs are stable. Let me listen to your heart... Regular rhythm, sounds good, no murmurs. Now your lungs... Take a deep breath for me... and another... Lungs are clear, no problems there.
+
+PATIENT: That's good.
+
+DOCTOR: Now I'm going to examine your abdomen. Let me know if anything hurts. I'm going to press here... and here...
+
+PATIENT: Ow, that's a little tender there.
+
+DOCTOR: Right here in the right lower area?
+
+PATIENT: Yes, and down low too.
+
+DOCTOR: The suprapubic area. But no severe pain when I press deeper or let go quickly?
+
+PATIENT: No, just tender.
+
+DOCTOR: I don't feel any enlarged organs. Now let me look at your ileal conduit stoma... The stoma looks clean, the Foley is in place. I can see the urine in the bag is definitely cloudy.
+
+PATIENT: Yeah, that's what I was worried about.
+
+DOCTOR: Let me check your legs... No swelling. Now your right knee... I don't see any redness or swelling. Let me feel it... Does this hurt?
+
+PATIENT: Yes! Right there on the front, that's very tender.
+
+DOCTOR: Right over the patellar tendon area. Can you bend and straighten it for me?
+
+PATIENT: I can, but it hurts to move it.
+
+DOCTOR: Okay, you have full range of motion though. Let me check your neurological status... You're alert and oriented, no problems there.
+
+PATIENT: So what do you think is wrong?
+
+DOCTOR: Well, let me look at your lab work that we drew this morning. Your white blood cell count is elevated at 13.5, which suggests infection. You have a lot of neutrophils and bands, which we see with bacterial infections. Your hemoglobin is 9.2, which is consistent with your baseline anemia.
+
+PATIENT: Okay...
+
+DOCTOR: Your kidney function – the creatinine is 1.9, which is a bit higher than your baseline. Your BUN is also elevated at 42. The infection may be stressing your kidneys a bit.
+
+PATIENT: Oh no.
+
+DOCTOR: Your urinalysis from the conduit shows positive leukocyte esterase, positive nitrites, and more than 50 white blood cells per field. There's also a lot of bacteria visible.
+
+PATIENT: So I definitely have an infection?
+
+DOCTOR: Yes, definitely a urinary tract infection. The preliminary culture is showing gram-negative rods, and it looks like it's going to be Klebsiella, which is a common bacteria. We're waiting for the final sensitivities to see which antibiotics will work best.
+
+PATIENT: Is it serious?
+
+DOCTOR: We also drew blood cultures to make sure the infection hasn't spread to your bloodstream. Those are still pending. Your inflammatory markers – ESR and CRP – are both elevated, showing significant inflammation.
+
+PATIENT: What about the imaging? I had an ultrasound and an X-ray.
+
+DOCTOR: Yes, the ultrasound of your kidneys shows no hydronephrosis, which is good – that means no backup of urine in the kidneys. The Foley is in place in the conduit, and there appears to be some debris or mucous in there, which might be causing some blockage.
+
+PATIENT: Mucous?
+
+DOCTOR: Yes, ileal conduits naturally produce mucous, and sometimes it can plug up the catheter. That could be contributing to your infection. The knee X-ray shows just mild degenerative changes, no fracture or fluid collection.
+
+PATIENT: So what's the plan? What do we do now?
+
+DOCTOR: Well, I believe you have pyelonephritis – that's a kidney infection – related to your ileal conduit and the indwelling Foley catheter. The mucous plugging is likely allowing bacteria to travel up and cause infection.
+
+PATIENT: That sounds bad.
+
+DOCTOR: We're going to admit you to the hospital and start you on IV antibiotics. I'm going to start with ceftriaxone, and once we get the sensitivity results back, we may switch you to an oral antibiotic like Bactrim.
+
+PATIENT: Okay.
+
+DOCTOR: We're going to irrigate your Foley catheter to remove any mucous plugs and make sure it's draining properly. We'll monitor your vital signs closely, check your blood work daily to watch your white count and kidney function.
+
+PATIENT: Will my kidneys be okay?
+
+DOCTOR: We're going to watch them carefully. Your creatinine is only slightly elevated from your baseline, and with treatment of the infection, it should improve. We'll avoid any medications that could harm your kidneys further.
+
+PATIENT: What about my blood pressure medicines?
+
+DOCTOR: We'll continue those, but if your blood pressure drops – which can happen with infection – we may need to hold them temporarily.
+
+PATIENT: And my anemia?
+
+DOCTOR: Your hemoglobin is stable at your baseline. We'll monitor it during your stay. We may check some iron studies if we haven't done that recently. We'll only transfuse blood if you become symptomatic or if it drops below 7.
+
+PATIENT: What about my knee?
+
+DOCTOR: The knee pain seems to be either tendinitis or an arthritis flare. There's no sign of infection in the joint – no swelling, redness, or warmth. We'll give you ibuprofen for pain, and if it continues to bother you, we can have physical therapy see you.
+
+PATIENT: Okay, that makes sense.
+
+DOCTOR: We're also going to give you a medication to prevent blood clots since you'll be in the hospital, and something to protect your stomach since you'll be taking ibuprofen and you're over 65.
+
+PATIENT: How long will I be here?
+
+DOCTOR: Probably a few days, until your fever resolves and we see your infection improving. Then we can likely send you home with oral antibiotics.
+
+PATIENT: My daughter can help me at home.
+
+DOCTOR: Good. We may arrange for home health to check on you as well. You also need to follow up with urology for your conduit and Foley management. I see you have an outpatient surgery scheduled for August 7th.
+
+PATIENT: Yes, that's right.
+
+DOCTOR: We'll make sure you're well enough for that. Now, I want to make sure you understand the signs of a urinary tract infection so you know when to seek care in the future – fever, chills, cloudy or foul-smelling urine, pain, feeling weak.
+
+PATIENT: I'll remember that.
+
+DOCTOR: The nurses will check your Foley daily to make sure it's draining well, and we need to keep track of how much you're drinking and how much urine you're putting out.
+
+PATIENT: Alright.
+
+DOCTOR: One more thing – I need to confirm your code status. If something were to happen, do you want us to do everything to resuscitate you?
+
+PATIENT: Yes, I want everything done. My daughter and I have talked about this.
+
+DOCTOR: Okay, we'll document that you're a full code. Do you have any questions for me?
+
+PATIENT: I think you've explained everything. I'm just glad we caught this.
+
+DOCTOR: Absolutely. We'll take good care of you. The nurses will get you settled in your room and start the IV antibiotics. I'll be checking on you daily, and if anything changes or you're not improving, we may consult our infectious disease specialists.
+
+PATIENT: Thank you, doctor.
+
+DOCTOR: You're welcome, Mrs. Mohan. We'll get you feeling better soon.

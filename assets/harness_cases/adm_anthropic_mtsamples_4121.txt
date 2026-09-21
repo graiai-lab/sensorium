@@ -1,0 +1,102 @@
+DOCTOR: Hi there, I’m Dr. Norbiato, one of the pediatric hospitalists. Who do we have here today? 
+PATIENT: Hi, I’m her mom, and this is my baby girl, she’s fifteen days old. My mom’s here too, helping me. 
+DOCTOR: Hi, nice to meet you both. Your little one looks so tiny and sweet. What brought you in today? 
+PATIENT: Um, she started having these weird, kind of jelly-like, red-brown stools. It really scared me. 
+DOCTOR: I can imagine that’s frightening. When did that start? 
+PATIENT: Tuesday morning. At first, it was just one diaper, but then it happened again and looked more bloody. 
+DOCTOR: Okay. And since then, how has she been feeding? 
+PATIENT: Not great. She takes the bottle, but then she keeps throwing up right after. 
+DOCTOR: Every time after feeding? 
+PATIENT: Pretty much after every feeding now. 
+DOCTOR: What kind of formula are you using? 
+PATIENT: Enfamil, the regular one. 
+DOCTOR: Has she seemed interested in feeding at all today? 
+PATIENT: Not really. She’ll suck for a few seconds, and then kind of pull away, like she’s tired. 
+DOCTOR: Any fevers at home? 
+PATIENT: No, I’ve been checking. She hasn’t felt warm either. 
+DOCTOR: Okay. So no fever, but bloody stools and vomiting. Has she been peeing okay? 
+PATIENT: It seems less. Fewer wet diapers than usual. 
+DOCTOR: How many wet diapers would you say in the last 24 hours? 
+PATIENT: Maybe two? Usually it’s like six or seven. 
+DOCTOR: Got it. That sounds like she’s getting a bit dehydrated. 
+
+DOCTOR: I see in the transfer paperwork that the doctors at St. Paul’s did some tests and a barium enema, is that right? 
+PATIENT: Yes, they said they didn’t find anything serious on that test. 
+DOCTOR: Good, that’s helpful. Did they mention anything about her blood work? 
+PATIENT: They said her white blood count was high, and something about sugar being low, but it got better later. And they gave her some antibiotics before sending us here. 
+DOCTOR: That matches what I’m seeing. They also said one of the electrolyte numbers looked high, but they thought it might’ve been from a sample problem. 
+
+DOCTOR: Let’s talk a bit about her birth. Was she born full-term? 
+PATIENT: Yes, right on time at University Medical Center. 
+DOCTOR: Any complications during pregnancy or delivery? 
+PATIENT: I had high blood pressure when I was pregnant, but otherwise it was fine. 
+DOCTOR: Any infections during pregnancy, like Group B strep or herpes? 
+PATIENT: No, none of those. 
+DOCTOR: And what was her birth weight? 
+PATIENT: Six pounds and four ounces. 
+DOCTOR: Great. Has she had any health problems before this? 
+PATIENT: Just some white stuff in her mouth. The doctor said it was thrush. She’s on that nystatin medicine. 
+DOCTOR: Okay, still giving the nystatin? 
+PATIENT: Yes, I started it two days ago. 
+
+DOCTOR: Any other medications? 
+PATIENT: No, just that. 
+DOCTOR: Any allergies that you know of? 
+PATIENT: No. 
+DOCTOR: Who’s at home with her? 
+PATIENT: Me and my mom. No one else. 
+DOCTOR: Anyone smoke in the home? 
+PATIENT: No, nobody smokes. 
+DOCTOR: Good. 
+
+DOCTOR: Any family medical problems that run in the family? 
+PATIENT: Not really, we’re all generally healthy. 
+
+DOCTOR: Alright, I’m going to take a quick look at her and check her over, okay? 
+PATIENT: Sure. 
+
+DOCTOR: Her temperature’s 97.5, heart rate around 140, breathing 48 a minute. She’s small but looks well-developed. 
+DOCTOR: Let’s start with her head — her soft spot feels good, nice and flat. Eyes look normal, light reflexes are equal. 
+PATIENT: Okay. 
+DOCTOR: Ears look fine. Nose is clear. I do see those white patches on her tongue — that’s the thrush you mentioned. 
+PATIENT: Yeah, it looks like it’s spreading a little. 
+DOCTOR: It’s pretty common in newborns. The medicine should help. 
+
+DOCTOR: Neck is supple. I don’t feel any swollen glands. Chest sounds clear — breath sounds are equal, no wheezing. 
+PATIENT: That’s good. 
+DOCTOR: Heart sounds regular, no murmurs. Pulses are strong in both legs. 
+DOCTOR: Abdomen feels soft, not tender, not swollen. No liver or spleen enlargement. 
+PATIENT: She keeps curling her legs sometimes, like she’s in pain. 
+DOCTOR: Babies do that with tummy discomfort, but right now I don’t feel anything abnormal. 
+DOCTOR: Her genitals look normal. Arms and legs move normally. 
+DOCTOR: Skin looks healthy, no rashes or bruising. 
+DOCTOR: Neurologically she’s awake, moving all limbs appropriately for her age. 
+
+DOCTOR: Okay, so we’ve got a 15‑day‑old with bloody stools, vomiting after feeds, and some dehydration. The tests at the other hospital showed she was a bit dried out, kidney numbers slightly high, and her liver numbers are up too — probably from dehydration. 
+PATIENT: Is it something serious? 
+DOCTOR: Right now, it looks like a bad stomach infection, maybe viral or bacterial. Because she’s so young, we take any infection seriously and treat broadly until cultures come back. 
+PATIENT: So she’ll stay here? 
+DOCTOR: Yes, we’re going to admit her to the pediatric floor so we can give IV fluids and antibiotics. 
+
+DOCTOR: The spinal fluid test they did looks good — no signs of meningitis. 
+PATIENT: Oh thank God. 
+DOCTOR: We’ll keep an eye on her kidneys and liver, repeat labs to make sure things improve with hydration. 
+PATIENT: Okay. 
+DOCTOR: We’ll also keep checking her sugar levels, just in case. 
+
+DOCTOR: For now, she’ll be on IV fluids — we’ll start with normal saline boluses, then a sugar mix for maintenance. We’ll hold off on feeding until her vomiting slows down, then slowly reintroduce formula. 
+PATIENT: Got it. 
+DOCTOR: Continue the nystatin for her mouth. And we’ll monitor everything closely — electrolytes, kidney, and liver tests. 
+
+PATIENT: Do you think she’ll need surgery or anything like that? 
+DOCTOR: Based on the negative barium study and her exam, I don’t think so. We’ll keep watching her closely, though. 
+PATIENT: Okay. 
+DOCTOR: Any other concerns before we finish? 
+PATIENT: Just… I feel like I did something wrong. 
+DOCTOR: You didn’t. These things happen, even when parents do everything right. You recognized something was wrong and brought her in, which is exactly what you should do. 
+
+DOCTOR: So to recap: we’re treating her dehydration, watching for infection, and expecting her to improve with fluids and support. We’ll call you as soon as any lab or culture results come in. 
+PATIENT: Thank you, doctor. 
+DOCTOR: You’re welcome. We’ll take good care of her. I’ll check back later tonight once she’s settled upstairs. 
+PATIENT: Okay, thank you again. 
+DOCTOR: Of course. Hang in there — she’s in good hands.

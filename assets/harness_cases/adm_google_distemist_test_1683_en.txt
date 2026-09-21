@@ -1,0 +1,241 @@
+DOCTOR: Hi there, Ms. Almeida. I'm Dr. Farias. I'll be admitting you to the hospital today. I understand you've been having some pretty severe headaches?
+
+PATIENT: Yes, doctor. It's been... it's been really scary, to be honest.
+
+DOCTOR: I can imagine. Why don't you tell me what's been going on? Start from the beginning.
+
+PATIENT: Well, I've had migraines since I was a kid, you know? So I'm used to headaches. But this... this is different.
+
+DOCTOR: Okay. When did this current episode start?
+
+PATIENT: About a week ago. At first, I thought it was just one of my regular migraines. I get those with the visual stuff, you know, the auras?
+
+DOCTOR: Right, the visual auras. And you usually take something for those?
+
+PATIENT: Yeah, I take sumatriptan. It usually works pretty well.
+
+DOCTOR: When was the last time you took the sumatriptan?
+
+PATIENT: Um, more than a week ago, before all this started.
+
+DOCTOR: Okay, so this headache started about a week ago. What happened next?
+
+PATIENT: So for the first two days, it was just a headache. But then, two days in, it changed completely. It was like... like a thunderclap, you know? Just sudden and severe, right here in the back of my head.
+
+DOCTOR: In the occipital region, the back of your head?
+
+PATIENT: Yes, exactly. And it came with all these other things. I was sweating like crazy, felt dizzy, and I even had diarrhea that day.
+
+DOCTOR: That must have been frightening. And did those symptoms continue?
+
+PATIENT: The headache just got worse and worse. It became constant. Nothing helped—not my usual medicine, not Tylenol, nothing. And then...
+
+DOCTOR: Go on.
+
+PATIENT: Then I started feeling really strange. Like my body temperature was all over the place. One minute I'd feel burning hot, the next minute freezing cold. And the worst part... I started having these episodes where I couldn't remember things.
+
+DOCTOR: Tell me more about the memory problems. What kind of things couldn't you remember?
+
+PATIENT: Like, I'd have a conversation with my husband, and five minutes later I wouldn't remember what we talked about. Or I'd do something and have no memory of doing it. It was terrifying. That's when I knew I had to come to the ER.
+
+DOCTOR: I'm glad you did. Now, let me ask you about your medical history. I see you have hypothyroidism?
+
+PATIENT: Yes, I take levothyroxine for that. 75 micrograms every day.
+
+DOCTOR: Good. And you've had migraines since childhood, you mentioned?
+
+PATIENT: Yes, since I was a little girl. Always with the visual aura before they start.
+
+DOCTOR: Have you ever had any surgeries?
+
+PATIENT: No, never.
+
+DOCTOR: What about hormone replacement therapy? I see that in your chart.
+
+PATIENT: Oh yes, I was on that for a while during perimenopause. But I stopped it about a year ago.
+
+DOCTOR: Okay. Any other medical problems? I see you had a brain MRI back in 2012?
+
+PATIENT: Yes, they found some white matter... lesions? They said they were nonspecific and the blood vessel study was normal.
+
+DOCTOR: Right. Do you have any drug allergies?
+
+PATIENT: No, none that I know of.
+
+DOCTOR: Good. Now tell me about your family history. Any strokes or bleeding problems in the family?
+
+PATIENT: My father's mother died from a brain hemorrhage. That's actually been on my mind with all this happening.
+
+DOCTOR: I understand. Anyone else with clotting problems or strokes?
+
+PATIENT: No, not that I know of.
+
+DOCTOR: What about your lifestyle? Do you smoke or drink alcohol?
+
+PATIENT: No, I don't smoke and I don't drink.
+
+DOCTOR: What do you do for work?
+
+PATIENT: I'm an accountant. I live with my husband. Before all this, I was doing everything normally—working, taking care of the house, everything.
+
+DOCTOR: Good to know. Now let me go through some other symptoms with you. Have you had any fevers or chills?
+
+PATIENT: No fevers or chills. Just that sweating I mentioned and the hot and cold feelings.
+
+DOCTOR: Any changes in your vision with this episode? I know you get the auras with your regular migraines.
+
+PATIENT: No, no vision changes this time. No aura either, which is unusual for my migraines.
+
+DOCTOR: Any weakness in your arms or legs? Numbness anywhere?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Seizures or trouble walking?
+
+PATIENT: No seizures. I haven't really tried walking much because the headache is so bad.
+
+DOCTOR: Understandable. Any chest pain or palpitations?
+
+PATIENT: No.
+
+DOCTOR: Shortness of breath or cough?
+
+PATIENT: No.
+
+DOCTOR: You mentioned diarrhea at the beginning. Any nausea or vomiting? Abdominal pain?
+
+PATIENT: Just that one episode of diarrhea when the bad headache started. No vomiting or stomach pain since then.
+
+DOCTOR: Any problems urinating?
+
+PATIENT: No.
+
+DOCTOR: Muscle or joint pain?
+
+PATIENT: No.
+
+DOCTOR: Any rashes or skin changes?
+
+PATIENT: No.
+
+DOCTOR: How about mood? Any history of depression or anxiety?
+
+PATIENT: No history of that. But I'll tell you, I'm pretty anxious right now about what's happening to me.
+
+DOCTOR: That's completely understandable. Okay, let me examine you now. Can you sit up for me? Let me check your vital signs first. Your blood pressure is 145 over 75, heart rate is 72, temperature is normal at 36.5, and your oxygen level is 99% on room air. On a scale of zero to ten, how bad is your headache right now?
+
+PATIENT: It's about an eight.
+
+DOCTOR: Okay. You look pretty uncomfortable there. Let me check your eyes. Look straight ahead for me. Good. Your pupils look equal and reactive. Follow my finger with your eyes. Good, nice and smooth. Let me look in the back of your eyes with this light. The optic nerves look sharp, no swelling there, which is good.
+
+PATIENT: What does that mean?
+
+DOCTOR: It means there's no obvious sign of pressure building up in your brain. Now let me check your neck. Tilt your chin down for me. Does that hurt?
+
+PATIENT: The headache hurts, but my neck feels okay.
+
+DOCTOR: Good, no stiffness there. Let me listen to your heart. Deep breath in and out. Heart sounds good, regular rhythm. Lungs are clear. Let me check your belly. Lie back for me. Does this hurt when I press?
+
+PATIENT: No, that's fine.
+
+DOCTOR: Abdomen is soft, no tenderness. Let me check your arms and legs. Squeeze my hands. Good, strong. Push against my hands with your feet. Pull back. Excellent, strength is normal everywhere. Hold your arms out in front of you, palms up, and close your eyes. Good, no drift. Can you feel me touching your arms and legs? 
+
+PATIENT: Yes, I can feel everything.
+
+DOCTOR: Good. Now touch your nose, then touch my finger. Good. Run your heel down your shin. Nice. Your reflexes are normal too. Overall, your neurological exam is actually quite good, which is reassuring.
+
+PATIENT: But what about the memory problems and the terrible headache?
+
+DOCTOR: I know, and we're taking this very seriously. The ER already did some tests—they did a CT scan of your head and then an MRI. Let me explain what we found.
+
+PATIENT: Okay...
+
+DOCTOR: The scans show that you have what we call a cerebral venous sinus thrombosis. That's a blood clot in one of the large veins that drains blood from your brain—specifically in the right transverse and sigmoid sinuses.
+
+PATIENT: A blood clot? In my brain?
+
+DOCTOR: Yes, in the veins that drain the brain. When these veins get blocked, it causes backup of blood and pressure, which explains your severe headache. Unfortunately, this has also caused some bleeding in your brain—what we call a hemorrhagic infarct. There's a collection of blood, a hematoma, in your right temporal area that's about three and a half centimeters.
+
+PATIENT: Oh my God. Bleeding in my brain? Is that... am I going to be okay?
+
+DOCTOR: I know this is scary. The good news is that neurologically, you're doing quite well right now. Your exam is normal—your strength, sensation, everything is intact. We caught this, and we're going to treat it aggressively.
+
+PATIENT: What caused this? Why did this happen?
+
+DOCTOR: That's what we're working to figure out. We did extensive blood work. Your basic labs look good—your blood counts are normal, your kidney and liver function are fine. We checked for inherited clotting disorders, and those tests came back negative. However, we did find a few things that might have contributed.
+
+PATIENT: Like what?
+
+DOCTOR: Your CRP, which is a marker of inflammation, is elevated. You also have a positive ANA test, which can suggest an autoimmune or inflammatory process. Your homocysteine level is borderline high. And the fact that you stopped hormone replacement therapy about a year ago could have created hormonal changes that made you more prone to clotting.
+
+PATIENT: So all those things together caused this?
+
+DOCTOR: Most likely it's multifactorial—several factors coming together to create a perfect storm. We also did a spinal tap in the ER, and that showed some blood cells but was otherwise okay.
+
+PATIENT: What happens now? How do you treat this?
+
+DOCTOR: The main treatment is anticoagulation—blood thinners. We've already started you on IV heparin, which is a fast-acting blood thinner. I know it seems counterintuitive to give blood thinners when you have bleeding, but we need to treat the underlying clot. The benefits outweigh the risks in this situation.
+
+PATIENT: That does sound scary.
+
+DOCTOR: I understand. We're going to monitor you very closely. We're admitting you to the medical floor with continuous heart monitoring. The nurses will check your neurological status every two hours. We'll check your blood levels frequently to make sure the heparin is at the right dose—we want your PTT between 60 and 80 seconds.
+
+PATIENT: What's PTT?
+
+DOCTOR: It's a measure of how thin your blood is. We'll also repeat a CT scan of your head in 24 hours to make sure the bleeding isn't getting worse. If you have any change—worsening headache, weakness, vision changes, anything—we'll get imaging right away.
+
+PATIENT: Will I need surgery?
+
+DOCTOR: I'm consulting our neurosurgery team to be aware of your case and to give us recommendations. Right now, you're neurologically stable and there's no significant shift of the brain structures, so surgery isn't immediately needed. But they'll follow along with us.
+
+PATIENT: How long will I be in the hospital?
+
+DOCTOR: Probably several days at least. We need to stabilize you, make sure the bleeding doesn't worsen, and eventually transition you from IV heparin to an oral blood thinner that you can take at home. We'll also need to work up this positive ANA further—I'm going to have you see a rheumatologist as an outpatient.
+
+PATIENT: What about my headache? It's so severe.
+
+DOCTOR: We're going to give you IV Tylenol every six hours around the clock. We're avoiding anti-inflammatory drugs like ibuprofen because of the bleeding. If you need more pain control, we can give you small doses of IV morphine, but we'll use that cautiously. We'll also give you anti-nausea medicine if you need it.
+
+PATIENT: And my thyroid medicine?
+
+DOCTOR: You'll continue your levothyroxine 75 micrograms daily. We'll check your TSH level with your morning labs just to make sure everything is stable.
+
+PATIENT: What about blood pressure? Mine was high when I came in.
+
+DOCTOR: Yes, we need to control your blood pressure carefully. We want to keep your systolic blood pressure—the top number—below 160, but we don't want it too low either. We need adequate blood flow to your brain. We'll use IV medications if needed to keep it in the right range.
+
+PATIENT: Will I recover from this? Will my memory come back?
+
+DOCTOR: Most people with cerebral venous sinus thrombosis do recover, especially when caught and treated early like yours. The memory problems you're having are likely from the acute process. As the clot resolves and the swelling goes down, those symptoms should improve. The fact that your neurological exam is completely normal right now is very encouraging.
+
+PATIENT: That's a relief. I was so scared.
+
+DOCTOR: It's normal to be scared. This is serious, but you're in the right place. We're also consulting our neurology team to help co-manage your care with me.
+
+PATIENT: Okay. What else do I need to know?
+
+DOCTOR: We're starting you on a medication called pantoprazole to protect your stomach, since you're on blood thinners. We'll have physical and occupational therapy evaluate you before you go home. You'll likely need some home health services when you're discharged.
+
+PATIENT: And I'll need to stay on blood thinners?
+
+DOCTOR: Yes, likely for at least several months, possibly longer depending on what we find in the workup. We'll monitor you closely.
+
+PATIENT: Do you need to know anything else from me?
+
+DOCTOR: I think we've covered everything for now. Do you have any other questions for me?
+
+PATIENT: My husband is in the waiting room. Can he come see me?
+
+DOCTOR: Absolutely. We'll get him in here shortly. And if you think of any questions later, just ask the nurses to page me. My pager number is 4127.
+
+PATIENT: Thank you, doctor.
+
+DOCTOR: You're welcome. We're going to take good care of you. Try to rest as much as you can, and remember—if anything changes, if your headache gets worse or you notice anything new, tell the nurses right away.
+
+PATIENT: I will. Thank you.
+
+DOCTOR: Alright, I'll check on you later this evening. And just so we're clear on your wishes—if something were to happen, you'd want us to do everything possible, correct? Full resuscitation?
+
+PATIENT: Yes, absolutely. Do everything.
+
+DOCTOR: Okay, that's documented. I'll see you soon.

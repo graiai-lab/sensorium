@@ -1,0 +1,140 @@
+DOCTOR: Good afternoon, Mr. Basu. I’m Dr. Barad from the cardiology team. How are you feeling right now? 
+PATIENT: Good afternoon, doctor. Um, I’m okay, just a bit nervous. Everything happened so suddenly today. 
+
+DOCTOR: I can imagine. That’s completely understandable. Why don’t we start from the beginning—what brought you to the clinic in the first place? 
+PATIENT: Well, about maybe three or four weeks ago, I started getting short of breath when walking. You know, I used to walk around the block without trouble, but lately I get winded halfway. 
+
+DOCTOR: I see. How far can you walk before you have to stop? 
+PATIENT: Maybe one or two blocks, and then I have to stand still for a bit. Once I rest, the breathing settles down. 
+
+DOCTOR: Any chest pain or pressure when that happens? 
+PATIENT: No, none at all. Just the shortness of breath. 
+
+DOCTOR: Okay. You also mentioned some dizziness? 
+PATIENT: Yes, I get lightheaded sometimes, mostly when I’m walking. My vision goes a bit blurry for a few seconds, then it clears up when I stop. 
+
+DOCTOR: Have you ever actually fainted or blacked out? 
+PATIENT: No, never passed out. 
+
+DOCTOR: Any fluttering in your chest, or a feeling like your heart is skipping beats? 
+PATIENT: No, I don’t feel anything like that. 
+
+DOCTOR: Any swelling in your legs or feet? 
+PATIENT: No swelling. 
+
+DOCTOR: What about shortness of breath when lying flat or waking up at night short of breath? 
+PATIENT: No, I can lie flat just fine. 
+
+DOCTOR: Good. Do you remember what your primary care doctor said when you went in for these symptoms? 
+PATIENT: He did an EKG—some kind of heart tracing—and said something about a “block.” He sent me to the heart doctor. 
+
+DOCTOR: Right, I reviewed that. It showed a partial block between the top and bottom chambers of the heart. And then they had you wear a monitor for a day, correct? 
+PATIENT: Yes, that’s right. A little box with wires for 24 hours. 
+
+DOCTOR: That showed some pauses in the heartbeat, and during your echocardiogram today, the rhythm slowed even more—what we call a complete heart block. That’s why we brought you in urgently. 
+PATIENT: Oh… so that’s serious? 
+
+DOCTOR: It can be, yes, but we can treat it. Essentially, the electrical signal between the upper and lower parts of your heart isn’t getting through properly. That’s why you’re feeling dizzy and tired. 
+
+PATIENT: I see. I guess that explains the fatigue. 
+
+DOCTOR: Exactly. Before we talk about the plan, let me run through a few other questions. Do you have any other medical problems besides high blood pressure? 
+PATIENT: Just the blood pressure. Been well controlled for years. 
+
+DOCTOR: And you’re taking olmesartan, correct? 
+PATIENT: Yes, one tablet every morning. 
+
+DOCTOR: Any other medications—over-the-counter pills, supplements? 
+PATIENT: No, nothing else. 
+
+DOCTOR: Any allergies to medicines? 
+PATIENT: None that I know of. 
+
+DOCTOR: Have you ever had any surgeries? 
+PATIENT: No, never been in the hospital before. 
+
+DOCTOR: Got it. Do you smoke or drink alcohol? 
+PATIENT: I used to smoke, about a pack a day, but I quit—must be twelve years ago now. I don’t drink much, maybe a beer at holidays. 
+
+DOCTOR: Excellent. Any recreational drug use? 
+PATIENT: No, never. 
+
+DOCTOR: And you live at home? 
+PATIENT: Yes, with my wife. I’ve been independent, but lately with this shortness of breath I do less around the house. 
+
+DOCTOR: Understood. Any family members with heart problems? 
+PATIENT: Not that I know. My parents passed away long ago, but not from heart issues. 
+
+DOCTOR: Alright. Let me do a quick review of other symptoms. Any fever, chills, or weight loss lately? 
+PATIENT: No. 
+
+DOCTOR: Cough or phlegm? 
+PATIENT: None. 
+
+DOCTOR: Belly pain, nausea, or bowel changes? 
+PATIENT: No, all fine. 
+
+DOCTOR: Urination okay? 
+PATIENT: Yes, no problems there. 
+
+DOCTOR: Any numbness or weakness anywhere? 
+PATIENT: No, just that dizzy feeling when I walk. 
+
+DOCTOR: Okay, thank you. Now I’m going to examine you, if that’s alright. 
+PATIENT: Sure. 
+
+DOCTOR: Your lungs sound clear—nice air movement on both sides. Heart sounds are very slow but steady. I do hear a faint murmur—nothing alarming. Let me check your neck… no neck vein distention. And your legs—no swelling. 
+PATIENT: Okay. 
+
+DOCTOR: Your blood pressure right now is about 150 over 53, and your pulse is 32 beats per minute. That’s quite slow, which fits with the heart block. Are you feeling dizzy right now? 
+PATIENT: A little lightheaded, yes. 
+
+DOCTOR: We’ll keep you on a heart monitor so we can watch your rhythm continuously. We also have pacing pads ready in case your heart rate drops further. 
+PATIENT: Pacing pads? 
+
+DOCTOR: They’re external pads that can deliver a small electrical impulse if needed, kind of like a temporary pacemaker. But our main plan is to have a permanent pacemaker placed—likely tomorrow, once the surgical team evaluates you. 
+
+PATIENT: Oh… so they’re going to put something inside my chest? 
+
+DOCTOR: Yes, a small device under the skin that keeps your heart beating at a safe rate. It’s a routine procedure, and you’ll be awake but sedated. 
+
+PATIENT: Alright… that sounds scary, but if it fixes this, I guess I have to. 
+
+DOCTOR: I understand it sounds daunting, but it’s one of the most reliable treatments we have. You should start feeling much better once your heart rate is normal again. 
+
+PATIENT: That would be nice. I miss my walks. 
+
+DOCTOR: We’ll get you back there. I’ll also hold your blood pressure medicine for now since it can lower your pressure further. We’ll restart it later once the pacemaker is in place. 
+
+PATIENT: Okay. 
+
+DOCTOR: Your lab tests are mostly normal. One number—the troponin—is slightly elevated, which likely reflects stress on the heart from the slow rate, not a heart attack. We’ll repeat that test to be safe. 
+PATIENT: So it’s not a heart attack then? 
+
+DOCTOR: No, not by how you’re describing your symptoms and your ECG. It’s just the heart working under strain because of the slow rhythm. 
+
+PATIENT: That’s a relief. 
+
+DOCTOR: We’ll keep you NPO—nothing to eat or drink after midnight—so you’re ready for the procedure tomorrow. You’ll also have compression sleeves on your legs to prevent clots. 
+
+PATIENT: Alright. 
+
+DOCTOR: Any questions so far about what’s happening or what to expect? 
+PATIENT: Just… how long would I have to stay? 
+
+DOCTOR: Usually two to three days, assuming the pacemaker placement goes smoothly and everything looks stable afterward. 
+
+PATIENT: Okay, that’s not too bad. 
+
+DOCTOR: Before I finish, I want to confirm your code status—if, heaven forbid, your heart were to stop, do you want us to take all measures to restart it? 
+PATIENT: Yes, please. I want everything done. 
+
+DOCTOR: Alright, you’re listed as full code. We’ll make sure you’re comfortable and safe tonight. 
+
+PATIENT: Thank you, doctor. You’ve explained it clearly. 
+
+DOCTOR: Of course. Try to relax as best you can. We’ll check on you regularly, and I’ll see you again later this evening after the team reviews your labs. 
+
+PATIENT: Thank you. I appreciate it. 
+
+DOCTOR: You’re welcome, Mr. Basu. We’ll take good care of you.

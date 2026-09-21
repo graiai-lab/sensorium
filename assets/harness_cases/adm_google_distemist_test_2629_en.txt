@@ -1,0 +1,155 @@
+DOCTOR: Good afternoon, Mr. Drewes. My name is Dr. Schacht. I’m one of the hospital doctors here in the ICU. How are you feeling right now? 
+PATIENT: Not… not good, doctor. I can’t catch my breath, and my chest… it’s hurting bad. 
+
+DOCTOR: I can see you’re in distress. Let’s take things slowly. How long has the chest pain been bothering you today? 
+PATIENT: It started early this morning, I think around six. It’s been getting worse ever since. 
+
+DOCTOR: Can you describe the pain for me? Sharp, dull, pressure-like? 
+PATIENT: Feels sharp and tight — like someone’s pressing on my chest with a brick. It goes up into my shoulder too. 
+
+DOCTOR: Is it worse when you breathe in or lie back? 
+PATIENT: Yeah, when I take a deep breath or try to lie flat, it gets worse. 
+
+DOCTOR: And how about your breathing — when did that start to feel harder? 
+PATIENT: Around the same time as the pain. I just can’t get enough air. I need to sit up all the time. 
+
+DOCTOR: Have you felt dizzy or faint? 
+PATIENT: Yes, a bit lightheaded. The nurses said my blood pressure was really low earlier. 
+
+DOCTOR: I saw that. We’ll keep an eye on it. Any sweating, nausea, or vomiting? 
+PATIENT: Sweating a lot, but no nausea or throwing up. 
+
+DOCTOR: Okay. Let’s review your recent surgery — you had the hernia repair and the wrap around your stomach about eight days ago, correct? 
+PATIENT: Yes, the Nissen something. They said it went fine at first. 
+
+DOCTOR: Since then, have you been able to eat or drink okay? 
+PATIENT: Not really. I have trouble swallowing. It feels like things get stuck or go down slow. 
+
+DOCTOR: Any coughing or choking when you try to drink liquids? 
+PATIENT: Sometimes, yeah. Just water makes me cough. 
+
+DOCTOR: Any fever or chills in the past few days? 
+PATIENT: No, not that I noticed. Just this awful weakness and shortness of breath. 
+
+DOCTOR: Understood. Any change in your urine — color, amount, frequency? 
+PATIENT: It’s been a lot less since yesterday. Hardly going at all. 
+
+DOCTOR: Okay. Have you noticed any swelling in your legs or feet? 
+PATIENT: Yes, my ankles have been puffy the last day or two. 
+
+DOCTOR: Have you had any new pain or swelling around your surgery site? 
+PATIENT: No pain, but there’s a weird crackling feeling under the skin on my belly. 
+
+DOCTOR: You mean when you press on it, it feels like little bubbles? 
+PATIENT: Exactly. Like crunching under the skin. 
+
+DOCTOR: Alright. Let’s go through your medical history quickly. You have high blood pressure, chronic bronchitis, and the hernia issues, correct? 
+PATIENT: Yes, that’s right. And they said I had tuberculosis when I was young, but it was treated. 
+
+DOCTOR: Understood. Any other medical problems like diabetes or heart trouble? 
+PATIENT: No, not that I know of. 
+
+DOCTOR: What medications do you take at home? 
+PATIENT: Uh, olmesartan for blood pressure, diltiazem… also dutasteride and tamsulosin for my prostate. I use an inhaler with two medicines — salmeterol and fluticasone — and I take something for my stomach, omeprazole, and… maybe clembuterol? 
+
+DOCTOR: Okay, that matches our list. Any allergies to medications? 
+PATIENT: None that I know of. 
+
+DOCTOR: Do you smoke or drink alcohol? 
+PATIENT: I quit smoking over twenty years ago. I used to smoke about a pack a day for twenty years. I don’t drink anymore. 
+
+DOCTOR: Excellent. And you live at home with your wife? 
+PATIENT: Yes, she’s here somewhere. I was doing fine before the surgery — still mowing my lawn and walking every day. 
+
+DOCTOR: That’s good to know. Let me check you over now. Take a deep breath for me… good. Again. 
+PATIENT: *breathing heavily* 
+
+DOCTOR: I hear crackles low in your lungs. Your heart sounds are quite faint, and your neck veins look very full. That could explain your shortness of breath. 
+
+PATIENT: Is that… bad? 
+
+DOCTOR: It means there’s pressure building around your heart that might be preventing it from pumping properly. We’ll get an ultrasound to check right away. 
+
+PATIENT: Oh… that sounds serious. 
+
+DOCTOR: It can be, but we’ll act quickly. Before that, a few more questions: have you had any bleeding from anywhere — gums, nose, stool? 
+PATIENT: No bleeding. 
+
+DOCTOR: Any bruising or easy bleeding lately? 
+PATIENT: Not that I’ve seen. 
+
+DOCTOR: Okay. I’ll look at your legs now — you do have some swelling and pitting in both shins. Let me check your abdomen… soft, incision looks okay, healing nicely, no redness or drainage. 
+
+PATIENT: That’s good, right? 
+
+DOCTOR: Yes, the incision looks fine. But I do feel that “crackling” you mentioned — that’s air under the skin, probably from the surgery. We’ll keep an eye on it. 
+
+PATIENT: It’s really weird to feel. 
+
+DOCTOR: It is. Now, I’m going to listen to your heart again. *pauses* Your heart rate is very fast — about 120 beats per minute — and the beats sound muffled. 
+
+PATIENT: What does that mean? 
+
+DOCTOR: It suggests fluid or pressure around your heart. We’ll confirm that on the echocardiogram. 
+
+PATIENT: Okay… I’m scared, doctor. 
+
+DOCTOR: I know, Mr. Drewes. We’re going to take good care of you. We’ll move you to the intensive care unit where we can monitor you closely and perform a procedure to relieve the pressure. 
+
+PATIENT: A procedure? 
+
+DOCTOR: It’s called a pericardiocentesis — we use a needle and tube to drain the fluid from around your heart. It usually helps almost immediately. 
+
+PATIENT: Will I be awake? 
+
+DOCTOR: You’ll be given medicine to make you comfortable. Cardiology and our heart surgery team will be here to do it safely. 
+
+PATIENT: Okay… if it helps me breathe, let’s do it. 
+
+DOCTOR: We’ll also send that fluid to the lab to see if there’s any infection causing this. Because of your recent surgery, we’re worried about a possible infection spreading from the esophagus to that space. 
+
+PATIENT: From the surgery? Oh no. 
+
+DOCTOR: It’s rare, but we need to check. We’ll do a CT scan with contrast once you’re more stable to look for any leaks. 
+
+PATIENT: Alright. 
+
+DOCTOR: Your blood work shows signs of infection and strain on your kidneys, likely from low blood pressure. We’ll give you cautious fluids and start some medication to support your blood pressure if needed. 
+
+PATIENT: That’s why I feel so tired? 
+
+DOCTOR: Exactly. The low blood pressure reduces blood flow to your organs. Once we relieve the pressure on your heart, things should improve. 
+
+PATIENT: I hope so… I’m so tired. 
+
+DOCTOR: I understand. We’re also starting strong antibiotics right away to cover possible infection while we wait for cultures. 
+
+PATIENT: Okay. 
+
+DOCTOR: Your platelets are a bit low, so we’ll hold off on blood-thinning medicine for now, but use compression devices on your legs to prevent clots. 
+
+PATIENT: That sounds reasonable. 
+
+DOCTOR: And we’ll place a catheter to measure your urine closely since your kidneys need monitoring. 
+
+PATIENT: Alright. 
+
+DOCTOR: For now, you’ll stay NPO — that means nothing to eat or drink — until we’re sure your esophagus is intact. We’ll give you IV medicine for your stomach protection. 
+
+PATIENT: I understand. 
+
+DOCTOR: We’ll also stop your blood pressure pills for the moment since your pressure is already low, but we’ll continue your inhaler to help your breathing. 
+
+PATIENT: Thanks, doctor. 
+
+DOCTOR: Do you have any questions or anyone you’d like us to call? 
+PATIENT: Please let my wife know what’s happening. She’ll be worried. 
+
+DOCTOR: Absolutely, I’ll speak with her right after this. You’re currently listed as full code — meaning if your heart stops, we do everything possible to revive you. Is that still your wish? 
+PATIENT: Yes, please. Do everything you can. 
+
+DOCTOR: Alright. We’ll get the cardiology and surgery teams here immediately. You’re in good hands, Mr. Drewes. 
+
+PATIENT: Thank you, doctor… please help me breathe again. 
+
+DOCTOR: We’ll take care of it right away. Hang in there — we’re moving to the ICU now.

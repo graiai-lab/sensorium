@@ -1,0 +1,113 @@
+DOCTOR: Hi, I'm Dr. Carter, one of the hospitalist doctors here. I'll be overseeing your daughter's care while she's with us. Can I just confirm her name and date of birth?
+
+PATIENT: Yes, it's [Patient Name], born March 29th.
+
+DOCTOR: Perfect. So she's just about 4 weeks old. I'm so sorry you're all here. I know it's incredibly stressful when your little one is sick. I've read the notes from your pediatrician, but I'd like to hear from you what's been going on.
+
+PATIENT: It just started a couple of days ago... maybe two days ago? She just got this runny nose, you know? Just clear stuff, and she was so congested.
+
+DOCTOR: Okay, a runny nose and congestion starting two days ago. And how have things changed since then?
+
+PATIENT: Well, over the last day it's gotten much worse. The congestion is really thick, and she started coughing. And today... today she just seemed off. She's been breathing so fast, and just so much fussier than she normally is.
+
+DOCTOR: Breathing faster and fussier today. I see. And what about her feeding?
+
+PATIENT: She's not eating as well. She'll latch on, but she gets so worked up because she can't breathe through her nose that she just gives up. She's definitely eating less.
+
+DOCTOR: That makes sense. It’s hard to eat when you can’t breathe. And that's what brought you to your pediatrician's office today?
+
+PATIENT: Yes. They took a look at her and did one of those swabs in her nose. They said it came back positive for a virus... RSV?
+
+DOCTOR: Yes, RSV, or Respiratory Syncytial Virus. It's a very common virus, but it can be tough on little ones, especially infants as young as she is. Given her age, and the fact that RSV illness often gets a bit worse around day three to five before it gets better, your doctor made the right call to send you here. We want to be able to monitor her breathing closely.
+
+PATIENT: They also said because we live so far away...
+
+DOCTOR: Right, I saw that. You're about an hour and a quarter away?
+
+PATIENT: Yeah, about 75 minutes. They said it would be safer to be here just in case.
+
+DOCTOR: I completely agree. It gives everyone peace of mind. Now, just a few more questions. Has she had any fevers at home?
+
+PATIENT: No, we've been checking. No fever.
+
+DOCTOR: Okay. And any vomiting or diarrhea?
+
+PATIENT: No, none of that.
+
+DOCTOR: How have her diapers been?
+
+PATIENT: A little less than usual. I think she's had maybe five wet diapers today. Normally it's more.
+
+DOCTOR: Okay, five is still pretty good, but we'll keep a close eye on that. And this is a scary question, but it's important: have you noticed any moments where she seems to stop breathing, even for a second? Or any bluish color around her lips or face?
+
+PATIENT: Oh, god, no. Nothing like that.
+
+DOCTOR: Good. That’s very reassuring. Any grunting noises when she breathes?
+
+PATIENT: No, I don't think so. Just the cough and the fast breathing.
+
+DOCTOR: Okay, thank you. I'd like to ask a little about her history. Was your pregnancy pretty straightforward?
+
+PATIENT: Yes, it was fine. She was born at 39 weeks and 2 days. A normal delivery.
+
+DOCTOR: Great. Do you remember her APGAR scores, by any chance?
+
+PATIENT: I think they said 8 and 9. Everything was fine. Her birth weight was... 3.1 kilos, so about 6 pounds 13 ounces. And I was negative for that Strep B test.
+
+DOCTOR: Perfect. And after she was born, did she need to go to the special care nursery, the NICU?
+
+PATIENT: No, she was with me the whole time. She passed her hearing test and all those newborn screens. She got her Vitamin K shot and the first Hepatitis B vaccine.
+
+DOCTOR: Excellent. And has she been sick at all before this? Any other hospital visits?
+
+PATIENT: No, this is the first time. She's been perfectly healthy until now.
+
+DOCTOR: Is she on any medications at home?
+
+PATIENT: No, nothing.
+
+DOCTOR: And any allergies to medications that you know of?
+
+PATIENT: Not that we know of, no.
+
+DOCTOR: Okay. And at home, it's just you and your husband? No other children?
+
+PATIENT: That's right. Just the three of us.
+
+DOCTOR: Does anyone in the house smoke?
+
+PATIENT: No, absolutely not.
+
+DOCTOR: Good. Last set of background questions, I promise. Is there any family history of major health problems? Things like asthma, cystic fibrosis, heart defects from birth, or problems with the immune system?
+
+PATIENT: No, nothing like that in either of our families.
+
+DOCTOR: Alright. Thank you for all that information. I'm going to do a full exam on her now, if that's okay. I'll talk you through what I'm seeing.
+
+PATIENT: Okay.
+
+DOCTOR: Her temperature is 37.1, so she's not got a fever. Her heart is beating at 148, which is normal for a baby who's a bit upset. Her breathing rate is 58, which is definitely on the faster side, and that's what we're watching. But her oxygen level is 96% in the regular air, which is great news. Her weight today is 3.34 kilos, so she's gained weight well since birth.
+
+PATIENT: That's good to hear.
+
+DOCTOR: She's a beautiful, well-nourished baby. I can see she's working a bit to breathe, but she calms down a little when you hold her. Her soft spot on her head is nice and flat, which is a good sign of her hydration. Let me just look in her nose... oh yes, lots and lots of clear mucus in there. We'll need to help her with that. Her ears look clear and her mouth is moist.
+
+PATIENT: She hates the suction thing.
+
+DOCTOR: I know, none of them like it, but it's so important. Okay, I'm going to listen to her lungs now. Okay, sweetie... Her breath sounds are a bit coarse and rattly all over, and I can hear some little crackles down at the bottom of her lungs. She's moving air well, though. I can also see the muscles right below her ribs pulling in just a little bit with each breath. We call those mild retractions.
+
+PATIENT: Is that bad?
+
+DOCTOR: It just shows she's working a little harder than usual to breathe. It's very common with bronchiolitis. Now I'm going to listen to her heart... ... Her heart has a nice, regular rhythm. I do hear a soft murmur, a little "whoosh" sound.
+
+PATIENT: A heart murmur? Oh my god.
+
+DOCTOR: Please don't be alarmed. Let me feel her pulses down in her legs... they're nice and strong and even on both sides. This type of murmur, with this sound, in this location, is incredibly common in newborns. We call it peripheral pulmonic stenosis, and it's benign. It's just from the blood vessels to the lungs being a bit small at birth, and it almost always goes away on its own as they grow. It's not dangerous.
+
+PATIENT: Are you sure?
+
+DOCTOR: I am very confident. Now her little belly is nice and soft, which is great. And she's warm, with good color, no rashes. She's moving all her arms and legs symmetrically and has good tone.
+
+PATIENT: Okay.
+
+DOCTOR: So, here's the plan. The diagnosis is Acute Bronchiolitis, caused by that RSV virus. Because she is so young, we're going to admit

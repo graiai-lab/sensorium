@@ -1,0 +1,153 @@
+DOCTOR: Good afternoon, Mr. ABC. I’m Dr. Seshadri. I understand you were transferred here from your cardiologist’s office earlier today. How are you feeling right now? 
+PATIENT: Hello, doctor. I’m okay right now—no chest pain at the moment, just kind of tired from the day. 
+
+DOCTOR: Glad to hear the pain’s settled. Let’s go back a bit—can you tell me what happened today? 
+PATIENT: Sure. I went in for that treadmill stress test this morning. About five minutes into walking, I got this really bad pressure in my chest. 
+
+DOCTOR: Tightness or pressure, got it. Where exactly did you feel it? 
+PATIENT: Right in the center, kind of behind my breastbone and going up toward my jaw. 
+
+DOCTOR: Did it go away once you stopped exercising? 
+PATIENT: Not right away. They had me sit down, and they gave me those little nitro tablets—three of them, I think. That finally helped. 
+
+DOCTOR: Okay. And they sent you for a heart catheterization after that, correct? 
+PATIENT: Yeah. They said the stress test looked bad, so they went ahead and did that. 
+
+DOCTOR: What did they tell you about the results? 
+PATIENT: They said there were a few blockages—one really bad one in the main artery in front, a couple others not as bad, but still there. 
+
+DOCTOR: That fits with what I see in the report—looks like a severe blockage in the mid part of the main front artery, and another significant one in the left side branch. Do you remember them saying anything about the pumping function of your heart? 
+PATIENT: They said that part looked okay, normal function. 
+
+DOCTOR: Good, that’s reassuring. Have you had chest discomfort at other times recently? 
+PATIENT: Yeah, actually. For the last few days, I’ve been having these little bouts of pain even when I’m not doing anything—like at night, lying down. 
+
+DOCTOR: How often has that been happening? 
+PATIENT: Maybe a few times a day, and a couple nights this week I woke up with it. 
+
+DOCTOR: Any shortness of breath, sweating, or nausea with those episodes? 
+PATIENT: A little sweating, maybe, but mostly just the tightness. 
+
+DOCTOR: And today since you’ve been here, any chest pain? 
+PATIENT: No, none since they gave me the medicine before I came over. 
+
+DOCTOR: Great. We’ll make sure that stays stable. Let me just confirm your past medical problems. You have sleep apnea, correct? 
+PATIENT: Yeah, I was diagnosed years ago. Couldn’t really get used to that CPAP mask though. 
+
+DOCTOR: Understood. And you take medication for acid reflux? 
+PATIENT: Yes, Nexium. It keeps it under control. 
+
+DOCTOR: You also mentioned arthritis before? 
+PATIENT: Yup, mostly my knees and hands ache sometimes. I just deal with it. 
+
+DOCTOR: Any high cholesterol or blood pressure issues? 
+PATIENT: Yeah, cholesterol’s been high—they put me on Zocor a while ago. Blood pressure’s usually okay. 
+
+DOCTOR: Any other major health problems or surgeries? 
+PATIENT: No surgeries, no heart procedures before today. 
+
+DOCTOR: Allergies to any medicines? 
+PATIENT: No, none that I know of. 
+
+DOCTOR: Okay, and let me list your meds to be sure: aspirin, metoprolol, Nexium, simvastatin, and they gave you one big dose of Plavix tonight, correct? 
+PATIENT: That’s right. They said it was a loading dose or something. 
+
+DOCTOR: Perfect. How about nitroglycerin—have you used that before today? 
+PATIENT: No, today was the first time. 
+
+DOCTOR: Alright. Let’s review your habits quickly. Do you smoke? 
+PATIENT: Not anymore. I quit ten years ago—used to smoke a pack a day for about twenty years. 
+
+DOCTOR: Good for you, that’s a big step. Do you drink alcohol? 
+PATIENT: Just once in a while, maybe a beer on the weekend. 
+
+DOCTOR: Any recreational or illicit drug use? 
+PATIENT: No, never. 
+
+DOCTOR: And you live at home with your wife? 
+PATIENT: Yes, just the two of us. She’s been really worried today. 
+
+DOCTOR: I can imagine. We’ll keep her updated. Are you able to do your daily activities on your own—walking, dressing, things like that? 
+PATIENT: Yeah, I’m pretty independent. 
+
+DOCTOR: Excellent. Any family history of heart disease? 
+PATIENT: My dad had a heart attack when he was sixty-two. Mom just had high blood pressure, no heart problems. 
+
+DOCTOR: Okay. Let me run through a quick review of your systems. Any fevers, chills, or weight loss recently? 
+PATIENT: No, nothing like that. 
+
+DOCTOR: Any shortness of breath now or when lying flat? 
+PATIENT: No, breathing’s fine. 
+
+DOCTOR: Any coughing or swelling in your legs? 
+PATIENT: No. 
+
+DOCTOR: Any stomach pain or black stools? 
+PATIENT: No, just the usual heartburn if I forget my pill. 
+
+DOCTOR: Alright. Headaches, dizziness, or numbness anywhere? 
+PATIENT: Nope. 
+
+DOCTOR: Okay, let’s do a quick exam. I’ll listen to your heart and lungs. *[Listens]* Heart rate’s on the slow side but steady—about 54 beats per minute. No murmurs. Lungs sound clear. 
+
+PATIENT: That’s good to hear. 
+
+DOCTOR: Neck looks normal, no swelling or neck vein distention. Abdomen’s soft, not tender. Legs look good—no swelling, and your pulses are strong. 
+
+PATIENT: Glad to hear it. 
+
+DOCTOR: Neurologically, you’re alert, everything looks intact. Skin looks good, warm and dry. 
+
+PATIENT: Okay. 
+
+DOCTOR: So, to sum up—all signs point to unstable angina from significant blockages in multiple arteries. The tests show severe narrowing in that main front artery and another in the left side artery. 
+
+PATIENT: That sounds serious. 
+
+DOCTOR: It is something we need to address soon. The good news is your heart muscle hasn’t been damaged—your troponin blood tests are normal, and your pumping function is good. But given the anatomy, we recommend proceeding with a procedure to open those arteries—likely tomorrow. 
+
+PATIENT: You mean another catheter thing? 
+
+DOCTOR: Yes, an interventional cardiologist will perform what’s called a PCI—placing stents to open the blocked arteries. Dr. X, our interventional cardiologist, has already accepted your case. 
+
+PATIENT: Okay. I’m a bit nervous about that. 
+
+DOCTOR: Understandable. It’s a common procedure and you’re in good hands. Tonight, we’ll keep you on a heart monitor, continue your aspirin and Plavix, and hold your beta blocker since your heart rate is low. 
+
+PATIENT: Alright. 
+
+DOCTOR: You’ll stay NPO after midnight in case they can take you early tomorrow. We’ll repeat your blood work and EKGs overnight to make sure nothing changes. 
+
+PATIENT: Okay, that makes sense. 
+
+DOCTOR: We’ll also watch your oxygen levels tonight given your sleep apnea. If you have any trouble breathing, let the nurse know right away. 
+
+PATIENT: Will do. 
+
+DOCTOR: Continue your Nexium for reflux, and we’ll keep your statin on board. We’ll avoid NSAIDs for your arthritis since they can worsen heart risk. 
+
+PATIENT: Got it. I’ll stick with Tylenol if I need to. 
+
+DOCTOR: Good choice. For clot prevention, we’ll use those compression sleeves on your legs instead of blood thinners since you’re already on dual antiplatelets. 
+
+PATIENT: That’s fine. 
+
+DOCTOR: Before we wrap up—have you thought about what kind of resuscitation measures you’d want if something serious happened, like your heart stopping? 
+PATIENT: Yeah, I talked with my wife. I want everything done, full code. 
+
+DOCTOR: Understood, I’ll document that. Any questions for me or anything you want clarified? 
+PATIENT: Just…what’s the recovery like after the stents? 
+
+DOCTOR: Usually, you stay one or two days afterward for observation. Most people feel better quite quickly, though you’ll continue on medicines long-term. 
+
+PATIENT: Alright. I just want to get this fixed and go home. 
+
+DOCTOR: That’s the plan. We’ll update your wife and keep you comfortable tonight. If you feel any chest pain or shortness of breath, call the nurse right away. 
+
+PATIENT: I will. Thanks, doctor. 
+
+DOCTOR: You’re welcome, Mr. ABC. We’ll take good care of you. I’ll check in again in the morning before your procedure. 
+
+PATIENT: Okay, good night. 
+
+DOCTOR: Good night—rest well.

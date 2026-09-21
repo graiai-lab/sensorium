@@ -1,0 +1,233 @@
+DOCTOR: Good afternoon! I'm Dr. Barbe-Barthelemy. Come on in and have a seat. How are you doing today?
+
+PATIENT: Hi, thank you. Um, I'm okay, a little nervous actually. I've been having contractions since earlier today.
+
+DOCTOR: Okay, let's talk about that. So you're here for your scheduled cesarean section, is that right?
+
+PATIENT: Yes, that's right. Because the baby is breech. But now I'm having these contractions and I wasn't sure if that changes anything.
+
+DOCTOR: That's actually not uncommon. Let me ask you some questions first. Can you tell me about these contractions? When did they start and how often are they coming?
+
+PATIENT: They started earlier this morning, maybe around... I don't know, six or seven hours ago? And they're coming pretty regularly now, like every four to five minutes, I'd say.
+
+DOCTOR: And how strong would you say they are? Mild, moderate, severe?
+
+PATIENT: Um, moderate I guess? They're uncomfortable but not unbearable. I can still talk through them.
+
+DOCTOR: Good. Now, have you had any rupture of membranes? Any gush of fluid or constant leaking?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Any vaginal bleeding?
+
+PATIENT: No bleeding.
+
+DOCTOR: And how about the baby's movements? Have you been feeling the baby move normally today?
+
+PATIENT: Oh yes, the baby's been moving well all day. Very active actually.
+
+DOCTOR: That's reassuring. Okay, so let me just review - you're thirty-three years old, correct?
+
+PATIENT: Yes, that's right.
+
+DOCTOR: And this is your first pregnancy?
+
+PATIENT: Yes, my first.
+
+DOCTOR: And your due date is April 11th, so that makes you thirty-nine weeks today. Your last menstrual period was back in July... let me see... July 5th of last year?
+
+PATIENT: Yes, July 5th, 2017.
+
+DOCTOR: Perfect. Now, tell me about the pregnancy overall. How has everything been going?
+
+PATIENT: It's actually been really good. No major problems or complications. I mean, the usual pregnancy stuff - some nausea in the beginning, tiredness - but nothing serious.
+
+DOCTOR: That's great. And you've had regular ultrasounds throughout the pregnancy?
+
+PATIENT: Yes, I have. They've all shown the baby growing normally.
+
+DOCTOR: Good. And the breech presentation - when was that first noticed?
+
+PATIENT: Um, I think it was a few weeks ago on an ultrasound. And then we tried that... what's it called... the external version?
+
+DOCTOR: The external cephalic version, yes.
+
+PATIENT: Right, that. But it didn't work. The baby didn't turn.
+
+DOCTOR: Yes, I see that in your chart. And we discussed your options for delivery, and you decided on a planned cesarean section?
+
+PATIENT: Yes. I mean, you explained that with breech it's safer to do the C-section, so that's what we planned for.
+
+DOCTOR: Exactly. Now let me ask about your past medical history. Do you have any chronic medical conditions? Diabetes, high blood pressure, anything like that?
+
+PATIENT: No, nothing. I've been healthy.
+
+DOCTOR: Any previous surgeries?
+
+PATIENT: No, never had surgery before.
+
+DOCTOR: What medications are you currently taking?
+
+PATIENT: Just my prenatal vitamins. One a day.
+
+DOCTOR: And do you have any allergies to medications?
+
+PATIENT: No, no allergies that I know of.
+
+DOCTOR: Good. Tell me a bit about your social situation. Are you married? Do you have support at home?
+
+PATIENT: Yes, I'm married. My husband is actually out in the waiting room. We live together, and I have a really good support system - my mom's going to help out after the baby comes too.
+
+DOCTOR: Wonderful. And what do you do for work?
+
+PATIENT: I'm a nurse, actually. I work at the hospital downtown.
+
+DOCTOR: Oh, so you know what you're getting into! Do you smoke or use tobacco?
+
+PATIENT: No, never.
+
+DOCTOR: Alcohol during the pregnancy?
+
+PATIENT: No, I stopped as soon as I found out I was pregnant.
+
+DOCTOR: Any illicit drug use?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: And just to ask - have you experienced any domestic violence or do you feel safe at home?
+
+PATIENT: Oh yes, I'm completely safe. My husband is very supportive.
+
+DOCTOR: Good, I'm glad to hear that. How about your family history? Any genetic disorders or chromosomal abnormalities that run in the family?
+
+PATIENT: No, nothing like that in my family.
+
+DOCTOR: Okay. Let me review your prenatal labs with you. Your blood type is A positive, correct?
+
+PATIENT: Yes, that's right.
+
+DOCTOR: And all your routine prenatal labs came back normal - your syphilis test was negative, you're immune to rubella, hepatitis B negative, HIV negative, and your testing for gonorrhea and chlamydia was negative.
+
+PATIENT: Yes, everything was normal.
+
+DOCTOR: Your Pap smear was normal, glucose tolerance test was within normal limits, and your quad screen was normal as well.
+
+PATIENT: Right, yes.
+
+DOCTOR: And your GBS culture - the Group B Strep test we did around thirty-four to thirty-five weeks - that was negative?
+
+PATIENT: Yes, that was negative too.
+
+DOCTOR: Excellent. Now let me do a quick review of systems. Have you had any fevers or chills?
+
+PATIENT: No.
+
+DOCTOR: Any headaches or vision changes?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Chest pain, palpitations, or shortness of breath?
+
+PATIENT: No.
+
+DOCTOR: Any cough or difficulty breathing?
+
+PATIENT: No.
+
+DOCTOR: Nausea or vomiting? Abdominal pain outside of the contractions?
+
+PATIENT: No, just the contractions.
+
+DOCTOR: Any burning with urination or urinary frequency beyond what's normal for pregnancy?
+
+PATIENT: No, just the usual pregnancy stuff where I have to go more often.
+
+DOCTOR: Any seizures or neurological symptoms?
+
+PATIENT: No.
+
+DOCTOR: Joint pain or swelling?
+
+PATIENT: No.
+
+DOCTOR: Any rashes on your skin?
+
+PATIENT: No, nothing.
+
+DOCTOR: Alright, now let me examine you. Let me first check your vital signs... Temperature is 98.6, blood pressure is 118 over 72 - that looks good. Heart rate 88, respiratory rate 18, and your oxygen saturation is 98% on room air. All very good.
+
+PATIENT: Okay, good.
+
+DOCTOR: You look comfortable between contractions. Let me check your eyes... pupils are equal and reactive, eye movements are normal, no yellowing of the whites of your eyes. Let me feel your neck... no swelling, thyroid feels normal. Let me listen to your heart... regular rhythm, sounds good, no murmurs. And your lungs... take a deep breath for me... and again... clear on both sides, no wheezing or abnormal sounds.
+
+PATIENT: Okay.
+
+DOCTOR: Now let me examine your belly. I'm going to measure your fundal height... that's measuring right at about thirty-nine centimeters, which is perfect for thirty-nine weeks. Let me feel where the baby is positioned... yes, I can feel the head up here at the top, and the bottom down here. That's consistent with breech presentation.
+
+PATIENT: Yeah, I can feel the baby's head up under my ribs sometimes. It's uncomfortable.
+
+DOCTOR: I can imagine! Let me check your legs and feet... no swelling, pulses are good on both sides. And neurologically you're alert and oriented, no problems there. Any skin rashes? Let me look... no, skin looks good.
+
+PATIENT: Okay.
+
+DOCTOR: Now I need to do an obstetric exam. Let me listen to the baby's heartbeat... nice and strong, in the 140s. That's a very reassuring pattern. I can see on the monitor here that you're having contractions every four to five minutes, moderate intensity, just like you said.
+
+PATIENT: Yeah, I can feel one coming now actually.
+
+DOCTOR: Just breathe through it... good. Okay, now I need to check your cervix to see if you're dilating. This might be a little uncomfortable... okay, your cervix is still closed and thick, and the baby is very high up, at minus three station. So you're in very early labor.
+
+PATIENT: So what does that mean? Can we still do the C-section today?
+
+DOCTOR: Absolutely. Actually, this is good timing. Let me do a quick bedside ultrasound to confirm the baby's position... yes, I can see the baby is in breech position, specifically what we call left sacral anterior. And your amniotic fluid looks good.
+
+PATIENT: Okay, so we're still doing the surgery today?
+
+DOCTOR: Yes, we are. Since you're in early labor and the baby is breech, we'll proceed with the planned cesarean section today. Let me go over the plan with you.
+
+PATIENT: Okay, yes please.
+
+DOCTOR: First, we need to make sure you don't eat or drink anything from now until after the surgery - we call that NPO. Have you had anything to eat or drink recently?
+
+PATIENT: I had some water a couple hours ago, but that's it.
+
+DOCTOR: That should be fine. We'll get an IV started so we can give you fluids. We'll also send a type and screen to the blood bank, just as a precaution. You'll meet with anesthesia - they'll give you a spinal anesthesia for the surgery, so you'll be awake but numb from the chest down.
+
+PATIENT: Will my husband be able to be there?
+
+DOCTOR: Yes, absolutely. He can be in the operating room with you. We'll also have the pediatrics team there to check the baby right after delivery.
+
+PATIENT: Okay, that sounds good.
+
+DOCTOR: Now, I need to make sure you understand the procedure and get your consent. We've talked about this before, but do you have any questions about the cesarean section?
+
+PATIENT: Um, just... how long is the recovery? When can I go home?
+
+DOCTOR: Typically, if everything goes smoothly, you'll be in the hospital for two to three days. We'll get you up and walking as soon as possible after surgery - that helps with recovery and prevents blood clots. During surgery, we'll use sequential compression devices on your legs to help prevent clots as well.
+
+PATIENT: Okay. And you said the pediatrics team will check the baby?
+
+DOCTOR: Yes, they'll be right there in the room to examine the baby immediately after delivery. That's standard for cesarean sections.
+
+PATIENT: Alright. I'm nervous but I'm ready.
+
+DOCTOR: That's completely normal to be nervous. You're going to do great. This is your first pregnancy, and overall you've had a very uncomplicated course. You should be proud of how well you've taken care of yourself and the baby.
+
+PATIENT: Thank you. I've tried to do everything right.
+
+DOCTOR: And you have. Now, after the surgery, we'll talk about what to expect for your recovery - pain management, caring for your incision, when you can resume activities, all of that. But let's get through the delivery first.
+
+PATIENT: Okay. So what happens now?
+
+DOCTOR: We'll get you admitted, get that IV started, send off the blood work, and get you prepped for surgery. The anesthesiologist will come talk to you, and then we'll get you into the operating room. Any other questions for me right now?
+
+PATIENT: I don't think so. I'm just ready to meet this baby!
+
+DOCTOR: I understand! You're going to be meeting your little one very soon. We'll take good care of both of you. Is your husband here?
+
+PATIENT: Yes, he's in the waiting room.
+
+DOCTOR: Good. The nurses will bring him back and keep him updated on everything. We'll get you all set up and ready to go. You're in good hands.
+
+PATIENT: Thank you so much, Dr. Barbe-Barthelemy.
+
+DOCTOR: You're very welcome. We'll see you in the OR shortly!

@@ -1,0 +1,147 @@
+DOCTOR: Good morning, Mr. X. I’m Dr. Bonbach, one of the hospital doctors taking care of you today. How are you feeling right now? 
+PATIENT: Morning, doctor. Still short of breath, to be honest. Even sitting up makes me tired. 
+
+DOCTOR: I see. You mentioned when you came in that your breathing had gotten worse over the past week. Can you tell me what happened? 
+PATIENT: Yeah, about a week ago I started coughing more. It’s dry though, no phlegm or anything. Then I noticed I was getting winded just walking to the bathroom. 
+
+DOCTOR: Did you have any fever or chills with that? 
+PATIENT: A bit of fever, yes, two days before coming in. It wasn’t too high, just felt warm, no shaking or chills. 
+
+DOCTOR: Any chest pain, pressure, or palpitations? 
+PATIENT: No pain. My chest just feels heavy sometimes, like I can’t get enough air, but not painful. 
+
+DOCTOR: And your coughing—no change in color or amount of sputum? 
+PATIENT: No, doctor, it’s just dry, nothing coming up. 
+
+DOCTOR: Understood. How about swelling in your legs or ankles? 
+PATIENT: Yeah, my legs puffed up again. Goes up to the middle of my calves. 
+
+DOCTOR: Any difference in how you sleep? Need more pillows or wake up short of breath? 
+PATIENT: I’ve been sleeping propped up, otherwise I feel like I’m drowning. 
+
+DOCTOR: Okay. No dizziness or fainting episodes? 
+PATIENT: No, just tired. 
+
+DOCTOR: Got it. Let’s review some of your medical history. You have high blood pressure and cholesterol, correct? 
+PATIENT: Yes, both. Been on pills for years. 
+
+DOCTOR: And you have COPD—lung disease from when you worked in the flour mill? 
+PATIENT: Right. They told me the dust did it. My lungs have those hard spots, something like that. 
+
+DOCTOR: You also had a stroke back in 2016, is that right? 
+PATIENT: Yes, left side. My right hand and leg are still a bit weak, but I manage. 
+
+DOCTOR: Do you have kidney problems too? 
+PATIENT: They told me my kidneys are not great. I think stage three, whatever that means. 
+
+DOCTOR: Okay. Any other surgeries besides the right hip replacement? 
+PATIENT: Just that one. The hip was replaced about ten years ago. 
+
+DOCTOR: And what medications are you taking at home? 
+PATIENT: Let’s see… I take something for stomach acid—rabeprazole, I think. Blood pressure pills—enalapril and a little beta blocker, bisoprolol. Aspirin, statin, those inhalers for breathing. 
+
+DOCTOR: The inhalers—do you use the one with glycopyrrolate and another with fluticasone and vilanterol? 
+PATIENT: Yes, that sounds right. One puff each morning. 
+
+DOCTOR: Great. Any allergies to medicines? 
+PATIENT: None that I know of. 
+
+DOCTOR: Do you smoke or drink alcohol now? 
+PATIENT: No, quit smoking more than twenty years ago. Don’t drink at all. 
+
+DOCTOR: Anyone sick at home recently? 
+PATIENT: No, nobody. My wife’s fine. 
+
+DOCTOR: And you live with your wife, right? 
+PATIENT: Yes, she’s with me most of the time. Our kids live nearby. 
+
+DOCTOR: Before this episode, how much could you do on your own? 
+PATIENT: I could walk around the house, maybe short errands, but needed help for long walks because of my back and breathing. 
+
+DOCTOR: I remember you also have spinal stenosis. Does it still bother you? 
+PATIENT: Yeah, my back gets stiff, but the breathing’s the bigger problem now. 
+
+DOCTOR: Okay, Mr. X, let’s do a quick physical exam. I’ll listen to your heart and lungs. Please sit up a little. 
+PATIENT: Sure. 
+
+DOCTOR: I hear some crackles at the bottoms of your lungs and a few wheezes here and there. Heart sounds are regular. Let me check your legs... yes, there’s swelling up to mid-calf. No redness or tenderness. 
+
+PATIENT: Yeah, they’ve been like that for a few days. 
+
+DOCTOR: Your oxygen level is still around 91% even with a bit of oxygen through the tube. Let’s also check your neck veins… not much distension there. 
+
+PATIENT: Okay. 
+
+DOCTOR: Have you noticed any change in your urine—less volume or darker color? 
+PATIENT: No, it’s about the same. 
+
+DOCTOR: Any stomach discomfort or trouble eating? 
+PATIENT: No, my appetite’s fine. 
+
+DOCTOR: Headaches, vision changes, numbness—any new problems like that? 
+PATIENT: No, nothing new. 
+
+DOCTOR: That’s good. I reviewed your chest X-ray—it shows some fluid around the lungs and possibly a little around the heart. Also, your heart looks a bit enlarged. 
+PATIENT: Oh… so that’s why I’m so short of breath? 
+
+DOCTOR: That’s part of it. Your blood test also showed a very high heart failure marker, something we call NT-proBNP. We did more imaging—a heart ultrasound and MRI—and they show your heart muscle is stiff and thickened. 
+
+PATIENT: Thickened? 
+
+DOCTOR: Yes, it’s from a condition called amyloidosis, where abnormal protein builds up in the heart. We confirmed it with a special nuclear scan. The good news is it’s the type we call “wild-type” or age-related, not the genetic form. 
+
+PATIENT: So it’s not something my kids can inherit? 
+DOCTOR: Exactly, it’s not hereditary in your case. 
+
+PATIENT: That’s a relief. 
+
+DOCTOR: Right now, your heart isn’t pumping efficiently, so fluid’s backing up into your lungs and legs. We’ll continue the water pills—furosemide—to get the extra fluid out. 
+
+PATIENT: That one makes me pee a lot. 
+
+DOCTOR: That’s expected. We’ll watch your kidneys and blood salts closely. We’ll also continue your other heart medicines at low doses—bisoprolol, enalapril, and a combination called sacubitril/valsartan if your blood pressure allows. 
+
+PATIENT: Okay. 
+
+DOCTOR: There’s a specific medicine for amyloidosis called tafamidis. The cardiology team will evaluate whether you qualify for it. 
+
+PATIENT: Will that cure it? 
+
+DOCTOR: It won’t cure, but it can slow down the progression. 
+
+PATIENT: Alright. 
+
+DOCTOR: For your COPD, I don’t see signs of infection—no colored sputum or high white cells. We’ll keep your inhalers going and monitor your breathing. 
+
+PATIENT: Okay. 
+
+DOCTOR: Your kidney function is mildly reduced, so we’ll check labs every day while you’re on the diuretics. 
+
+PATIENT: Sounds good. 
+
+DOCTOR: We’ll also keep monitoring for fluid around your heart, but the amount is small and your blood pressure is stable, so no urgent procedure is needed. 
+
+PATIENT: Glad to hear that. 
+
+DOCTOR: Once we stabilize your breathing and fluid levels, we’ll prepare you for discharge home with close follow-up with cardiology and pulmonology. 
+
+PATIENT: I’d like that. Hospitals make me anxious. 
+
+DOCTOR: I understand. Before going home, we’ll have physical therapy see you to check how steady you are with walking and whether you need any devices or extra help at home. 
+
+PATIENT: That’s good. My wife worries about that. 
+
+DOCTOR: We’ll also review your diet—low salt, limited fluids—and teach you how to monitor your weight and swelling daily. 
+
+PATIENT: I can do that. 
+
+DOCTOR: Excellent. Are you okay continuing full treatment—meaning if your heart or breathing stop, we would resuscitate you? 
+PATIENT: Yes, I want everything done, at least for now. 
+
+DOCTOR: Understood, we’ll note that as full code. Any questions for me before I step out? 
+PATIENT: No, I think I got it. Thank you, doctor, for explaining everything. 
+
+DOCTOR: You’re welcome, Mr. X. We’ll check on you again later today after your next round of tests. Try to rest and let the nurses know if your breathing worsens. 
+PATIENT: Will do. Thanks again. 
+
+DOCTOR: Take care, sir.

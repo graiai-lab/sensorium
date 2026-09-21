@@ -1,0 +1,147 @@
+DOCTOR: Good morning, Mr. Pires. I'm Dr. da Cunha, one of the physicians on the Internal Medicine team. I’ve reviewed the notes from your primary doctor, but I’d like to hear everything directly from you. How are you feeling right now?
+
+PATIENT: A bit tired, doctor. But okay. No fever at the moment, which is nice for a change.
+
+DOCTOR: That's good to hear. The main reason you're here is this fever. Can you walk me through it? When did it start?
+
+PATIENT: It's been about two weeks now. It comes and goes every day. I'll feel fine, then suddenly I'm freezing, and then my temperature shoots up.
+
+DOCTOR: How high has it been getting?
+
+PATIENT: Up to 39 degrees Celsius, sometimes a bit more. I've been taking paracetamol and ibuprofen, and they usually help, but the last few days it seems to be harder to get it to come down.
+
+DOCTOR: I see. And besides the fever, have you had any other symptoms? A cough? Trouble breathing?
+
+PATIENT: No, nothing like that. That’s the weird part. I feel mostly fine until the fever hits. No cough, no chest pain, no running to the bathroom or anything.
+
+DOCTOR: Okay. Any pain in your belly? Nausea? Diarrhea?
+
+PATIENT: No, my stomach has been fine. I’m still eating normally.
+
+DOCTOR: Any rashes or skin changes you’ve noticed? Headaches? Aches in your joints?
+
+PATIENT: Nothing. I feel completely normal, then I get a high fever, and then I'm normal again. It's very strange.
+
+DOCTOR: I understand. Now, looking back a little further, have you been sick at all in the past month or so?
+
+PATIENT: Well, about a month ago, maybe four weeks, I had a really bad sore throat. It only lasted a few days, I took some ibuprofen and it went away. Then two weeks later, this fever started.
+
+DOCTOR: That’s a helpful detail. And have you noticed any other changes? Losing weight without trying? Feeling unusually tired, more than you'd expect? Waking up drenched in sweat at night?
+
+PATIENT: No, none of that. My weight is the same. I’m a bit tired from the fevers, but not exhausted. And no night sweats. I've even been able to keep working.
+
+DOCTOR: What is it that you do for work?
+
+PATIENT: I'm a crane operator. A grúista.
+
+DOCTOR: And where do you live, Mr. Pires?
+
+PATIENT: Here in Huelva. I live by myself in an apartment.
+
+DOCTOR: Have you traveled anywhere outside of Spain recently?
+
+PATIENT: No, not for years.
+
+DOCTOR: Do you have any pets, or have you been around any animals?
+
+PATIENT: I don't have any pets, but my family has a small farm I visit sometimes. They have some horses, dogs, chickens. But I haven't really been in close contact with them recently.
+
+DOCTOR: Okay. Let’s talk about your general health. Any medical problems I should know about? High blood pressure, diabetes?
+
+PATIENT: No, nothing. I've always been very healthy.
+
+DOCTOR: Any surgeries in the past?
+
+PATIENT: Yes, about ten years ago, when I was 24. I broke my leg badly—both the tibia and fibula on the right side. I had an operation to put a plate and screws in.
+
+DOCTOR: And are you on any daily prescription medications?
+
+PATIENT: No, none. Just the acetaminophen and ibuprofen for this fever.
+
+DOCTOR: And any allergies to medications?
+
+PATIENT: No, none that I know of.
+
+DOCTOR: Okay. A few more questions. Do you smoke?
+
+PATIENT: No, never.
+
+DOCTOR: And do you drink alcohol?
+
+PATIENT: Very rarely. A beer on a special occasion, but that’s it.
+
+DOCTOR: And any family history of serious illnesses? Cancer, heart disease, things like that?
+
+PATIENT: No, my parents are both healthy. Nothing like that runs in the family.
+
+DOCTOR: Alright, thank you, Stephany. I'm going to do a quick physical exam now. I'll just check your vitals first. Your blood pressure is 120/65, heart rate is 75, breathing is comfortable. You’re not febrile right now.
+
+PATIENT: That’s good.
+
+DOCTOR: Okay, can you open your mouth and say 'ah'?
+
+PATIENT: Ahhh.
+
+DOCTOR: Your throat looks perfectly clear, no redness. I'm just going to feel the glands in your neck... no swelling there. Now, please take some deep breaths for me.
+
+PATIENT: DOCTOR: Lungs sound perfectly clear. And again... Good. Now I'll listen to your heart.
+
+PATIENT: DOCTOR: Heart sounds are strong and regular. No murmurs. That’s all good. Now I'm going to have you lie back so I can examine your abdomen.
+
+PATIENT: Okay.
+
+DOCTOR: Let me know if any of this is tender.
+
+PATIENT: No, it all feels fine.
+
+DOCTOR: It's soft, not tender at all. I don't feel any enlargement of your liver or spleen. Everything feels normal there. You can sit up.
+
+DOCTOR: I'm just checking your legs now. I don't see any swelling. This is a well-healed scar here from your surgery. Your skin looks good, no rashes or lesions anywhere. Everything on the exam looks quite normal, which in a case like this, is a puzzle in itself.
+
+PATIENT: So what do you think is going on? My other doctor was stumped.
+
+DOCTOR: Well, that's why you're here. We ran a number of tests yesterday when you were admitted—a lot of bloodwork and some imaging scans—and I think we have an answer for you.
+
+PATIENT: Finally. What is it?
+
+DOCTOR: Your basic blood counts and kidney function are all normal. However, just as your primary doctor found, your liver enzyme tests are elevated. This tells us there's some inflammation in your liver.
+
+PATIENT: My liver? Is that serious?
+
+DOCTOR: It's something we need to address, but we think we know the cause. We ran a very broad panel to look for different infections—viruses, bacteria. Most of them were negative. Hepatitis A, B, and C were negative. EBV, the virus that causes mono, was negative. But we did get one positive result. You have an active infection with a virus called CMV, or Cytomegalovirus.
+
+PATIENT: CMV? I’ve never even heard of that.
+
+DOCTOR: It's extremely common. Most people get it at some point in their lives and have no idea—it just feels like a mild flu, or that sore throat you had a month ago. In your case, it seems to be causing this prolonged fever and the liver inflammation.
+
+PATIENT: So it's a virus that's causing all this?
+
+DOCTOR: It’s the starting point, yes. But there's another piece to the puzzle. Because of the liver tests, we did an ultrasound and a CT scan of your abdomen. Those scans showed us the main reason for your symptoms. You have a blood clot in one of the main veins that goes to your liver. It's a condition called portal vein thrombosis.
+
+PATIENT: A blood clot? In my liver? How did that happen?
+
+DOCTOR: We believe the inflammation from the CMV infection made your blood a little more likely to clot, and one formed in that specific vein. It's a rare complication, but it fits your entire picture perfectly—the persistent fever and the abnormal liver tests are classic signs.
+
+PATIENT: Wow. Okay. So... what do we do about it?
+
+DOCTOR: The plan is twofold. First, for the blood clot, we need to start you on a blood thinner. It’s a medication called enoxaparin that we give as a small injection under the skin of your belly, twice a day. This will prevent the clot from getting bigger and allow your body to start breaking it down.
+
+PATIENT: Injections? For how long?
+
+DOCTOR: We'll start it now while you're in the hospital. The total duration will depend on how you respond and what follow-up scans show in a few weeks, but it will likely be for several months.
+
+DOCTOR: Second, for the CMV virus itself, you're young and healthy, so your immune system will clear it on its own. We don't need to give you any specific antiviral medicine. The treatment is supportive care, which is what we're doing now.
+
+PATIENT: So the blood thinner is the main thing.
+
+DOCTOR: Exactly. We'll keep you here in the hospital for a few days to monitor you on the blood thinner and make sure your fever starts to resolve. We'll also be checking your liver tests every day to make sure they're heading in the right direction. We will also do some more blood tests to make sure you don't have any underlying condition that makes you prone to clots, just to be thorough.
+
+PATIENT: This is a lot to take in. A virus and a blood clot.
+
+DOCTOR: I know it is. But the good news is that we have a clear diagnosis and a clear plan. The fever should start to get better, and we expect you to make a full recovery. Do you have any questions for me?
+
+PATIENT: I don't think so. I guess I'm just glad to finally have an answer.
+
+DOCTOR: We are too. We'll get that first dose of the blood thinner started soon. Try to get some rest, and I'll be back to check on you tomorrow morning.
+
+PATIENT: Okay. Thank you, doctor.

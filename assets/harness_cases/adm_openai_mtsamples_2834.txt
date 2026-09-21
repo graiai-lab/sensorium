@@ -1,0 +1,158 @@
+DOCTOR: Hi there, I’m Dr. Holden. I understand you came in because of some trouble with your speech? 
+PATIENT: Yeah, um… it started a couple nights ago. I suddenly couldn’t find the right words, and my speech got kind of slurred. 
+
+DOCTOR: How long did that last when it first happened? 
+PATIENT: It just came on all of a sudden that evening, and it didn’t go away. I went to bed hoping it’d be gone by morning, but when I woke up it was still there. 
+
+DOCTOR: Did you notice any weakness in your arms or legs at that time? 
+PATIENT: No, not really. My body felt fine, just my speech was off. 
+
+DOCTOR: Any numbness, tingling, or problems swallowing? 
+PATIENT: No swallowing problems. The next day though, my face on the right side started to feel kind of numb and weak, and my tongue felt weird—like there was a rubber band around it. 
+
+DOCTOR: I see. Was there any headache or neck pain around that time? 
+PATIENT: Yeah, that morning I had a headache and my neck was kind of stiff, but that went away after I took a shower. 
+
+DOCTOR: Have you ever had anything like this before? 
+PATIENT: No, nothing like this. But the last few weeks before this all started, I did get these quick spells where part of my vision went out—like a boomerang shape in the left side—but they always went away after a minute. 
+
+DOCTOR: Interesting. Any double vision or eye pain? 
+PATIENT: No, none of that. 
+
+DOCTOR: Okay. Have you been sick recently? Fevers, infections? 
+PATIENT: No fevers or anything. I did go to the ER about a week ago for heavy periods, though. 
+
+DOCTOR: Menorrhagia, okay. Were you on birth control pills at that time? 
+PATIENT: Yeah, I had just restarted Ortho-Novum, the 7-7-7 kind, after not taking them for a few months. 
+
+DOCTOR: When did you restart them? 
+PATIENT: Um, maybe two, two and a half weeks before this all started—February third, I think. 
+
+DOCTOR: Got it. Any other medications or supplements? 
+PATIENT: Just the birth control pills and now aspirin since they gave it to me here. I also take something for acid reflux, Tagamet, at night. 
+
+DOCTOR: Okay. I want to go over your past medical history. Any major illnesses? 
+PATIENT: I get anxious sometimes, but otherwise healthy. I had a hernia fixed about ten years ago, and I had a mild concussion in a car accident in ’93, but I didn’t lose consciousness. 
+
+DOCTOR: Any other surgeries besides that hernia repair? 
+PATIENT: Nope, that’s it. 
+
+DOCTOR: Any allergies to medications? 
+PATIENT: None that I know of. 
+
+DOCTOR: All right. Do you smoke or drink alcohol? 
+PATIENT: Yeah, I smoke, maybe a pack every three days. I know, I should quit. And I usually drink about six beers in one day, like once a week. 
+
+DOCTOR: Okay, thank you for being honest. What about recreational drugs? 
+PATIENT: No, I don’t use any drugs. 
+
+DOCTOR: And what do you do for work? 
+PATIENT: I’m not working right now. I used to work at an herbicide plant, but I’ve been between jobs. I live with my boyfriend. 
+
+DOCTOR: Understood. Any family history of strokes, autoimmune diseases, or clotting problems? 
+PATIENT: Not that I know of. I don’t really talk to my mom, and I never knew my dad. 
+
+DOCTOR: That’s fine. I’d like to do a quick review of your other body systems. Any fevers, chills, or night sweats? 
+PATIENT: No, just tired lately. 
+
+DOCTOR: Any chest pain or heart palpitations? 
+PATIENT: No. 
+
+DOCTOR: Shortness of breath or cough? 
+PATIENT: No, my lungs feel fine. 
+
+DOCTOR: Any stomach pain, nausea, vomiting? 
+PATIENT: No, just that heavy bleeding I mentioned before. 
+
+DOCTOR: Any joint pain, skin rashes, or sores? 
+PATIENT: Nope. 
+
+DOCTOR: Problems with urination or unusual thirst? 
+PATIENT: No, none of that. 
+
+DOCTOR: Okay, let’s move on to your exam. I’ll start with your vital signs. Blood pressure’s 150 over 79, heart rate 77, temperature 37.4. Everything else looks fine. 
+
+PATIENT: Okay. 
+
+DOCTOR: I’m going to take a look at your eyes—follow my finger. Good, no nystagmus. Pupils react normally. Let me look in the back of your eyes—no swelling or bleeding. 
+
+PATIENT: All right. 
+
+DOCTOR: Now open your mouth—no lesions, good. Neck feels supple, no stiffness now. Heart sounds normal—no murmurs. Lungs are clear. Abdomen feels soft, nontender. 
+
+PATIENT: Okay. 
+
+DOCTOR: Let’s check your strength. Push against my hands—good, full strength both sides. Facial muscles—smile for me. I see some mild drooping on the right lower side. 
+
+PATIENT: Yeah, it feels kind of weird there. 
+
+DOCTOR: Can you close your eyes tight? Good. Now touch your finger to your nose... looks steady. Walk a few steps... good gait. 
+
+PATIENT: So everything mostly normal except my speech and face? 
+
+DOCTOR: Yes, your motor strength and sensation are intact, but your speech is mildly slurred and you have some word-finding trouble. That helps us localize where in the brain the issue might be. 
+
+PATIENT: That’s kind of scary. 
+
+DOCTOR: I understand—it can be very unsettling. We’ve already done some imaging. Your CT showed a small spot in the left frontal lobe, and the MRI showed some white matter changes on the right side. The patterns suggest areas of reduced blood flow. 
+
+PATIENT: So like strokes? 
+
+DOCTOR: That’s one possibility. The angiogram we did shows some narrowing in several brain vessels, which looks like inflammation of the blood vessels—something we call vasculitis. 
+
+PATIENT: So that’s why I’m having these problems? 
+
+DOCTOR: Most likely, yes. We’ll call it primary CNS vasculitis, since it seems limited to the brain. Your brain biopsy didn’t actually show inflammation, but sometimes it misses the affected areas. 
+
+PATIENT: Oh... okay. Is it treatable? 
+
+DOCTOR: Yes. We’ve already started you on high-dose prednisone, a steroid to calm the inflammation, and we’ll continue cyclophosphamide infusions every couple of months to keep the disease under control. 
+
+PATIENT: That’s the one I’m getting through the IV, right? 
+
+DOCTOR: Correct. It helps prevent new strokes but can lower your immune system, so we’ll monitor your blood counts and urine regularly. 
+
+PATIENT: Will I get better? 
+
+DOCTOR: The goal is to stop further damage and hopefully allow some recovery. You’ve already stabilized, which is a good sign. 
+
+PATIENT: Okay. What about the birth control pills? 
+
+DOCTOR: We’ve stopped those permanently. Estrogen-containing pills can increase your risk of clots and may worsen this process. 
+
+PATIENT: Got it. Should I use something else? 
+
+DOCTOR: Yes, we’ll have our OB/GYN colleagues help choose a safe method that won’t interfere with your treatment. 
+
+PATIENT: All right. 
+
+DOCTOR: I also want to talk about lifestyle factors—smoking and alcohol can both affect blood vessels and healing. It would really help to quit smoking and keep alcohol to a minimum. 
+
+PATIENT: I know, yeah… I’ll try. 
+
+DOCTOR: Good. As part of your care, we’ll keep you on aspirin to reduce stroke risk, monitor your labs like blood counts, liver and kidney function, and do follow-up MRIs to check for any new lesions. 
+
+PATIENT: That sounds like a lot, but I get it. 
+
+DOCTOR: We’ll help coordinate everything. Social work can assist if you need support or help with appointments. 
+
+PATIENT: I appreciate that. 
+
+DOCTOR: Do you have any questions or worries right now? 
+PATIENT: Just… if this means I can’t have kids later. 
+
+DOCTOR: That’s an important question. Cyclophosphamide can affect fertility, so we’ll involve OB/GYN right away to discuss safe contraception and future options. 
+
+PATIENT: Okay. 
+
+DOCTOR: Otherwise, you’re stable, walking independently, and your thinking’s clear. We’ll keep monitoring closely for new symptoms. 
+
+PATIENT: Thank you, doctor. 
+
+DOCTOR: You’re welcome. We’ll continue your medications, get follow-up labs and imaging, and I’ll check on you again later today. 
+
+PATIENT: Sounds good. 
+
+DOCTOR: Take care for now, and let us know if your speech or strength changes at all. 
+
+PATIENT: I will. Thanks again.

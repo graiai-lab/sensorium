@@ -82,6 +82,7 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
         .where((k) => k.startsWith('assets/harness_cases/') &&
             k.endsWith('.txt'))
         .map((k) => k.split('/').last.replaceAll('.txt', ''))
+        .where((id) => id.startsWith(_casePrefix))
         .toList()
       ..sort();
     return ids;
@@ -96,6 +97,28 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
       String.fromEnvironment('AUTORUN');
   static bool get _autorun =>
       _autorunRaw == 'true' || _autorunRaw == '1';
+
+  /// Which note type every case is generated as. Default: outpatient
+  /// follow-up, the type the va_* reference facts were written for.
+  /// --dart-define=NOTE_TYPE=admissionHp runs the admission path.
+  static const String _noteTypeName = String.fromEnvironment(
+    'NOTE_TYPE',
+    defaultValue: 'outpatientFollowup',
+  );
+  static NoteType get _noteType =>
+      NoteType.values.firstWhere((t) => t.name == _noteTypeName);
+
+  /// Only bundled cases whose id starts with this run. Default va_, the 40
+  /// holdout; CASE_PREFIX=adm_ runs the admission set.
+  static const String _casePrefix =
+      String.fromEnvironment('CASE_PREFIX', defaultValue: 'va_');
+
+  /// Names this arm's run file, so two arms over the same cases never resume
+  /// each other's rows. Empty keeps the old name, multipass_arm_ plus the
+  /// timestamp.
+  static const String _armLabel = String.fromEnvironment('ARM_LABEL');
+  static String get _filePrefix =>
+      _armLabel.isEmpty ? 'multipass_arm_' : 'multipass_arm_${_armLabel}_';
 
   @override
   void initState() {
@@ -168,7 +191,13 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
       final existing = dir
           .listSync()
           .whereType<File>()
-          .where((f) => f.path.contains('multipass_arm_'))
+          .where(
+            (f) => _armLabel.isEmpty
+                // An unlabelled run resumes only unlabelled files:
+                // multipass_arm_ followed directly by the timestamp.
+                ? RegExp(r'multipass_arm_\d{4}-').hasMatch(f.path)
+                : f.path.contains(_filePrefix),
+          )
           .toList()
         ..sort((a, b) => a.path.compareTo(b.path));
       final File outFile;
@@ -184,7 +213,7 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
             '${done.length} already done');
       } else {
         final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-        outFile = File('${dir.path}/multipass_arm_$stamp.jsonl');
+        outFile = File('${dir.path}/$_filePrefix$stamp.jsonl');
       }
       _say('${ids.length - done.length} cases to run -> ${outFile.path}');
 
@@ -198,7 +227,10 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
         final sw = Stopwatch()..start();
         String? error;
         try {
-          await for (final _ in _noteGen.generateFromTranscript(transcript)) {
+          await for (final _ in _noteGen.generateFromTranscript(
+            transcript,
+            noteType: _noteType,
+          )) {
             // Drain; the capture holds the text.
           }
         } on Object catch (e) {
@@ -271,6 +303,8 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
           ],
           'usedMultipass': cap?.usedMultipass,
           'usedMapReduce': cap?.usedMapReduce,
+          'noteType': _noteType.name,
+          'armLabel': _armLabel,
           'runtime': 'litertlm-android-cpu-multipass',
           'sampler': 'topk1-topp1.0-t0.1',
           'finishedAt': DateTime.now().toIso8601String(),

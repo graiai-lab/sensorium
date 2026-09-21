@@ -1,0 +1,221 @@
+DOCTOR: Good morning! I'm Dr. Sankaran. You must be Ms. Sehgal?
+
+PATIENT: Yes, that's me. Good morning.
+
+DOCTOR: Please, have a seat. So I understand you're being admitted today for evaluation of an ovarian mass that was found recently. How are you feeling about all this?
+
+PATIENT: Um, honestly, I'm a bit nervous. They found something on my ovary and... well, my mother died from ovarian cancer, so...
+
+DOCTOR: I can absolutely understand why that would be concerning. We're going to take good care of you and figure out exactly what we're dealing with. Let me start by getting some information from you. How old are you?
+
+PATIENT: I'm 35.
+
+DOCTOR: Okay. And tell me, when was this mass discovered? How did they find it?
+
+PATIENT: It was during a routine gynecology appointment. My doctor did an exam and then they did some imaging, and they found this... this thing that's about 36 millimeters, they said.
+
+DOCTOR: Right. And have you been having any symptoms? Any pelvic pain or abnormal bleeding?
+
+PATIENT: No, not really. No pain or bleeding. I have been feeling more tired than usual, but I don't know if that's related.
+
+DOCTOR: The fatigue - how long has that been going on?
+
+PATIENT: Maybe a few months? It's been gradual.
+
+DOCTOR: Okay. Any fevers, chills, night sweats, or weight loss?
+
+PATIENT: No, none of that.
+
+DOCTOR: Good. Now, I need to go through your medical history with you. I see you have a diagnosis of paranoid schizophrenia. Can you tell me about that?
+
+PATIENT: Yes, I was officially diagnosed when I was 27, but... things actually started much earlier. When I was 18, I started having some issues.
+
+DOCTOR: What kind of issues did you have at 18?
+
+PATIENT: Um, I was depressed. They put me on paroxetine, but I couldn't tolerate it, so I stopped taking it. But then over the years, things got worse.
+
+DOCTOR: How did things progress?
+
+PATIENT: Well, before the diagnosis at 27, I was having headaches and dizziness. And then I started having these weird sensations in my body - I don't know how to describe them - and feeling depressed. Eventually I started... hearing things, seeing things that weren't there, thinking people were out to get me.
+
+DOCTOR: That must have been very difficult. And what medications did they try for you?
+
+PATIENT: They tried different things, but nothing really worked for a while. That's why they eventually put me on clozapine, because the other medications weren't helping.
+
+DOCTOR: And the clozapine has been working well for you?
+
+PATIENT: Yes, much better. I also take paliperidone - 3 milligrams a day. And the clozapine is 200 milligrams twice a day.
+
+DOCTOR: Excellent. And how are you doing now, psychiatrically speaking? Any hallucinations, hearing voices, or feeling paranoid?
+
+PATIENT: No, nothing like that. I feel like myself again, honestly. I'm doing well. I've been studying languages - I actually got my intermediate English certification. And I'm preparing for my driving test.
+
+DOCTOR: That's wonderful! It sounds like you're really engaged in your recovery. Any thoughts of hurting yourself or others?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Good. Are you taking any other medications besides the clozapine and paliperidone?
+
+PATIENT: Yes, I take cabergoline once a week, and iron supplements.
+
+DOCTOR: The iron is for anemia?
+
+PATIENT: Yes, they said I have iron deficiency anemia.
+
+DOCTOR: That could certainly explain the fatigue. Any other medical problems I should know about?
+
+PATIENT: No, I think that's it. Oh, I did have a baby - that was a normal delivery, no complications.
+
+DOCTOR: Okay. And do you have any allergies to medications?
+
+PATIENT: Yes, tetracyclines. I can't remember exactly what happened, but I know I'm allergic to them.
+
+DOCTOR: Alright, I'll make note of that. Now tell me about your family history. You mentioned your mother had ovarian cancer?
+
+PATIENT: Yes, she died in 2015 from it. That's why I'm so worried now.
+
+DOCTOR: I understand. What about your father? Any medical problems?
+
+PATIENT: No, he's okay. My parents divorced when I was in my late teens, but he's been really supportive. I actually live with him now.
+
+DOCTOR: That's good that you have that support. Any siblings?
+
+PATIENT: Yes, I have an older brother. He's 38. So I'm the youngest of two.
+
+DOCTOR: Any other family history of cancer or mental illness?
+
+PATIENT: Um, on my mother's side, I have two cousins who have severe mental illness - I don't know exactly what kind. And my father's side, there's an uncle with intellectual disability.
+
+DOCTOR: Okay. And do you have any children?
+
+PATIENT: No, no children.
+
+DOCTOR: What about smoking, drinking, or drug use?
+
+PATIENT: No, I've never done any of that. No alcohol, no smoking, no drugs.
+
+DOCTOR: Good. And you mentioned you live with your father - are you working or going to school?
+
+PATIENT: Right now I'm focusing on my rehabilitation and education. I finished high school, and like I said, I'm studying languages. I'm working on being more independent - that's why I'm preparing for the driving test.
+
+DOCTOR: That's great. You mentioned you're living with your father - how is that relationship?
+
+PATIENT: It's really good. He's very supportive. My brother is too. They've both been really helpful through everything.
+
+DOCTOR: Excellent. Having that support system is so important. Now let me ask you about your current symptoms. Besides the fatigue, any headaches or dizziness?
+
+PATIENT: No, not anymore.
+
+DOCTOR: Any nausea, vomiting, or abdominal pain?
+
+PATIENT: No.
+
+DOCTOR: Changes in your bowel habits?
+
+PATIENT: No, everything's normal.
+
+DOCTOR: Any problems with urination - burning, frequency, blood in the urine?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Any easy bruising or bleeding?
+
+PATIENT: No.
+
+DOCTOR: Chest pain, palpitations, or shortness of breath?
+
+PATIENT: No, none of that.
+
+DOCTOR: Any cough?
+
+PATIENT: No.
+
+DOCTOR: Joint pain or swelling?
+
+PATIENT: No.
+
+DOCTOR: Okay, good. Now I'm going to examine you. Let me start by checking your vital signs... Your temperature is 98.6, blood pressure is 118 over 76, heart rate is 78, respiratory rate is 16, and your oxygen saturation is 98% on room air. Everything looks good there.
+
+PATIENT: Okay.
+
+DOCTOR: You look comfortable and not in any distress. Let me look at your eyes... Pupils are equal and reactive to light, eye movements are normal. Open your mouth for me? Good, your mucous membranes look moist. Let me feel your neck... No swollen lymph nodes.
+
+PATIENT: Okay.
+
+DOCTOR: Now I'm going to listen to your heart... Regular rate and rhythm, no murmurs or abnormal sounds. And your lungs... Take some deep breaths for me... Clear on both sides, no wheezing or crackling.
+
+PATIENT: Alright.
+
+DOCTOR: Now let me examine your abdomen. I'm going to press down gently... Does this hurt anywhere?
+
+PATIENT: No, it's fine.
+
+DOCTOR: Good. Your abdomen is soft, not tender, not distended. I can hear normal bowel sounds. I don't feel any masses or enlargement of your liver or spleen. Let me check your legs... No swelling, and your pulses are good.
+
+PATIENT: Okay.
+
+DOCTOR: Let me check a few neurological things. You're clearly alert and oriented - you know where you are and what day it is?
+
+PATIENT: Yes, I'm in the hospital, it's March 15th.
+
+DOCTOR: Good. Your speech is clear and you're answering questions appropriately. Can you walk a few steps for me? Good, your gait is steady. And from talking with you, you seem cooperative, your mood seems appropriate, and you're thinking clearly.
+
+PATIENT: Thank you.
+
+DOCTOR: Now, we'll defer the pelvic exam for now since we're planning the biopsy procedure. Let me talk to you about what we're going to do. We've already done some basic blood work that shows your anemia, and your other labs look okay. We had some infectious disease testing from a prior visit that was all negative.
+
+PATIENT: Okay.
+
+DOCTOR: So here's the plan. Given this ovarian mass and your mother's history, we need to figure out exactly what this is. We're going to consult our gynecologic oncology team - these are specialists who deal with these types of masses.
+
+PATIENT: Oncology... does that mean cancer?
+
+DOCTOR: Not necessarily. Oncologists also evaluate masses that might not be cancer. But given your family history, we want the right specialists involved. We're going to do some blood tests called tumor markers - things like CA-125, CEA, AFP, and beta-hCG. These can give us more information about the mass.
+
+PATIENT: Okay.
+
+DOCTOR: We'll also recheck your blood counts and other labs before the procedure. The plan is to do a biopsy so we can get tissue and know exactly what we're dealing with. You'll need to not eat or drink anything after midnight the night before the procedure.
+
+PATIENT: When will that be?
+
+DOCTOR: We're working on scheduling it, likely in the next day or two. We'll also have anesthesia come talk to you, especially since you're on the clozapine and paliperidone - we want to make sure everything is coordinated safely.
+
+PATIENT: Will I need to stop my psychiatric medications?
+
+DOCTOR: No, we'll continue those. It's important to keep you stable. We'll monitor you closely, and if we notice any stress from the procedure affecting your psychiatric symptoms, we can get psychiatry involved, but I don't anticipate that being a problem since you're doing so well.
+
+PATIENT: That's good. I don't want to go back to how I was before.
+
+DOCTOR: I completely understand, and we're going to do everything we can to prevent that. We'll also continue your iron supplementation and monitor your blood counts. If your anemia isn't improving with the oral iron, we might consider IV iron.
+
+PATIENT: Okay.
+
+DOCTOR: We'll use compression devices on your legs to prevent blood clots, and after the procedure, depending on bleeding risk, we might add medication for that as well.
+
+PATIENT: How long will I be in the hospital?
+
+DOCTOR: We're expecting about two to three days, depending on how the procedure goes and how you recover.
+
+PATIENT: And you'll be able to tell me what it is after the biopsy?
+
+DOCTOR: Yes, once we get the tissue results back, we'll know exactly what type of mass this is and we can talk about next steps. I know this is scary, especially with your mother's history, but we're going to take this one step at a time and make sure you have all the information and support you need.
+
+PATIENT: Thank you. I appreciate that.
+
+DOCTOR: Do you have any other questions for me right now?
+
+PATIENT: I don't think so. My father will probably want to talk to someone though.
+
+DOCTOR: Absolutely. We can arrange for him to speak with me or the team. Is he here with you today?
+
+PATIENT: Yes, he's in the waiting room.
+
+DOCTOR: Good. We'll make sure to keep him informed. And just to confirm - if something were to happen, you would want us to do everything to resuscitate you, correct? Full code status?
+
+PATIENT: Yes, everything.
+
+DOCTOR: Okay. We'll get you settled in your room, and the team will be by to see you. The gynecology-oncology team will come introduce themselves, and we'll get those blood tests done. If you need anything or have questions, just let the nurses know and they'll contact us.
+
+PATIENT: Thank you, doctor.
+
+DOCTOR: You're welcome, Ms. Sehgal. We'll take good care of you.

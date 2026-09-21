@@ -1,0 +1,176 @@
+DOCTOR: Good afternoon, Ms. — may I call you Ms. Haddad? 
+PATIENT: Yes, that’s fine. 
+
+DOCTOR: I’m Dr. Julia Dias, one of the internal medicine residents. I’ll be working with Dr. da Cruz today. How are you feeling right now? 
+PATIENT: Pretty bad, to be honest. My stomach still hurts, and I’ve been having this fever that won’t go away. 
+
+DOCTOR: I’m sorry you’re feeling that way. When did all this start? 
+PATIENT: About five days ago. It began with me feeling hot at night, sweating a lot. Then this pain started here—points to upper belly—and it’s been constant since. 
+
+DOCTOR: Okay, the fever and the belly pain started together about five days ago. Can you point to where it hurts most? 
+PATIENT: Mostly here, just under my ribs on the right side, and sometimes it spreads to the middle. 
+
+DOCTOR: Got it. And how would you describe the pain—sharp, dull, crampy? 
+PATIENT: It’s more like a deep ache, constant, it just doesn’t go away. 
+
+DOCTOR: Does anything make it better or worse? Eating, moving around, lying down? 
+PATIENT: No, nothing really helps. I tried paracetamol, that helped a little but the pain always comes back. 
+
+DOCTOR: You mentioned sweating. Do you mean night sweats—having to change clothes or sheets? 
+PATIENT: Yes, exactly. I wake up soaked and have to change my nightshirt almost every night. 
+
+DOCTOR: Have you noticed any nausea or vomiting? 
+PATIENT: No, none of that. 
+
+DOCTOR: How about changes in your bowel movements, diarrhea or constipation? 
+PATIENT: No, everything’s been normal. 
+
+DOCTOR: Any burning when you urinate, or going more often than usual? 
+PATIENT: No, nothing like that. 
+
+DOCTOR: Any chest pain, shortness of breath, or cough? 
+PATIENT: No, my breathing is fine. 
+
+DOCTOR: Good. Any recent travel, maybe to Morocco or elsewhere? 
+PATIENT: No, I haven’t left Spain for over a year. 
+
+DOCTOR: Any contact with anyone who’s been ill recently? 
+PATIENT: Not that I know of. 
+
+DOCTOR: How about food—anything unusual you ate before symptoms started? 
+PATIENT: No, just my usual meals. 
+
+DOCTOR: Okay. Let’s go over your medical background. Any chronic illnesses—diabetes, high blood pressure, liver problems? 
+PATIENT: No, none that I know of. I’ve always been quite healthy. 
+
+DOCTOR: Have you ever had any surgeries? 
+PATIENT: No, never. 
+
+DOCTOR: Do you take any medications regularly? 
+PATIENT: No, just the paracetamol these last few days. 
+
+DOCTOR: Any allergies to medicines? 
+PATIENT: No, I don’t think so. 
+
+DOCTOR: Do you smoke or drink alcohol? 
+PATIENT: I don’t smoke. Sometimes I’ll have a glass of wine when out with friends, but that’s all. 
+
+DOCTOR: Any recreational drug use? 
+PATIENT: No, never. 
+
+DOCTOR: And you’re originally from Morocco, right? 
+PATIENT: Yes, I moved here three years ago. 
+
+DOCTOR: Do you live with family here? 
+PATIENT: Yes, with my daughter and her husband. 
+
+DOCTOR: Before these symptoms started, you were able to take care of yourself—cook, clean, dress, that sort of thing? 
+PATIENT: Yes, completely. 
+
+DOCTOR: Okay, thank you. Do you know much about health problems in your family? 
+PATIENT: Not really. I lost touch with family back home, so I don’t know much. 
+
+DOCTOR: Understood. I’m going to ask a few more quick review questions. Any headaches, vision changes, or sore throat? 
+PATIENT: No. 
+
+DOCTOR: Any swelling in your legs or ankles? 
+PATIENT: No, I haven’t noticed any. 
+
+DOCTOR: Any rashes or unusual spots on your skin? 
+PATIENT: No. 
+
+DOCTOR: Okay, let’s do a quick exam. I’ll start by taking a look at your eyes and throat. Sit up a little for me… Pupils look normal, no yellowing in your eyes, that’s good. Mouth looks moist. No swollen glands. 
+
+PATIENT: Okay. 
+
+DOCTOR: I’m going to listen to your heart and lungs now—deep breath in… and out… again… Everything sounds clear, heart is regular. 
+
+PATIENT: That’s good, right? 
+DOCTOR: Yes, no problems there. Now I’ll check your belly. Let me know if it hurts when I press. 
+
+PATIENT: Okay. 
+
+DOCTOR: Does this hurt? 
+PATIENT: A little, yes—right there. 
+DOCTOR: That’s in the upper right part under your ribs. How about here in the middle? 
+PATIENT: Also sore, but not as bad. 
+
+DOCTOR: I can feel your liver a bit enlarged, about three fingers below the ribs. That matches your discomfort. I don’t feel any other masses. Does it hurt more when I press and you take a deep breath? 
+PATIENT: No, just the same. 
+
+DOCTOR: Great, that’s helpful. The rest of your abdomen feels soft, no rebound or guarding. 
+
+PATIENT: What does that mean? 
+DOCTOR: It means there’s no sign of irritation of the inner lining—nothing suggesting a burst organ, which is good. 
+
+PATIENT: That’s a relief. 
+
+DOCTOR: I’ll check your arms and legs quickly—no swelling, color normal. Let’s check your reflexes—good. 
+
+PATIENT: Okay. 
+
+DOCTOR: All right, Ms. Haddad, we’ve done your labs and an ultrasound today. The results show that your white blood cell count and inflammation markers are quite high, which fits with an infection. 
+
+PATIENT: Oh… that sounds serious. 
+
+DOCTOR: The ultrasound found a pocket in your liver—it looks like an abscess, meaning a collection of infection or pus. That’s likely what’s causing your fever and belly pain. 
+
+PATIENT: In my liver? How did that happen? 
+
+DOCTOR: Sometimes bacteria from the intestine or bloodstream can settle in the liver and form an abscess. In your case, we’ll also check for a type of parasite called *Entamoeba histolytica*, which is more common in people who used to live in areas like Morocco. 
+
+PATIENT: Is it dangerous? 
+
+DOCTOR: It can be if left untreated, but we caught it early. We’ll start antibiotics through your vein that cover both bacteria and the parasite, and we’ll arrange for a specialist to drain the abscess with a needle guided by imaging. 
+
+PATIENT: Will that hurt? 
+
+DOCTOR: You’ll be given local anesthesia and some sedation, so you shouldn’t feel much. It’s usually pretty safe. 
+
+PATIENT: Okay. 
+
+DOCTOR: We’ll also take samples of the fluid they drain to see exactly which germs are there. That way we can adjust your treatment if needed. 
+
+PATIENT: I see. 
+
+DOCTOR: We’ll keep you NPO, meaning no food or drink, until the procedure. Afterward we’ll resume your diet gradually. You’ll get IV fluids in the meantime. 
+
+PATIENT: All right. 
+
+DOCTOR: While you’re here, we’ll monitor your liver tests and blood counts daily to see how you’re responding. 
+
+PATIENT: How long will I have to stay? 
+
+DOCTOR: Usually about a week, maybe a bit more depending on how quickly the infection improves. 
+
+PATIENT: And the fever will go away? 
+
+DOCTOR: It should start to come down once the abscess is drained and the antibiotics take effect. 
+
+PATIENT: That sounds good. 
+
+DOCTOR: Do you have any questions about the plan? 
+
+PATIENT: Just… will I need surgery? 
+
+DOCTOR: We hope not. Most abscesses like yours can be drained with a needle by interventional radiology. If that doesn’t work, the surgeons may need to help, but that’s uncommon. 
+
+PATIENT: Okay, thank you for explaining everything. 
+
+DOCTOR: Of course. One more thing—your blood test showed a little anemia, probably from the infection. We’ll just monitor it for now. 
+
+PATIENT: All right. 
+
+DOCTOR: We’ll also keep watching your liver enzymes—they’re mildly elevated, likely from the infection itself. They should improve as we treat you. 
+
+PATIENT: Good. 
+
+DOCTOR: We’ll start your antibiotics—ceftriaxone and metronidazole—right after this, and arrange the CT scan and drainage procedure today. 
+
+PATIENT: Thank you, doctor. 
+
+DOCTOR: You’re welcome, Ms. Haddad. We’ll take good care of you. I’ll check back later after the CT results come in. Try to rest for now. 
+
+PATIENT: I will. Thank you again. 
+
+DOCTOR: You’re very welcome.

@@ -1,0 +1,133 @@
+DOCTOR: Good evening, Mr. Krishna, Mrs. Krishna. I'm Dr. Shankar, one of the hospital doctors. The emergency department team asked me to come and see you. I understand you've been feeling very unwell.
+
+PATIENT: Hello, doctor. Yes... very unwell. I just have no strength left.
+
+DOCTOR: I'm sorry to hear that. Can you tell me a little more about it? What brought you in today?
+
+PATIENT: It's this weakness. It's... it's terrible. I can't even get out of bed anymore. My wife has to do everything for me. And I just can't eat. Nothing.
+
+DOCTOR: And how long has this been going on?
+
+PATIENT: It's been getting worse and worse. For a few weeks now. I feel like I fell off a cliff after that last treatment.
+
+DOCTOR: You’re referring to the new immunotherapy, the pembrolizumab? I see you had your first dose about six weeks ago, and the second one about three weeks ago. Is that right?
+
+PATIENT: Yes, that's the one. After the first one, I felt tired and got some sores in my mouth, lost my appetite a bit. But after that second one... it was a disaster. The weakness just took over completely.
+
+DOCTOR: And the appetite got worse as well?
+
+PATIENT: It disappeared. Completely. For the last few days, I've barely had anything. Just sips of water. Even thinking about food makes me feel sick.
+
+DOCTOR: Have you had any nausea or vomiting with that?
+
+PATIENT: A little bit, yes. A few times. Just whatever little bit was in my stomach.
+
+DOCTOR: I also see in the notes from the emergency room that you’ve been having some headaches. Can you tell me about those?
+
+PATIENT: Oh, yes. That's new. For the last week or two. They're not splitting headaches, but just... a dull ache. It seems to get worse in the evenings.
+
+DOCTOR: Is it in one particular spot, or all over?
+
+PATIENT: No, just all over my head.
+
+DOCTOR: Okay. Any fevers or chills with all of this?
+
+PATIENT: No, no fever. Just weak and tired.
+
+DOCTOR: I know you have a complicated history. You had the big surgery for the bladder cancer back in 2013, is that right?
+
+PATIENT: Yes, the cystoprostatectomy. They made the stoma here.
+
+DOCTOR: Right, the ileal conduit. And I know the cancer came back in your bones earlier this year, which is why you started this new trial medication.
+
+PATIENT: That’s right.
+
+DOCTOR: And just to be thorough, I see you also have a history of high blood pressure, some diabetes, and some kidney and heart issues. Are you still taking your regular home medications for those? The metformin, aspirin, atenolol, and ramipril?
+
+PATIENT: My wife helps me, but yes, I think so. It's been hard to get anything down, though.
+
+DOCTOR: I understand. Do you have any allergies to medications that you know of?
+
+PATIENT: No, none.
+
+DOCTOR: And before this all started a few weeks ago, what was your activity level like? Were you up and about at home?
+
+PATIENT: Oh yes. I was slower, but I was doing everything for myself. Walking around the house, getting my own meals. Now... nothing.
+
+DOCTOR: I see you were a heavy smoker for a long time.
+
+PATIENT: For 50 years. Two packs a day. I quit when they did the big surgery a couple of years ago. Haven't touched one since.
+
+DOCTOR: That’s excellent. And any alcohol use?
+
+PATIENT: No, never.
+
+DOCTOR: Okay, thank you, Mr. Krishna. I'm going to do a physical examination now, if that's alright. It won't take long.
+
+PATIENT: Okay, doctor.
+
+DOCTOR: You certainly look very tired and you've lost a lot of weight. You appear quite cachectic. Let's start by looking in your mouth. Can you open wide for me and say 'ah'?
+
+PATIENT: Ahhh... it's a bit sore.
+
+DOCTOR: I can see why. Your mouth is very dry, and I see some thick white plaques on your tongue and on the insides of your cheeks. That looks like a yeast infection we call thrush, or oral candidiasis. That's certainly not helping your appetite.
+
+DOCTOR: Your neck is supple, no swollen glands. I'm just going to listen to your heart and lungs now. Go ahead and breathe normally.
+
+PATIENT: DOCTOR: Heart sounds are regular, S1 and S2 are normal, no murmurs. Lungs are nice and clear on both sides. No wheezing or crackles.
+
+DOCTOR: Now I'm just going to gently press on your abdomen. Let me know if anything hurts.
+
+PATIENT: No, no pain.
+
+DOCTOR: Abdomen is soft, non-tender. Bowel sounds are present. I see your surgical scar is well-healed. And your stoma here in the right lower quadrant looks pink and healthy, and the urine in the bag is clear yellow. That's all good.
+
+DOCTOR: I'm just going to check your legs. No swelling here. Your skin is quite dry, and the turgor is poor. It looks like you're pretty dehydrated.
+
+DOCTOR: Now, let's check your strength. Can you squeeze my fingers as hard as you can?
+
+PATIENT: DOCTOR: Okay, good. Now try to push your feet down against my hands, like you're pressing a gas pedal.
+
+PATIENT: DOCTOR: And pull your toes up towards your nose.
+
+PATIENT: DOCTOR: Okay, thank you. Your strength is about a 4 out of 5 in all your limbs, but I can tell you get tired very, very quickly. You have profound fatigability. Are you having any numbness or tingling anywhere?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Okay, Mr. Krishna, you can relax. Thank you for your patience with all of that.
+
+PATIENT: So... what is it, doctor? What's wrong with me?
+
+DOCTOR: Well, based on your story, the timing of your symptoms, and my exam, I have a very strong suspicion about what's going on. We've also gotten some of your blood work back and reviewed the scans you had done in the ER.
+
+PATIENT: And?
+
+DOCTOR: The CT scan of your head was clear, which is great news. It means there's no sign of the cancer spreading to your brain or any other acute issue there. The scan of your body shows that the cancer in your bones is stable, it hasn't gotten any worse.
+
+PATIENT: That's... good, I guess. So why do I feel so terrible?
+
+DOCTOR: We believe this is a rare but serious side effect from the pembrolizumab. The drug works by waking up your immune system to fight the cancer, but sometimes, the immune system can get over-activated and start to attack healthy parts of your body. In your case, we think it has attacked a tiny, but very important, gland at the base of your brain called the pituitary gland.
+
+PATIENT: The pituitary?
+
+DOCTOR: Yes. It's the master gland that controls many of your body's hormones. Your blood tests confirm this. The gland has stopped telling your body to make cortisol, which is your stress hormone, and it's also stopped telling it to make thyroid hormone. Your levels of both are extremely low. This condition is called hypophysitis, and it explains everything—the debilitating weakness, the complete loss of appetite, the headaches, the nausea. It’s a life-threatening problem, but it is treatable.
+
+PATIENT: So... what do we do?
+
+DOCTOR: The plan has several parts. First, and most importantly, we need to replace the hormones your body is missing. We're going to start you on a high-dose steroid called hydrocortisone through your IV. We'll also give you thyroid hormone, levothyroxine, through the IV. The steroids are the most critical part right now. We've already spoken with the hormone specialists, the endocrinology team, and they agree completely with this plan.
+
+PATIENT: Will that make me feel better?
+
+DOCTOR: Yes, I expect you will start to feel significantly better over the next couple of days as we get your hormone levels back up. Second, we need to stop the pembrolizumab. You won't be able to receive that medication again because this is such a severe reaction. We'll talk about other options for your cancer once you are stronger.
+
+DOCTOR: Third, we need to address the severe dehydration and malnutrition. We'll continue giving you IV fluids. But you also desperately need calories and protein. Since you can't eat, we're going to recommend placing a small, flexible tube through your nose down into your stomach. It's called a nasogastric tube. It will let us give you liquid nutrition to help your body heal and regain strength.
+
+PATIENT: A feeding tube...
+
+DOCTOR: I know it doesn't sound pleasant, but it's the safest way to get you the nutrition you need right now. We'll also get the nutrition team involved. And for the sores in your mouth, we'll give you a liquid medicine called Nystatin to swish and swallow to clear up that thrush.
+
+PATIENT: Okay. It’s a lot to take in.
+
+DOCTOR: It is. The last couple of things are for safety. Because you're in bed and not moving, you're at high risk for blood clots, so we'll give you a small blood thinner shot in your belly a few times a day called Heparin. And we'll be monitoring your bloodwork very closely.
+
+PATIENT: So...

@@ -1,0 +1,156 @@
+DOCTOR: Good morning, Mr. Vaidya. I’m Dr. Padmanabhan, one of the internal medicine doctors here. How are you feeling today? 
+PATIENT: Morning, doctor. Um… my right eye still hurts and feels like it’s sticking out a bit. And my face feels kind of swollen. 
+
+DOCTOR: I see. That sounds uncomfortable. When did you first start noticing the problem with your eye? 
+PATIENT: Maybe… about two weeks ago? It started with some pain and tearing. I thought it was just allergies or something, but it didn’t go away. 
+
+DOCTOR: And the swelling around your eye—did that come on gradually? 
+PATIENT: Yeah, slowly at first. Then my sister said my eye looked kind of popped out a few days ago. 
+
+DOCTOR: Any changes in your vision? Blurriness or double vision? 
+PATIENT: Yeah, both. It’s blurry, and when I look to the side, I see two of everything. 
+
+DOCTOR: Got it. Any headaches, fevers, or chills? 
+PATIENT: No, none of that. Just the eye and this swelling on my face and neck. 
+
+DOCTOR: When did that swelling start? 
+PATIENT: Uh, maybe a week ago. My neck and face felt puffy, and I noticed some veins standing out here on the side. 
+
+DOCTOR: I can see that. Any trouble breathing? 
+PATIENT: A little short of breath when I lie down or bend over, but not terrible. 
+
+DOCTOR: Any chest pain, coughing, or coughing up blood? 
+PATIENT: No, no chest pain, no coughing. 
+
+DOCTOR: Any hoarseness or change in your voice? 
+PATIENT: Yeah, my voice has been kind of raspy the last few days. 
+
+DOCTOR: Alright. Let’s talk a bit about your general health. Do you have any medical conditions that you know of? 
+PATIENT: Not really. I’ve been pretty healthy most of my life. 
+
+DOCTOR: Have you had any surgeries before? 
+PATIENT: Nope, none. 
+
+DOCTOR: Any allergies to medications? 
+PATIENT: No, not that I know of. 
+
+DOCTOR: What medications do you take at home? 
+PATIENT: None. 
+
+DOCTOR: Okay. Can I ask about smoking or drinking? 
+PATIENT: I don’t drink. But… yeah, I smoke. Been smoking since I was about twenty. A pack and a half a day, maybe more. 
+
+DOCTOR: So about thirty cigarettes a day? 
+PATIENT: Yeah, that sounds right. 
+
+DOCTOR: And that’s been going on for, what, forty-five years or so? 
+PATIENT: Yeah, about that long. 
+
+DOCTOR: Any other substances—marijuana, or recreational drugs? 
+PATIENT: No, never. 
+
+DOCTOR: Alright. And you live alone? 
+PATIENT: Yeah, I rent an apartment. My sister’s nearby though—she checks on me. 
+
+DOCTOR: Good to know. How are you functioning day to day—walking, cooking, bathing? 
+PATIENT: I do all that myself, no problem. 
+
+DOCTOR: Excellent. Let’s go through a few other symptoms. Any weight loss, loss of appetite, or night sweats? 
+PATIENT: No, I’ve been eating fine. 
+
+DOCTOR: Any belly pain, nausea, or changes in bowel habits? 
+PATIENT: No, all normal. 
+
+DOCTOR: Any problems with urination? 
+PATIENT: None. 
+
+DOCTOR: Weakness in your arms or legs? 
+PATIENT: No, I’m walking fine. 
+
+DOCTOR: Okay. I’m going to examine you now. Let me know if anything is tender or uncomfortable. 
+PATIENT: Sure. 
+
+DOCTOR: Your temperature is normal, pulse and blood pressure are stable. Let’s look at your eyes… hmm, your right eye is definitely more prominent than the left. Do you feel any pressure behind it? 
+PATIENT: Yeah, like it’s being pushed from the back. 
+
+DOCTOR: I see some swelling of the conjunctiva, and I can see why it feels irritated. Go ahead and follow my finger with your eyes… Try to look to the right— 
+PATIENT: Can’t really move it that far. Hurts when I try. 
+
+DOCTOR: Alright. Pupil reaction looks normal. No bleeding inside. Okay, now I’ll check your neck. 
+PATIENT: Okay. 
+
+DOCTOR: There’s some fullness on the right side and visible veins here, extending down to your chest. Let me feel here. There’s a firm, fixed lump just above your collarbone. Does that hurt? 
+PATIENT: No, not really. 
+
+DOCTOR: Alright. No swelling on the other side. Your heart sounds are normal. Lungs sound clear. Abdomen feels soft, no pain there. Legs look normal, no swelling. Neurologically you look fine—just that eye movement issue. 
+
+PATIENT: What’s causing all this swelling, doctor? 
+
+DOCTOR: That’s what we’ve been trying to find out. The eye doctor ordered some scans yesterday—do you remember having the CT of your orbits and chest? 
+PATIENT: Yeah, they put me in that big donut machine. 
+
+DOCTOR: Right. The scans show a mass in the upper part of your right lung with some enlarged lymph nodes in the chest and neck. Those nodes are pressing on the large veins that drain blood from your head and upper body—the superior vena cava and the jugular vein. That’s why your face and neck are swollen and those veins are bulging. 
+
+PATIENT: Oh… wow. So that’s why I can’t breathe well lying down? 
+DOCTOR: Exactly. The blood can’t flow back to your heart as easily when you’re flat. 
+
+PATIENT: Is it… cancer? 
+
+DOCTOR: The biopsy from your neck lump—done this morning—came back showing small cell lung cancer. It’s a type that can spread quickly, but it also tends to respond well to chemotherapy and radiation. 
+
+PATIENT: I see. So what happens now? 
+
+DOCTOR: First, we’ll keep you in the hospital for a few days to start treatment and monitor for any worsening swelling or breathing problems. I’m going to start you on a steroid—dexamethasone—to help reduce inflammation and relieve pressure. We’ll also keep your head elevated and give oxygen if you feel short of breath. 
+
+PATIENT: Will I need surgery? 
+
+DOCTOR: Not necessarily. For this type of cancer, chemotherapy and radiation are usually the main treatments. We’ll get our oncology team to see you urgently—probably later today. They’ll go over the details and start planning. 
+
+PATIENT: Okay. 
+
+DOCTOR: If your breathing worsens suddenly—stridor, new swelling, or confusion—please call the nurse right away. We’ll also have interventional radiology on standby in case we need to place a stent in the vein to open it up. 
+
+PATIENT: Sounds serious. 
+
+DOCTOR: It is a serious condition, but we’re acting quickly. You’re stable right now, which is good. 
+
+PATIENT: Alright. What about my eye? It’s really bothering me. 
+
+DOCTOR: The eye issue is due to the same blockage of veins—kind of like congestion around the orbit. The ophthalmology team will keep a close watch to make sure your vision stays intact. We’ll use lubricating drops and protect the eye while we treat the underlying cause. 
+
+PATIENT: Okay. I hate how it looks though. 
+
+DOCTOR: Understandable. Once the swelling improves with treatment, that should get better. 
+
+PATIENT: I hope so. 
+
+DOCTOR: I noticed you’ve been a long-time smoker. Have you ever tried to quit? 
+PATIENT: A few times, yeah. Never stuck with it. 
+
+DOCTOR: I’d really encourage you to quit now—it will help your recovery and prevent further damage. We can start nicotine patches or other medications to help. Interested? 
+PATIENT: Yeah, I think it’s time. 
+
+DOCTOR: Great. We’ll set that up. 
+
+PATIENT: Doctor, how bad is this… like, what’s the outlook? 
+
+DOCTOR: It’s considered an advanced stage because it’s spread to lymph nodes outside the lung, but small cell cancer often responds well initially to treatment. The oncology team will discuss prognosis and options in more detail, including palliative care for symptom relief and support. 
+
+PATIENT: Okay… I appreciate you being honest. 
+
+DOCTOR: Of course. We’ll do everything we can to keep you comfortable and treat the disease aggressively. 
+
+PATIENT: Thank you. 
+
+DOCTOR: You’re welcome. For now, keep your head elevated, call us if you feel more short of breath, and we’ll start the steroids shortly. We’ll get oncology and palliative care to see you today, and discuss next steps with your sister too. 
+
+PATIENT: Alright. I’ll let her know. 
+
+DOCTOR: Good. Anything else you want to ask before I step out? 
+PATIENT: No, that pretty much covers it. Just… hoping the swelling goes down soon. 
+
+DOCTOR: It should start to improve within a day or two. We’ll keep a close eye on you. I’ll check on you later today. 
+
+PATIENT: Thanks, doctor. 
+
+DOCTOR: You’re welcome, Mr. Vaidya. We’ll take good care of you.

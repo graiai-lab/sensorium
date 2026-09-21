@@ -1,0 +1,173 @@
+DOCTOR: Good morning, Mr. Begum. I'm Dr. Holmes, one of the hospitalists. I've had a chance to look over the notes from your doctor, but I'd like to hear in your own words what's been going on.
+
+PATIENT: Morning, doctor. It's Danny. Yeah, it's been a strange couple of weeks.
+
+DOCTOR: Tell me about it. What was the first thing you noticed?
+
+PATIENT: Well, about two weeks ago, I was just at home and all of a sudden got real dizzy. And my right arm... it just felt clumsy, you know? Like it wasn't mine.
+
+DOCTOR: Clumsy how? Was it weak, or numb?
+
+PATIENT: Not really weak, just... uncoordinated. I couldn't control it right. But then, maybe ten minutes later, it was totally back to normal. Just gone.
+
+DOCTOR: And did anything like that happen again between then and now?
+
+PATIENT: No, I was fine. Totally fine. Until yesterday afternoon.
+
+DOCTOR: What happened yesterday?
+
+PATIENT: I was out mowing the lawn. I started feeling really lightheaded, and then the same thing happened with my arm. But this time... this time was different.
+
+DOCTOR: How so?
+
+PATIENT: I tried to call out to my wife, and... I couldn't. The words just wouldn't come out. I knew what I wanted to say, but I couldn't say it. It was terrifying.
+
+DOCTOR: That must have been very frightening. So your wife noticed something was wrong?
+
+PATIENT: Yeah, she saw me stumbling and came running. She got me in the car to take me to our doctor. And the craziest thing... on the way there, it all went away again. I could talk, my arm was fine.
+
+DOCTOR: So the symptoms resolved in the car?
+
+PATIENT: For a few minutes, yeah. But then we got to the doctor's office, and just as I was trying to explain it to him, it happened again. The words just got stuck.
+
+DOCTOR: I see. And that's when they did the CT scan of your head?
+
+PATIENT: That's right. They saw something on it and said I needed to come here, to the university hospital, right away.
+
+DOCTOR: I understand. And since you've been here, have you had any more of those episodes? Any trouble with speech or your arm?
+
+PATIENT: No, not since yesterday. I feel okay right now.
+
+DOCTOR: Any headache? Blurry vision or double vision?
+
+PATIENT: Nope.
+
+DOCTOR: What about any new weakness or numbness anywhere else? Any falls or seizures?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: And no fever, chills, recent sickness? No unusual travel or tick bites?
+
+PATIENT: No, sir. Been right here at home.
+
+DOCTOR: Okay, Danny. I need to ask you about your general health. Do you have any other medical problems?
+
+PATIENT: Just high blood pressure. Had it for years.
+
+DOCTOR: And are you on medication for that?
+
+PATIENT: Oh yeah. I take Vasotec, two a day, and a water pill... Dyazide, I think it's called.
+
+DOCTOR: Is that the 10mg for the Vasotec and the 25/37.5 for the Dyazide?
+
+PATIENT: That sounds right.
+
+DOCTOR: And have you ever had any surgeries?
+
+PATIENT: Nope. Never been under the knife.
+
+DOCTOR: Any allergies to medications that you know of?
+
+PATIENT: None.
+
+DOCTOR: Okay. A few lifestyle questions. You live at home with your wife?
+
+PATIENT: Yes, just the two of us.
+
+DOCTOR: And before all this started, were you pretty independent? Getting around, taking care of yourself?
+
+PATIENT: Oh, absolutely. I do everything myself.
+
+DOCTOR: Do you smoke?
+
+PATIENT: I did for a long time. Probably a pack a day for 30 years. But I quit earlier this year. Haven't touched one since.
+
+DOCTOR: That's great to hear. What about alcohol?
+
+PATIENT: Same story. I used to drink pretty heavy, but I gave that up this year, too.
+
+DOCTOR: Good for you. Any history of recreational drug use?
+
+PATIENT: No, never.
+
+DOCTOR: And any family history of problems like strokes, brain aneurysms, or cancer?
+
+PATIENT: Not that I know of. My folks are gone, but not from anything like that.
+
+DOCTOR: Alright. I'm just going to run through a few quick questions. Any fevers, night sweats, or losing weight without trying?
+
+PATIENT: No.
+
+DOCTOR: Any chest pain or feeling like your heart is racing?
+
+PATIENT: No.
+
+DOCTOR: Shortness of breath? Stomach pain? Nausea?
+
+PATIENT: No, none of that.
+
+DOCTOR: Okay, Danny. I'm going to do a physical exam now. I'll just check your vitals first... Your blood pressure is a little high, 158 over 92. Heart rate is 91.
+
+PATIENT: It's always a little high at the doctor's.
+
+DOCTOR: That's common. Alright, I'm just going to listen to your heart and lungs. Take a deep breath for me... and out. Lungs sound perfectly clear. Heart has a nice, regular rhythm. No murmurs.
+
+PATIENT: Good.
+
+DOCTOR: Now I'll check your neck... it's nice and supple, no stiffness. I'm listening to the arteries in your neck... no blockages that I can hear. Now, let me take a look in your eyes with my light. Pupils are equal and reacting well. Can you follow my finger? Good. All the nerves for your face and eyes seem to be working just fine.
+
+PATIENT: Okay.
+
+DOCTOR: I'm just going to press on your belly, let me know if there's any pain.
+
+PATIENT: Nope, feels fine.
+
+DOCTOR: Good. Now for the neurological part. Your speech is perfectly fluent right now. Can you squeeze my fingers? As hard as you can... Excellent strength. Now push your feet down against my hands, like you're stepping on a gas pedal. Great. Strength is normal everywhere.
+
+PATIENT: Feels normal to me.
+
+DOCTOR: Close your eyes for me. Can you feel this light touch on your arm?
+
+PATIENT: Yes.
+
+DOCTOR: And on your leg?
+
+PATIENT: Yes.
+
+DOCTOR: Okay, sensation seems fine. Now, take your right index finger and touch your nose, then touch my finger. Back and forth. Perfect. Coordination is normal. Last thing, I'll just check your reflexes. They're a little on the brisk side, what we call 3-plus, but they're the same everywhere.
+
+PATIENT: So, what does all this mean, doctor? What did that scan show?
+
+DOCTOR: That's the important question. The CT scan you had yesterday showed a mass, a spot, in the left side of your brain. Here at UIHC, we did more advanced imaging—an MRI and a special test called an angiogram to look at the blood vessels.
+
+PATIENT: And?
+
+DOCTOR: The pictures confirmed a few things. You have what's called an aneurysm, which is like a small, weak bubble on a blood vessel, on that left side. We think that's what's causing the trouble with your speech, since the speech center of the brain is on the left for right-handed people like you.
+
+PATIENT: An aneurysm? Can you fix it?
+
+DOCTOR: It's in a very tricky, deep location. The neurosurgeons have reviewed the images, and they feel that operating on it right now would be too risky.
+
+PATIENT: Oh. Okay... what else? You said a few things.
+
+DOCTOR: Yes. The MRI also showed a different spot on the right side of your brain that seems to have had a little bleeding around it. And there are two other, smaller spots nearby.
+
+PATIENT: So... what is it?
+
+DOCTOR: Well, when we see multiple spots like this, we have to be concerned that it might be a cancer that has spread to the brain from somewhere else in the body. We don't have proof of that yet, but it's something we have to investigate.
+
+PATIENT: Cancer? I... I had no idea.
+
+DOCTOR: I know this is a lot to take in. Our job now is to figure this out. The plan is to admit you to the hospital. We're going to start a few medications. One is called Dilantin, to prevent any seizures, which can sometimes happen with this kind of thing.
+
+PATIENT: I haven't had a seizure.
+
+DOCTOR: I know, and we want to keep it that way. It's a precaution. We'll also start you on an aspirin to help prevent a stroke, and we'll add a new medicine called Diltiazem to help get your blood pressure down to a safer level.
+
+PATIENT: Okay.
+
+DOCTOR: Then, we'll need to do some more tests. That means some blood work to look for what we call tumor markers, and we'll likely schedule a CT scan of your chest, abdomen, and pelvis to see if we can find a primary source.
+
+PATIENT: So you're looking for cancer somewhere else.
+
+DOCT

@@ -1,0 +1,233 @@
+DOCTOR: Hi there, I'm Dr. Córdova, one of the hospitalists here. I'll be taking care of you now that you're being admitted. It's about 1:15 in the morning, so I know it's been a long night for you already.
+
+PATIENT: Yeah, hi. Thanks. It's been... yeah, not what I expected when I came in.
+
+DOCTOR: I can imagine. So I understand from the emergency department that you came in with some jaw pain? Can you tell me about that?
+
+PATIENT: Yeah, so, um, it started yesterday. Like about 24 hours ago, I guess. At first it was just this dull ache in my lower teeth on the left side. I actually have a broken tooth back there, so I figured, you know, that was it.
+
+DOCTOR: Okay, and when did it change?
+
+PATIENT: Well, over the last 12 hours or so, it got different. It's not really the tooth anymore. It's more like this... this pressure, you know? Deep pressure in my jaw. And it goes up toward my ear on the left side.
+
+DOCTOR: So it radiates up toward the ear. And what does it feel like? Is it sharp, stabbing?
+
+PATIENT: No, no, not sharp. It's more like a constant pressure. Like something's squeezing.
+
+DOCTOR: Can you point to where it hurts?
+
+PATIENT: Um, here along the jawline, and then up to here near my ear.
+
+DOCTOR: And if you press on your jaw or the tooth itself, does that make it worse?
+
+PATIENT: No, actually. I tried that. Pressing on it doesn't really change anything.
+
+DOCTOR: Alright. Now, the folks downstairs were concerned because this type of pain can sometimes be related to the heart. Have you had any chest pain or chest pressure?
+
+PATIENT: No, not really. Not like chest pain, no.
+
+DOCTOR: What about shortness of breath?
+
+PATIENT: Um... well, when I was walking in from the parking lot, I did feel a little winded. But I thought maybe I was just anxious or something.
+
+DOCTOR: That's important. And the nurses documented that you had some sweating?
+
+PATIENT: Yeah, I've been a little sweaty. Not drenched or anything, but yeah, I noticed that.
+
+DOCTOR: Any nausea or feeling like something's just not right?
+
+PATIENT: Yeah, actually. It's hard to describe, but I just feel... uneasy? Like something's off.
+
+DOCTOR: Okay. And on a scale of zero to ten, how bad is the pain?
+
+PATIENT: I'd say about a six.
+
+DOCTOR: Alright. Now let me ask you about your medical history. Do you have any ongoing medical problems? High blood pressure, diabetes, anything like that?
+
+PATIENT: No, I mean, I don't go to the doctor much. I don't take any medications or anything.
+
+DOCTOR: No medications at all?
+
+PATIENT: Nope, nothing.
+
+DOCTOR: Any allergies to medications?
+
+PATIENT: No, no allergies.
+
+DOCTOR: Have you had any surgeries in the past?
+
+PATIENT: No, never had surgery.
+
+DOCTOR: Okay. What about your family? Any heart problems in the family?
+
+PATIENT: Oh yeah, actually my dad. He had a heart attack when he was 55.
+
+DOCTOR: That's significant. And how old are you?
+
+PATIENT: I'm 58.
+
+DOCTOR: Alright. What about your mom or siblings?
+
+PATIENT: My mom has high blood pressure. No diabetes or strokes or anything like that in the family.
+
+DOCTOR: Got it. Now let me ask about lifestyle things. Do you smoke cigarettes?
+
+PATIENT: No, never have.
+
+DOCTOR: What about alcohol?
+
+PATIENT: No, I don't drink.
+
+DOCTOR: Any other substances? Marijuana, anything else?
+
+PATIENT: Um, yeah, I do smoke marijuana. Pretty much daily, just for recreation.
+
+DOCTOR: Okay, thanks for being honest about that. What do you do for work?
+
+PATIENT: I'm an accountant. Desk job, mostly.
+
+DOCTOR: And do you live alone or with family?
+
+PATIENT: I live alone, in an apartment.
+
+DOCTOR: Are you able to take care of yourself? Cooking, cleaning, getting around?
+
+PATIENT: Oh yeah, completely independent. No problems with any of that.
+
+DOCTOR: Good. Now let me go through a few more symptoms. Any fevers or chills?
+
+PATIENT: No.
+
+DOCTOR: Headaches or vision changes?
+
+PATIENT: No.
+
+DOCTOR: Any palpitations, like your heart racing or skipping beats?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Cough or wheezing?
+
+PATIENT: No.
+
+DOCTOR: Any belly pain, nausea, vomiting?
+
+PATIENT: No, stomach's fine.
+
+DOCTOR: Any weakness, numbness, dizziness?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Okay. So they did some testing downstairs in the ED. They gave you an aspirin and a nitroglycerin tablet under your tongue. Did that help at all?
+
+PATIENT: Yeah, actually it did help some. The pressure got a little better.
+
+DOCTOR: That's important to know. Alright, let me take a look at you now. I'm just going to check your vital signs first... So your temperature is 98.4, which is normal. But your blood pressure is 162 over 88, which is elevated. Heart rate is 85, breathing 16 times a minute, and your oxygen level is 99% on room air, which is perfect.
+
+PATIENT: Is that blood pressure bad?
+
+DOCTOR: It's higher than we'd like to see. We'll talk about that. You're comfortable right now, no distress. Let me look in your mouth real quick. Open wide for me... Yeah, I can see that broken tooth back there on the lower left. That's tooth number 18. I can see the fracture. Does it hurt when I tap on it?
+
+PATIENT: A little tender, yeah.
+
+DOCTOR: But I don't see any swelling, redness, or pus around it. Your gums look okay. The floor of your mouth is soft, not swollen. Okay, now let me check your neck. Turn your head for me... Good range of motion. I'm feeling for your lymph nodes... No swelling there. I'm looking at your neck veins... those look normal. Let me listen for any bruits in your carotid arteries... No, that sounds good.
+
+PATIENT: What's a bruit?
+
+DOCTOR: It's an abnormal sound that can happen when there's blockage in the arteries. Yours sound fine. Now let me listen to your heart... Regular rhythm, normal heart sounds. I don't hear any murmurs or extra sounds. Now your lungs... Take some deep breaths for me... Good, clear on both sides. No wheezing or crackling. Let me check your belly... I'm just going to press around... Does this hurt?
+
+PATIENT: No, that's fine.
+
+DOCTOR: Soft, not tender. Bowel sounds are normal. Let me check your legs and feet... No swelling. Your pulses are strong and equal. Let me do a quick neurological check. Smile for me... raise your eyebrows... stick out your tongue... good. Squeeze my hands... push and pull against my hands... all strong. Can you feel me touching your arms and legs?
+
+PATIENT: Yeah, I can feel everything.
+
+DOCTOR: Good. Alright, so let me tell you what we're thinking. The emergency department ran some tests, including an EKG and some blood work. Your EKG showed some concerning changes—there were some ST depressions in the lateral leads, which are the leads that look at the side of your heart.
+
+PATIENT: What does that mean?
+
+DOCTOR: It means that part of your heart might not be getting enough blood flow. And your troponin levels—that's a blood test that shows if there's damage to the heart muscle—came back elevated. Your first one was 0.09, and the repeat was 0.22, so it's rising.
+
+PATIENT: Oh my God. So I'm having a heart attack?
+
+DOCTOR: Yes, what we call a non-ST elevation myocardial infarction, or NSTEMI. It's a type of heart attack. The jaw pain you're having—that can actually be how heart problems present sometimes, especially in combination with the sweating and shortness of breath.
+
+PATIENT: I... I never would have thought. I thought it was just my tooth.
+
+DOCTOR: I know, it's not what people expect. But given your age, your dad's history of a heart attack at 55, and these test results, we need to treat this as a heart attack. The good news is you're in the right place, and we're going to take good care of you.
+
+PATIENT: Okay... okay. What happens now?
+
+DOCTOR: So we're admitting you to our telemetry unit, which means you'll be on continuous heart monitoring. We've already started you on aspirin—that was the 325 milligrams you got in the ED. Now we're going to add another blood thinner called ticagrelor, or Brilinta. You'll get a loading dose of 180 milligrams now, then 90 twice a day.
+
+PATIENT: Okay.
+
+DOCTOR: We're also starting you on Lovenox, which is an injectable blood thinner. You'll get that as a shot in your belly every 12 hours. And we're starting a beta blocker called metoprolol to slow your heart rate down a bit and reduce the work on your heart. That'll be 25 milligrams once a day.
+
+PATIENT: Alright.
+
+DOCTOR: We're also starting you on a high-dose statin—atorvastatin 80 milligrams at night. That's for your cholesterol. Your cholesterol panel came back elevated—total cholesterol 235, LDL 161, which is the bad cholesterol, and your HDL, the good cholesterol, was low at 38.
+
+PATIENT: I didn't know my cholesterol was high.
+
+DOCTOR: Well, you haven't been to the doctor much, right? This is probably something that's been building up. If you have any more of that jaw pressure or chest discomfort, we'll give you nitroglycerin under your tongue as needed.
+
+PATIENT: Okay.
+
+DOCTOR: We're going to check your troponin one more time in about six hours to see if it's peaked. And in the morning, we'll do an echocardiogram—that's an ultrasound of your heart—to see how your heart is pumping and if there are any areas that aren't moving well.
+
+PATIENT: And then what?
+
+DOCTOR: I'm going to consult our cardiology team. They'll likely want to take you for a cardiac catheterization, probably within the next 24 hours. That's where they go in through an artery, usually in your wrist or groin, and look at the arteries of your heart directly to see where the blockage is.
+
+PATIENT: And they can fix it?
+
+DOCTOR: Often, yes. They can open up blockages with a balloon and place a stent if needed. The cardiologist will discuss all of that with you.
+
+PATIENT: This is a lot to take in.
+
+DOCTOR: I know it is. Do you have family we should call?
+
+PATIENT: Um, I should probably call my sister in the morning. I don't want to wake her up now.
+
+DOCTOR: That's fine. Now, about your blood pressure—162 over 88 is elevated. This might be chronic high blood pressure that hasn't been diagnosed, or it could be elevated because of the stress your body's under right now.
+
+PATIENT: So I have high blood pressure too?
+
+DOCTOR: It looks that way. The beta blocker will help with that. Once we get you stable after the catheterization, we'll probably start you on an ACE inhibitor for long-term blood pressure control.
+
+PATIENT: Okay.
+
+DOCTOR: Now, about your tooth. The fracture is real, and I can see it. But there's no sign of infection—no swelling, no fever, your white blood cell count is normal. So we're going to hold off on antibiotics. The ED started you on penicillin, but I'm actually going to stop that because you don't need it.
+
+PATIENT: Okay, so what about the tooth pain?
+
+DOCTOR: We'll give you Tylenol—acetaminophen 650 milligrams every six hours as needed for pain. I'm avoiding anti-inflammatory medications like ibuprofen because those can increase cardiovascular risk, especially right now.
+
+PATIENT: Alright.
+
+DOCTOR: And once you're discharged, you'll need to follow up with your dentist within a week or two to get that tooth taken care of.
+
+PATIENT: Yeah, I've been putting that off. Probably should have dealt with it sooner.
+
+DOCTOR: Well, let's get your heart taken care of first. Now, your code status—if something were to happen, do you want us to do everything? CPR, breathing tube, all of that?
+
+PATIENT: Yes, yes, full code. Do everything.
+
+DOCTOR: Okay, that's what we'll document. The Lovenox you're getting for your heart will also help prevent blood clots in your legs, so we've got that covered. Do you have any questions for me?
+
+PATIENT: How long will I be here?
+
+DOCTOR: Probably a few days, depending on what the catheterization shows and how you do. We'll need to make sure you're stable and get you set up with all the right medications before you go home.
+
+PATIENT: And I really need all these medications?
+
+DOCTOR: Yes, this is very important. After a heart attack, these medications significantly reduce your risk of having another one. The aspirin, the Brilinta, the beta blocker, the statin—these are all life-saving medications.
+
+PATIENT: Okay. I guess I need to start taking this seriously.
+
+DOCTOR: Yes, this is a wake-up call. But again, you're in the right place, and we're going to take good care of you. Try to get some rest tonight. The nurses will be checking on you frequently, and I'll see you again in the morning.
+
+PATIENT: Alright. Thank you, doctor.
+
+DOCTOR: You're welcome. We'll get through this together.

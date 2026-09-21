@@ -1,0 +1,329 @@
+DOCTOR: Good afternoon, I'm Dr. Ellis. I'm one of the hospitalists here, and I'll be taking care of you during your stay. You must be Mrs... let me see here... Mrs. Patterson?
+
+PATIENT: Yes... that's me.
+
+DOCTOR: Great. And I see your daughters are here with you as well. Hi, thank you both for being here. So, can you tell me what's been going on that brought you to the hospital today?
+
+PATIENT: I... well... I don't... my daughters...
+
+DAUGHTER 1: Mom's been having a lot of trouble with her memory and thinking. It's gotten really bad, especially the last couple weeks.
+
+DOCTOR: Okay. Mrs. Patterson, do you know where you are right now?
+
+PATIENT: The... the hospital.
+
+DOCTOR: That's right. And do you know what city we're in?
+
+PATIENT: Yes, we're... we're home. In... in our city.
+
+DOCTOR: Good. And can you tell me today's date?
+
+PATIENT: It's... January... I think?
+
+DAUGHTER 2: It's January 12th, Mom.
+
+DOCTOR: That's okay. So let me get some history from all of you. When did you first notice that something wasn't quite right?
+
+DAUGHTER 1: It was around Thanksgiving. We were traveling for a family gathering, and... well, we played a prank on her. We hid a toy gun in her carry-on as a joke.
+
+DOCTOR: Oh my.
+
+DAUGHTER 1: Yeah, it was stupid. But when the TSA alarm went off and security surrounded her, she just... she completely fell apart. Normally Mom would have laughed it off, you know? But she got so flustered and disoriented. She stayed upset about it for days.
+
+DOCTOR: I see. And that was late November?
+
+DAUGHTER 2: Yes, Thanksgiving was November 23rd this year. And during that whole family gathering, she just seemed... slow. We were playing a game, and she couldn't read her lines. She needed help to do her part. It was really unusual for her.
+
+DOCTOR: Did you notice any slurring of her speech at that time? Or any weakness in her arms or legs?
+
+DAUGHTER 1: No, nothing like that. She just seemed confused.
+
+DOCTOR: What about her vision? Any complaints about not being able to see?
+
+DAUGHTER 2: Not that she mentioned then, no.
+
+DOCTOR: Mrs. Patterson, what kind of work did you do?
+
+PATIENT: I... flowers. I work with... with the...
+
+DAUGHTER 1: She was a florist. She's worked at the flower shop for years.
+
+DOCTOR: And are you still working there?
+
+PATIENT: No... I couldn't... I couldn't do it anymore.
+
+DAUGHTER 2: The Monday after Thanksgiving, she went back to work and told us she couldn't do her job. She couldn't arrange the flowers or work the cash register. She quit the next day. She hasn't worked since.
+
+DOCTOR: That must have been very distressing. So that was early December. What happened after that?
+
+DAUGHTER 1: Through November and December, she was... impaired, definitely not herself, but she seemed kind of stable. We took her to a neurologist.
+
+DOCTOR: What kind of workup did that neurologist do?
+
+DAUGHTER 2: Oh, they did a lot. Blood tests for syphilis, thyroid, vitamins... B12 and folate. A chest x-ray. An MRI of her brain. They said everything came back normal.
+
+DOCTOR: And what did they tell you?
+
+DAUGHTER 1: They said it was probably Alzheimer's disease.
+
+DOCTOR: But you didn't feel that was quite right?
+
+DAUGHTER 2: Well, it's been so fast. And then about a week or two ago, she got so much worse. Like, dramatically worse.
+
+DOCTOR: Tell me about that.
+
+DAUGHTER 1: She started getting lost in her own house. Like, she'd be looking for the bathroom and couldn't find it. Her word-finding got really bad - worse than it already was.
+
+DAUGHTER 2: She can't do simple math anymore. And she's become really emotional - crying at random times. That's not like her at all.
+
+DOCTOR: What else have you noticed?
+
+DAUGHTER 1: When she walks, she veers to the right. And if someone is talking to her from across the room, she can't figure out where they are.
+
+DOCTOR: Mrs. Patterson, have you noticed any problems with your vision?
+
+PATIENT: I... things... I can't see... some things.
+
+DAUGHTER 2: She's not seeing things on her right side. Like, she'll ignore people standing there or miss objects.
+
+DOCTOR: Have you had any headaches, Mrs. Patterson?
+
+PATIENT: No.
+
+DOCTOR: Any seizures or passing out?
+
+PATIENT: No... no.
+
+DOCTOR: Any fevers or chills?
+
+DAUGHTER 1: No fevers.
+
+DOCTOR: Weight loss?
+
+DAUGHTER 2: We haven't noticed any.
+
+DOCTOR: Let me ask about her past medical history. Does she have any chronic medical conditions? High blood pressure, diabetes, anything like that?
+
+DAUGHTER 1: No, nothing. She's always been healthy.
+
+DOCTOR: Any surgeries?
+
+DAUGHTER 2: No.
+
+DOCTOR: Does she take any medications regularly?
+
+DAUGHTER 1: No, nothing at all.
+
+DOCTOR: Any medication allergies?
+
+DAUGHTER 2: Not that we know of.
+
+DOCTOR: Tell me about her living situation before all this started.
+
+DAUGHTER 1: She lived alone. Dad died over 30 years ago. She was completely independent - doing everything for herself, working, managing her own home.
+
+DOCTOR: And now?
+
+DAUGHTER 2: We've been staying with her since December. She can't be alone anymore.
+
+DOCTOR: Does she smoke or drink alcohol?
+
+DAUGHTER 1: No, never has.
+
+DOCTOR: What about family history? Any dementia or Alzheimer's in the family?
+
+DAUGHTER 2: No. Her parents both lived into their eighties and died of old age. There's no dementia or stroke or anything neurological that we know of.
+
+DOCTOR: Okay. Let me do an examination now. Mrs. Patterson, I'm going to check a few things. Can you tell me your full name?
+
+PATIENT: I'm... Margaret... Margaret Patterson.
+
+DOCTOR: Good. And where are we right now?
+
+PATIENT: The hospital... in... in the city.
+
+DOCTOR: And what year is it?
+
+PATIENT: 2024.
+
+DOCTOR: Very good. I'm going to ask you to remember three words for me: apple, table, penny. Can you repeat those back?
+
+PATIENT: Apple... table... um... penny.
+
+DOCTOR: Perfect. Now, can you start at 100 and subtract 7, and keep subtracting 7?
+
+PATIENT: One hundred... um... I can't... I don't...
+
+DOCTOR: That's okay. How about you spell the word "world" backwards for me?
+
+PATIENT: W-O-R... I... I can't.
+
+DOCTOR: That's alright. Can you write a sentence for me? Any sentence you'd like. Here's a pen and paper.
+
+PATIENT: I... what should I...
+
+DOCTOR: Anything you want to write.
+
+PATIENT: [writing sounds] I... it's hard...
+
+DOCTOR: I can see you're having some difficulty. Your handwriting looks a bit shaky, and the sentence is drifting off to the right side of the page. Now, can you copy this drawing for me? It's two pentagons that overlap.
+
+PATIENT: I... I'll try... this is... I can't...
+
+DOCTOR: You're doing your best. Okay, do you remember those three words I asked you to remember earlier?
+
+PATIENT: Um... no... I don't...
+
+DOCTOR: That's okay. Let me check your eyes now. Look straight ahead at my nose. I'm going to bring my fingers in from the sides, and I want you to tell me when you see them. Don't move your eyes, just look straight ahead.
+
+PATIENT: Okay...
+
+DOCTOR: Do you see this finger on your left?
+
+PATIENT: Yes.
+
+DOCTOR: And on your right, down here?
+
+PATIENT: I... no...
+
+DOCTOR: How about up here on the right?
+
+PATIENT: I don't... I can't see it.
+
+DOCTOR: I'm seeing a pretty significant visual field deficit on your right side. It looks like a right homonymous hemianopsia - you're not seeing things in your right visual field. Let me check your pupils. Good, they're equal and reactive. Follow my finger with your eyes - good, your eye movements look normal.
+
+PATIENT: Okay...
+
+DOCTOR: Now I'm going to check your strength. Squeeze my hands - both hands at the same time. Good, nice and strong. Push your feet against my hands. Good. Hold your arms out straight in front of you, palms up, and close your eyes. Good - I'm not seeing any drift.
+
+PATIENT: [complying with exam]
+
+DOCTOR: Now I'm going to touch you lightly on your arms and legs. Tell me if you feel this. Do you feel this on your left arm?
+
+PATIENT: Yes.
+
+DOCTOR: And your right arm?
+
+PATIENT: Yes.
+
+DOCTOR: Now I'm going to touch both arms at the same time. Tell me where you feel it.
+
+PATIENT: On my... my left.
+
+DOCTOR: Interesting. I'm actually touching both sides, but you're only noticing the left. Let me try that again. Both arms at once.
+
+PATIENT: Just... the left.
+
+DOCTOR: Okay. Now touch your nose with your finger, then touch my finger. Good on the left. Now try with your right hand. You're having some trouble finding my finger, especially when I hold it on your right side, aren't you?
+
+PATIENT: I can't... where is it?
+
+DOCTOR: That's okay. Now let me watch you walk for me. Can you stand up and walk down the hallway?
+
+DAUGHTER 1: We'll help you up, Mom.
+
+DOCTOR: I notice as you're walking, you're veering off to the right. And your right arm isn't swinging as much as your left. Let me check your reflexes now. [tapping with reflex hammer] Those are normal and symmetric. 
+
+PATIENT: [sitting back down]
+
+DOCTOR: Okay, let me step out for just a moment and review some of the test results we have so far. I'll be right back.
+
+[Brief pause]
+
+DOCTOR: Alright, so I've looked at your lab work. Your blood counts are normal, your kidney and liver function are fine, your electrolytes look good. Your thyroid tests are normal too.
+
+DAUGHTER 2: What about the CT scan they did in the emergency room?
+
+DOCTOR: The CT shows no bleeding or stroke. There's some mild age-appropriate changes, but nothing acute. We actually went back and looked at that MRI from the outside neurologist - the one from late December.
+
+DAUGHTER 1: They told us it was normal.
+
+DOCTOR: Well, on our review, there are some subtle abnormalities in the left side of your mom's brain, in the parietal and occipital regions - that's the back and side part of the brain. We've ordered a repeat MRI here that we'll do tomorrow with and without contrast to get a better look.
+
+DAUGHTER 2: What do you think is causing this?
+
+DOCTOR: I have to be honest with you - I'm very concerned. The rapid progression of symptoms, the specific pattern of deficits we're seeing, and those MRI findings... this is what we call a rapidly progressive dementia.
+
+DAUGHTER 1: Like Alzheimer's?
+
+DOCTOR: Alzheimer's typically progresses over years, not weeks to months. When we see dementia that's progressing this quickly, we have to think about other causes. One of the things at the top of my differential is something called Creutzfeldt-Jakob Disease, or CJD.
+
+DAUGHTER 2: I've never heard of that.
+
+DOCTOR: It's a prion disease - a very rare condition where abnormal proteins affect the brain. The visual symptoms your mom had early on, combined with the rapid cognitive decline, the myoclonus-like movements, and the MRI findings are all consistent with this.
+
+DAUGHTER 1: Is there... is there treatment for that?
+
+DOCTOR: I want to finish the workup first before we jump to conclusions. We need to rule out other things that can look similar but are potentially treatable.
+
+DAUGHTER 2: Like what?
+
+DOCTOR: Autoimmune encephalitis, where the immune system attacks the brain. Hashimoto's encephalopathy, which is related to thyroid antibodies. Certain infections, though those are less likely given she hasn't had fevers. Rarely, certain cancers can cause this kind of picture.
+
+DAUGHTER 1: What tests do you need to do?
+
+DOCTOR: We're going to do a lumbar puncture - a spinal tap - to get some spinal fluid. We'll send that for special tests including something called 14-3-3 protein and RT-QuIC, which can help diagnose CJD. We'll also send tests for autoimmune and paraneoplastic causes.
+
+DAUGHTER 2: Paraneoplastic?
+
+DOCTOR: That means related to cancer, but the symptoms are from the immune system rather than the cancer itself. We'll also do an EEG - a brain wave test - to look at her electrical brain activity. Sometimes in CJD we see a specific pattern. And we'll do an angiogram to look at the blood vessels in her brain to rule out vasculitis, which is inflammation of the blood vessels.
+
+DAUGHTER 1: When will you know?
+
+DOCTOR: Some of these tests take time. The RT-QuIC test, which is the most specific for CJD, can take several weeks. But we should have some preliminary information in the next few days.
+
+DAUGHTER 2: What if it is this CJD thing?
+
+DOCTOR: [pause] Let me be direct with you. If this is CJD, the prognosis is very poor. It's a progressive, fatal disease, and there's no cure. The typical course is a few months to a year.
+
+DAUGHTER 1: Oh my God.
+
+PATIENT: What... what are you saying?
+
+DOCTOR: Mrs. Patterson, you're very sick, and we're trying to figure out exactly what's making you sick. We're going to do some more tests.
+
+PATIENT: I... I don't understand...
+
+DAUGHTER 2: [crying] Is there anything that can help her?
+
+DOCTOR: Right now, our focus is on supportive care and making sure she's safe and comfortable. I'm also very concerned about her safety because of her visual field defect and the veering when she walks. She's at high risk for falls.
+
+DAUGHTER 1: What do we need to do?
+
+DOCTOR: We're going to put her on strict fall precautions. We'll have a bed alarm, keep the bed low, make sure she has non-slip socks. I'm going to consult physical and occupational therapy to work with her on safe mobility. And we need to make sure everything - her call bell, phone, meals - are placed on her left side where she can see them.
+
+DAUGHTER 2: We can help with that.
+
+DOCTOR: I'm also going to have our case manager and social work team meet with you. Your mom is going to need a lot of care going forward, and she won't be able to go home alone.
+
+DAUGHTER 1: We figured that. Can she come live with one of us?
+
+DOCTOR: That's something to discuss with case management. Depending on how things progress, she may need skilled nursing care or even hospice services. I know this is a lot to take in.
+
+DAUGHTER 2: Can we... can we have some time to talk as a family?
+
+DOCTOR: Of course. I'm going to step out and let you process this. We'll schedule a more formal family meeting once we have more test results back. In the meantime, neurology is going to be following along with me - they're the specialists in this area.
+
+DAUGHTER 1: Thank you for being honest with us, doctor.
+
+DOCTOR: I wish I had better news. One more thing - right now, your mom is listed as full code, meaning if her heart stopped, we would do CPR. Given what we're dealing with, that's something we should discuss as a family once you've had time to think about her wishes.
+
+DAUGHTER 2: Mom, did you ever talk about what you'd want?
+
+PATIENT: I... I don't... what?
+
+DAUGHTER 1: We'll need to talk about this.
+
+DOCTOR: No rush on that decision right now. We'll revisit it. Do you have any other questions for me at this moment?
+
+DAUGHTER 2: Not right now. I think we just need to... absorb all of this.
+
+DOCTOR: I understand. I'll be back to check on you later today, and we'll get those tests started tomorrow. If you need anything or have questions, the nurses can page me anytime.
+
+DAUGHTER 1: Thank you, Dr. Ellis.
+
+DOCTOR: You're welcome. Mrs. Patterson, we're going to take good care of you, okay?
+
+PATIENT: Okay... thank you...
+
+DOCTOR: I'll see you all soon.

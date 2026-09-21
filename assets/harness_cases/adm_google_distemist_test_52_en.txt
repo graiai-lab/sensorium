@@ -1,0 +1,299 @@
+DOCTOR: Hi there, I'm Dr. Evans. I'll be admitting you to the neurology service tonight. Before we get started, can you tell me your name and date of birth?
+
+PATIENT: Hi, doctor. I'm Sarah Mitchell, and my birthday is March 15th, 1969.
+
+DOCTOR: Perfect, thank you. So I understand you came to the emergency department today because of some vision problems?
+
+PATIENT: Yes, that's right. I... it's been getting worse over the past week and a half or so, and I finally decided I needed to come in because I just can't function like this anymore.
+
+DOCTOR: I can imagine that's very frightening. Can you describe what's happening with your vision?
+
+PATIENT: It's hard to explain exactly. It's like I'm losing the edges of everything. Like, I can see what's right in front of me, but the sides are just... gone. It's like looking through a tunnel or something.
+
+DOCTOR: Okay, so you're losing your peripheral vision on both sides?
+
+PATIENT: Yes, both sides. It started maybe ten days ago, and at first I thought I was just tired or stressed, you know? But it kept getting worse. Now I can barely read, and walking around is difficult because I can't see things coming from the side.
+
+DOCTOR: Is this affecting both eyes equally?
+
+PATIENT: I think so, yes. Both sides feel the same.
+
+DOCTOR: And is this painful at all? Any eye pain, redness, anything like that?
+
+PATIENT: No, no pain at all. That's the weird thing. It doesn't hurt, it's just... not there.
+
+DOCTOR: What about your central vision? Can you still see things directly in front of you clearly?
+
+PATIENT: Yes, when I look straight at something, I can see it fine. It's just the periphery that's gone.
+
+DOCTOR: Any floaters, flashing lights, or spots in your vision?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Okay. Now, I see from your chart that you have a history of breast cancer. Can you tell me about that?
+
+PATIENT: Yes, I was diagnosed back in 2007, so three years ago. It was in my right breast. They caught it early, thank God. Stage 1A, they said.
+
+DOCTOR: And what treatment did you have?
+
+PATIENT: I had a lumpectomy - they removed the tumor - and they also did something with lymph nodes under my arm to check if it had spread. Then I went through chemotherapy and radiation. They put in a port for the chemo, which they took out after I finished treatment.
+
+DOCTOR: Do you remember what type of breast cancer it was?
+
+PATIENT: Um, they said it was infiltrating ductal carcinoma, and it was triple-negative. They explained that meant it didn't have the hormone receptors or something like that.
+
+DOCTOR: That's right. And you completed all your treatment when?
+
+PATIENT: The radiation finished up in early 2008. So I've been in remission for over two years now. Or... I was doing well until recently.
+
+DOCTOR: I see that you had a chest X-ray earlier this month. Can you tell me about that?
+
+PATIENT: Yes, that's my annual follow-up. They do it every year to make sure everything's still okay. But this time... they found something. A nodule in my lung.
+
+DOCTOR: How did they tell you about that?
+
+PATIENT: My oncologist called me maybe two weeks ago? She said they saw a nodule on the X-ray, about 3 centimeters, in the left upper part of my lung. She wanted me to get a CT scan to look at it more closely.
+
+DOCTOR: And did you get that CT scan?
+
+PATIENT: Well, they scheduled it, but then my vision started going bad, and honestly, I was more worried about that. I think they did the CT here in the emergency room tonight though.
+
+DOCTOR: Yes, they did. We'll talk about those results in a bit. Have you had any other symptoms? Any headaches?
+
+PATIENT: No, no headaches at all.
+
+DOCTOR: Dizziness, vertigo, feeling off balance?
+
+PATIENT: No, just the vision thing makes it hard to walk because I can't see where I'm going.
+
+DOCTOR: Any weakness in your arms or legs?
+
+PATIENT: No.
+
+DOCTOR: Numbness or tingling anywhere?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Any seizures or episodes where you've lost consciousness?
+
+PATIENT: No, definitely not.
+
+DOCTOR: What about fevers, chills, night sweats?
+
+PATIENT: No.
+
+DOCTOR: Any weight loss that you've noticed?
+
+PATIENT: Not that I'm aware of. My clothes fit the same.
+
+DOCTOR: Any cough or shortness of breath?
+
+PATIENT: No, my breathing has been fine.
+
+DOCTOR: Okay, good. Let me ask about your medications. What are you taking at home?
+
+PATIENT: Actually, nothing. After I finished my cancer treatment, I didn't need to take anything regularly.
+
+DOCTOR: Any allergies to medications?
+
+PATIENT: No, no allergies.
+
+DOCTOR: Tell me a little bit about yourself. What do you do for work?
+
+PATIENT: I'm an architect. Or I was... I mean, I still am, but I've been out of work this past week because of my vision. I can't see well enough to work on the computer or read blueprints.
+
+DOCTOR: That must be very difficult. Do you live alone?
+
+PATIENT: No, I live with my partner, Jessica. She's actually here with me - she's in the waiting room.
+
+DOCTOR: Good, it's important to have support. Do you have children?
+
+PATIENT: No, no kids.
+
+DOCTOR: Do you smoke?
+
+PATIENT: No, never have.
+
+DOCTOR: How about alcohol?
+
+PATIENT: Just occasionally, like a glass of wine with dinner sometimes. Nothing regular.
+
+DOCTOR: Any recreational drugs?
+
+PATIENT: No.
+
+DOCTOR: Okay. Tell me about your family history. Any cancers in your family?
+
+PATIENT: No, actually. My mom is 68 and healthy except for high blood pressure. My dad passed away at 70 from a heart attack. I have one brother who's healthy.
+
+DOCTOR: No breast cancer, ovarian cancer, anything like that in the family?
+
+PATIENT: No, I was the first. That's why it was such a shock when I was diagnosed.
+
+DOCTOR: I can imagine. Alright, let me do a physical exam now. Can you look straight ahead for me? I'm going to check your pupils.
+
+PATIENT: Okay.
+
+DOCTOR: Pupils are equal, round, about 4 millimeters, and they're reacting nicely to light. Good. Now, I'm going to check your visual fields. Keep looking at my nose, and tell me when you see my fingers wiggling on the sides. Don't move your eyes, just tell me when you see movement.
+
+PATIENT: Okay, I'm looking at your nose.
+
+DOCTOR: Do you see my fingers moving now? On the right side?
+
+PATIENT: No... wait, are they moving?
+
+DOCTOR: Yes, they are. What about now, on the left?
+
+PATIENT: No, I don't see anything.
+
+DOCTOR: Okay, now I'm moving them more toward the center. Can you see them now?
+
+PATIENT: Yes! Yes, I can see them now.
+
+DOCTOR: Alright. This is confirming what you described - you have significant loss of your peripheral vision on both sides, what we call bitemporal hemianopsia. Now let me check your eye movements. Follow my finger with your eyes without moving your head.
+
+PATIENT: Okay.
+
+DOCTOR: Good, your eye movements are intact. Now I'm going to look in your eyes with this light. This might be a bit bright... Okay, I can see your optic discs. The right one looks sharp and clear. The left one... hmm, the margin looks a bit blurred and swollen.
+
+PATIENT: Is that bad?
+
+DOCTOR: It's concerning. It suggests there's some inflammation or pressure on that optic nerve. We'll need to investigate that further. Let me check your visual acuity with this chart. Can you read the letters for me?
+
+PATIENT: Um... E, F, P, T, O, Z...
+
+DOCTOR: Okay, that's about 20/30 in both eyes, which is actually pretty good. Your central vision is preserved. Now let me check the rest of your neurological exam. Smile for me... good. Raise your eyebrows... good. Puff out your cheeks. Your face is moving symmetrically. Can you shrug your shoulders for me?
+
+PATIENT: Like this?
+
+DOCTOR: Yes, perfect. Strong. Stick out your tongue... good, it's midline. Now squeeze my hands... push and pull against my hands... good strength. Can you feel this when I touch your arms? Your legs?
+
+PATIENT: Yes, I can feel everything.
+
+DOCTOR: Good. Touch your nose with your finger, then touch my finger... good. Run your heel down your opposite shin... excellent. Your coordination is fine. Can you stand up for me? I want to watch you walk.
+
+PATIENT: Okay... I'm a little nervous about walking.
+
+DOCTOR: I'm right here. Just take a few steps.
+
+PATIENT: It's hard because I can't see the sides...
+
+DOCTOR: You're doing fine. Your gait is actually steady, you're just understandably cautious because of your visual field loss. Okay, you can sit back down. Let me examine your neck... no swelling, no lumps. Your lungs sound clear. Heart sounds normal. Let me check your abdomen... soft, no tenderness, no masses. And let me see your breast surgery scar.
+
+PATIENT: It's here on the right side.
+
+DOCTOR: Yes, I see it. Nice healed scar, about 5 centimeters. No signs of any problems there. No lumps in the armpit area either.
+
+PATIENT: That's good, right?
+
+DOCTOR: Yes, there's no evidence of local recurrence. Okay, let me go over some of your test results from the emergency department. Your blood work shows that you're a bit anemic - your hemoglobin is 9.5, which is low. Everything else looks pretty good. Your kidney function, liver function, electrolytes are all normal.
+
+PATIENT: Why would I be anemic?
+
+DOCTOR: There are several possibilities. It could be related to chronic inflammation or illness. We'll check some additional tests to figure that out. Now, the CT scan of your head that they did downstairs didn't show any bleeding or stroke, which is good news.
+
+PATIENT: Okay...
+
+DOCTOR: But the CT of your chest confirmed that lung nodule - it's about 3 centimeters, in the left upper lobe. It has what we call a spiculated appearance, meaning it has irregular edges.
+
+PATIENT: What does that mean? Is it cancer?
+
+DOCTOR: We can't say for certain without a biopsy, but in someone with your history, we have to be very concerned that this could be either a metastasis from your breast cancer or possibly a new lung cancer. 
+
+PATIENT: Oh God...
+
+DOCTOR: I know this is scary. But we're going to figure out exactly what's going on. The fact that your vision problems started around the same time that this lung nodule was found makes me think they might be connected.
+
+PATIENT: How could they be connected?
+
+DOCTOR: Well, there are several possibilities. One is that if there is cancer that has spread, it could have spread to the area around your optic nerves or the optic chiasm - that's where the optic nerves cross in the brain. Another possibility is something called a paraneoplastic syndrome, where the body's immune response to cancer can affect the nervous system.
+
+PATIENT: So you think the cancer came back?
+
+DOCTOR: I think we need to investigate thoroughly. Here's what we're going to do. First, I'm admitting you to the hospital so we can get all these tests done quickly.
+
+PATIENT: Okay.
+
+DOCTOR: We're going to get an MRI of your brain and orbits - that's the area around your eyes - with contrast. This will give us a much better look at your optic nerves and the chiasm than the CT scan did.
+
+PATIENT: When will that be?
+
+DOCTOR: We're going to try to get it done first thing tomorrow morning. After the MRI, we'll likely need to do a lumbar puncture - a spinal tap - to check your spinal fluid.
+
+PATIENT: A spinal tap? Why?
+
+DOCTOR: We need to look for any abnormal cells or signs of inflammation in the fluid around your brain and spinal cord. It can help us figure out what's causing your vision loss.
+
+PATIENT: Will that hurt?
+
+DOCTOR: We'll numb the area first, so you'll feel some pressure but it shouldn't be too painful. We'll make sure you're comfortable.
+
+PATIENT: Okay...
+
+DOCTOR: I'm also going to have an ophthalmologist - an eye specialist - see you tomorrow to do more detailed testing of your vision and examine your eyes more thoroughly.
+
+PATIENT: Alright.
+
+DOCTOR: For the lung nodule, we need to get a PET scan to see if there are any other areas of concern in your body, and we'll have the pulmonology team see you to plan for a biopsy of that nodule.
+
+PATIENT: So they'll need to stick a needle in my lung?
+
+DOCTOR: Most likely, yes. They'll do it with CT guidance so they can see exactly where they're going. We need to get tissue to know what we're dealing with.
+
+PATIENT: This is all happening so fast. Just two weeks ago I thought I was fine, and now...
+
+DOCTOR: I know. This is a lot to process. Do you have questions for me?
+
+PATIENT: Are you going to give me anything for my eyes? To make the vision better?
+
+DOCTOR: That's a good question. There are medications, like high-dose steroids, that can sometimes help with optic nerve inflammation. But I want to wait until after we do the MRI and spinal tap, because steroids can mask some findings and make it harder to diagnose certain conditions. Once we know what we're dealing with, we can treat it more specifically.
+
+PATIENT: So I just have to wait like this?
+
+DOCTOR: I know it's frustrating. We're going to move as quickly as we can. The MRI should be done by tomorrow morning, and we'll have more information then.
+
+PATIENT: What's the worst case scenario here?
+
+DOCTOR: I think it's important to be honest with you. The worst case would be that your breast cancer has recurred and spread to your brain or the lining of your brain, or that you have a new cancer. But we don't know that yet. There are other possibilities that are less serious, like inflammation from other causes.
+
+PATIENT: But you think it's probably cancer, don't you?
+
+DOCTOR: Given your history and the lung nodule, it's definitely high on my list of concerns. But I don't want to jump to conclusions before we have all the information. That's why we need to do these tests.
+
+PATIENT: Okay. I understand. Can my partner stay with me?
+
+DOCTOR: Visiting hours end at 9 PM, but we can arrange for her to come back first thing in the morning. And she can be here for any procedures or when doctors come to talk to you if you'd like.
+
+PATIENT: Yes, I'd like that.
+
+DOCTOR: Of course. I'm also going to start you on a blood thinner shot once a day to prevent blood clots, since you'll be less mobile and you have the cancer history.
+
+PATIENT: Okay.
+
+DOCTOR: We'll be checking on you frequently through the night - the nurses will check your neurological status and your vision every hour.
+
+PATIENT: Every hour? I won't get much sleep.
+
+DOCTOR: I know, and I'm sorry about that. But with vision changes like this, we need to monitor you closely to make sure things don't get worse.
+
+PATIENT: Alright. I guess that makes sense.
+
+DOCTOR: I'm also going to order some additional blood tests - we'll check your iron levels, B12, and folate to see if that's contributing to your anemia.
+
+PATIENT: Okay.
+
+DOCTOR: Is there anything else you want to ask me right now?
+
+PATIENT: I just... I'm scared. I thought I was done with cancer.
+
+DOCTOR: I know. And I'm so sorry you're going through this. But you have a good team here, and we're going to work hard to figure this out and get you the right treatment. You're not alone in this.
+
+PATIENT: Thank you, doctor.
+
+DOCTOR: Let me have your partner come in so I can talk to both of you together, okay? I want to make sure she understands the plan too.
+
+PATIENT: Yes, please. That would be good.
+
+DOCTOR: Alright. I'll be back to check on you later tonight, and I'll see you tomorrow after the MRI. Try to get some rest.
+
+PATIENT: I'll try. Thank you.

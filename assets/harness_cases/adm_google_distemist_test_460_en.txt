@@ -1,0 +1,95 @@
+DOCTOR: Hello, I'm Dr. Gour. This must be Lipika. Hello, Lipika. And you must be her father?
+
+PATIENT: Yes, hello Doctor. Thank you for seeing us.
+
+DOCTOR: Of course. Please, have a seat. The papers from the health center say she has a fever and a swollen eye. Can you tell me what's been going on?
+
+PATIENT: It's her left eye. It started about four days ago. It just got puffy, and red, and she says it's very itchy. The fever came back around the same time.
+
+DOCTOR: Okay. And when you say the fever "came back," did she have one before this?
+
+PATIENT: Yes, but it was strange. About a week before her eye swelled up, maybe... eleven days ago now, we think she was bitten by a bug during the night. The next day she had a fever, but it was gone by the next morning. She was completely fine after that for almost a week.
+
+DOCTOR: I see. An insect bite, then a fever that went away, and then a few days later the fever returned with the eye swelling. Lipika, can you tell me if your eye hurts?
+
+PATIENT: It hurts behind it.
+
+DOCTOR: Behind the eye, okay. Thank you for telling me. And because of these symptoms, you took her to the health center in Tanchahuil?
+
+PATIENT: Yes, that's right. They did a test, they pricked her finger for a drop of blood.
+
+DOCTOR: And what did they tell you?
+
+PATIENT: They said they found parasites in her blood. They called it Chagas disease and said we needed to come here to the hospital right away for treatment.
+
+DOCTOR: Okay, thank you. That's very clear. I'm going to ask a few more questions to get the full picture. Has Lipika ever had any other serious illnesses or been in the hospital before?
+
+PATIENT: No, never. She has always been a very healthy girl.
+
+DOCTOR: Any surgeries?
+
+PATIENT: No.
+
+DOCTOR: And does she take any medications regularly?
+
+PATIENT: No, nothing.
+
+DOCTOR: Is she allergic to any medicines that you know of?
+
+PATIENT: No, not that we know.
+
+DOCTOR: Okay. Now, you mentioned an insect bite. Can you tell me a little about your home? Where you live in Tanchahuil?
+
+PATIENT: We live in the Acantzen neighborhood. Our house... it has walls made of reeds, the floor is dirt, and the roof is made of palm.
+
+DOCTOR: And have you seen bugs in the house? The kind that might have bitten her?
+
+PATIENT: Yes, sometimes. We call them "Jutzul." We actually caught one inside the house just the other day.
+
+DOCTOR: That's very important information, thank you. Has Lipika ever needed a blood transfusion?
+
+PATIENT: No, never.
+
+DOCTOR: And otherwise, she's a typical six-year-old? Playing and acting her age?
+
+PATIENT: Oh yes, completely. She's a happy girl.
+
+DOCTOR: Good. Now for a few quick questions about how she's feeling right now. Besides the fever, has she had any shaking chills?
+
+PATIENT: No, no chills.
+
+DOCTOR: Has she lost any weight?
+
+PATIENT: No.
+
+DOCTOR: With her eye, has she said her vision is blurry or different in any way?
+
+PATIENT: No, she says she can see fine.
+
+DOCTOR: Any runny nose or a sore throat?
+
+PATIENT: No.
+
+DOCTOR: What about any chest pain, or a feeling like her heart is racing?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Any cough or trouble breathing?
+
+PATIENT: No.
+
+DOCTOR: And how about her appetite? Any nausea, vomiting, or belly pain?
+
+PATIENT: No, she is eating okay.
+
+DOCTOR: Has she complained about any sore spots on her neck or near her ear? Like little bumps?
+
+PATIENT: Yes, actually. She said it was a little tender right here, in front of her ear, and under her jaw on the same side as the bad eye.
+
+DOCTOR: Okay. Any other rashes on her body?
+
+PATIENT: No, just the eye.
+
+DOCTOR: Alright, Lipika, I'm going to do a quick examination now, is that okay?
+
+PATIENT: DOCTOR: Great. I see the nurse checked your vitals. Your temperature is a little high, 38.2. Your heart is beating a little fast at 110, but that's very common with a fever. Everything else looks

@@ -1,0 +1,141 @@
+DOCTOR: Good morning, Mr. Joshi. I’m Dr. Saha, one of the cardiologists on call. How are you feeling today? 
+PATIENT: Morning, doctor. A bit tired, but the chest discomfort’s mostly gone now. 
+
+DOCTOR: That’s good to hear. Let’s go back a bit—can you tell me what brought you into the hospital? 
+PATIENT: Yeah, so early yesterday, around four in the morning, I woke up with this sharp pain in my jaw that spread into my chest. It was really uncomfortable, kind of pressing. 
+
+DOCTOR: Was it constant or did it come and go? 
+PATIENT: It came in waves. The first one lasted maybe an hour and then went away, but it kept coming back every couple of hours, getting stronger. 
+
+DOCTOR: Did anything make it better or worse—like moving, deep breathing, or lying flat? 
+PATIENT: Not really. I tried sitting up, lying down, nothing seemed to change it. It just sort of faded on its own after a while. 
+
+DOCTOR: Any sweating, nausea, vomiting, or lightheadedness with those episodes? 
+PATIENT: No, none of that. I wasn’t dizzy, didn’t feel faint or sweaty. 
+
+DOCTOR: How about palpitations or feeling your heart racing? 
+PATIENT: No, my heart felt normal. Just the pain. 
+
+DOCTOR: Okay. Have you ever had anything like this before? 
+PATIENT: No, never. This was the first time in my life. 
+
+DOCTOR: I see. And how long after that first episode did you come into the hospital? 
+PATIENT: It was over six hours later. The pain kept coming back, so my family convinced me to go to the ER. 
+
+DOCTOR: That was a good call. Have you had any recent illnesses—fevers, colds, sore throat—before all this started? 
+PATIENT: Yeah, actually I had a bad sore throat and a bit of a cold maybe two months ago. And just last week I felt achy and tired with a low fever for a few days, but it went away with some Tylenol. 
+
+DOCTOR: That’s helpful to know. Any cough or shortness of breath recently? 
+PATIENT: No, breathing’s been fine. 
+
+DOCTOR: Any abdominal pain, nausea, or yellowing of your eyes? 
+PATIENT: No, none of that. 
+
+DOCTOR: How about swelling in your legs, trouble lying flat, or waking up short of breath? 
+PATIENT: No swelling, no breathing issues. 
+
+DOCTOR: Okay. Let’s talk a bit about your medical background. Do you have any medical conditions—heart disease, diabetes, high blood pressure? 
+PATIENT: No, nothing like that. I’ve always been pretty healthy. 
+
+DOCTOR: Any surgeries in the past? 
+PATIENT: Just had my tonsils removed as a kid, and a knee surgery—the meniscus—on the left side. 
+
+DOCTOR: Got it. What medications do you take at home? 
+PATIENT: None, just the occasional painkiller if I have a headache. 
+
+DOCTOR: Any drug allergies? 
+PATIENT: No, none that I know of. 
+
+DOCTOR: Do you smoke, drink alcohol, or use recreational drugs? 
+PATIENT: No, I don’t smoke or drink, and I don’t use drugs. 
+
+DOCTOR: What kind of work do you do? 
+PATIENT: I’m a teacher—high school. 
+
+DOCTOR: Sounds rewarding. And you live with family, correct? 
+PATIENT: Yes, with my wife and son. 
+
+DOCTOR: Before this happened, you were fully independent—no issues walking, doing chores? 
+PATIENT: Yeah, I’m pretty active. I walk to work sometimes. 
+
+DOCTOR: Okay, that’s good. Let’s do a quick exam. I’ll start by checking your vitals… alright, your temperature’s normal at 36.1°C, blood pressure 119 over 83, pulse 68, oxygen 98%—all stable. 
+
+PATIENT: Okay, that’s good. 
+
+DOCTOR: Now, I’ll have a look. Please sit up straight. Head and neck—no swelling or lymph nodes, good. I don’t see any jugular distension. Let’s listen to your heart… regular rhythm, no murmurs or rubs, nice and steady. 
+
+PATIENT: That’s good to hear. 
+
+DOCTOR: Lungs—take a deep breath in and out… clear, no wheezing or crackles. Abdomen—soft, not tender. No liver enlargement. Legs—no swelling, pulses are good. Neurologically you look fine, strong on both sides, alert and oriented. 
+
+PATIENT: Feels normal to me. 
+
+DOCTOR: Great. So, based on your symptoms and the tests we’ve done, your troponin levels were quite high, which usually makes us think of a heart attack. That’s why you were first treated as a possible heart attack case. 
+
+PATIENT: Yeah, they started me on some blood thinners and other pills. 
+
+DOCTOR: Exactly. But your angiogram yesterday showed that your coronary arteries are actually clear—no major blockages, only a small, non-significant narrowing in one branch. 
+
+PATIENT: Oh, okay. So it’s not a heart attack? 
+
+DOCTOR: Correct. With your history of a recent viral illness and the imaging we did—your MRI shows inflammation in your heart muscle—it looks like acute myocarditis, probably caused by a virus. 
+
+PATIENT: Myocarditis… that means inflammation of the heart, right? 
+
+DOCTOR: That’s right. The heart muscle becomes temporarily inflamed, often after a viral infection. The good news is your heart’s pumping function is still normal, which means the inflammation hasn’t weakened it. 
+
+PATIENT: That’s a relief. Is it dangerous? 
+
+DOCTOR: It can be serious if the heart becomes weak or develops rhythm problems, but in your case it’s mild. We’ll keep monitoring you on telemetry to watch for any irregular heartbeats. 
+
+PATIENT: I see. So what’s the treatment? 
+
+DOCTOR: Mostly supportive care—rest and medications that help the heart recover. We’ve stopped the blood thinners and started you on an ACE inhibitor. It helps your heart remodel and reduces strain. No steroids or strong immune medications are needed right now. 
+
+PATIENT: Okay. Will I need to take that forever? 
+
+DOCTOR: We’ll see how your heart looks in follow-up scans—sometimes it’s temporary, sometimes long-term. 
+
+PATIENT: And the chest pain, will it come back? 
+
+DOCTOR: It might be a bit sore for a few days, but it should settle down as the inflammation resolves. If it worsens or changes, tell us right away. 
+
+PATIENT: Got it. 
+
+DOCTOR: We did notice your liver enzymes are a bit elevated. It’s likely related to the inflammation or mild congestion from your heart. We’ll repeat those labs to make sure they trend down. 
+
+PATIENT: So nothing to worry about? 
+
+DOCTOR: Nothing alarming at this point. We’ve ruled out hepatitis and other causes—all the viral tests for liver conditions came back negative. 
+
+PATIENT: That’s good. 
+
+DOCTOR: You’ll stay on the telemetry floor for another day or so. If you remain stable, we’ll plan for discharge within 24–48 hours. 
+
+PATIENT: Great. Is there anything I shouldn’t do after I go home? 
+
+DOCTOR: Yes—avoid strenuous exercise or competitive sports for at least three to six months. Let your heart fully recover. Also, avoid alcohol or anything that could strain your liver. 
+
+PATIENT: Okay, I can do that. 
+
+DOCTOR: We’ll schedule follow-up with cardiology and repeat imaging to ensure the inflammation resolves. 
+
+PATIENT: Alright. And the ACE medicine—you’ll tell me how to take it when I go home, right? 
+
+DOCTOR: Yes, we’ll give you full instructions and review side effects. 
+
+PATIENT: Good, thank you. 
+
+DOCTOR: Of course. Any other symptoms—shortness of breath, swelling, fainting, palpitations—let us know immediately. 
+
+PATIENT: I will. 
+
+DOCTOR: Excellent. You’re doing well, Mr. Joshi. We’ll keep monitoring your heart rate and repeat labs tomorrow. 
+
+PATIENT: Thank you, doctor. I appreciate you explaining everything. 
+
+DOCTOR: You’re welcome. Rest today, and we’ll check in again later. 
+
+PATIENT: Sounds good. Thanks again. 
+
+DOCTOR: Take care, Mr. Joshi.

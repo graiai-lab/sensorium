@@ -1,0 +1,181 @@
+DOCTOR: Good morning, Ms. Meza. I’m Dr. Buchanan, one of the hospital medicine attendings. How are you feeling today? 
+PATIENT: Morning, doctor. I’m okay, just a little tired. 
+
+DOCTOR: I’m glad you’re here with us. I understand you were sent in by Dermatology for some issues with your skin and the hard spots under it? 
+PATIENT: Yes, that’s right. I’ve had this rash for a while, and these hard lumps under my skin, mostly on my backside, and now on my arms and chest. 
+
+DOCTOR: Okay. Can you tell me when you first noticed the rash? 
+PATIENT: Hmm… maybe a few weeks before they sent me here. I remember it started after I was gardening one sunny afternoon. My hands and upper chest got red and itchy, kind of patchy. 
+
+DOCTOR: Did it itch a lot or hurt? 
+PATIENT: It was mildly itchy, not terrible. Just annoying. 
+
+DOCTOR: Has anything seemed to make it worse or better? 
+PATIENT: Sunlight definitely makes it worse. The cream the dermatologist gave me helped some. 
+
+DOCTOR: Got it. Any rash on your face? 
+PATIENT: Not really. It’s mostly on my chest, arms, and the tops of my hands. 
+
+DOCTOR: Okay. You mentioned hard lumps—can you describe those a bit? 
+PATIENT: They started on my buttocks a few years ago. They don’t hurt, they just feel like hard little stones under the skin. Lately, I’ve felt some on my breasts and elbows too. 
+
+DOCTOR: Have they been growing quickly? 
+PATIENT: Slowly, I’d say. Some seem to be getting smaller since I started using that sodium cream. 
+
+DOCTOR: Good. Now, have you noticed any weakness in your muscles—like trouble getting out of a chair, lifting your arms, or climbing stairs? 
+PATIENT: I’ve noticed it’s harder to raise my arms up fully, like when I brush my hair. But my legs feel normal, and I can still walk fine. 
+
+DOCTOR: Any muscle pain or feeling of fatigue? 
+PATIENT: No, not really pain. Just a bit of tiredness lately, but I think that’s from everything going on. 
+
+DOCTOR: Understood. Any trouble swallowing food or liquids? 
+PATIENT: No, eating’s fine. 
+
+DOCTOR: How about breathing? Have you been more short of breath than usual? 
+PATIENT: I have a bit of shortness of breath when I go up stairs, but that’s been stable for years. They told me it’s from my lung disease. 
+
+DOCTOR: Right, the interstitial lung disease. Any new cough? 
+PATIENT: No new cough, no. 
+
+DOCTOR: Chest pain or palpitations? 
+PATIENT: No chest pain, no fluttering. 
+
+DOCTOR: Good. Any fevers, chills, or weight loss? 
+PATIENT: No, none of that. 
+
+DOCTOR: Okay. Let’s talk about your past health. I see you have hereditary hemochromatosis. 
+PATIENT: Yes, my brother has it too. They discovered mine years ago. I go in for phlebotomy every so often. 
+
+DOCTOR: And your blood pressure—has that been under control? 
+PATIENT: Yes, it’s well controlled with my ramipril. 
+
+DOCTOR: You also have asthma, correct? 
+PATIENT: Yes, but mild. I haven’t needed my inhaler much lately. 
+
+DOCTOR: Any other medical conditions or surgeries I should know about? 
+PATIENT: Just my gallbladder—taken out a long time ago. 
+
+DOCTOR: Okay. What medicines are you taking right now? 
+PATIENT: Let’s see… hydroxychloroquine twice a day, cyclosporine twice a day, prednisone once a day, calcium and vitamin D, ramipril, omeprazole, fluoxetine, and those two creams—the tacrolimus one and the sodium thiosulfate one. 
+
+DOCTOR: Perfect. Any allergies to medications? 
+PATIENT: No, none that I know of. 
+
+DOCTOR: And you don’t smoke or drink? 
+PATIENT: Never smoked, and I don’t drink at all. 
+
+DOCTOR: Excellent. What did you do for work before you retired? 
+PATIENT: I was a teacher—elementary school. Retired about five years ago. 
+
+DOCTOR: Nice. And who do you live with? 
+PATIENT: My husband. Our two kids live nearby. 
+
+DOCTOR: Great support system then. 
+
+PATIENT: Yes, they help a lot. 
+
+DOCTOR: Alright, I’m going to take a look at your skin and examine you, if that’s okay. 
+PATIENT: Sure. 
+
+DOCTOR: So, I’m seeing redness and some patchy discoloration on your chest and the backs of your hands. Not much on your face. Do you notice that the rash flares after sunlight? 
+PATIENT: Yes, exactly. It’s definitely worse after being outside. 
+
+DOCTOR: On your buttocks here, I can feel those firm lumps you mentioned. Mobile, not tender—okay. And some smaller ones near your elbows and ribs. 
+PATIENT: That sounds right. 
+
+DOCTOR: I don’t see any ulcerations or raised bumps on your knuckles—good. Let’s check your strength. Can you raise your arms up for me? 
+PATIENT: Like this? 
+DOCTOR: Yes. I see you can get them up, but it seems a bit stiff at the top? 
+PATIENT: Yeah, it feels tight, not painful though. 
+
+DOCTOR: Legs feel strong. Reflexes are normal. Alright. Let’s listen to your lungs. Deep breath in… and out… good. I’m hearing some faint crackles at the bases, which fit with your lung condition. 
+
+PATIENT: Okay. 
+
+DOCTOR: Heart sounds normal, abdomen soft, no swelling in your legs. Everything else looks stable. 
+
+PATIENT: That’s a relief. 
+
+DOCTOR: About your mood—how have you been feeling emotionally? 
+PATIENT: Pretty good, actually. The fluoxetine helps. 
+
+DOCTOR: Glad to hear that. 
+
+PATIENT: Thank you. 
+
+DOCTOR: So, based on everything—the rash, your biopsy results, and the imaging—it looks like you have a form of dermatomyositis that affects the skin but not the muscles. That’s why your muscle tests came back normal. 
+
+PATIENT: Right, they said “amyopathic dermato-something.” 
+
+DOCTOR: Exactly, amyopathic dermatomyositis. The hard lumps under the skin are related—they’re calcium deposits, called dystrophic calcifications. 
+
+PATIENT: Oh, I see. 
+
+DOCTOR: You’re already on the right medications—hydroxychloroquine, the steroid, and now cyclosporine. We’ll continue those and keep monitoring your labs. The sodium thiosulfate cream can help soften those plaques, so keep using that. 
+
+PATIENT: Okay, I think it helped a bit already. 
+
+DOCTOR: Good. We’ll also have Dermatology, Rheumatology, and Pulmonology see you while you’re here. 
+
+PATIENT: Sounds like a lot, but I guess it’s needed. 
+
+DOCTOR: Yes, it helps us coordinate everything—especially since your lung disease and this skin condition can overlap. 
+
+PATIENT: Makes sense. 
+
+DOCTOR: We’ll check your muscle enzymes from time to time and repeat lung tests to watch for any progression. 
+
+PATIENT: Alright. 
+
+DOCTOR: I’ll also have Hematology keep up with your hemochromatosis management—your phlebotomy schedule and iron levels. 
+
+PATIENT: Okay. 
+
+DOCTOR: Any concerns about your medications—side effects, difficulty taking them? 
+PATIENT: Not really, I just make sure to take them with food. 
+
+DOCTOR: Perfect. Keep up the sun protection—wide-brimmed hats, sunscreen, long sleeves. 
+
+PATIENT: I’ve learned that lesson the hard way. 
+
+DOCTOR: I bet! Do you recall when your last chest CT was done? 
+PATIENT: I think in October. They said it looked about the same as before. 
+
+DOCTOR: Yes, that matches what I have here. Stable disease, which is good news. 
+
+PATIENT: That’s good to hear. 
+
+DOCTOR: We’ll keep an eye on your breathing and oxygen. If your lungs stay stable and your skin responds, we can continue outpatient follow-up after a short hospital stay. 
+
+PATIENT: That would be great—I’d like to get back home soon. 
+
+DOCTOR: I understand. A couple more questions—any trouble with swallowing or heartburn? 
+PATIENT: No swallowing trouble, a little heartburn sometimes, but the omeprazole helps. 
+
+DOCTOR: Excellent. And no swelling in your legs or ankles? 
+PATIENT: None. 
+
+DOCTOR: Good. We’ll continue your current blood pressure medicine and monitor your kidneys while on cyclosporine. 
+
+PATIENT: Okay. 
+
+DOCTOR: We’ll also keep you on a stomach protector and a blood thinner shot while you’re in bed, just routine prevention. 
+
+PATIENT: Alright. 
+
+DOCTOR: Do you have any questions for me right now? 
+PATIENT: Just… is this something that could turn into muscle problems later on? 
+
+DOCTOR: That’s a good question. Some people with this condition do develop muscle involvement over time, but you’ve been stable for several years, which is very reassuring. We’ll keep checking your strength and blood tests regularly. 
+
+PATIENT: Alright, thank you for explaining that. 
+
+DOCTOR: Of course. You’ve been managing this really well. We’ll keep working together with your specialists to optimize everything. 
+
+PATIENT: Thank you, doctor. I appreciate that. 
+
+DOCTOR: You’re very welcome, Ms. Meza. I’ll check in again later today after your consults. If you need anything in the meantime, just let the nurse know. 
+
+PATIENT: Will do. Thanks again. 
+
+DOCTOR: Take care for now.

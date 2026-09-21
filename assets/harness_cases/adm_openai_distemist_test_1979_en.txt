@@ -1,0 +1,145 @@
+DOCTOR: Good morning, Mr. Macedo. I'm Dr. da Rocha, one of the cardiology doctors. I've reviewed the notes from the Emergency Department, but I'd like to hear from you what brought you in today.
+
+PATIENT: Hello, Doctor. You can call me Ana. It’s… it was a strange morning. I just passed out. Twice.
+
+DOCTOR: Okay, Ana. Tell me about the first time it happened. What were you doing?
+
+PATIENT: I was just walking. Nothing strenuous. One minute I'm walking, the next I'm on the ground. I don't remember falling. No warning at all.
+
+DOCTOR: Did you hit your head?
+
+PATIENT: I think so. My jaw and the inside of my mouth are pretty sore. I must have landed on my face.
+
+DOCTOR: I see. And after you woke up, how did you feel? Confused? Groggy?
+
+PATIENT: A little shaky, but I knew where I was. I got up, a bit slowly, and was getting a glass of water.
+
+DOCTOR: And that's when the second episode happened?
+
+PATIENT: Yes. While I was standing there, drinking the water. This time, I felt it coming. I got really warm, a little dizzy... and then I was out again.
+
+DOCTOR: How long were you unconscious for the second time?
+
+PATIENT: Just a few seconds, I think. It was very quick. When I came to, I felt okay again. Completely back to normal.
+
+DOCTOR: During either of these episodes, did anyone see you shake or have any jerky movements?
+
+PATIENT: No, I was alone. But I don't think so. I didn't bite my tongue or lose control of my bladder or anything like that.
+
+DOCTOR: And what about before all this started today? Any chest pain, a feeling of your heart racing or skipping beats, any shortness of breath?
+
+PATIENT: No, nothing like that. I felt perfectly fine before it happened.
+
+DOCTOR: Have you had any fevers, cough, bad headaches, or changes in your vision recently?
+
+PATIENT: No, none of that.
+
+DOCTOR: Okay. This isn't the first time you've had fainting spells, is it? Your chart mentions a history of this.
+
+PATIENT: No, it's not. It’s been happening off and on for years. A long time.
+
+DOCTOR: Can you tell me about the first time you remember?
+
+PATIENT: The very first time? I was a young man, back in Romania. It was maybe 1999. The doctors there, they thought it was... uh... heart failure, an early episode. I don't have any records from then.
+
+DOCTOR: I understand. And since then?
+
+PATIENT: There have been a few others. One in 2012, they said it was probably nothing serious, vasovagal or something. Then in 2015, I fainted again. That time I had some warning signs, felt a bit off before, and was tired after. They did a CT scan of my head at the hospital, but it was normal.
+
+DOCTOR: And I see you were hospitalized for it in 2016 as well?
+
+PATIENT: Yes, twice that year. They thought it was my heart then, too, but they never found a clear reason.
+
+DOCTOR: Thank you, that's a very helpful timeline. Let's talk about your general health. I see you have high blood pressure?
+
+PATIENT: Yes. I take a pill for that. Amlodipine.
+
+DOCTOR: Just the one medication?
+
+PATIENT: Yes, that's it. Amlodipine 5 milligrams, every day.
+
+DOCTOR: Any allergies to medications?
+
+PATIENT: No, none that I know of.
+
+DOCTOR: Okay. And any other medical problems? Diabetes, cholesterol, known heart blockages, or a history of stroke?
+
+PATIENT: No, just the blood pressure and this fainting thing.
+
+DOCTOR: Have you ever had any surgeries?
+
+PATIENT: No, never.
+
+DOCTOR: Now, a few lifestyle questions. I have to ask everyone. Do you smoke?
+
+PATIENT: Yes, I do. About a pack a day. I’ve been smoking for... maybe 10 years now.
+
+DOCTOR: And do you drink alcohol or use any recreational drugs?
+
+PATIENT: No, I don't drink. No drugs.
+
+DOCTOR: And how about at home? You live independently? You're working?
+
+PATIENT: Yes, I live on my own, I work. I get around just fine, do all my own shopping, cooking, everything.
+
+DOCTOR: Good. One last thing about family history. Has anyone in your close family—parents, siblings—had problems with fainting, seizures, or any sudden, unexplained death at a young age?
+
+PATIENT: No, thank God. Nothing like that.
+
+DOCTOR: Alright, Ana. I'm going to do a physical exam now, if that's okay. I'll talk you through it.
+
+PATIENT: Sure.
+
+DOCTOR: Your blood pressure is a little high at 144 over 91, but your heart rate and oxygen are perfectly normal. Let me take a look at your face and mouth where you got hurt. Okay... open wide. Yes, I see a small scrape on your chin and a little abrasion on the inside of your mouth. But no deep cuts, and your tongue looks fine.
+
+PATIENT: It's just a little sore.
+
+DOCTOR: I'll make sure we can get you something for that if it bothers you. Now, I'm just going to feel the glands in your neck... good. And I'll listen to the arteries here. No bruits. Neck is nice and supple. No swelling in the veins.
+
+PATIENT: Okay.
+
+DOCTOR: Now I'm going to listen to your heart and lungs. Just breathe normally for me. Your heart has a nice, regular rhythm. Good S1 and S2 sounds. I don't hear any murmurs or extra sounds. Lungs are perfectly clear on both sides.
+
+PATIENT: That's good to hear.
+
+DOCTOR: I'm just going to press on your abdomen. Let me know if there's any pain.
+
+PATIENT: No, it feels fine.
+
+DOCTOR: Good, it's soft, no tenderness. Now, looking at your legs and feet, I don't see any swelling. Pulses are strong and equal.
+
+PATIENT: Okay.
+
+DOCTOR: Lastly, a quick neuro exam. Can you follow my finger with just your eyes? Good. Squeeze my hands. Hard as you can. Excellent. Now push your feet down against my hands, like you're pressing a gas pedal. Great strength. Any numbness or tingling anywhere?
+
+PATIENT: No.
+
+DOCTOR: I saw you walk in earlier, and your gait looks steady. Everything on the exam seems normal, aside from the minor scrapes from your fall.
+
+PATIENT: So what does all this mean? Why do I keep fainting?
+
+DOCTOR: That's the million-dollar question. The team in the ER already started the work-up. They did an ECG, which showed a normal rhythm, and your initial heart enzyme tests were negative, meaning this wasn't a heart attack. Your blood work was mostly normal.
+
+PATIENT: Okay.
+
+DOCTOR: Now, I see you had a very thorough cardiac workup just this past June. We have those results. You had an echocardiogram, a cardiac MRI, and even a CT scan of your heart's arteries.
+
+PATIENT: Yes, they did a lot of tests.
+
+DOCTOR: Right. And those tests showed a few things. First, your heart muscle function is normal, which is great. The main pumping chamber is strong. However, the right side of your heart is a little enlarged and the wall doesn't squeeze quite as strongly as we'd like.
+
+PATIENT: Is that dangerous?
+
+DOCTOR: It's something we need to monitor. We also confirmed you don't have any blocked arteries. The tests also found something very unusual—you were born with most of the pericardium, the sac around the heart, missing on the left side. This is rare but is almost certainly not the cause of your fainting. It's an incidental finding.
+
+PATIENT: So you still don't know the cause.
+
+DOCTOR: We've ruled out many of the most life-threatening causes, which is the first and most important step. No evidence of a dangerous arrhythmia, no seizure, no stroke, no major structural problem with your heart that would explain this. Given the long history and the variable nature of your episodes—sometimes with a warning, sometimes without—it's most likely what we call neuromediated syncope. That's a miscommunication between your brain and your heart and blood vessels. But we need to be absolutely sure.
+
+PATIENT: So what's the plan now?
+
+DOCTOR: The plan is to admit you to the cardiology service. We're going to keep you on a heart monitor, what we call telemetry, to watch your heart's rhythm continuously while you're here. We want to see if we can catch any arrhythmias. We'll make sure you're well-hydrated. If you have any more spells or new symptoms, you'll be in a safe place.
+
+PATIENT: How long will I be here?
+
+DOCTOR: If you remain stable with no more fainting and

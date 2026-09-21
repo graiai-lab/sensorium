@@ -1,0 +1,237 @@
+DOCTOR: Good afternoon, I'm Dr. Sandal. I'm one of the internal medicine physicians here. You must be... let me check... Ms. Patterson?
+
+PATIENT: ...yes...
+
+DOCTOR: Okay, good. And who do we have with you today?
+
+BOYFRIEND: Hi, I'm Jake, her boyfriend. I'm the one who brought her in.
+
+DOCTOR: Thanks for being here, Jake. So, can you tell me what's been going on that brought you both to the hospital today?
+
+BOYFRIEND: Well, she's been acting really strange for a few weeks now, and today she started having trouble talking and her face looks... different. She keeps falling to the right side when she walks.
+
+DOCTOR: Okay, that's concerning. Ms. Patterson, can you tell me in your own words what's been happening?
+
+PATIENT: ...face... bad...
+
+DOCTOR: I see. Jake, it looks like she's having some difficulty communicating. Why don't you help me understand the timeline here? When did things first start?
+
+BOYFRIEND: Um, so maybe like six or eight weeks ago, she had what seemed like the flu. You know, just really tired, felt crummy. But she got better from that.
+
+DOCTOR: Did she see a doctor for that illness?
+
+BOYFRIEND: No, she just rested at home. Seemed to get over it on her own.
+
+DOCTOR: Alright. And then what happened after that?
+
+BOYFRIEND: Well, maybe three or four weeks ago - so a couple weeks after she got better from the flu thing - I found her passed out in bed one morning. Like, she wouldn't wake up at first, and when I finally got her up, she was really confused and just... out of it, you know? Really sleepy.
+
+DOCTOR: How long did that episode last?
+
+BOYFRIEND: Maybe a day? Like 24 hours or so, and then she seemed to snap out of it. I thought maybe she was just really tired or something.
+
+DOCTOR: Did you seek medical attention at that time?
+
+BOYFRIEND: No, we didn't. I probably should have, but she got better so...
+
+DOCTOR: Okay, and then what happened after that episode?
+
+BOYFRIEND: So over the next couple weeks, she's been acting completely out of character. Like, she'll just suddenly get really angry about nothing, yelling and stuff. And then other times she'll just start laughing for no reason. It's not like her at all - she's usually pretty even-tempered.
+
+DOCTOR: That must have been concerning. Anything else you noticed during that time?
+
+BOYFRIEND: Yeah, actually that's what really scared me. She started doing dangerous things, like she left the stove on multiple times. She's never done that before. I was worried she might hurt herself.
+
+DOCTOR: I can understand that. And then what happened more recently?
+
+BOYFRIEND: Two days ago, she started slurring her words. Like she was drunk, but she hadn't been drinking. And it just kept getting worse.
+
+DOCTOR: And today?
+
+BOYFRIEND: Today I noticed the right side of her face is drooping, and she keeps stumbling to the right when she tries to walk. That's when I knew we had to come in.
+
+DOCTOR: Ms. Patterson, have you had any headaches with this?
+
+PATIENT: ...no...
+
+DOCTOR: Any nausea or vomiting?
+
+PATIENT: ...no...
+
+BOYFRIEND: She's been shaking her head no, doc.
+
+DOCTOR: I see that. How about fever or chills?
+
+BOYFRIEND: No, she hasn't felt hot or anything.
+
+DOCTOR: Any neck stiffness? Any trouble with vision?
+
+BOYFRIEND: No, nothing like that.
+
+DOCTOR: Has she hit her head recently or had any trauma?
+
+BOYFRIEND: No, nothing.
+
+DOCTOR: Okay. Let me ask about her medical history. Jake, do you know if she has any ongoing medical conditions?
+
+BOYFRIEND: She gets migraines sometimes, but that's about it.
+
+DOCTOR: Does she take any medications regularly?
+
+BOYFRIEND: No, nothing regular.
+
+DOCTOR: Any allergies to medications?
+
+BOYFRIEND: Not that I know of. She's never mentioned any.
+
+DOCTOR: Has she had any surgeries in the past?
+
+BOYFRIEND: No, no surgeries.
+
+DOCTOR: What about her social history - does she smoke?
+
+BOYFRIEND: No, she doesn't smoke.
+
+DOCTOR: Any alcohol use?
+
+BOYFRIEND: Very rarely. Like maybe a glass of wine once in a while.
+
+DOCTOR: Any recreational drugs?
+
+BOYFRIEND: No, definitely not.
+
+DOCTOR: And what's her living situation?
+
+BOYFRIEND: She lives with me. She's divorced and has three kids who are doing well.
+
+DOCTOR: What about family history? Any neurological problems, heart disease, or cancer in the family?
+
+BOYFRIEND: No, nothing like that that I know of.
+
+DOCTOR: Okay. Let me do a quick review of systems. Besides what we've talked about, any chest pain or heart palpitations?
+
+BOYFRIEND: No.
+
+DOCTOR: Shortness of breath?
+
+BOYFRIEND: No.
+
+DOCTOR: Any stomach pain or vomiting?
+
+BOYFRIEND: No.
+
+DOCTOR: How about her periods - are they regular?
+
+BOYFRIEND: Actually, she mentioned they've been irregular lately.
+
+DOCTOR: Any weight loss or night sweats?
+
+BOYFRIEND: No.
+
+DOCTOR: Alright, thank you. Now let me examine her. Ms. Patterson, I'm going to do a physical exam now, okay?
+
+PATIENT: ...okay...
+
+DOCTOR: Let me start by checking your vital signs. Blood pressure is 118 over 66, heart rate 83, respiratory rate 20, temperature is 36.8 - so all of those look good. Now, can you tell me your full name?
+
+PATIENT: ...Sarah... Patterson...
+
+DOCTOR: Good. Do you know where you are right now?
+
+PATIENT: ...hospital...
+
+DOCTOR: Do you know what day it is? What month?
+
+PATIENT: ...uh... no...
+
+DOCTOR: Do you know what year it is?
+
+PATIENT: ...no...
+
+DOCTOR: Okay. Can you tell me who the president is?
+
+PATIENT: ...uh... no...
+
+DOCTOR: I notice you're only using a few words at a time. Can you try to tell me a full sentence about why you're here?
+
+PATIENT: ...can't... face...
+
+DOCTOR: Alright. Can you write your name for me on this paper?
+
+PATIENT: [struggles with pen, makes incomplete marks]
+
+DOCTOR: I see you're having some difficulty with that. Can you follow my finger with your eyes? Good. Now, can you smile for me?
+
+PATIENT: [attempts to smile]
+
+DOCTOR: I can see the right side of your face isn't moving as much as the left. There's flattening of your right nasolabial fold. Now, hold both arms straight out in front of you with your palms up and close your eyes.
+
+PATIENT: [holds arms out]
+
+DOCTOR: Your right arm is drifting down - there's a pronator drift on the right. Can you squeeze both my hands as hard as you can? The right side seems a bit weaker. Now push against my hands with your feet. Good, that's equal strength there. Can you feel me touching you here? And here? 
+
+PATIENT: ...yes...
+
+DOCTOR: Good, you're pulling away appropriately. Let me check your reflexes now. [taps reflexes] Reflexes are 2+ in your arms, 3+ in your legs bilaterally. Your toes are going down when I stroke the bottom of your feet - that's good. Can you stand up and walk for me?
+
+BOYFRIEND: Here, let me help her.
+
+DOCTOR: [watching patient walk] When she's walking, I can see some instability but it's not as pronounced right now. Okay, you can sit back down.
+
+DOCTOR: So I did see that you had a CT scan done at another hospital before coming here. Let me pull that up. [pauses] It shows some areas of concern - hypodensities in the right putamen, left caudate, and several areas under the cortex. That means there are some abnormal areas in your brain that we need to investigate further.
+
+BOYFRIEND: What does that mean? Is it a stroke?
+
+DOCTOR: That's certainly one possibility we need to consider, but in someone her age - she's 31, correct?
+
+BOYFRIEND: Yes.
+
+DOCTOR: In someone this young with multiple areas affected on both sides of the brain, we need to think about several possibilities. It could be related to blood vessels, blood clots coming from somewhere else like the heart, or possibly an inflammatory or infectious process.
+
+BOYFRIEND: Infectious? Like an infection in her brain?
+
+DOCTOR: It's one of the things we need to rule out. We also looked at some basic blood work - her blood counts are normal, her metabolic panel is normal, urinalysis is normal, her clotting studies are normal, and inflammatory markers like ESR and CRP are normal. Her EKG looks normal too.
+
+DOCTOR: But we need to dig deeper. Here's what I'm planning: First, we need to get an MRI of her brain with and without contrast. That will give us much better detail than the CT scan.
+
+BOYFRIEND: Okay.
+
+DOCTOR: Depending on what that shows, we may need to do cerebral angiography to look at her blood vessels more closely. We're going to check for infections including HIV, given her age and presentation. We'll also check for autoimmune conditions with tests like ANA and anti-cardiolipin antibodies.
+
+BOYFRIEND: Autoimmune - like her body attacking itself?
+
+DOCTOR: Exactly. We'll also do an echocardiogram - an ultrasound of her heart - to see if there could be any blood clots forming there. And we'll check some additional blood work like B12, thyroid function, and cardiac enzymes.
+
+BOYFRIEND: That's a lot of tests.
+
+DOCTOR: I know it seems overwhelming, but we need to figure out what's causing this. In the meantime, I'm going to start her on a baby aspirin - 81 milligrams daily - which is safe while we're doing the workup. We'll have physical therapy and speech therapy come evaluate her for safety.
+
+BOYFRIEND: What about the emotional stuff? The anger and inappropriate laughing?
+
+DOCTOR: We're going to monitor her closely for that. Given the lapses in judgment you mentioned, like leaving the stove on, we need to make sure she's safe. We'll be checking on her frequently.
+
+BOYFRIEND: How long will she be here?
+
+DOCTOR: That depends on what we find and how she responds. We need to complete the workup and make sure she's neurologically stable before we can make any decisions about discharge.
+
+BOYFRIEND: Is she going to be okay?
+
+DOCTOR: I understand you're worried. Right now, we're in the diagnostic phase. Once we figure out what's causing this, we'll be better able to talk about prognosis and treatment options. The good news is she's young and otherwise healthy, which works in her favor.
+
+PATIENT: ...home...
+
+DOCTOR: I know you want to go home, Ms. Patterson, but we need to keep you here so we can figure out what's going on and help you get better. Jake will be able to visit you.
+
+BOYFRIEND: I'll be here with you as much as I can.
+
+DOCTOR: Do either of you have any other questions for me right now?
+
+BOYFRIEND: Not that I can think of. This is just... a lot to process.
+
+DOCTOR: I completely understand. The nurses will be checking on her every four hours, and I'll be following her closely. If anything changes or you think of questions, just let the nursing staff know and they can page me.
+
+BOYFRIEND: Okay, thank you doctor.
+
+DOCTOR: Of course. We're going to take good care of her. I'll be back to check on you later, Ms. Patterson.
+
+PATIENT: ...okay...

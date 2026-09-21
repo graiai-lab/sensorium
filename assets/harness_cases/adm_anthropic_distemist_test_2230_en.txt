@@ -1,0 +1,245 @@
+DOCTOR: Good morning! Ms. Melo, right? I'm Dr. Farias. Come on in, have a seat.
+
+PATIENT: Good morning, Doctor. Yes, that's me. Thank you.
+
+DOCTOR: So, you're here today to get started with your chemotherapy. How are you feeling about everything?
+
+PATIENT: Um, nervous, honestly. But I know we need to do this, so... I'm ready, I think.
+
+DOCTOR: That's completely understandable. It's a lot to process. Before we get started, I want to go through your history with you and make sure I have everything straight. You're 58 years old, correct?
+
+PATIENT: Yes, that's right. I just turned 58 last month, actually.
+
+DOCTOR: Okay. And you initially found a lump in your right breast yourself?
+
+PATIENT: Yes, I was... I was in the shower and I felt something in the upper outer part of my right breast. It wasn't there before, so I got worried and went to see my doctor.
+
+DOCTOR: Good that you came in right away. And they did a mammogram and ultrasound at the outside facility?
+
+PATIENT: Yes, they did both. The ultrasound showed a nodule, they said it was about 18 or 19 millimeters, something like that? In that same area where I felt the lump.
+
+DOCTOR: Right, 18.6 millimeters to be exact. And then they did a core needle biopsy?
+
+PATIENT: Yes, that wasn't fun, but... yes, they did. That's when they told me it was cancer. Infiltrating ductal carcinoma, they called it.
+
+DOCTOR: And the biopsy showed it was grade 2, hormone receptor positive. Do you remember what they told you about the receptors?
+
+PATIENT: They said something about estrogen receptors being 90 percent positive and progesterone was 30 percent? And HER2 was negative.
+
+DOCTOR: That's exactly right. And the Ki-67 was low, at 7 percent. Then you had surgery, correct?
+
+PATIENT: Yes, I had a lumpectomy and they also took out some lymph nodes to check them.
+
+DOCTOR: The sentinel lymph node biopsy. And how did that go? Any complications?
+
+PATIENT: No, it went well. The incision healed up nicely. They got clear margins, which was good news.
+
+DOCTOR: Definitely. Now, the final pathology showed the tumor was actually a bit larger than on imaging - 23 millimeters - and it had what we call neuroendocrine differentiation. Did they explain that to you?
+
+PATIENT: A little bit. They said it had some features that were... different? Something about special staining tests?
+
+DOCTOR: Right. The tumor cells showed positive staining for synaptophysin and chromogranin, which are markers of neuroendocrine cells. It's still a breast cancer, but with these features. The good news was that your lymph nodes were completely clear.
+
+PATIENT: Yes, they told me that. No lymph node involvement, which I was so relieved about.
+
+DOCTOR: Absolutely. That makes you stage IIA - the tumor size puts you at T2, no nodes is N0, and no metastases is M0. Now, they also did that genomic test, the MammaPrint. What did they tell you about that?
+
+PATIENT: That was the confusing part. They said even though the Ki-67 was low - which is good, right? - the MammaPrint showed I was high risk for recurrence. That's why they recommended chemotherapy.
+
+DOCTOR: Exactly right. So even though your proliferation index was low - actually it was even lower on the final pathology at 4 percent - the genomic signature suggested you'd benefit from chemotherapy. Better to be aggressive upfront.
+
+PATIENT: That's what they said. Better safe than sorry.
+
+DOCTOR: And you had staging scans done as well - a CT scan and bone scan?
+
+PATIENT: Yes, the CT of my chest and belly showed some spots on my liver, but they said they were just cysts?
+
+DOCTOR: That's correct. Three small hypodense lesions in the right lobe of your liver, the largest was 9 millimeters, consistent with simple cysts. Nothing concerning. And the bone scan was completely negative.
+
+PATIENT: Right, no spread to the bones. That was a relief.
+
+DOCTOR: Good. Now let me ask about your past medical history. Have you had any other major health problems?
+
+PATIENT: No, not really. I've been pretty healthy overall.
+
+DOCTOR: I see you had breast implants placed when you were younger?
+
+PATIENT: Yes, when I was 38. Retropectoral, they're behind the muscle.
+
+DOCTOR: And any issues with those?
+
+PATIENT: No, no problems at all.
+
+DOCTOR: What about other surgeries?
+
+PATIENT: I had a hysterectomy when I was 50 for fibroids. They took everything out, abdominal surgery.
+
+DOCTOR: Total hysterectomy. Okay. And aside from the recent breast surgery, that's it?
+
+PATIENT: Yes, that's it.
+
+DOCTOR: Are you taking any medications regularly?
+
+PATIENT: No, nothing. I've never been on any regular medications.
+
+DOCTOR: Any allergies to medications?
+
+PATIENT: No, no known allergies.
+
+DOCTOR: Good to know. What about smoking - do you smoke or have you ever smoked?
+
+PATIENT: No, never smoked.
+
+DOCTOR: Alcohol use?
+
+PATIENT: Just socially. Maybe one or two drinks a week, nothing heavy.
+
+DOCTOR: And no recreational drugs?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: You live with your husband?
+
+PATIENT: Yes, my spouse and I live together. We're doing fine, he's been very supportive through all this.
+
+DOCTOR: That's wonderful. And you're able to take care of yourself, all your daily activities?
+
+PATIENT: Oh yes, completely independent. I'm retired now - I was a teacher - but I'm still very active.
+
+DOCTOR: Good exercise tolerance, getting around well?
+
+PATIENT: Yes, no problems with that.
+
+DOCTOR: What about family history? Any cancers or major illnesses in your family?
+
+PATIENT: Um, not that I know of. I should probably give you more details on that, but off the top of my head, nothing major.
+
+DOCTOR: We can get more details later. Now let me ask you about current symptoms. Any fevers or chills?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Night sweats, weight loss?
+
+PATIENT: No.
+
+DOCTOR: Any vision changes, hearing problems?
+
+PATIENT: No, everything's normal there.
+
+DOCTOR: Chest pain, palpitations, or shortness of breath?
+
+PATIENT: No, my heart feels fine. No breathing problems.
+
+DOCTOR: Any cough?
+
+PATIENT: No cough.
+
+DOCTOR: How about nausea, vomiting, diarrhea, constipation, belly pain?
+
+PATIENT: No, my stomach's been fine. No issues there.
+
+DOCTOR: Urinary symptoms - burning, frequency, urgency?
+
+PATIENT: No, nothing.
+
+DOCTOR: Joint pain, muscle weakness?
+
+PATIENT: No, I feel strong.
+
+DOCTOR: Headaches, dizziness, numbness, tingling?
+
+PATIENT: No neurological symptoms.
+
+DOCTOR: How about your mood? I know this diagnosis can be stressful.
+
+PATIENT: I mean, yes, I'm stressed about the diagnosis and the treatment, but I wouldn't say I'm depressed. Maybe a little anxious, but that's normal, right?
+
+DOCTOR: Completely normal. We can help with that if needed. Any problems with heat or cold intolerance, excessive thirst or urination?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Alright, good. Now let me take a look at you and check your vital signs. Your temperature is 98.4, blood pressure is 128 over 76, heart rate 72, respiratory rate 16, and your oxygen saturation is 98 percent on room air. Everything looks good there.
+
+PATIENT: Okay, good.
+
+DOCTOR: You look well, not in any distress. Let me check your eyes... pupils are equal and reactive, eye movements are normal. Open your mouth for me... good, nice and moist. Let me feel your neck... no swollen lymph nodes.
+
+PATIENT: Okay.
+
+DOCTOR: Now let me listen to your heart... regular rate and rhythm, no murmurs. And your lungs... take some deep breaths for me... clear on both sides, no wheezing or crackles.
+
+PATIENT: Good.
+
+DOCTOR: Now let me examine your breasts. I can see the lumpectomy scar here on the upper outer part of your right breast - it's healed very nicely. No redness, no drainage. I don't feel any masses. The implants are in good position on both sides, no capsular contracture. Left breast looks completely normal.
+
+PATIENT: It healed up really well, I was pleased with that.
+
+DOCTOR: Yes, excellent. Now your abdomen... soft, not tender, bowel sounds are normal. I don't feel your liver or spleen enlarged, no masses. Let me check your legs... no swelling, pulses are good. Let me do a quick neurological check - squeeze my hands... good, strong. Push and pull with your feet... excellent. Reflexes are normal. You're alert and oriented, cranial nerves all look good.
+
+PATIENT: Okay.
+
+DOCTOR: Alright, so let me go over your lab work that we drew today. Your blood counts look good - white blood cells are 6.8, hemoglobin 12.4, platelets 285. Your chemistry panel is normal - sodium, potassium, kidney function all good. Liver function tests are normal too. Your clotting studies are fine. We also checked some tumor markers as a baseline - CEA and CA 27.29 - those are within normal limits.
+
+PATIENT: So everything looks okay to start the chemotherapy?
+
+DOCTOR: Yes, your labs look good. So let's talk about the treatment plan. We're going to start you on a regimen called FEC - that's fluorouracil, epirubicin, and cyclophosphamide. You'll get this every three weeks for six cycles total.
+
+PATIENT: Six cycles, so that's... about four and a half months?
+
+DOCTOR: Right, about eighteen weeks total. One of the drugs, epirubicin, is an anthracycline, and we need to check your heart function before we start because it can affect the heart. So we're going to order an echocardiogram or a MUGA scan.
+
+PATIENT: Oh, I didn't know it could affect the heart. Is that common?
+
+DOCTOR: It's something we monitor for. Most people do fine, but we want to know your baseline heart function and then we'll monitor it. We'll also be checking your blood counts before each cycle to make sure your bone marrow is recovering well.
+
+PATIENT: Okay, that makes sense.
+
+DOCTOR: We'll also monitor your liver function throughout treatment. Before each infusion, you'll get pre-medications - anti-nausea medications like ondansetron and a steroid called dexamethasone to help prevent side effects.
+
+PATIENT: What kind of side effects should I expect?
+
+DOCTOR: The most common are nausea, fatigue, and hair loss. Your blood counts will drop, which means increased risk of infection, so we'll talk about precautions you need to take. Some people get mouth sores. The good news is we have lots of medications to help manage these side effects.
+
+PATIENT: I've heard about the hair loss. That's going to be hard, but... I'm prepared for it.
+
+DOCTOR: It's definitely one of the more visible effects. It usually starts a couple weeks after the first treatment. After we finish all six cycles of chemotherapy, you'll have radiation therapy to the breast.
+
+PATIENT: And then the hormone therapy after that?
+
+DOCTOR: Exactly. Since your tumor is hormone receptor positive, you'll go on an aromatase inhibitor - we're planning on anastrozole - after you complete chemotherapy and radiation. You'll take that for several years.
+
+PATIENT: Okay. It's a long road ahead.
+
+DOCTOR: It is, but you're doing the right things. We're being aggressive to give you the best chance of keeping this cancer from coming back. Do you have any questions for me?
+
+PATIENT: When would I start? Today?
+
+DOCTOR: Yes, we'll get you started with your first cycle today. After the infusion, assuming you tolerate it well, you'll go home. We'll see you back in clinic in three weeks for cycle two. If you have any problems in between - fever, severe nausea, anything concerning - you call us right away, okay?
+
+PATIENT: Okay, I will. What temperature should I be worried about?
+
+DOCTOR: Anything 100.4 or higher, you need to call immediately or go to the emergency room. When your white blood cells are low, infections can get serious quickly.
+
+PATIENT: Understood. I'll be careful.
+
+DOCTOR: Good. We'll give you written instructions on all of this. Do you have support at home? Your husband will be around?
+
+PATIENT: Yes, he's been great. He'll be there to help me.
+
+DOCTOR: Perfect. I want to confirm - you're full code, correct? Meaning if something were to happen, you'd want all measures taken?
+
+PATIENT: Yes, absolutely.
+
+DOCTOR: Okay. You're ambulatory and low risk for blood clots, so just keep moving around, don't stay in bed all day, and you should be fine on that front.
+
+PATIENT: Okay, I'll stay active.
+
+DOCTOR: Alright, Ms. Melo. Let me go put in the orders for your echocardiogram and get the chemotherapy ordered. The nurses will come get you and take you to the infusion center. It'll take a few hours for the whole process. Any other questions before I step out?
+
+PATIENT: I don't think so. I'm just... ready to get started, I guess.
+
+DOCTOR: You're going to do great. We'll be with you every step of the way. I'll see you in three weeks, but if anything comes up before then, don't hesitate to call.
+
+PATIENT: Thank you, Dr. Farias. I appreciate everything.
+
+DOCTOR: You're welcome. Take care, and we'll talk soon.

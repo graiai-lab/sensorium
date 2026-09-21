@@ -1,0 +1,155 @@
+DOCTOR: Good morning, Mr. Green. I’m Dr. Dyer — it’s nice to see you again, though I’m sorry it’s under these circumstances. How are you feeling today? 
+PATIENT: Morning, doctor. Well, I’ve been better. My belly’s been getting bigger and tighter the last few weeks. Feels uncomfortable most of the time. 
+
+DOCTOR: I see. When did you first notice the swelling getting worse? 
+PATIENT: Maybe three, four weeks ago. I thought it was just gas at first, but it keeps getting rounder. 
+
+DOCTOR: Has the discomfort been constant, or does it come and go? 
+PATIENT: Mostly constant. It’s not sharp pain — just this heavy, full feeling. 
+
+DOCTOR: Any nausea or vomiting? 
+PATIENT: Some queasiness, yeah. I’ve felt mild nausea, but I haven’t actually thrown up. 
+
+DOCTOR: How about your appetite? 
+PATIENT: Not great. I get full really fast. I can only eat a few bites before I feel stuffed. 
+
+DOCTOR: Early satiety — okay. Have you lost any weight recently? 
+PATIENT: Yeah, maybe four or five pounds, unintentionally. 
+
+DOCTOR: Any fevers, chills, or night sweats? 
+PATIENT: No, none of that. 
+
+DOCTOR: Any chest pain or shortness of breath? 
+PATIENT: No chest pain. I get winded if I rush, but otherwise breathing’s fine. 
+
+DOCTOR: How about your bowel movements — any changes? Constipation, diarrhea, blood? 
+PATIENT: No, still going okay. No blood, not black or anything. 
+
+DOCTOR: Good. Any trouble with your urine? Pain, blood, difficulty starting? 
+PATIENT: I go a bit more often these days, but that’s been the same for years with my prostate. No burning, no blood. 
+
+DOCTOR: Alright. I see you’re still taking tamsulosin for that? 
+PATIENT: Yes, one pill at night. Works alright. 
+
+DOCTOR: And any other medications right now? 
+PATIENT: Just omeprazole sometimes for my stomach. 
+
+DOCTOR: Okay. Remind me — any medication allergies? 
+PATIENT: No, none that I know of. 
+
+DOCTOR: Good. Now, I know your history of urachal cancer — you had that bladder surgery back in 2016, right? 
+PATIENT: Yes, they took part of my bladder out then. 
+
+DOCTOR: And since then, you’ve had a few rounds of chemotherapy over the years? 
+PATIENT: That’s right. First gem… gemcitabine, I think it was called. Then another one — irinotecan with that skin-rash drug, panitumumab. And most recently, oxaliplatin, but that one didn’t go so well. 
+
+DOCTOR: I remember. The scans showed the cancer was still progressing, unfortunately. Have you noticed any new symptoms — cough, bone pain, neurological issues? 
+PATIENT: No, just the belly and tiredness really. 
+
+DOCTOR: Yeah. How much energy do you have day-to-day? 
+PATIENT: Less than before. I can still move around the house, but I need help with stuff like cooking or shopping. 
+
+DOCTOR: Understood. You live with your wife and son, right? 
+PATIENT: Yes, they both help me out a lot. 
+
+DOCTOR: That’s good. Any smoking or drinking now? 
+PATIENT: Never smoked. Don’t drink or anything. 
+
+DOCTOR: Wonderful. Any family history of cancer or other major illnesses? 
+PATIENT: Not that I know of. My mom had a stroke, my dad a heart attack, but no cancers. 
+
+DOCTOR: Thanks for clarifying. Let’s do a quick physical exam, if that’s alright? 
+PATIENT: Sure, go ahead. 
+
+DOCTOR: Okay, I’m just checking your vitals — temperature is normal, blood pressure 128 over 72, heart rate 82, breathing looks comfortable. You’re not dizzy when you stand, right? 
+PATIENT: No, I’m steady. 
+
+DOCTOR: Great. Let me listen to your heart… sounds regular, no murmurs. And your lungs — deep breath in… and out. Clear, a little quieter at the right base but no crackles. 
+
+PATIENT: Okay. 
+
+DOCTOR: Now I’ll check your abdomen. Let me know if it’s tender. *[presses gently]* 
+PATIENT: Feels sore but not sharp. 
+
+DOCTOR: I can feel the swelling — there’s definitely fluid moving under the surface, and I can feel some firm nodules here in the lower abdomen. No rebound pain, that’s good. Bowel sounds are active. 
+
+PATIENT: Yeah, it just feels tight and heavy. 
+
+DOCTOR: No pain when I press your back here? 
+PATIENT: No, that’s fine. 
+
+DOCTOR: Good. No swelling in your legs either. Alright, we’re done with the exam. 
+
+PATIENT: Okay. 
+
+DOCTOR: So, the fluid and nodules we’re feeling are consistent with the cancer spreading in the lining of the abdomen — what we call peritoneal carcinomatosis. That matches what we’ve seen on your past scans. 
+
+PATIENT: Yeah, I figured it was the cancer acting up again. 
+
+DOCTOR: I’m afraid so. The recent progression and your fatigue suggest it’s growing despite the treatments you’ve already had. At this point, more chemotherapy would likely cause more side effects than benefit. 
+
+PATIENT: So, no more chemo then? 
+
+DOCTOR: We’re recommending focusing on comfort and quality of life — symptom control. That means managing the fluid buildup, nausea, and any pain. 
+
+PATIENT: Alright… what can be done about this fluid? It’s really uncomfortable. 
+
+DOCTOR: We can do a procedure called a paracentesis — drain some of the fluid from your abdomen. It can ease the pressure. We’ll consider doing that if the discomfort continues or worsens. 
+
+PATIENT: That sounds good. 
+
+DOCTOR: For the nausea, we’ll give you ondansetron as needed. Try eating small, frequent meals instead of large ones — that helps with early fullness. 
+
+PATIENT: I’ll do that. 
+
+DOCTOR: Your pain seems mild right now, but if it gets worse, we can move to stronger medications, including opioids if needed. 
+
+PATIENT: I’d like to avoid those unless I really have to. 
+
+DOCTOR: That’s perfectly reasonable. We’ll start with acetaminophen as needed. 
+
+PATIENT: Okay. 
+
+DOCTOR: We’ll also have our dietitian check in to help with meal ideas and maintaining weight. You look a little thinner, and your albumin was a bit low, so we’ll monitor your nutrition. 
+
+PATIENT: Alright. 
+
+DOCTOR: Physical therapy will help maintain your strength and mobility. You’re still walking well, so we want to keep that up. 
+
+PATIENT: Yeah, I walk around the house a bit every day. 
+
+DOCTOR: Excellent. For your prostate, we’ll continue your tamsulosin. Any trouble emptying your bladder completely? 
+PATIENT: No, seems fine. 
+
+DOCTOR: And your hearing — still using your aids? 
+PATIENT: Yes, I’ve got them in. Helps a lot. 
+
+DOCTOR: Great. Now, I want to talk briefly about your code status — right now you’re listed as full code, meaning we’d use full resuscitation if your heart or breathing stopped. Given how advanced the cancer is, I’d like you and your family to think about whether you’d want that if it came to it. 
+
+PATIENT: I guess I’ll talk it over with them. I don’t want to suffer, you know? 
+
+DOCTOR: That’s completely understandable. Palliative care can meet with you to discuss this more and help with symptom control at home. 
+
+PATIENT: That would be good. My wife’s been worried about how we’ll manage things. 
+
+DOCTOR: We can have them meet with both of you during this stay. Depending on how you do after draining the fluid, we’ll decide if you can go home with palliative support or transition to inpatient hospice if that feels right. 
+
+PATIENT: Okay… I’d like to be home if possible. 
+
+DOCTOR: We’ll make that our goal. Before we wrap up, do you have any other symptoms or worries we haven’t talked about? 
+
+PATIENT: Just the tiredness. I get tired fast. 
+
+DOCTOR: That’s common with the disease and mild anemia we saw on your labs. We’ll focus on rest, nutrition, and keeping you comfortable. 
+
+PATIENT: Alright. 
+
+DOCTOR: So the plan today: monitor your comfort, arrange paracentesis if needed, anti-nausea medication, nutrition consult, and palliative team visit. We’ll also keep an eye on your labs and make sure your fluids and electrolytes stay balanced. 
+
+PATIENT: Sounds good, doctor. Thank you for explaining everything. 
+
+DOCTOR: Of course, Mr. Green. You’ve been through a lot, and we’ll do everything we can to keep you comfortable. I’ll check on you again later this afternoon. 
+
+PATIENT: Thank you. See you then. 
+
+DOCTOR: Take care, Mr. Green.

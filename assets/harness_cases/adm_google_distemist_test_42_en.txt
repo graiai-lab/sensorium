@@ -1,0 +1,267 @@
+DOCTOR: Good afternoon! Mr. Borges? Luiz Gustavo Borges?
+
+PATIENT: Yes, that's me. Good afternoon, Doctor.
+
+DOCTOR: I'm Dr. Vasconcelos from the Hospital Medicine team. I'll be one of the doctors helping take care of you during your hospital stay. Please, have a seat. How are you feeling today?
+
+PATIENT: I'm... I'm okay, a little nervous, to be honest. But I'm ready to get this done.
+
+DOCTOR: That's completely understandable. So, just to make sure I have everything straight, you're here today for your scheduled valve surgery, is that right?
+
+PATIENT: Yes, that's right. The tricuspid and pulmonary valves. They need to replace both of them.
+
+DOCTOR: Exactly. And this is all related to the tumor diagnosis you received recently, correct?
+
+PATIENT: Yes, the neuroendocrine tumor. It's... it's been a lot to process, honestly.
+
+DOCTOR: I can only imagine. Let me go through your story with you to make sure I have all the details right. When did all of this start?
+
+PATIENT: Well, I guess it really started a few months ago. I went to see my gastroenterologist because I'd been having terrible diarrhea for about two months. Just constant, you know? And I was so tired all the time.
+
+DOCTOR: Okay, and they did some testing?
+
+PATIENT: Yeah, they did a stool test that came back positive for blood. Then they did an ultrasound and a CT scan.
+
+DOCTOR: And what did those show?
+
+PATIENT: That's when they found my liver was enlarged and had all these... these lesions, they called them. Multiple lesions. They said it looked like cancer had spread there, but they didn't know where it was coming from originally.
+
+DOCTOR: Right. And then they did an upper endoscopy and colonoscopy to look for the primary source?
+
+PATIENT: Yes, they put the camera down my throat and... and the other one. But they didn't find anything. No tumor in my stomach or colon.
+
+DOCTOR: Okay. So then what happened next?
+
+PATIENT: Well, they scheduled me for a liver biopsy, the one where they use the CT scanner to guide the needle. But while I was waiting for those results, I started having new problems.
+
+DOCTOR: What kind of problems?
+
+PATIENT: I started getting really short of breath, especially when I was trying to do anything, you know, like walking up stairs or even just walking around. And my legs started swelling up really bad.
+
+DOCTOR: Both legs?
+
+PATIENT: Yeah, both of them. They were so puffy. That's when they sent me to the cardiologist because they thought maybe something was wrong with my heart.
+
+DOCTOR: And what did the cardiologist find?
+
+PATIENT: They did an EKG first, and the doctor said something about a... a bundle branch block? On the right side?
+
+DOCTOR: A right bundle branch block, yes. That's an electrical pattern in the heart. What else did they do?
+
+PATIENT: They did a blood test, something with a long name... BNP?
+
+DOCTOR: NT-proBNP, probably. And that was elevated at 702. That's a marker for heart strain.
+
+PATIENT: Right, exactly. And then they did the echocardiogram, the ultrasound of my heart.
+
+DOCTOR: And that was the key test. What did that show?
+
+PATIENT: That was when they found the real problem. They said my right ventricle was really enlarged, stretched out from too much volume. And both valves on the right side of my heart were severely leaking.
+
+DOCTOR: The tricuspid and pulmonary valves.
+
+PATIENT: Yes. They said the leaflets were thick and stiff, and they couldn't close properly. The cardiologist said this was something called carcinoid heart disease, from the tumor.
+
+DOCTOR: Exactly right. And they started you on a water pill at that point?
+
+PATIENT: Yes, furosemide. That actually helped a lot. I lost about 2 or 3 kilos, and my breathing got so much better. I could actually do things again.
+
+DOCTOR: Good. Now, let me ask about the liver biopsy results. What did those show?
+
+PATIENT: They came back and confirmed it was a neuroendocrine tumor. They said it was well-differentiated and low-grade, with a Ki-67 less than 1 percent. The oncologist said that was actually better than it could be.
+
+DOCTOR: That's correct, yes. Now, when the oncology team talked to you more, did they ask about other symptoms?
+
+PATIENT: Yes! That was interesting because I hadn't really connected it before. They asked about flushing, and I told them, yes, I've been getting these episodes where my face just turns bright red and feels hot. I've had that for about three years now.
+
+DOCTOR: Three years. And any other symptoms over that time?
+
+PATIENT: Well, I've lost a lot of weight. About 27 kilograms over the past three years.
+
+DOCTOR: That's significant. And then they did a 24-hour urine collection?
+
+PATIENT: Yes, that was annoying. I had to collect all my urine for a whole day. They were testing for something called 5-HIAA?
+
+DOCTOR: Correct. And that came back markedly elevated at 425.8, which confirmed the carcinoid syndrome.
+
+PATIENT: Right. And then they did that special scan, the Octreotide scan.
+
+DOCTOR: And what did that show?
+
+PATIENT: It lit up in multiple places. My liver, of course, but also in my small bowel and in one of my vertebrae, the L5, they said. That's how they figured out the tumor probably started in my intestines.
+
+DOCTOR: Exactly. So you have Stage IV disease with metastases to the liver and bone. And they started you on octreotide injections?
+
+PATIENT: Yes, 30 milligrams every 28 days. I get a shot in my muscle. And honestly, it's made a huge difference. The diarrhea is so much better, and the flushing episodes have really improved.
+
+DOCTOR: That's great to hear. When was your last dose?
+
+PATIENT: October 15th, so almost two weeks ago.
+
+DOCTOR: Perfect. Now, your case was discussed at a big conference with all the heart surgeons and cardiologists, correct?
+
+PATIENT: Yes, they told me that. They said because the valve disease is so severe, if they don't fix it, my right heart could fail permanently.
+
+DOCTOR: That's exactly right. And you understand you're here for valve replacement surgery?
+
+PATIENT: Yes. They're going to replace both valves with bioprosthetic ones, the tissue valves.
+
+DOCTOR: Correct. Now let me ask about your other medical problems. You have high blood pressure?
+
+PATIENT: Yes, I've had that for a while. I take enalapril for it.
+
+DOCTOR: And hypothyroidism?
+
+PATIENT: Yeah, that was just diagnosed this year, actually. 2023. I take levothyroxine for that.
+
+DOCTOR: Good. Let me go through your medications. You're on octreotide 30 mg every 28 days, levothyroxine 50 micrograms daily, enalapril 10 milligrams daily, and furosemide 20 milligrams daily?
+
+PATIENT: Yes, that's everything.
+
+DOCTOR: Any medication allergies?
+
+PATIENT: No, none that I know of.
+
+DOCTOR: Good. Now tell me about yourself. What do you do for work?
+
+PATIENT: I'm an accountant. I work from home mostly now, which has been helpful with everything going on.
+
+DOCTOR: And you live with family?
+
+PATIENT: Yes, with my wife and our two children. They've been amazing through all this.
+
+DOCTOR: That's wonderful to have that support. Do you smoke or drink alcohol?
+
+PATIENT: No, never have. No drugs either.
+
+DOCTOR: Good. And how about your family history? Any cancers or heart problems that run in the family?
+
+PATIENT: No, nothing like that. My parents are both still alive and relatively healthy.
+
+DOCTOR: Excellent. Now let me ask you about your current symptoms. How's your breathing now?
+
+PATIENT: Much better than it was. When this first started, I couldn't walk across a room without getting winded. Now I can do pretty much everything I need to do.
+
+DOCTOR: Good. Any chest pain or palpitations?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: How about the leg swelling?
+
+PATIENT: It's still there a little bit, but so much better than before.
+
+DOCTOR: The flushing episodes?
+
+PATIENT: Really well controlled on the octreotide. Maybe one or two mild episodes, but nothing like before.
+
+DOCTOR: And the diarrhea?
+
+PATIENT: So much better. I mean, it's not completely gone, but I can actually leave the house now without worrying.
+
+DOCTOR: That's great. Any cough or wheezing?
+
+PATIENT: No.
+
+DOCTOR: Nausea, vomiting, or belly pain?
+
+PATIENT: No, none of that.
+
+DOCTOR: Any problems with urination? Burning or blood?
+
+PATIENT: No, everything's normal there.
+
+DOCTOR: Any muscle or joint pain?
+
+PATIENT: No.
+
+DOCTOR: Dizziness, fainting, weakness, or numbness anywhere?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: How are you doing emotionally? I know this is a lot.
+
+PATIENT: I'm... I'm anxious about the surgery, I won't lie. But I know it needs to be done. Overall, I'm in good spirits. My family keeps me positive.
+
+DOCTOR: That's a great attitude. Okay, let me examine you now. I'm just going to check your vital signs first. Your blood pressure is 127 over 76, heart rate is 70, temperature is 98.7, and your oxygen saturation is 98% on room air. Everything looks good there.
+
+PATIENT: Okay, good.
+
+DOCTOR: You look well, no distress. Let me look at your eyes... no yellowing there. Open your mouth for me... good, nice and moist. Now let me feel your neck... I can see your jugular vein is a bit prominent, elevated at about 9 centimeters of water. That's from the valve problem. No lumps in your thyroid or lymph nodes though.
+
+PATIENT: Okay.
+
+DOCTOR: Now I'm going to listen to your heart. Deep breath in and out... Okay, your rhythm is regular, normal heart sounds, but I can hear a murmur, a holosystolic murmur at the left sternal border. Take a deep breath in for me... yes, it gets louder with inspiration. That's the tricuspid regurgitation we know about.
+
+PATIENT: That makes sense.
+
+DOCTOR: Now let me listen to your lungs. Deep breaths... Good, clear on both sides. No fluid or wheezing. Now I'm going to feel your belly... Does this hurt anywhere? 
+
+PATIENT: No, that's fine.
+
+DOCTOR: Good, it's soft, not tender. I can hear bowel sounds. I'm not feeling your liver enlarged, which is interesting given the metastases, but that's okay. Now let me check your legs... Yes, I can see there's some swelling, about 1+ pitting edema up to your mid-shins on both sides. Let me check your pulses... Good, strong pulses in all your extremities.
+
+PATIENT: The swelling used to be much worse.
+
+DOCTOR: I believe it. The diuretic is definitely helping. Let me do a quick neurological check. Squeeze my hands... good, strong. Push and pull against my hands with your feet... excellent, full strength. Can you feel me touching your arms and legs? 
+
+PATIENT: Yes, I can feel everything.
+
+DOCTOR: Great. Follow my finger with your eyes... good. Smile for me, show me your teeth... stick out your tongue... perfect. Everything looks good neurologically.
+
+PATIENT: That's good to hear.
+
+DOCTOR: So I've reviewed your lab work from your pre-admission testing. Your blood counts look good - white count is 8.7, hemoglobin 13.5, platelets 296. Your kidney function is okay with a creatinine of 1.18, BUN is 32. Electrolytes are normal. Your liver enzymes are mostly normal except your alkaline phosphatase is elevated at 467, which is expected with the liver metastases. Your thyroid function is normal, TSH is 2.1. And we already talked about the NT-proBNP at 702 and the very high 5-HIAA at 425.8.
+
+PATIENT: Right, okay.
+
+DOCTOR: Your clotting studies are normal too, PT/INR of 1.0. That's important for surgery. The imaging we've talked about - the CT showing the liver lesions, the echo showing the severe valve disease, and the Octreotide scan showing uptake in the liver, small bowel, and L5 vertebra.
+
+PATIENT: Yes, I remember all those tests.
+
+DOCTOR: Okay, so let me go over the plan with you. The cardiac surgery team is the primary team taking care of you. They're going to do the valve replacement surgery as scheduled. We're going to have cardiology involved to help manage your heart, and we'll be consulting oncology to help with recommendations for after surgery.
+
+PATIENT: Okay.
+
+DOCTOR: The anesthesia team is fully aware of your diagnosis. The big concern during surgery is something called a carcinoid crisis, where your tumor could release a lot of hormones all at once. So they're going to have an octreotide infusion ready to give you during surgery to prevent that.
+
+PATIENT: That sounds scary.
+
+DOCTOR: They're very prepared for it. That's why we're being so careful. We're going to keep you on continuous heart monitoring the whole time you're here. We'll be watching your fluid balance very carefully, measuring everything in and out, and checking your weight daily.
+
+PATIENT: Okay, that makes sense.
+
+DOCTOR: For your medications, we're going to hold your enalapril and furosemide the morning of surgery, but you should take your levothyroxine as usual. And we'll make sure you get your octreotide on schedule - you're not due for another dose for a couple weeks, but the anesthesia team will give you IV octreotide around the surgery.
+
+PATIENT: Got it.
+
+DOCTOR: We'll be watching you closely for any signs of problems - flushing, difficulty breathing, changes in blood pressure. After surgery, once you're stable, we'll restart your blood pressure medicine. For blood clot prevention, we're going to use compression devices on your legs, and once the surgical team says it's safe after surgery, we'll add medication to prevent clots since you're at higher risk with the cancer and the surgery.
+
+PATIENT: That all sounds good.
+
+DOCTOR: Now, I need to confirm with you - what is your understanding about your wishes if something were to go very wrong? Do you want us to do everything possible, including CPR if needed?
+
+PATIENT: Yes, absolutely. I want everything done. Full code, I think you call it. I understand there are risks with this surgery, but I want every chance possible. I have a wife and kids who need me.
+
+DOCTOR: I understand completely, and we'll make sure that's documented. Do you have any questions for me?
+
+PATIENT: How long do you think I'll be in the hospital?
+
+DOCTOR: That's really a question for the surgical team, but typically for this type of surgery, you're looking at least a week, maybe more depending on how your recovery goes. You'll spend some time in the ICU right after surgery, then move to a regular floor.
+
+PATIENT: And the surgery will fix the heart problems?
+
+DOCTOR: The goal is to replace those damaged valves so your heart doesn't have to work so hard pumping against leaky valves. That should help your heart function improve and prevent permanent damage to your right ventricle. It won't cure the cancer, but it will help your heart handle everything better.
+
+PATIENT: That makes sense. I just want to be able to be there for my family.
+
+DOCTOR: And that's exactly why we're doing this. Is there anything else you're worried about?
+
+PATIENT: No, I think... I think I'm as ready as I can be.
+
+DOCTOR: You've got a great attitude, and you've got a great team taking care of you. The cardiac surgery team will be by to see you as well, and they'll go over the specific details of the surgery. If you think of any questions, you can page me at 555-0147, or just ask any of the nurses to contact me.
+
+PATIENT: Thank you, Doctor. I appreciate you taking the time to explain everything.
+
+DOCTOR: Of course. That's what we're here for. We'll be following along with you throughout your stay. Try to get some rest before surgery, and we'll see you through this.
+
+PATIENT: Thank you.

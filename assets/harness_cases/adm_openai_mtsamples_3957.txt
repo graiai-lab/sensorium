@@ -1,0 +1,211 @@
+DOCTOR: Good morning! Mr. Dar, right? I'm Dr. Shah. Come on in, have a seat.
+
+PATIENT: Good morning, doctor. Yes, that's me. Thank you.
+
+DOCTOR: So, you're here today for admission. We've got you scheduled for surgery tomorrow or the next day. But first, let me get a full history from you and do an exam. How are you feeling right now?
+
+PATIENT: I'm okay, a little nervous, honestly. But, um, ready to get this taken care of.
+
+DOCTOR: That's completely understandable. So tell me, what's been going on? What symptoms brought you to us in the first place?
+
+PATIENT: Well, it started a few months ago. I've been having this... this vague abdominal discomfort. It's hard to describe, not sharp pain, just uncomfortable, you know?
+
+DOCTOR: Mm-hmm. Whereabouts in your abdomen?
+
+PATIENT: Kind of all over, really. Not in one specific spot. And I've noticed my belly getting bigger—my pants don't fit the same anymore.
+
+DOCTOR: Okay, increased abdominal girth. Anything else?
+
+PATIENT: Yeah, I've been feeling bloated a lot. And, um, I get full really quickly when I eat. Like I can't finish a normal meal anymore.
+
+DOCTOR: Early satiety, got it. Any nausea or vomiting?
+
+PATIENT: No, no vomiting. Not really nauseous either.
+
+DOCTOR: How about your energy level?
+
+PATIENT: A little more tired than usual, I guess. Mild fatigue, but nothing terrible.
+
+DOCTOR: Any fevers, chills, night sweats?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Weight loss?
+
+PATIENT: Not that I've noticed, no.
+
+DOCTOR: Okay. And bowel movements—any changes? Diarrhea, constipation, blood in the stool?
+
+PATIENT: No, everything's been pretty normal there. No blood or anything like that.
+
+DOCTOR: Good. Any problems with urination? Pain, blood, frequency?
+
+PATIENT: No, that's all been fine.
+
+DOCTOR: Alright. Now, I know you've had quite a workup already as an outpatient. They found this mass in your appendix and the peritoneal carcinomatosis. Do you understand what that means?
+
+PATIENT: Yeah, the cancer doctor explained it to me. The cancer started in my appendix and spread to the lining of my abdomen—the peritoneum, right?
+
+DOCTOR: Exactly right. And so the plan is to do what we call cytoreductive surgery with HIPEC—that's heated chemotherapy we put directly in your abdomen during the operation. We'll be removing your right colon, gallbladder, spleen, and the omentum, which is fatty tissue in your belly. Does that all sound familiar?
+
+PATIENT: Yes, they went over all of that. It's a big surgery.
+
+DOCTOR: It is. And before the main surgery, urology is going to place some stents in your ureters—those are the tubes from your kidneys to your bladder—just to protect them during the operation.
+
+PATIENT: Right, they mentioned that.
+
+DOCTOR: Good. Now let me ask about your past medical history. Do you have any other medical problems? Diabetes, high blood pressure, heart disease, anything like that?
+
+PATIENT: No, actually I've been pretty healthy my whole life. This is the first real medical issue I've had.
+
+DOCTOR: Any prior surgeries?
+
+PATIENT: Nope, never had surgery before.
+
+DOCTOR: Are you taking any medications regularly?
+
+PATIENT: No, I don't take anything.
+
+DOCTOR: Any medication allergies?
+
+PATIENT: No, no allergies that I know of.
+
+DOCTOR: Okay, good. Tell me about your living situation. Do you live alone?
+
+PATIENT: No, I live with my wife. We have a good support system.
+
+DOCTOR: That's great. And what do you do for work?
+
+PATIENT: I work full time. And I'm totally independent—I do everything myself, no problems with daily activities.
+
+DOCTOR: Excellent. Do you smoke?
+
+PATIENT: No, I've never smoked.
+
+DOCTOR: How about alcohol?
+
+PATIENT: No, I don't drink.
+
+DOCTOR: Any recreational drugs?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Good. What about family history? Any cancers in your family, especially GI cancers?
+
+PATIENT: No, actually. No one in my family has had cancer that I know of.
+
+DOCTOR: Okay. Let me go through a review of systems with you real quick. Any headaches, vision changes, hearing problems?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Chest pain or palpitations?
+
+PATIENT: No.
+
+DOCTOR: Shortness of breath or cough?
+
+PATIENT: No, breathing's been fine.
+
+DOCTOR: Any joint pains or muscle aches?
+
+PATIENT: No.
+
+DOCTOR: Skin rashes or wounds?
+
+PATIENT: Nope.
+
+DOCTOR: Any dizziness or passing out?
+
+PATIENT: No.
+
+DOCTOR: Mood issues—depression or anxiety?
+
+PATIENT: No, I mean, I'm anxious about the surgery, but that's normal, right?
+
+DOCTOR: Absolutely normal. Okay, let me examine you now. Let me just check your vital signs first... Temperature is 36.8, that's normal. Heart rate 92, blood pressure 128 over 74, respiratory rate 16, oxygen saturation 98% on room air. And you said your pain right now is about a 2 out of 10?
+
+PATIENT: Yeah, very mild. Just that background discomfort I mentioned.
+
+DOCTOR: Alright. You look comfortable, alert, not in any distress. Let me look at your eyes... sclera look good, not yellow. Open your mouth for me... mucous membranes look moist, good. Let me feel your neck... no swollen lymph nodes, looks good. 
+
+PATIENT: Okay.
+
+DOCTOR: Let me listen to your heart... Regular rate and rhythm, no murmurs. Now your lungs... take some deep breaths for me... clear bilaterally, sounds good. Now I'm going to examine your abdomen. Lie back for me... I'm just going to feel around, let me know if anything hurts.
+
+PATIENT: Alright.
+
+DOCTOR: Your belly is soft, not too distended. Bowel sounds are present... Does this hurt anywhere?
+
+PATIENT: No, not really tender.
+
+DOCTOR: No guarding or rebound... I don't feel any obvious masses or enlarged organs. Good. Let me check your legs... no swelling. Pulses are good in both feet. Neurologically, you're alert and oriented, moving everything well?
+
+PATIENT: Yep, all good.
+
+DOCTOR: Great. Are you able to walk around okay? Getting around independently?
+
+PATIENT: Oh yeah, no problem at all.
+
+DOCTOR: Perfect. So I've reviewed your labs from this morning—your blood counts look good, kidney function is normal, liver tests are normal, electrolytes are fine. Your urinalysis was normal too. We also have the CT scan from last week that shows the peritoneal disease and the appendiceal mass, but no spread to distant organs like the liver or lungs, which is good news for the surgery.
+
+PATIENT: That's what they told me. At least it hasn't gone to other organs.
+
+DOCTOR: Right. So here's the plan. You're admitted today for preoperative evaluation—that's what we're doing now. Tomorrow, urology will take you for a cystoscopy and place those ureteral stents I mentioned. Then the next day, we'll do the big operation—the cytoreductive surgery and HIPEC.
+
+PATIENT: Okay, so the stents first, then the main surgery.
+
+DOCTOR: Exactly. After surgery, you'll go to the ICU for close monitoring for at least a day, then hopefully to the regular floor. We'll be watching for any complications—bleeding, infection, making sure your bowels wake up properly.
+
+PATIENT: How long will I be in the hospital?
+
+DOCTOR: Usually about a week or so, depending on how your recovery goes. We need to make sure you're eating well, walking around, pain is controlled, no signs of infection.
+
+DOCTOR: Now, because we're removing your spleen, you'll be at higher risk for certain infections. So we'll give you some vaccines before you go home—pneumonia vaccine, meningitis, and Haemophilus.
+
+PATIENT: Oh, I didn't realize that about the spleen.
+
+DOCTOR: Yeah, the spleen helps fight certain bacteria, so without it, we need to protect you with vaccines. And you'll need to be aware that if you get sick with a fever in the future, you need to seek medical attention quickly.
+
+PATIENT: Okay, I'll remember that.
+
+DOCTOR: For blood clot prevention, we'll give you blood thinner shots—enoxaparin—for 14 days after surgery. And we'll get you up and walking as soon as possible.
+
+PATIENT: Alright.
+
+DOCTOR: Pain control will start with IV medications, then we'll transition you to pills as you're able to take them. We'll also give you anti-nausea medication if you need it.
+
+PATIENT: Sounds good.
+
+DOCTOR: Your staples will stay in until you see us in clinic about a week after discharge. And you'll need to follow up with the surgical oncology team for ongoing management.
+
+PATIENT: Okay. And my wife can be here with me?
+
+DOCTOR: Absolutely. She can visit during visiting hours, and we'll make sure she's involved in all the discharge planning.
+
+PATIENT: Good, that makes me feel better.
+
+DOCTOR: Do you have any questions for me?
+
+PATIENT: Um, I guess... what are the biggest risks I should be worried about?
+
+DOCTOR: The main things we watch for are bleeding, infection, and problems with the bowel connections we'll make during surgery. There's also risk of blood clots, but we're preventing that with the shots and getting you moving. Because it's a long operation with chemotherapy in the abdomen, there's also risk of kidney problems or other organ stress, but we'll monitor everything very closely.
+
+PATIENT: Okay. I trust you all. I just want to get through this.
+
+DOCTOR: We're going to take excellent care of you. You're otherwise healthy, which is in your favor. Is there anything else?
+
+PATIENT: I don't think so. I think you've covered everything.
+
+DOCTOR: Alright. So just to confirm, your code status—if something were to happen, you'd want us to do everything, correct? Full resuscitation?
+
+PATIENT: Yes, absolutely. Do everything.
+
+DOCTOR: Got it. I'm going to put all of this in your chart. The nurses will be taking care of you, getting you settled in. Try to rest today. Nothing to eat or drink after midnight tonight, okay?
+
+PATIENT: Okay, nothing after midnight.
+
+DOCTOR: Perfect. We'll see you tomorrow for the stent placement, and I'll check on you after that. If you need anything or have any concerns, just let the nurses know and they can page me.
+
+PATIENT: Thank you so much, Dr. Shah.
+
+DOCTOR: You're very welcome. We'll get through this together.
