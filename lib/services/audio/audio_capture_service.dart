@@ -42,6 +42,9 @@ class AudioCaptureService extends ChangeNotifier {
 
   final AudioRecorder _recorder = AudioRecorder();
   late final VadHandler _vadHandler;
+
+  /// Where the bundled Silero VAD model lives (see startRecording).
+  static const String _vadAssetPath = 'assets/vad/';
   bool _vadCreated = false;
 
   // External services (injected)
@@ -208,9 +211,18 @@ class AudioCaptureService extends ChangeNotifier {
     // Silero's defaults for positiveSpeechThreshold and minSpeechFrames;
     // the only override is preSpeechPadFrames bumped from 1 to 6 so that
     // brief onset energy doesn't trip a premature speech-start event.
+    // baseAssetPath: the Silero model ships in the app. vad 0.0.8 defaults
+    // to 'https://cdn.jsdelivr.net/npm/@keyurmaru/vad@0.0.1/' and
+    // DOWNLOADS the model on every startListening (native
+    // silero_v4_model.dart _loadModelBytes: http(s) -> HttpClient, else
+    // rootBundle.load). With no network, Rec failed with "Failed host
+    // lookup: 'cdn.jsdelivr.net'" (phone, 2026-09-21). The bundled file is
+    // that CDN's silero_vad_legacy.onnx byte for byte (sha256 a35ebf52...),
+    // the v4 model the default already used, so detection is unchanged.
     await _vadHandler.startListening(
       preSpeechPadFrames: 6,
       audioStream: rawStream,
+      baseAssetPath: _vadAssetPath,
     );
 
     _onSpeechStartSub = _vadHandler.onSpeechStart.listen((_) {
