@@ -1,0 +1,133 @@
+DOCTOR: Hello, Mrs. Sharma? My name is Dr. Morris. I'm the attending physician here in the intensive care unit. I see you've had quite a journey to get to us. How are you feeling right now?
+
+PATIENT: So tired... everything hurts. Confused.
+
+DOCTOR: I understand. You're very sick, but you're in the right place now. We're going to take very good care of you. Is this your daughter?
+
+DAUGHTER: Yes, hello Doctor. I'm Priya. Thank you for seeing her. I'm so worried.
+
+DOCTOR: Of course. Priya, it’s good to have you here. Your mother is quite ill and seems confused, so I'll rely on you for some of the history, if that’s okay.
+
+DAUGHTER: Yes, anything.
+
+DOCTOR: The records from the hospital in Spain are a bit spotty. Can you walk me through what happened, from the beginning?
+
+DAUGHTER: We were on a trip… for three weeks. We went to Norway, then St. Petersburg, and then Finland. It started in Finland, about a week ago.
+
+DOCTOR: What started?
+
+DAUGHTER: She just got a high fever, and these awful, shaking chills. We went to a clinic there, and they thought it was a urinary tract infection. They gave her some antibiotics.
+
+DOCTOR: Did they help at all?
+
+DAUGHTER: Not really. She kept having the fevers. Then we flew to Barcelona, and she got so much worse.
+
+DOCTOR: Worse how?
+
+PATIENT: My stomach... oh, my stomach hurts.
+
+DOCTOR: Where does it hurt, Mrs. Sharma? Can you point?
+
+PATIENT: Here... all over. I feel so sick to my stomach. Threw up everything.
+
+DAUGHT-ER: It was awful. Constant high fevers, she couldn't keep anything down, and she was in so much pain. We had to take her to the hospital there. That was yesterday.
+
+DOCTOR: And at that hospital, her condition got worse, which is why they sent her here?
+
+DAUGHTER: Yes, they said her blood pressure was dropping, that her kidneys and liver weren't working. They said... multi-organ failure. It happened so fast.
+
+DOCTOR: I see. It's a very serious situation. Before this trip, was your mother in good health? Any chronic conditions like diabetes or heart problems?
+
+DAUGHTER: No, nothing. She's never been hospitalized in her life. She takes no medications at all.
+
+DOCTOR: And any surgeries in the past?
+
+DAUGHTER: No, none.
+
+DOCTOR: Does she have any allergies to medications that you know of?
+
+DAUGHTER: No, none that I'm aware of.
+
+DOCTOR: Okay. Can you tell me a little about her life at home? You live in New Jersey, is that right?
+
+DAUGHTER: Yes, in a pretty rural part. We live together. She was completely independent before this, very active.
+
+DOCTOR: Does she spend much time outdoors? Gardening, walking?
+
+DAUGHTER: All the time. She loves her garden. We have deer that come right up to the house constantly. It's an issue.
+
+DOCTOR: Has she ever mentioned being bitten by a tick?
+
+DAUGHTER: No, I asked her that. She doesn't remember any bite or any rash. But with all the deer… it’s possible.
+
+DOCTOR: It is. Okay. And does she smoke?
+
+DAUGHTER: Never. She might have a glass of wine on a special occasion, but that's it. No drugs or anything like that.
+
+DOCTOR: Thank you, that's very helpful. Mrs. Sharma, I'm going to do a physical exam now, okay? I'll be as gentle as I can.
+
+PATIENT: DOCTOR: Your temperature is quite high, 102 degrees. And your heart is beating very fast, and your blood pressure is very low. You're also breathing very quickly. I'm going to place this oxygen tube in your nose to help you breathe a little easier.
+
+PATIENT: Hard... to breathe.
+
+DOCTOR: I know. Let's see if this helps. Okay, I'm just looking in your eyes. The whites of your eyes are quite yellow, and you look very pale. Your mouth is also very dry. Just relax your neck for me. Good, no stiffness.
+
+DOCTOR: Now I’m going to listen to your heart and lungs. Just try to breathe as normally as you can. Your heart is very tachycardic, but the rhythm is regular. Okay, now a deep breath for me... and another. I'm hearing some crackles at the bottom of your lungs, sounds like some fluid building up.
+
+DOCTOR: I need to press on your abdomen now. I know it's tender.
+
+PATIENT: Oww...
+
+DOCTOR: I'm sorry. It feels very distended. It's especially tender here on the upper right side. I can feel that your liver is enlarged. Bowel sounds are very quiet.
+
+DOCTOR: Your hands and feet feel cool to the touch, and your pulses are a bit weak. Can you squeeze my fingers? Okay, good. A bit weak all over. Mrs. Sharma, can you tell me your full name?
+
+PATIENT: Anjali... Sharma.
+
+DOCTOR: Good. Do you know where you are right now?
+
+PATIENT: A hospital? Not... not Barcelona.
+
+DOCTOR: That's right, you're in a hospital in the United States now. We're going to take care of you. I'm just checking your skin... very jaundiced, but I don't see any rashes or any signs of a tick bite.
+
+DOCTOR: Okay, Priya, you can have a seat. Based on your mother's travel, her symptoms, her exposure to deer, and what we're seeing on her exam, we had a very strong suspicion. We looked at her blood under a microscope as soon as she arrived.
+
+DAUGHTER: What did you find?
+
+DOCTOR: We found parasites inside her red blood cells. We saw a lot of them—about 20% of her cells are infected. Some of them had a very classic "Maltese cross" shape.
+
+DAUGHTER: Parasites? Like malaria?
+
+DOCTOR: It's similar, but it's a different organism called Babesia. It's a tick-borne illness that is very common in the Northeast, including rural New Jersey. A special molecular test, a PCR, has already confirmed it's Babesia microti.
+
+DAUGHTER: Oh my god. I've heard of that. I never thought...
+
+DOCTOR: This explains everything: the high fevers, the breakdown of her red blood cells causing the anemia and the jaundice, and the stress on her liver and kidneys. This is a very, very severe case.
+
+DAUGHTER: What do we do? Can you treat it?
+
+DOCTOR: Yes. The plan is to admit her to the ICU immediately. We need to start two IV medications right away, quinine and clindamycin, to kill the parasite.
+
+DAUGHTER: Okay.
+
+DOCTOR: Because the percentage of infected cells is so high and she is in shock, we also need to prepare for a procedure called an exchange transfusion. This is like dialysis for the blood, where we can physically remove her infected blood and replace it with clean, donated blood. It can be life-saving in severe cases like this.
+
+DAUGHTER: You have to do whatever it takes.
+
+DOCTOR: We will. We'll also be giving her aggressive IV fluids and likely starting a medication to support her blood pressure. We're getting the kidney specialists involved, and she may need dialysis to support her kidneys while they recover. We will also give her blood and platelet transfusions as needed because her counts are critically low.
+
+DAUGHTER: This is... this is so much. Is she going to be okay?
+
+DOCTOR: I need to be very honest with you. Your mother is critically ill. She has a life-threatening infection with multiple organ systems failing. We are going to do everything possible, but her prognosis is very guarded right now.
+
+DAUGHTER: I understand.
+
+DOCTOR: One last thing we need to discuss is what we call 'code status.' If her heart were to stop, do you want us to perform CPR and use all aggressive measures to try and restart it?
+
+DAUGHTER: Yes. Full code. Do everything. She's a fighter.
+
+DOCTOR: Okay. We'll honor that. We'll be monitoring her minute by minute. The infectious disease team will be seeing her as well. Do you have any questions for me right now?
+
+DAUGHTER: No, I... I just want her to get better.
+
+DOCTOR: We all do. We're moving her to her ICU room now, and the nurses will help you get settled. I'll be back to check on her in a little while and will keep you updated.

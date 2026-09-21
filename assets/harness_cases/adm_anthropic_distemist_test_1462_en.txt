@@ -1,0 +1,141 @@
+DOCTOR: Good morning, Mr. Blasi. I'm Dr. Ughi-Armani, the cardiologist who will be overseeing your care today.
+
+PATIENT: Good morning, Doctor. It’s a pleasure. Please, call me Lucio.
+
+DOCTOR: Lucio it is. So, we're here today for your planned cardiac catheterization. Can you tell me in your own words what's been bothering you?
+
+PATIENT: Yes. It’s this chest pain. It's been going on for a few months now. It’s a heavy, oppressive feeling, right here in the center of my chest.
+
+DOCTOR: And does that feeling go anywhere else?
+
+PATIENT: It does. It goes up to my jaw, and sometimes down my left arm. It’s a very distinct feeling.
+
+DOCTOR: I understand. And what brings it on?
+
+PATIENT: The stairs. Always the stairs. If I have to go up more than two flights, it starts every time.
+
+DOCTOR: Okay, and when you stop and rest, what happens?
+
+PATIENT: It goes away. If I just sit for, oh, maybe five minutes, it fades completely.
+
+DOCTOR: When you get that pain, do you ever feel short of breath, sweaty, sick to your stomach, or lightheaded?
+
+PATIENT: No, nothing like that. Just the pain. And no palpitations, either.
+
+DOCTOR: And has this pattern changed recently? Is it happening more often, or with less activity?
+
+PATIENT: No, it’s been very stable. The same thing for the last few months, no surprises.
+
+DOCTOR: That's good to know. Now, I see your cardiologist sent over your records. We know your heart's main pumping chamber is a bit weak. The last echo test showed its function, the ejection fraction, was around 38%.
+
+PATIENT: Yes, that's what he told me. He said there was some scar tissue from an old heart attack.
+
+DOCTOR: That’s right. The echo showed an area on the bottom wall of your heart that isn't moving well, consistent with a prior infarction. That’s why we’re here – to see if there are blockages we can fix to help with the pain and maybe improve your heart function.
+
+PATIENT: That’s the hope.
+
+DOCTOR: Let's quickly go over your medical history. You have that irregular heartbeat, the atrial fibrillation, correct?
+
+PATIENT: Yes, the paroxysmal kind. It comes and goes.
+
+DOCTOR: And for that you take a blood thinner, acenocoumarol?
+
+PATIENT: I do. They told me to stop taking it two days ago for this procedure.
+
+DOCTOR: Excellent. We checked your blood this morning, and the INR is 1.1, so the thinner is out of your system. Perfect. I also see you have high blood pressure and type 2 diabetes.
+
+PATIENT: Yes. The blood pressure is usually well-controlled. The diabetes… well, I try. I take insulin at dinner and a pill in the morning.
+
+DOCTOR: We’ll talk more about that. I also see a history of COPD, a stroke a long time ago in 2010, and a blood clot in your leg even longer ago, in 2006.
+
+PATIENT: My goodness, you have the whole list. The stroke, thank God, left no problems. And the clot is long gone.
+
+DOCTOR: And you quit smoking some years back?
+
+PATIENT: Yes, in 2015. Best decision I ever made.
+
+DOCTOR: I agree completely. Any allergies to medications?
+
+PATIENT: No, none that I know of.
+
+DOCTOR: Okay, Lucio, I'm just going to run through a quick checklist of other symptoms. Any fevers, chills, or losing weight without trying?
+
+PATIENT: No.
+
+DOCTOR: Any trouble breathing when you lie flat, or waking up at night gasping for air?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Swelling in your legs?
+
+PATIENT: Not at all.
+
+DOCTOR: Any new cough? Abdominal pain? Trouble with urination?
+
+PATIENT: No, no, and no.
+
+DOCTOR: And any dizziness, weakness, or numbness anywhere?
+
+PATIENT: No, doctor. I feel quite alright, besides the chest pain with the stairs.
+
+DOCTOR: Great. And you live on your own at home and get around okay?
+
+PATIENT: Yes, I live independently and manage just fine.
+
+DOCTOR: Wonderful. I'm just going to do a quick physical exam now. The nurse gave me your vitals. Your heart rate is a steady 70, oxygen is 98%, which is great. Your blood pressure is a little high today at 150 over 95, but that's not uncommon with the stress of a procedure.
+
+PATIENT: I suppose I am a little nervous.
+
+DOCTOR: Perfectly normal. I'm just going to take a listen to your lungs. Please take a deep breath in and out.
+
+PATIENT: DOCTOR: Good. And again.
+
+PATIENT: DOCTOR: Your lungs sound nice and clear. No wheezing or fluid. Now I'll listen to your heart.
+
+PATIENT: Okay.
+
+DOCTOR: The rhythm is regular and the rate is good. I don't hear any murmurs or extra sounds. I’m just going to gently press on your neck here... no signs of fluid backup. Now let me just check your legs.
+
+PATIENT: Alright.
+
+DOCTOR: No swelling here at all. Your pulses are strong and equal in both feet. You can sit back and relax.
+
+PATIENT: So, what do you think?
+
+DOCTOR: Well, Lucio, you're a very alert and well-kept gentleman. Your exam is quite good. Everything you're telling me and what I'm seeing fits with stable angina, which is chest pain from blockages in the heart's arteries.
+
+PATIENT: So the catheterization is the right next step?
+
+DOCTOR: Absolutely. I've reviewed your labs and your EKG. The EKG shows your usual pattern with what we call a left bundle branch block, no new changes. Your bloodwork looks okay for the procedure, but I do want to be careful with a few things.
+
+PATIENT: Like what?
+
+DOCTOR: Your kidney function is a bit on the low side, with a creatinine of 1.85. The dye we use for the procedure can be hard on the kidneys, so we're going to give you plenty of IV fluids before and after to protect them.
+
+PATIENT: Okay, that makes sense.
+
+DOCTOR: Also, your long-term diabetes number, the HbA1c, is 7.9%, which is a little high. For today, since you can't eat before the procedure, we'll hold your metformin pill and likely reduce your evening insulin dose. We will monitor your blood sugars very closely.
+
+PATIENT: Understood.
+
+DOCTOR: So, the plan is to proceed with the cardiac catheterization. We’ll take a look at the arteries of your heart. Depending on what we find, we may be able to open up a blockage with a balloon or a stent.
+
+PATIENT: That would be wonderful.
+
+DOCTOR: We’ve already administered a dose of aspirin to get you ready. We'll continue to hold the acenocoumarol and will plan to restart it after the procedure, once we're sure there's no bleeding. We'll also have you on the heart monitor.
+
+PATIENT: It all sounds very thorough.
+
+DOCTOR: We want to be. One last, important question we ask everyone. In the very unlikely event that your heart or breathing were to stop, would you want us to perform CPR and other life-saving measures?
+
+PATIENT: Oh my. Yes, absolutely. I want everything done. Full code, as they say.
+
+DOCTOR: Okay, thank you for clarifying. Do you have any questions for me before we get started?
+
+PATIENT: No, Doctor. You’ve explained it all very clearly. I feel like I am in good hands.
+
+DOCTOR: You are. The team will be in shortly to take you to the cath lab. We'll take good care of you.
+
+PATIENT: Thank you, Dr. Ughi-Armani.
+
+DOCTOR: You're welcome, Lucio. I'll see you in there.

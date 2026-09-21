@@ -1,0 +1,137 @@
+DOCTOR: Good morning, Mr. Henderson. I'm Dr. Lara. I'll be overseeing your care here at the rehabilitation center. How are you feeling after the transfer?
+
+PATIENT: Oh, a bit tired from the ride, but I'm alright. Call me Bill, please.
+
+DOCTOR: Of course, Bill. I've been reading through the notes from ABCD Medical Center, but I'd like to hear from you. Can you tell me what happened, starting with the fall?
+
+PATIENT: Well, it was about ten days ago, I think. May 5th. I was just walking from the living room to the kitchen and my leg just... gave out. Went down right on my left side.
+
+DOCTOR: A ground-level fall?
+
+PATIENT: That's right. And the pain in my hip, oh boy. I couldn't get up at all. My wife called the ambulance, and they took me to ABCD.
+
+DOCTOR: And the records say the x-rays there confirmed you had a bad break in your hip bone, the femoral neck.
+
+PATIENT: That's what they said. A displaced fracture. The next day, they took me for surgery. Put in a, what do you call it... a partial replacement?
+
+DOCTOR: A hemiarthroplasty. That's right, on May 6th. It seems like you had a bit of a rough go of it after the surgery. Can you tell me about that?
+
+PATIENT: It was one thing after another. My breathing got real bad. They said I had pneumonia. I needed a lot of oxygen for a while.
+
+DOCTOR: I see that. It says they treated you with antibiotics and the last chest x-ray showed it was getting much better. Are you feeling short of breath now? Any cough?
+
+PATIENT: No, not really. Just the usual, you know. I get winded easily with my COPD. But nothing new. I'm still on the oxygen, two liters.
+
+DOCTOR: We'll keep you on that for now. The goal is to keep your oxygen levels up. The notes also mention your blood pressure was a bit all over the place and your blood count was low.
+
+PATIENT: Yeah, they had the heart doctors coming in to fiddle with my pills. And they gave me a blood transfusion. Said I was anemic from the surgery.
+
+DOCTOR: Yes, I see that. Your blood count, your hemoglobin, has been stable since then, just a little low at 9.2. We'll keep an eye on it. How are you feeling today? Any chest pain, fevers, or chills?
+
+PATIENT: No, nothing like that. Just weak. So weak. And tired. The therapists at the other hospital got me up a few times. I can do about a half-hour session before I'm wiped out.
+
+DOCTOR: That's completely understandable. That's why you're here with us. The main goal is to get your strength back. Now, I have a long list of your medical history. I just want to quickly confirm it with you. You've had a heart attack in the past and have a stent?
+
+PATIENT: Yes, a long time ago.
+
+DOCTOR: And a history of congestive heart failure and an irregular heartbeat, atrial fibrillation?
+
+PATIENT: Yep. The ticker's not what it used to be. I take Amiodarone for the rhythm. And Aldactone, a water pill.
+
+DOCTOR: Okay. And the COPD we talked about, which requires oxygen at home.
+
+PATIENT: That's right.
+
+DOCTOR: I also see you have some kidney trouble, hypertension, and an underactive thyroid.
+
+PATIENT: Yes, the kidneys have been a bit weak for years. My doctor always tells me my creatinine is around 1.5, 1.8. And I take my Synthroid every day.
+
+DOCTOR: Good. And a seizure disorder?
+
+PATIENT: Yes, but that's been under control for ages. I take Tegretol for it. Haven't had one in years.
+
+DOCTOR: Excellent. The chart also mentions a history of a subdural hematoma, which is why you take aspirin instead of a stronger blood thinner like warfarin.
+
+PATIENT: Correct. Happened a long, long time ago.
+
+DOCTOR: And finally, some depression and anxiety?
+
+PATIENT: It comes and goes. The Doxepin at night helps me sleep, and I have Xanax if I get really worked up.
+
+DOCTOR: Okay. Two last things on the list: diet-controlled hyperglycemia, and some trouble swallowing.
+
+PATIENT: Right, my blood sugar can run a little high, but no diabetes. And yeah, sometimes solid foods, like dry meat or bread, feel like they get stuck. It’s been happening for a while.
+
+DOCTOR: We'll have our speech-language pathologist come see you about that. Now, about your medications, are you still taking all of those? The Amiodarone, Aspirin, Tegretol, Synthroid, Aldactone, Doxepin, and the inhalers, Albuterol and Combivent?
+
+PATIENT: Yes, all of them. And Colace to keep things moving.
+
+DOCTOR: Perfect. And any allergies we need to be aware of?
+
+PATIENT: Penicillin gives me a rash. And I was told I had a reaction to something called Zyloprim once. And I absolutely cannot take things like Motrin or Aleve... Vioxx, years ago. They are very bad for my kidneys.
+
+PATIENT: You've got it.
+
+DOCTOR: Okay, Bill, I'm just going to do a quick physical exam now. I'll get your vitals from the nurse in a moment. Let me just take a look... you seem comfortable, alert, not in any distress. Can you open your mouth for me?
+
+PATIENT: Ahhh.
+
+DOCTOR: Okay, looks good. Now I'm just going to feel your neck. No swollen glands. I'm going to take a listen to your heart.
+
+ 
+
+DOCTOR: Your heart has a nice, regular rhythm. No murmurs. Now take a few deep breaths for me.
+
+PATIENT: DOCTOR: Again.
+
+PATIENT: DOCTOR: Okay, your breath sounds are a little quiet at the bottom of your lungs, which is common after surgery, but I don't hear any wheezing or crackles. Now I'll just press on your abdomen. Let me know if anything hurts.
+
+PATIENT: Nope, that's fine. My appetite's been good, and everything is working okay there. Had a bowel movement yesterday.
+
+DOCTOR: Good to hear. I see a little bit of swelling in your ankles, but it looks like just a trace amount.
+
+PATIENT: Yeah, that's pretty normal for me.
+
+DOCTOR: Okay, now for your strength. Squeeze my fingers as hard as you can. Great, very strong. Don't let me push your arms down. Good. Now, can you push your right foot down against my hand, like you're stepping on the gas?
+
+PATIENT: DOCTOR: Excellent, full strength there. Now let's try the left leg. Try to bend your knee.
+
+PATIENT: Oof... it's weak. And it hurts the hip to move it too much.
+
+DOCTOR: I understand. We won't push it too hard. The strength is a bit reduced there, which is expected. Let me just take a look at the incision on your hip.
+
+PATIENT: They took the staples out before I came over.
+
+DOCTOR: It looks fantastic. Clean, dry, no redness or drainage. It's healing up beautifully.
+
+DOCTOR: Alright, Bill. So here's the plan. The number one reason you're here is for intensive physical and occupational therapy. That's our top priority.
+
+PATIENT: I'm ready to work. I want to get home to my wife.
+
+DOCTOR: I know. Speaking of home, you live with your wife in a single-story house?
+
+PATIENT: That's right. Just one step to get in the front door. She's my rock. Before this, I was getting around on my own just fine.
+
+DOCTOR: That's our goal, to get you back to that. Now, we'll also be managing all your other medical issues. We'll continue your home medications for your heart, lungs, seizures, and thyroid. We'll keep you on the oxygen to keep your levels above 92%.
+
+PATIENT: Okay.
+
+DOCTOR: To protect your kidneys, we'll make sure you stay well-hydrated and we'll be very careful to avoid any medications like NSAIDs. I'll plan on checking your kidney function and your blood counts with a blood test once a week.
+
+PATIENT: Sounds good.
+
+DOCTOR: For that low blood count, we'll start you on an iron pill every day. We'll only consider another transfusion if the level drops very low or if you become symptomatic.
+
+PATIENT: I'd like to avoid that if I can.
+
+DOCTOR: I agree. For the swallowing issue, I'm going to put in a consult for Speech Therapy to evaluate you. In the meantime, to be safe, we'll start you on a diet of soft foods and thickened liquids.
+
+PATIENT: Whatever you think is best.
+
+DOCTOR: To prevent blood clots in your legs after this big surgery, we're going to continue giving you a small shot in your belly every day. That's the Lovenox.
+
+PATIENT: I've been getting that. Not my favorite, but I know it's important.
+
+DOCTOR: It is. Lastly, we need to discuss what we call a "code status." This means if your heart were to stop or you were to stop breathing, what would you want us to do? Would you want us to perform CPR and use all measures to try and resuscitate you?
+
+PATIENT: Absolutely. I want everything done. I've got a lot of fight left in me. My wife and I have talked about it.

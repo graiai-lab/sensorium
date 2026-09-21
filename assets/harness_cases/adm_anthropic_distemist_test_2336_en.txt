@@ -1,0 +1,269 @@
+DOCTOR: Good afternoon, Mr. Cotto. I'm Dr. Pérez Arenas. I'm one of the cardiologists here in the Coronary Care Unit. How are you feeling right now?
+
+PATIENT: Hello, doctor. Um, I'm... I'm a bit nervous, to be honest. They told me something about my heart and that I needed to be moved here urgently.
+
+DOCTOR: I understand. We're going to talk through everything together, okay? So, I know you were admitted a few days ago to the gastroenterology service. Can you tell me what brought you into the hospital initially?
+
+PATIENT: Yes, I had this terrible pain here, on my right side, under my ribs. It was like... like cramping, coming and going. And I had some fever too.
+
+DOCTOR: Okay, and when did that start?
+
+PATIENT: About four days ago. They said something about my gallbladder and maybe an infection in my bile ducts?
+
+DOCTOR: Right, they were concerned about cholangitis and you have gallstones. How's that pain doing now?
+
+PATIENT: It's better, actually. They gave me some pain medication - just regular stuff, nothing strong - and it's improved quite a bit.
+
+DOCTOR: Good. Now, I need to ask you about some other symptoms. Have you been having any trouble breathing?
+
+PATIENT: Yes! Actually, that's been going on for a while now. Maybe six weeks or so? It's gotten worse.
+
+DOCTOR: Can you describe it for me? What makes it worse?
+
+PATIENT: Well, I used to be able to walk pretty far without problems, but now... now I get short of breath just walking around, you know, doing regular things. Not at rest, but with activity.
+
+DOCTOR: I see. And have you noticed any swelling in your legs?
+
+PATIENT: Oh yes, my ankles and legs have been swelling up. It's been getting worse over the past few weeks.
+
+DOCTOR: What about chest pain? Any pressure or discomfort in your chest?
+
+PATIENT: Not really... I mean, nothing sharp or anything like what you hear about with heart attacks. Maybe some vague discomfort, but nothing that really worried me.
+
+DOCTOR: Okay. What about back pain?
+
+PATIENT: Yes! Actually, this past week I've had several episodes of back pain. I've been taking anti-inflammatory medications for it.
+
+DOCTOR: Where in your back?
+
+PATIENT: Kind of in the middle, between my shoulder blades mostly.
+
+DOCTOR: Alright. Now, let me ask you about your medical history. I understand you have atrial fibrillation?
+
+PATIENT: Yes, my heart rhythm is irregular. I take medication for that.
+
+DOCTOR: Have you ever seen a cardiologist before for that?
+
+PATIENT: No, not really. My regular doctor just prescribed the medications.
+
+DOCTOR: What medications are you taking at home?
+
+PATIENT: Let's see... there's aspirin, and digoxin for my heart, and a water pill - furosemide I think? And something for cholesterol... prava-something?
+
+DOCTOR: Pravastatin?
+
+PATIENT: Yes, that's it.
+
+DOCTOR: Do you know the doses?
+
+PATIENT: I'm sorry, I don't remember exactly.
+
+DOCTOR: That's okay. Any other medical problems? High blood pressure?
+
+PATIENT: Yes, I have high blood pressure. And high cholesterol, like I mentioned. And um... I've had some depression, so I've been treated for that too.
+
+DOCTOR: Any surgeries in the past?
+
+PATIENT: No, never had surgery.
+
+DOCTOR: Are you allergic to any medications?
+
+PATIENT: No, no allergies that I know of.
+
+DOCTOR: Good. Now tell me a bit about yourself - I see you're from Uruguay?
+
+PATIENT: Yes, that's right. I'm here working as a truck driver. Been in this area for work.
+
+DOCTOR: Do you smoke?
+
+PATIENT: Yes, I do. About a pack a day.
+
+DOCTOR: How long have you been smoking?
+
+PATIENT: Many years... I didn't really keep track.
+
+DOCTOR: And alcohol?
+
+PATIENT: I drink sometimes, nothing excessive.
+
+DOCTOR: Any illicit drugs?
+
+PATIENT: No, no drugs.
+
+DOCTOR: What about family history? Any heart problems in your family?
+
+PATIENT: No, not really. Nothing significant that I can think of.
+
+DOCTOR: Okay. Let me ask you a few more questions about symptoms. Any fever or chills recently?
+
+PATIENT: I had the fever when I first came in with the gallbladder thing, but not since then.
+
+DOCTOR: Night sweats? Weight loss?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Palpitations or feeling like your heart is racing?
+
+PATIENT: No, I don't really feel that.
+
+DOCTOR: Ever passed out or felt like you were going to pass out?
+
+PATIENT: No.
+
+DOCTOR: Any cough?
+
+PATIENT: No cough.
+
+DOCTOR: Nausea, vomiting?
+
+PATIENT: No, the stomach pain was the main thing, but no nausea or vomiting.
+
+DOCTOR: Any problems urinating?
+
+PATIENT: No, everything's normal there.
+
+DOCTOR: Headaches, weakness, numbness anywhere?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Alright, Mr. Cotto. Now I need to examine you. Let me start by checking your vital signs here... Your blood pressure is 120 over 80, heart rate is 88 but it's irregular, which we expect with your atrial fibrillation. Temperature is normal at 36.7, and your oxygen saturation is 98% on 3 liters of oxygen through the nasal cannula.
+
+PATIENT: Okay.
+
+DOCTOR: Let me look at your head and neck first... Everything looks normal there. No enlargement of your thyroid. Let me feel your neck pulses... I can feel your carotid pulses, they're rhythmic, no unusual sounds. Your neck veins look okay, not distended.
+
+PATIENT: Mm-hmm.
+
+DOCTOR: Now let me listen to your heart... Okay, so I can hear that irregular rhythm from your atrial fibrillation. But I'm also hearing some significant murmurs. There's a loud diastolic murmur - that means during the relaxation phase of your heartbeat - near your aortic valve area. And there's also a loud holosystolic murmur - that's throughout the contraction - at your mitral valve that radiates to your armpit.
+
+PATIENT: Is that bad?
+
+DOCTOR: It tells me there are problems with your heart valves, which we'll discuss in a moment. Let me listen to your lungs... Take some deep breaths for me... I can hear some crackles at the bases of both lungs, which suggests some fluid there.
+
+PATIENT: Okay...
+
+DOCTOR: Now let me examine your abdomen... Does this hurt? I'm pressing on your right side here...
+
+PATIENT: Yes, a little tender there.
+
+DOCTOR: Your abdomen is soft, not distended. I can feel your liver - it's enlarged, coming down about two fingerbreadths below your rib cage. That's consistent with some congestion from your heart.
+
+PATIENT: Oh.
+
+DOCTOR: Let me check your arms and legs... Your arm pulses are equal on both sides. But I can see and feel significant swelling in both of your lower legs, up to about mid-calf level. There's pitting edema - when I press, it leaves an indentation. Your leg pulses are hard to feel because of all the swelling.
+
+PATIENT: Yes, they've been really swollen.
+
+DOCTOR: And neurologically, you're alert and oriented, no obvious problems with strength or sensation. Okay, let me sit down and talk with you about what's going on.
+
+PATIENT: Please, doctor. I'm very worried.
+
+DOCTOR: I understand. So, we did an echocardiogram - an ultrasound of your heart - and we also did a CT scan. I need to be very direct with you because we have some serious findings.
+
+PATIENT: Okay...
+
+DOCTOR: You have what's called a Type A aortic dissection. Do you know what that means?
+
+PATIENT: No, I... what is that?
+
+DOCTOR: Your aorta is the main artery that carries blood from your heart to the rest of your body. A dissection means that the layers of the wall of this artery have torn and separated. This is a life-threatening emergency.
+
+PATIENT: Oh my God...
+
+DOCTOR: The dissection starts in your ascending aorta - the part right as it leaves your heart - and extends down into your chest. The ascending aorta is also very dilated, measuring almost 7 centimeters. Normal is about 3 centimeters.
+
+PATIENT: Is that why I had the back pain?
+
+DOCTOR: Very likely, yes. That's a classic symptom of aortic dissection. Now, there's more. Your heart itself is very enlarged and not pumping well. The ejection fraction - that's the percentage of blood your heart pumps out with each beat - is only 27%. Normal is above 50%.
+
+PATIENT: That's not good...
+
+DOCTOR: No, it indicates severe heart failure. You also have severe leakage of both your aortic valve and your mitral valve. The aortic valve is leaking because of the dissection, and the mitral valve is leaking because your heart is so enlarged.
+
+PATIENT: What... what does all this mean? Can it be fixed?
+
+DOCTOR: You need urgent surgery, Mr. Cotto. The dissection needs to be repaired, and we'll likely need to replace your aortic valve at the same time. The surgeons will also evaluate whether they need to address the mitral valve.
+
+PATIENT: Surgery... when?
+
+DOCTOR: As soon as possible. This is an emergency. I'm consulting our cardiothoracic surgeons today.
+
+PATIENT: I... I don't know what to say. Is there anything else?
+
+DOCTOR: Unfortunately, yes. The CT scan also showed that you have extensive blood clots in your lungs - pulmonary embolism - on both sides.
+
+PATIENT: Blood clots? How did that happen?
+
+DOCTOR: It's likely related to your heart failure and possibly from not moving around much. This complicates things because normally we would treat blood clots with blood thinners, but with your aortic dissection, blood thinners are very dangerous because they could cause bleeding into the dissection.
+
+PATIENT: So what do we do?
+
+DOCTOR: We're going to consult our pulmonology colleagues. We may need to place a filter in one of your large veins to catch any clots before they reach your lungs. But the priority is getting you to surgery for the dissection.
+
+PATIENT: This is... this is a lot to take in.
+
+DOCTOR: I know it is. Let me go through the plan with you step by step, okay?
+
+PATIENT: Yes, please.
+
+DOCTOR: First, you're staying here in the Coronary Care Unit where we can monitor you very closely. We need to keep your blood pressure controlled - not too high, because that could make the dissection worse. We're going to continue your heart failure medications, your digoxin for your irregular heart rhythm, and gentle diuretics to help with the swelling.
+
+PATIENT: Okay.
+
+DOCTOR: We're holding your blood thinners because of the dissection risk. We're going to order an ultrasound of your leg veins to see if there are clots there and help us decide about the filter.
+
+PATIENT: What about my gallbladder problem?
+
+DOCTOR: That's going to have to wait. Right now, your heart is the priority. The good news is your gallbladder symptoms are improving with the antibiotics and pain medication. Once we get through the cardiac surgery and you're stable, we can address the gallstones.
+
+PATIENT: And the surgery... is it... what are my chances?
+
+DOCTOR: I'm not going to lie to you - this is very serious. You have multiple life-threatening conditions happening at once. But you're in the right place, and we have excellent surgeons. The surgery is high-risk, but without it, the dissection could rupture, which would be fatal.
+
+PATIENT: I understand. I want to do whatever gives me the best chance.
+
+DOCTOR: Good. That's what we want too. I also noticed in your labs that your sodium is a bit low - 130 - which is common with heart failure. We're going to restrict your fluids to 2 liters a day and monitor your electrolytes daily. Your kidney function is actually pretty good considering everything.
+
+PATIENT: That's something, I guess.
+
+DOCTOR: Your white blood cell count is still a bit elevated at 13,830, probably from the infection you had initially. We'll keep monitoring that. Your liver tests show some elevation in your bilirubin and other markers, which is from the gallstones and possibly some congestion from your heart failure.
+
+PATIENT: Doctor, can I ask... how long have I had this? The dissection?
+
+DOCTOR: Based on your symptoms - the six weeks of shortness of breath, the back pain this past week - it's hard to say exactly. Sometimes dissections happen acutely, but you may have had an aneurysm developing over time that then dissected more recently.
+
+PATIENT: Could I have prevented this?
+
+DOCTOR: The most important risk factors are high blood pressure and smoking. Controlling blood pressure is critical. But right now, we need to focus on moving forward with treatment.
+
+PATIENT: You're right. What do I need to do?
+
+DOCTOR: Try to stay calm and rest. Don't strain or do anything that would increase your blood pressure suddenly. We're going to be checking on you frequently. The surgical team will come talk to you about the operation. Do you have family we should contact?
+
+PATIENT: I have family back in Uruguay. I should call them.
+
+DOCTOR: Yes, please do. We're going to have a family meeting to discuss everything in detail. Is there anyone here with you?
+
+PATIENT: No, I'm here alone for work.
+
+DOCTOR: Okay. We'll make sure you have support. I also need to ask you about your code status - if your heart were to stop, would you want us to do everything to try to restart it?
+
+PATIENT: Yes, yes, I want everything done.
+
+DOCTOR: Alright, we have you as a full code. One more thing - we can't use blood thinning shots for preventing blood clots because of your dissection, so we're going to use compression devices on your legs instead.
+
+PATIENT: Whatever you think is best, doctor.
+
+DOCTOR: We're going to take good care of you, Mr. Cotto. Do you have any other questions for me right now?
+
+PATIENT: I just... I'm scared. This morning I was just worried about my gallbladder, and now...
+
+DOCTOR: I know this is overwhelming. It's a lot of information, and it's frightening. But you're in the Coronary Care Unit now, we're monitoring you constantly, and we're going to get you the surgery you need. The next few days are going to be challenging, but we're going to be with you every step of the way.
+
+PATIENT: Thank you, doctor. I appreciate your honesty.
+
+DOCTOR: Of course. I'll be back to check on you later today, and the surgical team should be by soon. If you need anything or have any concerns, the nurses will page me immediately. Try to rest, and make those phone calls to your family.
+
+PATIENT: I will. Thank you.
+
+DOCTOR: You're welcome. We'll talk again soon.

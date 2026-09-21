@@ -1,0 +1,191 @@
+DOCTOR: Good afternoon, Mr. Amato. I'm Dr. Spanevello. I'm the admitting physician, and I'll be overseeing your care while you're here.
+
+PATIENT: Hello, Doctor. Please, call me Dolores. It's an old family name.
+
+DOCTOR: Of course, Dolores. I've read the notes from the Emergency Department, but I'd like to hear from you directly. Can you tell me what happened today?
+
+PATIENT: Well, it's all a bit of a blur. One minute I was sitting in my chair, talking to my wife, and the next... I was waking up with her looking over me, very worried. She said I passed out.
+
+DOCTOR: Okay. And she was there the whole time?
+
+PATIENT: Yes, right there. She said it only lasted a minute or two.
+
+DOCTOR: Before this happened, were you feeling unwell at all? Any chest pain, a feeling like your heart was racing or skipping beats?
+
+PATIENT: No, nothing like that. I felt perfectly fine. No dizziness, no shortness of breath, no sweating. It just came out of the blue.
+
+DOCTOR: And when you woke up, how did you feel? Any confusion?
+
+PATIENT: Not confused, no. I knew where I was. I just felt... shaky. A little weak.
+
+DOCTOR: Your wife mentioned you might have been shaking during the episode. Do you remember anything like that?
+
+PATIENT: I think so, maybe my arms and legs? It's fuzzy. But she said I didn't bite my tongue or... you know, lose control of my bladder.
+
+DOCTOR: That's very helpful, thank you. Has anything like this ever happened before? Fainting, or any kind of seizure?
+
+PATIENT: Never. This was a first.
+
+DOCTOR: Any recent head injuries or falls?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: And have you been sick recently? Any fever, or maybe not drinking enough water?
+
+PATIENT: No, I've been feeling my usual self.
+
+DOCTOR: Okay. I need to get a clear picture of your health. I see you have a history of high blood pressure and high cholesterol?
+
+PATIENT: That's right. For years.
+
+DOCTOR: And a recent diagnosis of Parkinson's disease?
+
+PATIENT: Yes, just a few months ago. It's mostly just this tremor in my hand when I'm resting. It doesn't stop me from doing anything. I'm still getting around fine on my own.
+
+DOCTOR: I see that. You're fully independent at home?
+
+PATIENT: Oh yes. My wife and I manage everything. The kids are nearby if we need them, but we do just fine.
+
+DOCTOR: Good to hear. I also see you've had a few surgeries in the past? On your lower back and right shoulder?
+
+PATIENT: Yes, that was a while ago. And my appendix out when I was a kid.
+
+DOCTOR: And that leads to some chronic pain, is that right?
+
+PATIENT: Aches and pains, you know. Comes with the territory.
+
+DOCTOR: I understand. Now, let's go over your medications. It's important I get this right. Are you taking Lovastatin for cholesterol?
+
+PATIENT: Yes, 20 milligrams.
+
+DOCTOR: Propranolol, 20 milligrams twice a day, for your blood pressure?
+
+PATIENT: Correct.
+
+DOCTOR: Something for your thyroid?
+
+PATIENT: Yes, a small pill every morning.
+
+DOCTOR: And Tamsulosin, which is also called Flomax?
+
+PATIENT: Yes.
+
+DOCTOR: And Pantoprazole, or Protonix, for stomach acid?
+
+PATIENT: That's the one.
+
+DOCTOR: And you take something for pain as needed?
+
+PATIENT: Yes, just an over-the-counter thing usually.
+
+DOCTOR: Have there been any changes to these medications recently? New doses, new pills?
+
+PATIENT: No, everything's been the same for a while. I take them every day like I'm supposed to.
+
+DOCTOR: Do you have any allergies to medications?
+
+PATIENT: None that I know of.
+
+DOCTOR: Okay. A few more lifestyle questions. Do you smoke?
+
+PATIENT: Never touched them.
+
+DOCTOR: And any alcohol or drug use?
+
+PATIENT: No, none at all.
+
+DOCTOR: Is there any history in your family of anyone passing out, having seizures, or having heart problems at a young age?
+
+PATIENT: No, nothing like that in my parents or siblings.
+
+DOCTOR: Okay, Dolores, thank you. I'm just going to run through a quick checklist of symptoms. Any fever, chills, or weight changes?
+
+PATIENT: No.
+
+DOCTOR: Headaches or vision problems?
+
+PATIENT: No.
+
+DOCTOR: Any trouble breathing, cough, or pain in your legs?
+
+PATIENT: No.
+
+DOCTOR: What about your stomach? Any pain, nausea, or changes in your bowel movements?
+
+PATIENT: Everything's been normal there.
+
+DOCTOR: Great. I'm going to do a physical exam now, if that's alright. I'll talk you through it.
+
+PATIENT: Go ahead.
+
+DOCTOR: Your temperature is 36.8, which is perfectly normal. Your heart rate is 93, a little fast, and your blood pressure is a bit high at 158 over 93. We'll keep an eye on that. Your oxygen is 98 percent, which is excellent.
+
+PATIENT: The blood pressure is probably just from all this excitement.
+
+DOCTOR: That's very possible. I'm just going to have a look at your eyes. Can you follow my finger? Good. Pupils are equal and reactive. Now open your mouth and say "ah." Oropharynx is clear.
+
+PATIENT: Ahhh.
+
+DOCTOR: Perfect. Now I'll feel the glands in your neck. No swelling. And I'm checking the arteries here... they feel fine, no blockages I can hear. Now, please take a deep breath for me.
+
+ 
+
+DOCTOR: And again. Your breath sounds are a little diminished, a little quiet, but I don't hear any wheezing or fluid. Lungs are clear.
+
+PATIENT: Okay.
+
+DOCTOR: Now I'm going to listen to your heart. Your heart has a regular rhythm, sounds nice and strong. No murmurs.
+
+PATIENT: Good.
+
+DOCTOR: I'm just going to press gently on your abdomen. Let me know if anything hurts.
+
+PATIENT: No, that's fine. No pain.
+
+DOCTOR: Good, it's nice and soft. No tenderness. Now, I see the mild resting tremor in your hand, which you mentioned. Can you give my fingers a squeeze? Good strength. Wiggle your toes for me. Excellent. No swelling in your legs.
+
+PATIENT: See? I'm fine.
+
+DOCTOR: You're looking very well. Can you tell me your full name, where you are, and what year it is?
+
+PATIENT: Dolores Amato. I'm in the hospital. And it's 2024.
+
+DOCTOR: Perfect. You're alert and oriented. Your neurologic exam seems to be completely back to your baseline.
+
+PATIENT: So what do you think happened, Doctor?
+
+DOCTOR: That's what we need to figure out. So far, the news is mostly good. The tests they did downstairs—the EKG for your heart, the CT scan of your head, and another scan to look for blood clots in your lungs—all came back clear. No signs of a heart attack, a stroke, or a clot.
+
+PATIENT: Well, that's a relief.
+
+DOCTOR: It is. However, a couple of your blood tests came back a little unusual. Your white blood cell count is elevated, which can sometimes signal an infection or just be a reaction to stress. Also, a substance in your blood called ammonia is a little high.
+
+PATIENT: Ammonia? What does that mean?
+
+DOCTOR: It can be elevated for several reasons, and we need to investigate. Often it's related to liver function, but your liver tests were normal. For now, it's just something we need to watch.
+
+PATIENT: So what's the plan?
+
+DOCTOR: The plan is to admit you to the hospital overnight for observation. We're going to put you on a heart monitor, just to make sure you don't have any irregular heart rhythms. We'll also have a neurologist, a brain specialist, come see you to evaluate the possibility that this was a seizure. They may recommend a test called an EEG to look at your brain waves.
+
+PATIENT: Okay.
+
+DOCTOR: We'll also repeat those blood tests, including the ammonia level, to see which way they're trending. And the nurses will check your blood pressure when you're lying down and then again when you stand up, to see if it drops.
+
+PATIENT: That seems like a lot.
+
+DOCTOR: It's a thorough approach to make sure we don't miss anything. We'll continue your home medications for now, and we'll keep a close eye on your blood pressure. The main goal is to figure out why you passed out and make sure it doesn't happen again.
+
+PATIENT: I understand.
+
+DOCTOR: Lastly, we have to ask all our patients about their wishes for medical care. If your heart were to stop, would you want us to perform CPR and use all available measures to resuscitate you?
+
+PATIENT: Yes, absolutely. Full code, as they say.
+
+DOCTOR: Understood. Do you or your wife have any questions for me right now?
+
+PATIENT: No, I think you've explained it well. We just want to know what's going on.
+
+DOCTOR: Of course. Try to get some rest. We'll take good care of you. I or one of my colleagues will be back to check on you later.
+
+PATIENT: Thank you, Doctor.

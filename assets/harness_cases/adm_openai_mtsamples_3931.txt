@@ -1,0 +1,137 @@
+DOCTOR: Good morning. I'm Dr. Petitjean, one of the hospital doctors. I'm taking over for the team that saw you in the Emergency Department. Is this Leo?
+
+PATIENT: Yes, this is him. I'm his mom, Sarah.
+
+DOCTOR: Hi Sarah, hi Leo. I've read through the notes from overnight, but I'd like to hear from you what's been going on. What brought you all in?
+
+PATIENT: It started about two days ago, maybe a little more. Just a runny nose, a little bit of a fever, you know, a typical cold.
+
+DOCTOR: Okay, like a little upper respiratory thing.
+
+PATIENT: Right. But then yesterday, it just... it got bad, really fast. He started coughing, and then he was having a really hard time breathing.
+
+DOCTOR: A hard time breathing, can you tell me more about what that looked like?
+
+PATIENT: He was breathing so fast, and it looked like he was... sucking in under his ribs. It was really scary. That's when we came to the ER.
+
+DOCTOR: That absolutely sounds scary. It sounds like you did the right thing coming in. The notes say he was wheezing quite a bit when he arrived.
+
+PATIENT: Yes, you could hear it. A whistling sound when he breathed. They gave him a bunch of breathing treatments in the ER.
+
+DOCTOR: They did. He got several treatments with a nebulizer, which is that mist machine, to help open up his airways. It seemed to help, but he was still working pretty hard, so they put him on a continuous treatment for a while and gave him some steroids to help with the inflammation.
+
+PATIENT: Yeah, he seemed to get a little better after that. His fever went away, too.
+
+DOCTOR: That's great. And I see they were able to wean him off the continuous machine overnight and just give him treatments every few hours, and he's been able to stay off oxygen. That's all good progress.
+
+PATIENT: He does seem a little more comfortable this morning. Still coughing though.
+
+DOCTOR: I'd expect that. Now, just to make sure I have his whole history right... has he ever had breathing problems like this before? Any history of asthma or anything similar?
+
+PATIENT: No, never. This is the first time. He's always been a really healthy kid.
+
+DOCTOR: No previous hospitalizations or major illnesses?
+
+PATIENT: None at all.
+
+DOCTOR: Okay. And does he take any medications at home?
+
+PATIENT: No, nothing.
+
+DOCTOR: And is he allergic to any medicines that you know of?
+
+PATIENT: No, not that we know of.
+
+DOCTOR: Great. Let me ask a few other quick questions. Who lives at home with Leo?
+
+PATIENT: Just me, my husband, and his older sister. She's in elementary school.
+
+DOCTOR: Okay. Does anyone in the house smoke?
+
+PATIENT: No, definitely not.
+
+DOCTOR: And does Leo go to daycare?
+
+PATIENT: Yes, he does.
+
+DOCTOR: That's often where these colds get started. Are his immunizations all up to date?
+
+PATIENT: Yes, they are.
+
+DOCTOR: Any pets at home? Cats, dogs?
+
+PATIENT: No pets.
+
+DOCTOR: And one more, just to be thorough. Is there any chance at all he could have choked on or swallowed something small, like a piece of a toy or food?
+
+PATIENT: Oh, no, I don't think so. I'm always with him.
+
+DOCTOR: Perfect. And any family history of things like asthma, severe allergies, or any kind of lung problems?
+
+PATIENT: No, not on either side of the family.
+
+DOCTOR: Okay, thanks for all that information. How has his appetite been?
+
+PATIENT: He's not really interested in food. He's drinking a little, but less than usual.
+
+DOCTOR: What about wet diapers? Is he still making a good amount?
+
+PATIENT: Yes, his urine output seems okay.
+
+DOCTOR: Any vomiting or diarrhea?
+
+PATIENT: No, none of that.
+
+DOCTOR: And his energy level? I imagine it's pretty low.
+
+PATIENT: Yeah, he's been very tired. Not his usual self at all.
+
+DOCTOR: Okay, Leo. I'm going to do a quick exam, is that alright? I'll be very gentle. Can you sit up for me, buddy?
+
+PATIENT: It's okay, sweetie. The doctor is just going to listen.
+
+DOCTOR: I'm just going to look in your ears and mouth first. Okay, mouth looks good, nice and moist. Ears look perfect. Neck is nice and soft. Now, let's listen to your heart... good, strong, regular rhythm. Now for your lungs. Can you take a big breath for me? Good boy. One more...
+
+PATIENT: DOCTOR: Okay. I can see he's still using some of those muscles below his ribs to breathe, what we call mild retractions. And listening, I can definitely still hear wheezing on both sides, and the air isn't moving quite as well in the top part of his right lung. But I'm not hearing any crackles, which is good. Let me just feel your tummy... nice and soft. Everything feels fine there. He's alert and seems tired but interactive.
+
+PATIENT: So what do you think is going on? Is it just a bad cold?
+
+DOCTOR: Well, we did get some tests back from the ER that give us a clearer picture. We did a chest x-ray, and the official radiology report noted a possible spot on his right upper lung. It could be an area that's a little collapsed from the inflammation, or it could be an infiltrate, which would mean pneumonia.
+
+PATIENT: Pneumonia?
+
+DOCTOR: It's a strong possibility. We also did some blood work. His overall white blood cell count was normal, but the type of cells, specifically the 'bands,' were markedly elevated. His C-reactive protein, which is an inflammation marker, was also a little high.
+
+PATIENT: What does that mean?
+
+DOCTOR: Both of those lab findings suggest his body is mounting a strong response to a bacterial infection. So, putting it all together—the wheezing, the spot on the x-ray, and the lab results—we believe he has a community-acquired pneumonia on top of what we call reactive airway disease.
+
+PATIENT: Reactive airway disease? Is that asthma?
+
+DOCTOR: It's the same type of process. Since it's his first time, we call it viral-induced wheezing or reactive airways. It means the virus irritated his lungs and made the airways tighten up, causing the wheeze. The pneumonia is a secondary infection that has settled in his lung.
+
+PATIENT: Oh, wow. Okay. So what's the plan?
+
+DOCTOR: The plan is to treat both things. For the pneumonia, we've already started him on two antibiotics, amoxicillin and azithromycin. He'll take those by mouth.
+
+PATIENT: Okay.
+
+DOCTOR: For the wheezing, we're going to continue the breathing treatments. We'll switch him from the nebulizer machine to a regular inhaler with a spacer, which is easier. It'll be a rescue inhaler called Xopenex every four hours for now. We'll also keep him on the daily inhaled steroid, it's called QVAR, to help calm down the inflammation in his lungs.
+
+PATIENT: So he's staying in the hospital?
+
+DOCTOR: Yes, we'll admit him to the general pediatrics floor. We want to monitor him closely. We'll keep checking his breathing and his oxygen levels with that little light on his finger, the pulse oximetry. We need to make sure he continues to improve and doesn't get worse. I anticipate he'll probably be here for another day or two.
+
+PATIENT: Okay, that makes sense.
+
+DOCTOR: Our main goals are to make sure his breathing work stays low, he stays off oxygen, and he starts eating and drinking better. Once he's stable, we can send him home to finish the antibiotics. We'll teach you how to use the inhalers before you go.
+
+PATIENT: That sounds like a good plan. Thank you for explaining it all.
+
+DOCTOR: Of course. Do you have any other questions for me right now?
+
+PATIENT: I don't think so. You've been very clear.
+
+DOCTOR: Okay. The nurses will be in shortly, and I'll be back to check on him again later today. Just let us know if anything changes or if you're worried.
+
+PATIENT: We will. Thank you, Doctor.

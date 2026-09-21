@@ -1,0 +1,178 @@
+DOCTOR: Good afternoon, Mr. Patla. I’m Dr. Batra, one of the resident physicians working with Dr. Shanker today. How are you holding up? 
+PATIENT: Afternoon, doctor… honestly, not great. My back’s killing me, and my legs just don’t want to work. 
+
+DOCTOR: I’m sorry to hear that. Let’s start from the beginning so I can understand what’s been happening. When did this all start? 
+PATIENT: Hmm… about ten days ago, maybe the third of December. My lower back started aching. Nothing too bad at first, just a dull, constant pain. 
+
+DOCTOR: Okay, and has that pain changed over the past ten days? 
+PATIENT: Yeah—it’s gotten worse each day. By the sixth or so, it was shooting down my right leg, kind of like a lightning bolt. 
+
+DOCTOR: Down the back of your leg? 
+PATIENT: Exactly, right down the back. Then, a few days later, it started in my left leg too. 
+
+DOCTOR: So both legs now. When did you start noticing weakness or trouble walking? 
+PATIENT: I could tell around the tenth. My legs felt heavy, like I was dragging sandbags. Then the next day, I could barely make it across the room. 
+
+DOCTOR: Did you see a doctor at that time? 
+PATIENT: Yeah, I went to my local doctor on the eleventh. He didn’t find much—gave me some pills for pain, some kind of anti-inflammatory. 
+
+DOCTOR: Did those help at all? 
+PATIENT: Not really. Actually, after I took them and drove home, my legs felt worse. Like they were giving out from under me. 
+
+DOCTOR: And that brings us to this morning? 
+PATIENT: That’s right. I was trying to walk to my car for another appointment, and my legs just… gave out. I fell straight down. Couldn’t stand back up. 
+
+DOCTOR: Did you hit your head or lose consciousness? 
+PATIENT: No, just kind of crumpled. My back hurt like hell, but I didn’t black out. 
+
+DOCTOR: Did you have any fever, chills, or recent injuries before all this started? 
+PATIENT: No fever or chills. Didn’t fall before today either. 
+
+DOCTOR: Any trouble with your bladder or bowels? 
+PATIENT: I… haven’t wet myself or anything. But now that you mention it, I haven’t peed in a while. Maybe since this morning. 
+
+DOCTOR: Okay, we’ll check that. Any numbness or tingling anywhere? 
+PATIENT: Yeah. Both feet and up my legs a bit. Like they’re asleep—numb and tingly. Started about the same time the weakness got bad. 
+
+DOCTOR: Alright. Let’s go through your past medical problems. Do you have any heart issues? 
+PATIENT: Yeah, had a heart attack back in ’78. They told me I’ve got blocked arteries. 
+
+DOCTOR: Are you on any medications for your heart? 
+PATIENT: I take a few—Propranolol, Procardia, and… um… Altace. I’ve also got some water pill, Zarox-something. 
+
+DOCTOR: Zaroxolyn? 
+PATIENT: Yeah, that sounds right. 
+
+DOCTOR: And I see you’re on Coumadin, right? 
+PATIENT: Yes, since August. They found some narrowing in my neck arteries after I lost vision for a few minutes in my right eye. They said it was a “mini-stroke” or something like that. 
+
+DOCTOR: Understood. Any issues with your prostate in the past? 
+PATIENT: Oh yeah, I had surgery for that years ago. They went in through… well, the urinary passage. 
+
+DOCTOR: A TURP procedure? 
+PATIENT: That’s the one. 
+
+DOCTOR: Any other surgeries? 
+PATIENT: I had my gallbladder out a long time ago. 
+
+DOCTOR: Any allergies to medicines? 
+PATIENT: Nope, none that I know of. 
+
+DOCTOR: Do you live alone, or does someone stay with you? 
+PATIENT: Just me. Been on my own since my wife passed. I manage fine—did everything myself till this week. 
+
+DOCTOR: Do you smoke or drink? 
+PATIENT: I do smoke. Half a pack, sometimes a full pack a day. Been doing that since I was about fifteen. Don’t drink or mess with anything else. 
+
+DOCTOR: Thank you. How about your parents—any major health issues? 
+PATIENT: My dad had heart valve problems. Died before sixty. Mom had diabetes. My brother had heart surgery last summer. 
+
+DOCTOR: Got it. Let’s check a few systems: Any weight loss, fever, or chills recently? 
+PATIENT: Nope, none of that. I just feel worn out from this pain. 
+
+DOCTOR: Any headaches, vision changes, or trouble hearing? 
+PATIENT: No headaches. My right eye’s the one that went blurry back in August, but it hasn’t changed since then. 
+
+DOCTOR: Chest pain, shortness of breath, palpitations? 
+PATIENT: No chest pain. Sometimes I wheeze, especially with this cold air. 
+
+DOCTOR: Coughing or sputum? 
+PATIENT: A bit of a morning cough. Been that way for years. 
+
+DOCTOR: Nausea, vomiting, or changes in your bowels? 
+PATIENT: No, stomach’s fine. I went this morning, normal. 
+
+DOCTOR: Any bleeding or bruising since starting Coumadin? 
+PATIENT: Not really. Maybe a bit easier to bruise, but nothing bad. 
+
+DOCTOR: Alright, Mr. Patla, I’m going to examine you now. Let me know if anything hurts too much. 
+PATIENT: Okay. 
+
+DOCTOR: Heart rate’s steady. Lungs—hmm, I hear a few rhonchi, and a little wheezing when you breathe in. Do you feel short of breath? 
+PATIENT: A bit when I lie flat. 
+
+DOCTOR: We’ll note that. Your abdomen feels soft, not tender. Bowel sounds are good. I can feel a small bulge in your right groin—looks like a hernia, but it’s soft and goes back in. 
+
+PATIENT: Oh yeah, that’s been there for a while. Doesn’t bother me. 
+
+DOCTOR: Okay. Let’s check your legs next. Can you lift your right leg off the bed? 
+PATIENT: Not much… maybe a little. 
+
+DOCTOR: Alright, that’s about 4 minus out of 5. How about pushing your foot up like you’re pointing your toes toward your head? 
+PATIENT: Can’t really. 
+
+DOCTOR: That’s very weak, maybe 2 out of 5. Same on the left? 
+PATIENT: Yeah, about the same. 
+
+DOCTOR: Okay, and when I tap below your kneecap here… just a slight movement on the right, almost none on the left. Ankles—no reflexes. 
+
+PATIENT: I don’t feel much down there. 
+
+DOCTOR: Let’s check sensation. Do you feel this vibration on your big toe? 
+PATIENT: Barely. Fainter on the right. 
+
+DOCTOR: Pinprick feels normal though. Okay, upper body strength is good—5 out of 5 everywhere. 
+
+PATIENT: So it’s just my legs, huh? 
+
+DOCTOR: Yes, mostly your legs. Your speech and thinking are perfectly clear. I’m going to check your rectal tone briefly—it’s important for your nerves. 
+PATIENT: Alright, go ahead. 
+
+DOCTOR: Tone feels normal, and you can squeeze—good. 
+
+PATIENT: That’s good, I guess. 
+
+DOCTOR: Yes. From what I’m seeing—severe weakness in both legs, absent ankle reflexes, and the pattern of numbness—the nerves in your lower spine are being compressed, likely around the L3-L4 level. 
+
+PATIENT: Compressed? You mean like a pinched nerve? 
+
+DOCTOR: Essentially, yes, but more serious. The MRI we just got shows a large disc pushing on the nerves that control your legs and bladder. It’s called cauda equina syndrome. 
+
+PATIENT: That sounds bad. 
+
+DOCTOR: It can be, but we caught it quickly. You’ll need emergency surgery to relieve the pressure. Our neurosurgeons are on their way to see you tonight. 
+
+PATIENT: Surgery… tonight? 
+
+DOCTOR: Yes, the sooner the better—to prevent permanent weakness or incontinence. Because you’re on Coumadin, we’ll need to reverse its effects before surgery for safety. 
+
+PATIENT: So you’ll stop that pill? 
+
+DOCTOR: Exactly. We’ll hold it and give you something to help your blood clot normally again. 
+
+PATIENT: Alright. 
+
+DOCTOR: Your kidney numbers are also a bit high, likely from the anti-inflammatory you took and not drinking much. We’ll start IV fluids and avoid any more of those pain pills. 
+
+PATIENT: Figures. My regular doctor gave me those. 
+
+DOCTOR: It’s a common issue. We’ll be careful. For pain, we’ll give you small doses of morphine through the IV instead. 
+
+PATIENT: Whatever helps. It’s been awful. 
+
+DOCTOR: We’ll also put a catheter in your bladder to keep track of your urine and make sure you’re not retaining. 
+
+PATIENT: Okay. 
+
+DOCTOR: You’ve got a bit of wheezing, probably from smoking and chronic bronchitis. We’ll give you breathing treatments and have you use a breathing device to keep your lungs clear after surgery. 
+
+PATIENT: I’ll do whatever you say, doc. 
+
+DOCTOR: Good. We’ll keep you on your heart medicines except the water pill, since your kidneys need a break. And we’ll put you on a heart monitor while you’re here. 
+
+PATIENT: Makes sense. 
+
+DOCTOR: Do you know your code status—if your heart were to stop, would you want us to do everything to resuscitate you? 
+PATIENT: Yes, do everything. I’m not ready to go yet. 
+
+DOCTOR: Alright, we’ll note you’re full code. After surgery, we expect you’ll need some rehab to get your strength back. 
+
+PATIENT: I figured as much. As long as I can walk again. 
+
+DOCTOR: That’s our goal. Any questions before I call the neurosurgery team? 
+PATIENT: No, I appreciate you explaining it all. 
+
+DOCTOR: Of course. We’ll get things moving right away and keep you comfortable. I’ll check back in a bit once the surgeons arrive. 
+PATIENT: Thank you, doctor. 
+
+DOCTOR: You’re welcome, Mr. Patla. We’ll take good care of you.

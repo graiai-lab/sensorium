@@ -1,0 +1,133 @@
+DOCTOR: Good morning. I'm Dr. Brown. I'm one of the doctors on the medical-psychiatry service here. Can you tell me your full name and date of birth?
+
+PATIENT: ...Alex. Alex Vargas. It's... uh... May 10, 1997.
+
+DOCTOR: Okay, Alex. That makes you 23, is that right?
+
+PATIENT: DOCTOR: Thanks, Alex. I've read the notes from the emergency department, but I want to hear it from you. What brought you into the hospital?
+
+PATIENT: The social worker. She called them.
+
+DOCTOR: I see. And what did you talk to the social worker about? What was happening that made her concerned?
+
+PATIENT: The voices.
+
+DOCTOR: Okay. Can you tell me about the voices? What are they saying?
+
+PATIENT: ...They're telling me to do things. Bad things.
+
+DOCTOR: What kind of bad things? Are they telling you to hurt yourself?
+
+PATIENT: They say I should kill myself. That it's the only way.
+
+DOCTOR: That sounds incredibly distressing, Alex. I'm glad you're here with us where we can keep you safe. How long have the voices been this bad?
+
+PATIENT: I don't know. A week maybe. They've been getting worse... for a while. Maybe two, three weeks.
+
+DOCTOR: Okay. And when did you last take your prescribed medications for schizophrenia?
+
+PATIENT: A long time. Months.
+
+DOCTOR: Why did you stop taking them?
+
+PATIENT: I was on the street. It's... hard to keep track of things. They were gone.
+
+DOCTOR: I understand. Living on the street is incredibly tough. Have you been getting enough to eat or sleep out there?
+
+PATIENT: No. I'm... I'm tired. All the time. So weak. And I'm not hungry. Nothing tastes good.
+
+DOCTOR: Have you been feeling very down? Depressed?
+
+PATIENT: Yeah. Nothing feels good. Nothing matters. I just want to be left alone.
+
+DOCTOR: It sounds like you've been going through a very difficult time. Besides what we've talked about, have you had any recent head injuries? Or have you been feeling sick, like with a fever or a bad cough?
+
+PATIENT: No.
+
+DOCTOR: Okay. And what about any alcohol or drug use recently?
+
+PATIENT: No. Not for a long time.
+
+DOCTOR: Do you smoke cigarettes?
+
+PATIENT: No.
+
+DOCTOR: Alex, I know your medical history includes Crohn's disease. How has that been? Any stomach pain or diarrhea?
+
+PATIENT: The usual. Sometimes my stomach hurts. I get diarrhea. It's not worse than normal.
+
+DOCTOR: Okay. I also see you have a history of anemia and stomach ulcers. And have you had any surgeries in the past?
+
+PATIENT: No surgery.
+
+DOCTOR: Do you have any allergies to medications?
+
+PATIENT: No.
+
+DOCTOR: Is there any family I can contact for you? A parent, a sibling?
+
+PATIENT: No.
+
+DOCTOR: Okay, Alex. I'm going to do a physical exam now. It will just take a few minutes. I'll tell you what I'm doing as I go.
+
+PATIENT: DOCTOR: Alright, just looking at you, I can see you're very thin and look exhausted. Your hygiene seems like it's been difficult to keep up with. Let's start. I'm just going to feel your head, any tenderness?
+
+PATIENT: No.
+
+DOCTOR: Okay. Now I'm going to shine a light in your eyes. Just look straight ahead for me. Good. Pupils are equal and reactive. Can you follow my finger with just your eyes? Great. Now open your mouth and say 'ah'. Okay, mucous membranes are dry, and it looks like you have some dental problems we should address later.
+
+PATIENT: DOCTOR: I'm just going to feel the glands in your neck. Neck is supple, no swelling. Now, I'll listen to your heart and lungs. Just breathe normally.
+
+PATIENT: DOCTOR: Heart has a regular rate and rhythm. Lungs sound perfectly clear. That's good. Now, I'm going to have you lie back so I can check your abdomen.
+
+PATIENT: DOCTOR: I'm just going to press gently. Let me know if anything hurts.
+
+PATIENT: DOCTOR: Any pain here?
+
+PATIENT: No.
+
+DOCTOR: How about over here, on the right side?
+
+PATIENT: ...A little.
+
+DOCTOR: Just a mild tenderness there in the right lower quadrant. I don't feel any signs of acute inflammation, though. Bowel sounds are present. Okay, you can sit up. I'm just checking your arms and legs for swelling. Everything looks fine. Pulses are good.
+
+DOCTOR: Alright, Alex, the exam is done. We're going to get things figured out. First and foremost, we need to get the psychosis and the suicidal thoughts under control. We're going to restart you on an antipsychotic medication called Risperdal. It should help quiet the voices and help you think more clearly.
+
+PATIENT: Okay.
+
+DOCTOR: We'll also give you a second medication called Cogentin to prevent any side effects like stiffness. Now that you're here and have agreed to treatment, we can change your admission from involuntary to voluntary status.
+
+PATIENT: DOCTOR: Now, there's something else important we need to discuss. Because of your history of Crohn's and the pain in your abdomen, we did a CT scan in the emergency room.
+
+PATIENT: A scan?
+
+DOCTOR: Yes, a special x-ray of your belly. The scan showed some changes in your colon, in the large intestine. There's an area that looks thickened and a soft tissue density that has gotten bigger since your last scan.
+
+PATIENT: What does that mean?
+
+DOCTOR: It means we're concerned there might be a growth. It could be related to your Crohn's disease, but we also have to consider the possibility of something more serious, like a tumor or even cancer.
+
+PATIENT: Cancer?
+
+DOCTOR: It is a possibility we have to investigate. To do that, we need to do a colonoscopy, where a specialist uses a camera to look inside your colon. To get this workup done properly, we're going to transfer you from this psychiatric unit to a room on the main medical floor.
+
+PATIENT: So I'm moving?
+
+DOCTOR: Yes. You'll have a GI doctor, Dr. Yuan-Kai, who will manage that part of your care. But don't worry, a psychiatrist, Dr. Marshall, will see you every day on the medical floor to continue managing the Risperdal and your mental health. We're going to treat both things at the same time.
+
+PATIENT: Okay.
+
+DOCTOR: Your blood work also shows you're still anemic, which means your red blood cell count is low. This could be from your Crohn's or potential bleeding in your stomach. We're going to start you on iron pills for that and keep an eye on your blood counts.
+
+PATIENT: DOCTOR: And for your history of ulcers and general stomach protection, we're starting a few medications: Protonix, Pepcid, and Reglan. It's a lot, I know, but it's all to help you feel better and get to the bottom of this.
+
+PATIENT: ...Okay.
+
+DOCTOR: Do you have any questions for me right now, Alex?
+
+PATIENT: No.
+
+DOCTOR: Okay. We're going to take good care of you. The plan for today is to get you started on these medications and arrange the transfer to the medical floor. The most important thing you can do is try to rest and let the medicine start to work. Someone will be in shortly to talk to you about the move.
+
+PATIENT: Alright.

@@ -1,0 +1,156 @@
+DOCTOR: Hi there, Mr. Hanson? I'm Dr. Reyes, one of the hospitalist doctors. The emergency department team asked me to come see you. I've had a chance to look over your chart, but I'd like to hear from you what's been going on.
+
+PATIENT: Hey, doc. Yeah, this is... this is awful. My face is killing me.
+
+DOCTOR: It certainly looks very uncomfortable. Can you walk me through it? What brought you in today?
+
+PATIENT: It's my jaw. The whole right side is just... swollen and throbbing. The pain is just... it's a 10 out of 10.
+
+DOCTOR: I'm sorry to hear that. When did this all start?
+
+PATIENT: Well, I had my wisdom teeth taken out on Monday. All four of them.
+
+DOCTOR: Okay, that was three days ago.
+
+PATIENT: Yeah. And the first day was fine, you know? What you'd expect. Some pain, a little swelling. But then Tuesday, it just started getting worse and worse. The pain got really bad, and the swelling just blew up.
+
+DOCTOR: So this worsening pain and swelling started about two days ago?
+
+PATIENT: Exactly. It’s a deep, throbbing pain, right here at the corner of my jaw. And the side of my face is red and feels really hot.
+
+DOCTOR: I can see the redness from here. Have you had any other symptoms along with the pain and swelling?
+
+PATIENT: Yeah, I feel totally wiped out. I started getting fevers yesterday, and I had the chills pretty bad last night. I took my temperature this morning before coming in, and it was 102.5.
+
+DOCTOR: That's a significant fever. And how has it been affecting your ability to eat or drink?
+
+PATIENT: I can't. I literally can't open my mouth. Look... that's it. That's as far as it goes.
+
+DOCTOR: Wow, you're right. That's barely a centimeter. It must be very difficult to even talk. We call that trismus.
+
+PATIENT: It's impossible. I can’t eat, can't drink much, can't even really brush my teeth.
+
+DOCTOR: And what have you tried for the pain?
+
+PATIENT: The dentist gave me ibuprofen, the 600 milligram ones. I've been taking them every six hours, like clockwork, but they're barely touching it. I took one this morning.
+
+DOCTOR: Okay. So, to recap, the ER team saw you, noted the fever and that your heart rate was quite fast. They got an ENT, an ear, nose, and throat specialist, to see you, and they ordered a CT scan of your neck.
+
+PATIENT: Yeah, they mentioned something about an abscess?
+
+DOCTOR: That's right. The scan shows a significant infection in the tissues of your face, what we call cellulitis, and it looks like a collection of pus, an abscess, is starting to form right near where that lower wisdom tooth was taken out.
+
+PATIENT: Oh, man. That sounds bad.
+
+DOCTOR: It's a serious infection, which is why we need to admit you to the hospital. We need to get you on some strong IV antibiotics and get your pain under control.
+
+PATIENT: Okay. Whatever it takes.
+
+DOCTOR: I just need to ask a few more questions to get the full picture. Do you have any other medical problems I should know about?
+
+PATIENT: Not really. They did tell me recently that I have the beginning of gum disease... periodontitis, I think they called it. My orthodontist found it.
+
+DOCTOR: Okay, Stage I periodontitis. That's important to know. Any other surgeries besides the wisdom teeth removal on Monday?
+
+PATIENT: Nope, that's it.
+
+DOCTOR: And what medications are you taking at home? Just the ibuprofen and that special mouthwash?
+
+PATIENT: Yeah, the chlorhexidine rinse. Twice a day.
+
+DOCTOR: Any allergies to medications?
+
+PATIENT: None that I know of.
+
+DOCTOR: Okay. Tell me a little about your home life. Do you live with anyone?
+
+PATIENT: No, I live by myself in an apartment. I work as a manager at a retail store. I'm usually totally independent.
+
+DOCTOR: And do you smoke?
+
+PATIENT: Yeah, I do. About five cigarettes a day. Have for... maybe 10 years now.
+
+DOCTOR: Okay. Do you drink any alcohol?
+
+PATIENT: Nope, I don't drink.
+
+DOCTOR: Any recreational drug use?
+
+PATIENT: No.
+
+DOCTOR: And any medical problems that run in your family? Like bleeding problems or anything like that?
+
+PATIENT: Not really. My parents are both healthy.
+
+DOCTOR: Okay, great. Just a few more quick questions. You mentioned the fever and chills. Any chest pain?
+
+PATIENT: No chest pain, but my heart feels like it's been beating really fast sometimes.
+
+DOCTOR: That's the tachycardia we're seeing. Any cough or trouble breathing?
+
+PATIENT: No, breathing is fine.
+
+DOCTOR: Any nausea or vomiting?
+
+PATIENT: No, thank god. Just that I can't really get anything down.
+
+DOCTOR: Any headache or dizziness?
+
+PATIENT: No. Just... I'm really anxious about all this. It happened so fast.
+
+DOCTOR: That's completely understandable. Okay, I'm going to do a quick exam now.
+
+PATIENT: Alright.
+
+DOCTOR: Your temperature is still up at 101.8, and your heart rate is 112, so it's still quite fast. You clearly look like you're in a lot of pain. I'm going to take a closer look at your face, but I'll be very gentle.
+
+PATIENT: Okay.
+
+DOCTOR: Okay, there's significant swelling here over the right side of your jaw, and it's very firm and warm to the touch, just as you described. I don't feel a distinct squishy pocket yet. Now, can you try to open for me one more time? ...Okay, yeah, severely limited. Let me just use my light to peek inside.
+
+PATIENT: DOCTOR: The back of your throat looks okay, your uvula is right in the middle. The floor of your mouth doesn't look swollen, which is good. I can see your braces. Now I'm going to put just a tiny bit of pressure on the outside here...
+
+PATIENT: Ow, ow, ow.
+
+DOCTOR: I'm sorry, I know that hurts. I can see a little bit of pus coming from that extraction site for your lower right wisdom tooth. That's likely the source. Okay, I'm done with that part. I'm just going to feel your neck.
+
+PATIENT: DOCTOR: Neck is supple, no rigidity. Trachea is in the middle. Good. Now just take a deep breath for me.
+
+PATIENT: DOCTOR: Lungs sound perfectly clear. And your heart is fast, but the rhythm is regular. No murmurs. That all sounds good. I'll just quickly press on your abdomen... Any tenderness here?
+
+PATIENT: No, that's fine.
+
+DOCTOR: Okay, everything looks good. You're alert and oriented. The nerves in your face are a little hard to test because of the pain and swelling, but everything else seems intact.
+
+PATIENT: So... what's the plan?
+
+DOCTOR: Okay, so the main problem is this infection, the cellulitis with the developing abscess in your jaw. It's a complication from your surgery, and your underlying periodontitis and smoking were likely contributing risk factors.
+
+PATIENT: So the smoking made it worse?
+
+DOCTOR: It definitely doesn't help. Smoking impairs wound healing and makes you more susceptible to infections like this. It's something we should talk more about. But for right now, our plan is this: First, we're admitting you. Second, we're starting broad-spectrum IV antibiotics right away—a medication called Unasyn—to attack the bacteria. We sent a culture of that drainage to the lab, so if we need to adjust the antibiotic in a day or two, we can.
+
+PATIENT: Okay. IV antibiotics.
+
+DOCTOR: Third, we're going to get your pain under control with IV medication, probably morphine, which will work much better than the ibuprofen. We'll also give you IV fluids since you haven't been able to drink much.
+
+PATIENT: That sounds like a relief.
+
+DOCTOR: The ENT and oral surgery team will continue to follow you. If the antibiotics don't start to turn things around in the next day or two, they may need to go in and drain that abscess.
+
+PATIENT: Okay.
+
+DOCTOR: For now, we'll monitor you very closely. The nurses will check your vitals often and keep a close eye on the swelling to make sure it doesn't spread or cause any breathing issues. We'll also check your blood work each morning. While you're here and not moving around much, we'll put some compression sleeves on your legs to prevent any blood clots.
+
+PATIENT: That's a lot.
+
+DOCTOR: It is, but we'll take it one step at a time. This is also a good moment to address the smoking. We can offer you a nicotine patch while you're here to help with withdrawal and cravings. Is that something you'd be open to trying?
+
+PATIENT: Yeah... I mean, if it's part of why I'm here... I guess I should. Yes, please.
+
+DOCTOR: Excellent. We'll get that started. The goal is to keep you for probably two or three days. Once your fever is gone, the pain and swelling are improving, and you can eat and drink again, we can switch you to oral antibiotics and let you go home. Do you have any questions for me?
+
+PATIENT: No, I think you covered it. I just want to feel better.
+
+DOCTOR: We're going to work on that right away. I'll go put the orders in now, and the nurse will be in shortly to get your IV started. Try to get some rest.
+

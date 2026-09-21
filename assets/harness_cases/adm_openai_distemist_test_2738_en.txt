@@ -1,0 +1,151 @@
+DOCTOR: Good afternoon, Mr. X? I'm Dr. Richard, the hospitalist who will be taking care of you.
+
+PATIENT: Hey, doc. Yeah, that's me.
+
+DOCTOR: I've read the emergency department's note, but I'd like to hear from you what happened. Looks like you had a run-in with a fish?
+
+PATIENT: Yeah, a lionfish. I have a big saltwater tank at home, and I was just cleaning it out. I wasn't paying close enough attention, and... zap. One of its spines got me right on the tip of my right middle finger.
+
+DOCTOR: Ouch. And when did this happen?
+
+PATIENT: Uh, maybe a little over three hours ago now? I came here pretty much right away.
+
+DOCTOR: And what did it feel like when it happened?
+
+PATIENT: It was instant. Just... searing pain. I've never felt anything like it. And then the swelling started almost immediately. My whole finger blew up, and then my hand, and it even started creeping up my arm a bit.
+
+DOCTOR: How far up the arm did the swelling go?
+
+PATIENT: I'd say about, maybe a third of the way up my forearm? It happened so fast, over maybe 30 or 40 minutes. It was pretty scary.
+
+DOCTOR: I can imagine. Did you feel sick in any other way? Any nausea or vomiting? Feeling faint or lightheaded?
+
+PATIENT: No, nothing like that. It was all just in my hand and arm. No chest pain or trouble breathing or anything.
+
+DOCTOR: And what did you do for it at home before coming in?
+
+PATIENT: Honestly, not much. I just ran it under some tap water for a second, but the pain was so bad I knew I needed to get here.
+
+DOCTOR: Okay, that makes sense. The ED note says they gave you some pain medication and started soaking your hand in hot water. How is the pain now?
+
+PATIENT: So much better. It's incredible, actually. After a couple of hours in that hot water, the pain went from a 10 out of 10 down to maybe a 2 or 3. It's still throbbing a bit, but it's manageable.
+
+DOCTOR: That's great to hear. That's the primary treatment for this kind of venom. The heat helps break it down. I also see they gave you a tetanus shot, since you weren't sure when your last one was.
+
+PATIENT: Yeah, I have no idea. Better safe than sorry, I guess.
+
+DOCTOR: Absolutely. Now, I just need to ask some general background questions. Do you have any chronic medical conditions? Like high blood pressure, diabetes, asthma?
+
+PATIENT: No, nothing. I'm generally very healthy.
+
+DOCTOR: Any surgeries or hospital stays in the past?
+
+PATIENT: Nope, never.
+
+DOCTOR: And are you on any daily medications?
+
+PATIENT: None at all.
+
+DOCTOR: Any allergies to medications?
+
+PATIENT: No known allergies.
+
+DOCTOR: Okay. And tell me a little about your home life. Do you live with anyone?
+
+PATIENT: No, I live alone in an apartment.
+
+DOCTOR: And what do you do for work?
+
+PATIENT: I'm a freelance graphic designer, so I work from home. Mostly on the computer.
+
+DOCTOR: That's good, won't require a lot of heavy lifting with that hand for a bit. Do you smoke or use any tobacco products?
+
+PATIENT: No.
+
+DOCTOR: What about alcohol?
+
+PATIENT: Not really, maybe a beer once in a blue moon, but that's it.
+
+DOCTOR: Any recreational drug use?
+
+PATIENT: No.
+
+DOCTOR: Any recent travel outside the area or any contact with people who've been sick?
+
+PATIENT: No, I've just been home working.
+
+DOCTOR: And any family history of major health problems? Like bleeding problems, immune system issues, diabetes, or heart disease?
+
+PATIENT: Not that I know of, no. My parents are both pretty healthy.
+
+DOCTOR: Great. Just a few more quick questions. Any fever, chills, or just feeling unwell lately?
+
+PATIENT: No, just the pain from this finger.
+
+DOCTOR: Any numbness, tingling, or weakness in the hand?
+
+PATIENT: No, it just feels swollen and a little stiff. But I can feel everything.
+
+DOCTOR: Okay, excellent. I'm going to do a quick physical exam now, if that's alright.
+
+PATIENT: Sure.
+
+DOCTOR: Your vitals are all perfect. Temperature is normal, heart rate and blood pressure are right where they should be. I'm just going to listen to your heart and lungs. Go ahead and take a nice deep breath for me.
+
+PATIENT: DOCTOR: Good. And another. Lungs sound perfectly clear. Heart has a regular rhythm, no murmurs. I'm just going to press gently on your abdomen. Let me know if there's any tenderness.
+
+PATIENT: Nope, feels fine.
+
+DOCTOR: Okay, looks good. Now, let's take a look at this hand.
+
+PATIENT: It looks pretty nasty, huh?
+
+DOCTOR: Well, there’s definitely a good amount of swelling, mostly in that middle finger and across the back of the hand. And I can see a little bluish discoloration right at the tip where you were stung. That’s the cyanosis the note mentioned.
+
+PATIENT: Is that bad?
+
+DOCTOR: It’s something we monitor closely, but it’s common with this type of injury. I don't see any signs of a retained spine or any bleeding. Let me feel your pulse here at the wrist... good, strong radial and ulnar pulses. Now I'll check the little ones in the fingers. All palpable. And let's check your capillary refill... ...bounces right back in under two seconds. That's a great sign of good blood flow.
+
+PATIENT: Oh, good.
+
+DOCTOR: Can you try to make a fist for me, gently?
+
+PATIENT: DOCTOR: And now open it up and spread your fingers wide.
+
+PATIENT: DOCTOR: Excellent. The fact that you have full range of motion is very reassuring. I don't see any red streaks going up your arm, which is good. And your other hand and your legs look completely normal. Your sensation and strength seem to be intact.
+
+PATIENT: So what happens now?
+
+DOCTOR: Well, the plan is pretty straightforward. Your blood work all came back completely normal, which is what we expected. There’s no sign of infection or any other issues.
+
+PATIENT: Do I need an X-ray? To make sure a piece of the spine isn't still in there?
+
+DOCTOR: That's a great question. Based on my exam, I don't feel anything in there, and the puncture wound is tiny. I don't think an X-ray is necessary at this point. We'll just keep a close eye on it.
+
+DOCTOR: Our main plan is to admit you for a short observation stay, likely just overnight. We want to make sure the swelling doesn't get worse and that you don't develop signs of a secondary infection.
+
+PATIENT: Okay, that makes sense.
+
+DOCTOR: We’ll continue the hot water soaks as you need them for pain. We'll also switch you over to some oral pain medicine like Tylenol or ibuprofen. We want to avoid using ice, as that can sometimes make the effects of the venom worse.
+
+PATIENT: Really? I would have thought ice would be the first thing to do.
+
+DOCTOR: It’s counterintuitive, but for this specific type of marine envenomation, heat is the way to go. We'll also have you put a little antibiotic ointment, like Bacitracin, on the wound a couple of times a day.
+
+DOCTOR: The most important thing is for you to let the nurse know immediately if you notice the pain getting much worse, the redness or swelling spreading, or if you develop any numbness or lose the ability to move your finger.
+
+PATIENT: Okay, I will.
+
+DOCTOR: Since you live by yourself, we just want to be sure you feel comfortable managing this at home before you leave. Assuming everything looks good tomorrow morning, we'll get you discharged with instructions.
+
+PATIENT: I should be fine. I'm pretty self-sufficient.
+
+DOCTOR: I'm sure you are. We just have to be thorough. Do you have any questions for me?
+
+PATIENT: No, I don't think so. You've explained it really well. Keep it in hot water and watch for infection.
+
+DOCTOR: Exactly. We'll keep you comfortable. I'll be back to check on you later this evening, but the nursing staff will be in and out frequently.
+
+PATIENT: Sounds good. Thank you, Dr. Richard.
+
+DOCTOR: You're very welcome. Try to get some rest.

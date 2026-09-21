@@ -1,0 +1,163 @@
+DOCTOR: Good morning, I'm Dr. Costa. I'm one of the doctors on the internal medicine team. Can you tell me your name and date of birth?
+
+PATIENT: Joao. My name is Joao. March 2, 2002.
+
+DOCTOR: Great, thank you, Joao. I've looked over your records, but I want to hear it from you. What brought you into the hospital?
+
+PATIENT: Is... the breathing. And the swelling. Is getting worse.
+
+DOCTOR: The shortness of breath and swelling. Okay. Tell me more about the breathing. When did it start getting worse?
+
+PATIENT: Maybe... two, three weeks. It is slow. But now... now is very bad. I walk from here to the door, and I have to stop. I cannot breathe.
+
+DOCTOR: So just walking across the room makes you feel that breathless?
+
+PATIENT: Yes. Very tired.
+
+DOCTOR: I understand. What about at night, when you're trying to sleep? How has that been?
+
+PATIENT: Is hard. I have to use more pillows. Two, sometimes three pillows to sit up.
+
+DOCTOR: Two or three pillows. And do you ever wake up in the middle of the night feeling like you can't catch your breath?
+
+PATIENT: Yes! Yes, that happens. I wake up and I am... ...gasping.
+
+DOCTOR: I see. And have you had any cough with this?
+
+PATIENT: A little. Is dry. No... no phlegm. Is worse when I lie down flat.
+
+DOCTOR: Okay. Now, tell me about the swelling. Where is it?
+
+PATIENT: In my legs. Both legs. It started in my feet, my ankles... but now is up here. 
+
+DOCTOR: Up to the middle of your shins. And have you had any chest pain or a feeling of your heart racing or skipping beats?
+
+PATIENT: No. No pain in chest. No... palpitations? No.
+
+DOCTOR: Any dizziness or feeling like you might pass out?
+
+PATIENT: No, just very, very tired.
+
+DOCTOR: I know you have dialysis three times a week. Have you missed any of your sessions?
+
+PATIENT: No, never. I go Monday, Wednesday, Friday. Always.
+
+DOCTOR: And have you made any changes to your diet? Eating more salt than usual? Or changed any of your medications?
+
+PATIENT: No, I am very careful. No changes.
+
+DOCTOR: Okay, that's very helpful. I know this all started for you about two years ago, when you first came here from Brazil and found out about the kidney and heart problems. That must have been very difficult.
+
+PATIENT: Yes. It was very fast.
+
+DOCTOR: I'm just going to review your history quickly. You're on dialysis for kidney failure, you have a weak heart, high blood pressure, and high cholesterol, correct?
+
+PATIENT: Yes, doctor.
+
+DOCTOR: And you get a shot for your blood count, for anemia?
+
+PATIENT: Yes, with my dialysis.
+
+DOCTOR: I also see you had a hearing problem, and a history of shingles and tonsillitis?
+
+PATIENT: Yes, my hearing is not so good. The other things, a long time ago.
+
+DOCTOR: And for surgeries, just the one on your arm to create the fistula for dialysis?
+
+PATIENT: Yes, only that.
+
+DOCTOR: Okay. And you're still taking all your medications? The amlodipine, carvedilol, lisinopril, and the water pill, furosemide?
+
+PATIENT: Yes. And the pills for phosphate with my food. Sevelamer. And a small aspirin.
+
+DOCTOR: Excellent. Any allergies to medications?
+
+PATIENT: No. No allergies.
+
+DOCTOR: You live with your family?
+
+PATIENT: Yes, with my aunt and cousins. They help me a lot.
+
+DOCTOR: That's wonderful to have that support. And I have to ask, do you smoke, drink alcohol, or use any other drugs?
+
+PATIENT: No, nothing. Never.
+
+DOCTOR: And does anyone in your family have heart or kidney problems?
+
+PATIENT: I don't know. I was adopted in Brazil. I don't know my family.
+
+DOCTOR: I understand. Okay, Joao, I'm going to do a physical exam now. Is that alright?
+
+PATIENT: Okay.
+
+DOCTOR: I can see you look very tired, and your skin is quite pale. I'm just going to gently pull down your eyelid... yes, the inside is very pale. And the whites of your eyes look a little bit yellow. Now, can you turn your head to the left for me? I'm just looking at the veins in your neck... okay, the pressure looks quite high in there.
+
+PATIENT: Is that bad?
+
+DOCTOR: It's a sign that there's extra fluid in your body that your heart is having trouble pumping. Now I'm going to listen to your heart. Just breathe normally. Okay... your heart rate is a little fast. I can hear an extra heart sound, what we call an S3 gallop. And there's a whooshing sound, a murmur.
+
+PATIENT: I have a murmur. They told me before.
+
+DOCTOR: Yes. Now let me feel the fistula in your arm. Good, there's a nice strong buzz there, a good thrill. That's what we want.
+
+PATIENT: Okay.
+
+DOCTOR: Now I'll listen to your lungs. Can you take a couple of deep breaths for me? And again... good. Your lungs actually sound clear, which is good news.
+
+PATIENT: That is good.
+
+DOCTOR: Now I'm just going to press on your abdomen. Let me know if anything hurts.
+
+PATIENT: No, is okay.
+
+DOCTOR: It feels soft. Your liver feels a little enlarged, I can feel it just below your ribs here. Your appetite has been okay?
+
+PATIENT: Is less. I feel a little sick to my stomach sometimes, but no throwing up.
+
+DOCTOR: Alright. Now let's look at your legs. Yes, when I press, it leaves a little pit in the skin. And it goes all the way up to the middle of your calf on both sides.
+
+PATIENT: It is very tight.
+
+DOCTOR: I'm sure it is. Okay, Joao, you can sit back. We're almost done. Can you squeeze my fingers for me? Hard as you can. Very good, strong. Any numbness or weakness anywhere?
+
+PATIENT: No, just tired.
+
+DOCTOR: Okay, Joao. Thank you for all that. So, I've had a chance to look at your EKG and your chest x-ray from the emergency room. It's clear that your heart failure has gotten significantly worse. Your body is holding onto a lot of extra fluid, and that's why you're so short of breath and have the swelling.
+
+PATIENT: So what do we do?
+
+DOCTOR: We are going to admit you to the hospital. The most important thing right now is to get that extra fluid off. So, we are going to arrange for you to have dialysis every day for the next few days.
+
+PATIENT: Every day?
+
+DOCTOR: Yes, just for a short time. Aggressive fluid removal is what you need right now. We'll continue your heart medications, but we'll hold the lisinopril on the days you get dialysis. We'll also be watching your blood tests, especially your electrolytes, very closely.
+
+PATIENT: Okay.
+
+DOCTOR: I'm also going to have the heart specialists, the cardiology team, come and see you. We also saw on a recent ultrasound of your heart that there is some fluid in the sac around your heart. It doesn't seem to be causing a problem right now, but we need to monitor it carefully. We might need to get more pictures of your heart while you're here.
+
+PATIENT: Fluid... around my heart?
+
+DOCTOR: Yes. It's called a pericardial effusion. We're just going to watch it. We also need to address your anemia. Your blood count is low, which is making you feel more tired and short of breath. We'll continue the Epoetin shots and we'll check your iron levels to see if you need iron as well.
+
+PATIENT: Okay, doctor.
+
+DOCTOR: Joao, given how severe your heart and kidney failure are, I think we also need to start a serious conversation about evaluation for a heart and kidney transplant.
+
+PATIENT: Transplant...
+
+DOCTOR: Yes. It's a long process, but it's something we need to start thinking about as the best long-term option for you.
+
+PATIENT: Okay.
+
+DOCTOR: We have to ask all our patients this. If your heart were to stop or you were to stop breathing, do you want us to do everything possible to try and restart it, like CPR and a breathing machine?
+
+PATIENT: Yes. Everything.
+
+DOCTOR: Okay, full code. We'll document that. Lastly, to prevent blood clots while you're in bed, we're going to put some special sleeves on your legs that will inflate and squeeze them periodically. Any questions for me right now?
+
+PATIENT: No... I think I understand. So I stay here. Dialysis every day. See the heart doctor.
+
+DOCTOR: That's the plan. It will likely be a bit of a long stay to get you stabilized. We're going to take very good care of you. The nurse will be in shortly to get you settled.
+
+PATIENT: Thank you, doctor.

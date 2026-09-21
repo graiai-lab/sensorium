@@ -1,0 +1,133 @@
+DOCTOR: Hello, Mrs. Jäckel? I'm Dr. Albers, one of the hospitalist physicians. I'm working with Dr. Friel, your obstetrician. How are you feeling?
+
+PATIENT: Hi, Doctor. Ugh, I've been better. And it's Ursula, please.
+
+DOCTOR: Of course, Ursula. And this must be your partner?
+
+PATIENT: Yes, this is Mark.
+
+DOCTOR: Nice to meet you, Mark. I just wanted to come in, introduce myself, and get a better sense of what's been going on. I've looked at the notes from triage, but I always find it's best to hear it directly from you. Can you just confirm your full name and date of birth for me?
+
+PATIENT: Ursula Jacobi Jäckel. March 15th, 1990.
+
+DOCTOR: Perfect, thank you. So, tell me in your own words what brought you in today.
+
+PATIENT: Well, it started really early this morning. I started getting these cramps... like bad period cramps, in my belly and my back. They were kind of all over the place at first, but for the last, maybe four or five hours, they've gotten a lot more regular.
+
+DOCTOR: Okay. And how often are they coming now?
+
+PATIENT: It feels like every five to seven minutes or so. And they're definitely getting stronger. Oh, here comes another one now.
+
+DOCTOR: Just breathe through it. You're doing great. Mark, you're doing a great job supporting her.
+
+PATIENT: Okay... okay, I'm back.
+
+DOCTOR: You handled that well. So, regular contractions. What else happened?
+
+PATIENT: Then, a couple of hours ago, I was just walking to the bathroom and... whoosh. Not a huge gush like in the movies, but definitely a small splash of fluid. It was clear. And I've been kind of leaking a little bit ever since. I had to put a pad on.
+
+DOCTOR: Okay, that sounds very much like your water has broken. Any bleeding at all when that happened?
+
+PATIENT: No, no blood. Just the clear fluid.
+
+DOCTOR: Any fever or feeling chilled?
+
+PATIENT: No, I feel a little tired, but not sick.
+
+DOCTOR: Understandable. Now, the nurse mentioned you were also concerned about the baby's movement?
+
+PATIENT: Yes, that's what really scared me. She's usually so active, always kicking me. But today, especially since this morning, she's been really quiet. I've felt her move, but it's... it's just not as much as usual. That's when I called Dr. Friel's office, and they told me to come straight here.
+
+DOCTOR: You absolutely did the right thing. It's always best to get checked out when you notice a change like that. I see your prenatal care has been pretty straightforward up to this point?
+
+PATIENT: Yeah, everything's been totally normal.
+
+DOCTOR: Great. Now, just a few background questions. Is this your first pregnancy?
+
+PATIENT: This is my second time being pregnant, but... it'll be my first baby. I had a miscarriage a few years ago, back in 2015. It was really early, only about 8 weeks.
+
+DOCTOR: I'm very sorry to hear that. Thank you for sharing. And have you had any major medical problems in the past? High blood pressure, diabetes, thyroid issues?
+
+PATIENT: No, nothing like that. I've always been healthy.
+
+DOCTOR: Any surgeries ever?
+
+PATIENT: Nope.
+
+DOCTOR: And what medications are you taking? Just your prenatal vitamin?
+
+PATIENT: That's it. Just the prenatal.
+
+DOCTOR: Are you allergic to any medications?
+
+PATIENT: No, not that I know of.
+
+DOCTOR: Okay. Now, I see in your chart that your test for Group B Strep, or GBS, came back positive. Did Dr. Friel's office discuss that with you?
+
+PATIENT: Yes, they said it was common and that I'd just need some antibiotics when I came in for delivery.
+
+DOCTOR: Exactly right. We'll get that started for you. A couple more questions. I know you're on maternity leave now, but what do you do for work?
+
+PATIENT: I'm an elementary school teacher.
+
+DOCTOR: A noble profession. And you live with Mark here in an apartment?
+
+PATIENT: Yes, we do.
+
+DOCTOR: Any use of tobacco, alcohol, or other drugs?
+
+PATIENT: No, never.
+
+DOCTOR: And last one, any family history of pregnancy problems, like pre-eclampsia, or any major birth defects or bleeding problems that run in the family?
+
+PATIENT: Not that I know of. My mom had two boring pregnancies.
+
+DOCTOR: Boring is what we like to hear. Okay, I'm just going to do a quick physical exam, if that's alright. I'll listen to your heart and lungs and then feel your belly. Your vitals are looking good, by the way. Blood pressure is 124 over 76, which is great.
+
+PATIENT: Okay.
+
+DOCTOR: Alright, just take a nice deep breath for me. Lungs sound perfectly clear. And again. Good. And your heart has a nice, regular rhythm. Everything sounds strong. Now, I'm just going to gently press on your abdomen.
+
+PATIENT: Okay.
+
+DOCTOR: The top of your uterus is right where it should be for 38 and a half weeks. Ah, and there's a contraction. I can feel it getting nice and firm. And now it's relaxing, getting soft again. That's a good contraction pattern. Okay, and from what I can feel, the baby is head down, which is the perfect position. Your legs look good, no swelling.
+
+PATIENT: So... what's the plan? Am I staying?
+
+DOCTOR: Yes, you are definitely staying. You're in active labor. The exam the OB team did when you arrived showed your cervix is already 4 centimeters dilated and about 70 percent thinned out. And the test they did confirmed that was amniotic fluid you were leaking. So, it's baby day.
+
+PATIENT: Oh wow. Okay.
+
+DOCTOR: Now, there are a couple of things we need to be watchful for. The main reason we're admitting you right away is because of what you noticed—the decreased movement—and what we're seeing on the baby's heart rate monitor. The baby's heart rate is in a good range, in the 140s, but the line is a little flatter than we'd like. We call it minimal variability. It can sometimes mean the baby is just in a sleep cycle, but it can also be a sign the baby is getting tired. Given that, and your report of less movement, we want to keep a very close eye on things.
+
+PATIENT: Is... is the baby okay?
+
+DOCTOR: Right now, the baby is stable, but these are signs that we need to be proactive. So, the plan is to admit you to this room. We're going to keep you on the continuous fetal monitor to watch the baby's heart rate and your contractions. We'll start an IV to give you some fluids, and also to give you that Penicillin for the Group B Strep.
+
+PATIENT: Okay.
+
+DOCTOR: Because we want to make sure your labor progresses efficiently, we're also going to recommend starting a medication called Pitocin. It will help make your contractions a bit stronger and closer together, to help your cervix continue to dilate.
+
+PATIENT: Will that make it hurt more?
+
+DOCTOR: It will make the contractions more intense, yes. But we can absolutely discuss your options for pain management. An epidural is certainly an option if that's something you're interested in.
+
+PATIENT: I think... I think I'm going to want that.
+
+DOCTOR: We can make that happen. For now, you won't be able to eat, just ice chips, which is standard procedure once you're in active labor. Our goal is a safe, spontaneous vaginal delivery. But, I do have to mention, if at any point we get worried about the baby's heart tracing or if your labor stops progressing, we would need to talk about other options, including the possibility of a C-section. Our priority is a healthy mom and a healthy baby.
+
+PATIENT: Okay. I understand.
+
+DOCTOR: We also want you to move around as much as you can for now, but once you get an epidural, you'll be in bed, so we'll put some squeezing devices on your legs to help prevent blood clots. And finally, just a formality, but we have you listed as "Full Code," meaning you'd want us to do everything possible in an emergency. Is that correct?
+
+PATIENT: Yes, of course.
+
+DOCTOR: Perfect. So, to recap: admit, IV fluids, antibiotics, start Pitocin to help labor along, and continuous monitoring of you and the baby. Dr. Friel and his team will be managing your labor, and I'll be here in the hospital supporting them if anything else comes up. Do you and Mark have any questions for me right now?
+
+PATIENT: I don't think so. It's a lot to take in, but it makes sense. I'm just glad we came in.
+
+DOCTOR: You did the right thing. We'll take great care of you. The nurse will be in shortly to get your IV started, and we'll get the Pitocin going. Try to rest when you can between the contractions. I'll be checking in on you periodically.
+
+PATIENT: Thank you, Doctor.
+
+DOCTOR: You're very welcome. We're going to get you through this.

@@ -1,0 +1,140 @@
+DOCTOR: Hi there, I’m Dr. Johnson, one of the pediatric hospitalists. You must be Alex? 
+PATIENT: Yeah, hi. 
+DOCTOR: Hi Alex, and are these your parents with you? 
+PATIENT: Yeah, that’s my mom and dad. 
+DOCTOR: Great. So, Alex, I understand you’ve been feeling pretty wiped out lately. Can you tell me a bit about what’s been going on? 
+PATIENT: Um, yeah, I’ve been really tired for a few weeks. Like, even after sleeping a lot, I just feel drained. 
+DOCTOR: I see. When did you first start noticing that? 
+PATIENT: Maybe like, three or four weeks ago. Around then. 
+
+DOCTOR: Okay, and you’ve also had some fevers? 
+PATIENT: Yeah, they come and go. Not super high—like around a hundred, maybe a bit over that. 
+DOCTOR: Highest temperature you remember? 
+PATIENT: Uh, I think it was 101.2, something like that. 
+
+DOCTOR: Got it. Any chills or night sweats with those fevers? 
+PATIENT: Not really, no chills. My mom keeps asking about the night sweats, but I haven’t had those. 
+
+DOCTOR: Okay, good to know. Have you noticed any other changes—like appetite or weight? 
+PATIENT: Yeah, I haven’t been that hungry. And my jeans are all a little loose now. 
+DOCTOR: About how much weight have you lost, do you think? 
+PATIENT: Maybe ten, maybe fifteen pounds? We checked at home. 
+
+DOCTOR: Okay, that’s a bit of a drop. Any pain anywhere—chest, belly, joints? 
+PATIENT: No, not really. My stomach’s fine. I don’t have any pain anywhere. 
+DOCTOR: Any cough or trouble breathing? 
+PATIENT: Nope. Breathing’s normal. 
+
+DOCTOR: How about rashes or skin changes? 
+PATIENT: No, nothing like that. 
+
+DOCTOR: Alright. Let’s talk a bit about your medical history. I see you were recently diagnosed with Type 1 diabetes, right? 
+PATIENT: Yeah, that was, like, two months ago. 
+DOCTOR: Okay, how’s that been going? Any big swings in your sugars? 
+PATIENT: Sometimes it’s a little high, but mostly okay. I’m still getting used to it. 
+
+DOCTOR: Okay, and what insulin are you using? 
+PATIENT: I take the long one at night—glargine, I think—and then the other one, lispro, before meals. 
+DOCTOR: Perfect, that matches what I have here. 
+
+DOCTOR: Any other medical problems or surgeries in the past? 
+PATIENT: Nope. 
+DOCTOR: Any allergies to medicines? 
+PATIENT: No. 
+
+DOCTOR: Great. Let’s talk about your home and school life a little. Who do you live with? 
+PATIENT: My mom, dad, and little sister. 
+DOCTOR: And any pets at home? 
+PATIENT: Two cats. 
+DOCTOR: Alright, no other animals—no birds or reptiles? 
+PATIENT: Nope, just cats. 
+
+DOCTOR: Any recent travel or camping trips? 
+PATIENT: No, not really. Just school and soccer before I got tired. 
+
+DOCTOR: Okay, and you’re in ninth grade, right? 
+PATIENT: Yeah. 
+DOCTOR: How’s school been going with all this? 
+PATIENT: I’ve been missing a lot ’cause I get tired so fast. 
+
+DOCTOR: Understandable. I know this has been frustrating. You said you stopped soccer for now? 
+PATIENT: Yeah, I just don’t have the energy. 
+
+DOCTOR: Alright, let’s do a quick review of the rest of your systems—I know some of these sound repetitive, but they help me make sure we’re not missing anything. 
+PATIENT: Okay. 
+DOCTOR: Any headaches, vision changes, or sore throat? 
+PATIENT: No. 
+DOCTOR: Chest pain or heart pounding? 
+PATIENT: No. 
+DOCTOR: Any stomach pain, nausea, or vomiting? 
+PATIENT: No. 
+DOCTOR: Any changes in your pee—pain, blood, anything unusual? 
+PATIENT: No. 
+DOCTOR: Muscle or joint pains? 
+PATIENT: Nope. 
+DOCTOR: Any dizziness, weakness, or numbness? 
+PATIENT: No, none of that. 
+DOCTOR: Okay. 
+
+DOCTOR: Let’s do a quick exam now, alright? 
+PATIENT: Okay. 
+
+DOCTOR: Heart sounds normal, steady rhythm. Lungs are clear, no wheezes or crackles. 
+PATIENT: Okay. 
+DOCTOR: Belly feels soft, no pain when I press here? 
+PATIENT: No, that’s fine. 
+DOCTOR: Good. I don’t feel your liver or spleen enlarged. Let’s check your neck—no swollen glands there. Hmm, I do feel a couple of small nodes in your groin area, mobile, not tender. 
+PATIENT: Is that bad? 
+DOCTOR: Not necessarily, it just helps confirm what we saw on your scans. 
+
+DOCTOR: Alright, overall you look a bit tired but otherwise okay—your breathing, heart, and abdomen all sound good. 
+
+PATIENT: So, do you know what’s going on? 
+
+DOCTOR: Well, we’ve been looking at all the tests you’ve had so far—the chest scans and the biopsy from the lymph node in your groin. The results show that the lymph node has a special kind of inflammation called “granulomatous,” and all your infection tests came back negative—no tuberculosis, no fungal infections. 
+
+PATIENT: So it’s not cancer or something? 
+DOCTOR: That’s right. The test that checks for lymphoma and other blood cancers was negative. That’s really good news. 
+
+PATIENT: Okay, so what is it then? 
+DOCTOR: The pattern fits best with something called sarcoidosis. It’s an inflammatory condition where clusters of immune cells form in different organs—like lymph nodes, lungs, sometimes the liver. 
+
+PATIENT: Oh… is that common? 
+DOCTOR: It’s actually pretty rare in kids your age, but it does happen. The good news is, we can usually treat it effectively. 
+
+PATIENT: How do you treat it? 
+DOCTOR: The main treatment is steroids—prednisone. It helps calm down that inflammation. We’d start at about half a milligram per kilogram a day, so for you that’s around 30 milligrams daily. We’ll keep that going for about three months, then slowly lower the dose. 
+
+PATIENT: Are there side effects? 
+DOCTOR: There can be—like increased appetite, mood swings, puffiness in the face, sometimes higher blood sugars. Since you have diabetes, we’ll keep a close eye on your glucose and have our endocrinology team help adjust your insulin if needed. 
+
+PATIENT: Okay. 
+DOCTOR: We’ll also get a baseline eye exam because sarcoidosis and steroids can both affect the eyes. And we’ll do some breathing tests just to have a baseline for your lungs. 
+
+PATIENT: Do I have to stay in the hospital? 
+DOCTOR: Just for a couple of days, mainly so we can start the steroid safely, check your blood sugars, and make sure you tolerate it. 
+
+PATIENT: Alright. 
+DOCTOR: Your liver numbers were a little high on the labs, which sometimes happens when sarcoid affects the liver. We’ll keep monitoring those while you’re on treatment. 
+
+PATIENT: So it’ll get better? 
+DOCTOR: Yes, most kids respond well once the inflammation is under control. You should start feeling more energy and regain your appetite in the next few weeks. 
+
+PATIENT: That’d be nice. 
+DOCTOR: I bet. You’ve been through a lot lately with the diabetes diagnosis too. 
+
+PATIENT: Yeah, it’s been rough. 
+DOCTOR: You’re handling it really well, Alex. We’ll keep your insulin the same for now, and check your sugars four times a day while you’re here. Our endocrine team will stop by tomorrow just to make sure everything’s dialed in. 
+
+PATIENT: Okay. 
+DOCTOR: We’ll also avoid any medicines that could bother your liver, and just focus on getting you stronger again. 
+
+PATIENT: Sounds good. 
+DOCTOR: Any questions from you or your parents before we wrap up for now? 
+PATIENT: Um, not really. Just… will I be able to play soccer again soon? 
+DOCTOR: Once your energy’s back and your inflammation’s improving, yes. Probably in a few months. We’ll help you ease back into it safely. 
+
+PATIENT: Okay. 
+DOCTOR: Alright, we’ll get you settled, start the medication tonight, and check on you tomorrow. Thanks for talking through everything with me, Alex. 
+PATIENT: Thanks, doctor. 
+DOCTOR: You’re welcome. We’ll take good care of you.

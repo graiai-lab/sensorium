@@ -1,0 +1,143 @@
+DOCTOR: Good afternoon, Trdue. I'm Dr. Gehringer, one of the physicians in the ICU. I see you've had a pretty rough night. How are you feeling right now?
+
+PATIENT: A lot better than before. The pain in my chest is gone.
+
+DOCTOR: I'm very glad to hear that. I've read the notes from the emergency department, but I'd like to hear from you what happened. Can you tell me, in your own words, what started all this?
+
+PATIENT: I was asleep. I was having this really weird dream about a thunderstorm, and then I woke up and it felt like I was getting shocked inside my chest.
+
+DOCTOR: That sounds really scary. About what time did this happen?
+
+PATIENT: My dad said it was around 2 in the morning. It just kept happening. It felt like my heart was beating all wrong, like it was thumping and fluttering at the same time. And it hurt.
+
+DOCTOR: I can imagine. When you say it hurt, can you describe the chest discomfort? Was it sharp, dull, pressure?
+
+PATIENT: It was like a hard thudding pain, right where my pacemaker is. Every time it went off.
+
+DOCTOR: And did you feel dizzy or like you were going to pass out?
+
+PATIENT: No, I didn't feel like I was going to faint. Just... weird and my chest hurt.
+
+DOCTOR: Any trouble breathing or shortness of breath?
+
+PATIENT: No, breathing was fine.
+
+DOCTOR: Okay. And before all this started, had you been feeling sick at all? Any fever, cough, or cold?
+
+PATIENT: No, I felt totally normal yesterday.
+
+DOCTOR: Any recent falls or injuries, anything like that?
+
+PATIENT: Nope.
+
+DOCTOR: So your dad brought you straight in. That was the right thing to do. I understand a technician came to look at your device and turned off the shocking part, the defibrillator. Is that when the pain stopped?
+
+PATIENT: Yeah, as soon as he did his thing with the computer, it stopped and the pain went away.
+
+DOCTOR: That's great. Now, I need to ask a bunch of other questions, just to be thorough. Have you had any headaches, vision changes, or sore throat?
+
+PATIENT: No.
+
+DOCTOR: What about any nausea, vomiting, or belly pain?
+
+PATIENT: No, none of that.
+
+DOCTOR: Any trouble with urination? Any pain or anything unusual?
+
+PATIENT: No.
+
+DOCTOR: Any weakness, numbness, or joint pain anywhere?
+
+PATIENT: No.
+
+DOCTOR: Okay. Now, just to confirm your history, we know you have what's called Shone complex and complete heart block, which is why you have the pacemaker. Is that right?
+
+PATIENT: Yes.
+
+DOCTOR: And you had a heart surgery when you were a baby for a coarctation of the aorta?
+
+PATIENT: Yeah, that's what my parents told me.
+
+DOCTOR: Have you had any other surgeries on your pacemaker before this? Like a revision?
+
+PATIENT: I think so, once a long time ago.
+
+DOCTOR: Do you take any medications at home every day?
+
+PATIENT: No, none.
+
+DOCTOR: And any allergies to medicines that you know of?
+
+PATIENT: No.
+
+DOCTOR: Okay. Just a few more background questions. You live at home with your parents?
+
+PATIENT: Yeah, with my mom and dad.
+
+DOCTOR: And you've been doing well in school, feeling okay before last night?
+
+PATIENT: Yeah, everything was normal.
+
+DOCTOR: I have to ask everyone your age this, but do you use any tobacco, alcohol, or other drugs?
+
+PATIENT: No.
+
+DOCTOR: Any pets at home? Recent travel? Anyone sick around you?
+
+PATIENT: No pets. We haven't gone anywhere. And nobody's been sick.
+
+DOCTOR: Last question about family history - does anyone in your family, like parents or grandparents, have a history of heart problems from birth, rhythm issues, or any history of sudden cardiac death?
+
+PATIENT: I don't think so.
+
+DOCTOR: Okay, thank you, Trdue. That's very helpful. I'm going to do a quick physical exam now, if that's alright. I'll just be listening and looking.
+
+PATIENT: Okay.
+
+DOCTOR: You definitely look much more comfortable than when you first came in. Let me just take a look in your eyes with my light. Good, pupils are reacting well. Can you open your mouth and say "ah"?
+
+PATIENT: Ahhh.
+
+DOCTOR: Looks good. Throat is clear. I'm just going to feel your neck. It's nice and supple, no swollen glands. Now I'm going to listen to your lungs. Just take some nice, deep breaths for me.
+
+PATIENT: DOCTOR: Good, and again. Lungs sound perfectly clear. Now for your heart.
+
+DOCTOR: Okay, your heart rate is definitely on the slow side, we can see that on the monitor too. But the rhythm is regular. I don't hear any murmurs or other unusual sounds. I can see your scar here from the pacemaker. Your pulses in your feet feel nice and strong.
+
+DOCTOR: Now I'm just going to press gently on your abdomen. Let me know if anything is tender.
+
+PATIENT: It's fine.
+
+DOCTOR: Good. It's soft, no tenderness. Everything feels normal there. And I don't see any swelling in your legs or feet.
+
+DOCTOR: Can you squeeze my fingers as hard as you can? Excellent. Now push your feet down against my hands, like you're stepping on a gas pedal. Perfect, strength is great. You're alert and know what's going on.
+
+DOCTOR: Alright, the exam is all done. So let me tell you what we've found so far. We did some blood tests when you came in, and everything looked really good – your blood counts, electrolytes, kidney function are all normal. We also checked a special heart enzyme that would show if there was any strain or damage to the heart muscle, and that was completely normal, which is great news.
+
+PATIENT: Okay.
+
+DOCTOR: We also got a chest x-ray. It showed your heart size is normal and your lungs are clear. The pacemaker wires look like they're in the right position. Your EKG, the heart tracing sticker test, confirmed what we're seeing on the monitor: your heart rate is slow and the pacemaker isn't reliably telling your heart to beat.
+
+PATIENT: So... what's wrong with it?
+
+DOCTOR: That's the key question. The technician who looked at your device found that the specific model of wire, or 'lead', that you have has actually been recalled by the manufacturer. It's known to have a risk of developing tiny cracks that can make it 'oversense'—basically, it gets confused and thinks there's a dangerous rhythm when there isn't. That's almost certainly why the defibrillator part was firing. It was a false alarm.
+
+PATIENT: So it was shocking me for no reason?
+
+DOCTOR: Exactly. A very unpleasant and painful false alarm. The other problem is that the same issue is preventing it from doing its main job, which is pacing your heart and keeping your heart rate up. That's why your heart rate is in the 50s.
+
+PATIENT: So what happens now?
+
+DOCTOR: The plan is to keep you here in the PICU, where we have you on a continuous heart monitor so we can watch you very closely. We've already spoken with the pediatric cardiology and electrophysiology teams—they are the experts in these devices. They will be coming to see you, and the plan will be to take you for a procedure to revise the pacemaker, which will most likely mean replacing that faulty lead.
+
+PATIENT: Another surgery?
+
+DOCTOR: I'm afraid so. But it's a very important one to get this fixed so it doesn't happen again and so your pacemaker can do its job correctly. We're also keeping an eye on your blood pressure; it was quite high when you came in, probably from all the pain and stress. We'll monitor it, but I expect it will come down on its own.
+
+PATIENT: Okay.
+
+DOCTOR: We're here to keep you safe and comfortable. We have everything we would need right at your bedside in the very unlikely event your heart rate were to drop further. We'll also have someone from Child Life come by to talk with you, maybe bring some games or movies to help pass the time. Do you have any questions for me?
+
+PATIENT: I don't think so.
+
+DOCTOR: Okay. We'll be back to check on you frequently. Just press the call button if you need anything at all, even if you just want to talk. We'll get you through this.

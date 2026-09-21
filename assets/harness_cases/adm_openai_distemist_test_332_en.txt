@@ -1,0 +1,249 @@
+DOCTOR: Good morning! Ms. Kraus, is it?
+
+PATIENT: Yes, that's right. Good morning, doctor.
+
+DOCTOR: I'm Dr. Holzapfel from the hospital medicine team. How are you feeling today?
+
+PATIENT: Oh, I'm doing alright, I suppose. Just tired of all this itching, to be honest.
+
+DOCTOR: I can imagine. So let me make sure I understand why you're here today. You've been having some itching and skin problems?
+
+PATIENT: Yes, it's on both my forearms, right here on the tops. It's been going on for about a year now, and it just drives me crazy.
+
+DOCTOR: About a year? That's quite a while. Can you describe the itching for me? How bad is it?
+
+PATIENT: Oh, it's intense. Really persistent. I scratch and scratch, and I know I shouldn't, but I just can't help it sometimes.
+
+DOCTOR: I understand. And is it just on your forearms, or do you have itching anywhere else on your body?
+
+PATIENT: No, no, just the forearms. Nowhere else, which is kind of strange, isn't it?
+
+DOCTOR: It is interesting, yes. Now, has this gotten worse over time, or has it stayed about the same?
+
+PATIENT: It's been pretty stable, I'd say. No better, no worse really over the year.
+
+DOCTOR: Okay. And does anything make it worse? Like, does it change with the seasons, or when you're out in the sun?
+
+PATIENT: No, not really. I haven't noticed any pattern like that. It's just... always there.
+
+DOCTOR: Alright. And what have you tried so far to help with this?
+
+PATIENT: Well, my regular doctor started me on some steroid creams, and some antihistamine pills.
+
+DOCTOR: Did those help at all?
+
+PATIENT: They did help a little bit, but as soon as I stopped using them, it all came right back.
+
+DOCTOR: I see. Have you tried anything else more recently?
+
+PATIENT: Yes, there's a doxepin cream and a capsaicin cream I've been using. Those seem to help a bit more, actually.
+
+DOCTOR: Good, good. Now, I understand you had an MRI of your neck recently?
+
+PATIENT: Oh yes, that's right. A few weeks ago.
+
+DOCTOR: Do you know what that showed?
+
+PATIENT: The doctor said something about narrowing in my neck bones, and that it's pressing on some nerves. They thought that might be causing the itching, which seemed odd to me.
+
+DOCTOR: It does seem counterintuitive, but there's actually a condition where nerve compression in the neck can cause itching on the forearms. The MRI showed moderate to severe narrowing at several levels - C4-5, C5-6, and C6-7 - with compression of the C5, C6, and C7 nerve roots on both sides.
+
+PATIENT: That sounds serious. Is it?
+
+DOCTOR: Well, it's something we need to manage, but you're not having any weakness or numbness, are you?
+
+PATIENT: No, no weakness or numbness. Just the itching.
+
+DOCTOR: Any new problems with your neck? Pain, trouble moving it?
+
+PATIENT: I've had some chronic neck pain for a while, but nothing new really.
+
+DOCTOR: Okay, good. Now let me ask about some other symptoms. Have you had any fevers, chills, or night sweats?
+
+PATIENT: No, nothing like that.
+
+DOCTOR: Any weight loss that you've noticed?
+
+PATIENT: No.
+
+DOCTOR: How about any other rashes anywhere else, or bruising, or sores?
+
+PATIENT: No, just what's on my arms here.
+
+DOCTOR: Any chest pain, palpitations, shortness of breath?
+
+PATIENT: No, I'm fine with all that.
+
+DOCTOR: Cough or wheezing?
+
+PATIENT: No.
+
+DOCTOR: How about your stomach? Any nausea, vomiting, diarrhea, constipation?
+
+PATIENT: No, everything's fine there.
+
+DOCTOR: Any problems with urination?
+
+PATIENT: No.
+
+DOCTOR: Any joint swelling or muscle weakness?
+
+PATIENT: No joint swelling. And like I said, no weakness.
+
+DOCTOR: Headaches, any changes in your vision, or problems with walking?
+
+PATIENT: No, none of that.
+
+DOCTOR: How's your mood been? Any depression or anxiety?
+
+PATIENT: No, I'm doing fine mentally. This itching is frustrating, but I'm not depressed or anything.
+
+DOCTOR: Good. Now, let me ask about your medical history. What other health conditions do you have?
+
+PATIENT: Well, I have the arthritis in my neck that we talked about. And I have high blood pressure and high cholesterol.
+
+DOCTOR: Okay. And have you had any surgeries in the past?
+
+PATIENT: Oh, years and years ago I had my gallbladder out. And my appendix, that was even longer ago.
+
+DOCTOR: No surgeries on your spine?
+
+PATIENT: No, never.
+
+DOCTOR: What medications are you taking at home?
+
+PATIENT: Let's see... I take lisinopril for my blood pressure, that's 10 milligrams once a day. And atorvastatin for cholesterol, 20 milligrams at night.
+
+DOCTOR: Okay, and then the creams you mentioned?
+
+PATIENT: Right, the doxepin cream and capsaicin cream, I put those on my forearms twice a day. Oh, and I have hydroxyzine, 25 milligrams at bedtime if I need it for the itching.
+
+DOCTOR: Do you have any drug allergies?
+
+PATIENT: No, no allergies that I know of.
+
+DOCTOR: Good. Tell me about your living situation. Do you live alone?
+
+PATIENT: Yes, I'm widowed. I live by myself in my house.
+
+DOCTOR: Do you have help at home, or are you managing on your own?
+
+PATIENT: I manage just fine on my own. I can do everything myself - cooking, cleaning, getting around.
+
+DOCTOR: That's great. Do you have family nearby?
+
+PATIENT: Yes, my children are in the area. They're very supportive.
+
+DOCTOR: Wonderful. And you mentioned you're retired?
+
+PATIENT: Yes, I was a schoolteacher.
+
+DOCTOR: Nice. Do you smoke or drink alcohol?
+
+PATIENT: No, I've never smoked, and I don't drink.
+
+DOCTOR: Any family history of skin problems or autoimmune diseases?
+
+PATIENT: No, nothing like that in my family.
+
+DOCTOR: What about your parents? Are they still living?
+
+PATIENT: No, they both passed away. My father had a heart attack when he was 77, and my mother had a stroke at 80.
+
+DOCTOR: I'm sorry to hear that. Alright, now let me do a physical examination. Let me start by checking your vital signs... Your temperature is normal at 36.9, heart rate is 78, blood pressure is 138 over 78, breathing normally, and your oxygen is 98% on room air. Let me just check your blood pressure when you stand up... No, that's fine, no significant change.
+
+PATIENT: Okay, good.
+
+DOCTOR: Now, let me look at your head and neck... Everything looks normal here. Your throat looks fine, no sores. Let me feel your neck... I don't feel any swollen lymph nodes. Can you bend your neck forward for me? And back?
+
+PATIENT: It's a little uncomfortable when I do that.
+
+DOCTOR: I can see there's some limitation there. Alright, let me listen to your heart... Regular rhythm, sounds good. And your lungs... nice and clear. Let me check your belly... soft, no tenderness, everything feels normal there.
+
+PATIENT: Okay.
+
+DOCTOR: Let me look at your arms and legs... no swelling. Can you move your joints for me? Good, full range of motion. Now let me check your strength - push against my hands... pull... good, nice and strong, that's 5 out of 5 everywhere.
+
+PATIENT: That's good, right?
+
+DOCTOR: Yes, that's normal strength. Now let me check your sensation... can you feel this light touch? How about this pinprick? And can you tell which way I'm moving your finger?
+
+PATIENT: Yes, I can feel all of that.
+
+DOCTOR: Good. Let me check your reflexes... tap, tap... those are normal and equal on both sides. Can you walk across the room for me?
+
+PATIENT: Sure. 
+
+DOCTOR: Good, normal gait. Hold your arms out in front... no drift. Now, let me look at these forearms. Yes, I can see what you mean. On the tops of both forearms here, there are scratched-up areas with some thickening of the skin and darker patches. It's very well-defined, just on these areas. No signs of infection though - no oozing or redness.
+
+PATIENT: It looks terrible, doesn't it?
+
+DOCTOR: Well, it's consistent with chronic scratching from the itching. I don't see any lesions on your palms or the undersides of your arms, or anywhere else. And you're alert, oriented, your memory seems fine.
+
+PATIENT: Yes, my mind's still sharp, thank goodness.
+
+DOCTOR: Absolutely. Alright, so we did get some blood work this morning. Let me just pull that up... Your blood counts look good, your kidney and liver function are normal, electrolytes are all fine. Your urine test was clear as well.
+
+PATIENT: That's good news.
+
+DOCTOR: It is. So let me talk to you about what I think is going on. Based on your symptoms - the itching localized just to the tops of both forearms, the appearance of the skin there, and especially the MRI findings showing nerve compression in your neck - I believe you have something called brachioradial pruritus.
+
+PATIENT: Brachio... what?
+
+DOCTOR: Brachioradial pruritus. It's a condition where compression of the nerves in your neck causes itching in the forearms. The nerves that are being compressed - the C5, C6, and C7 - those supply sensation to exactly the areas where you're having problems.
+
+PATIENT: So the arthritis in my neck is causing the itching?
+
+DOCTOR: Exactly. The arthritis has caused narrowing where the nerves exit the spine, and that compression triggers the itching sensation.
+
+PATIENT: Well, that's strange, but at least it makes sense now. What do we do about it?
+
+DOCTOR: So the plan is to continue the creams that are helping - the doxepin and capsaicin. If those aren't enough, we can consider adding a medication like gabapentin or pregabalin, which can help with nerve-related symptoms.
+
+PATIENT: Okay.
+
+DOCTOR: We're also going to get you started with physical and occupational therapy for your neck. They can help with exercises to stabilize your cervical spine and manage the symptoms.
+
+PATIENT: I was wondering about that. When will that start?
+
+DOCTOR: We're going to order that assessment while you're here. The therapists will come see you, probably later today or tomorrow.
+
+PATIENT: Alright, that sounds good.
+
+DOCTOR: For your neck arthritis, we'll continue with conservative management. There's no need for surgery at this point. We'll focus on pain control - acetaminophen if you need it - and we want you to be careful with your neck, avoid any sudden movements or heavy lifting.
+
+PATIENT: I can do that.
+
+DOCTOR: We'll need to watch for any new symptoms - if you develop weakness, numbness, or any trouble walking, you need to let us know right away.
+
+PATIENT: I will.
+
+DOCTOR: If the skin symptoms don't improve enough with what we're doing, we may have dermatology come see you as well for additional topical treatments.
+
+PATIENT: Okay.
+
+DOCTOR: Your blood pressure looks well-controlled on the lisinopril, so we'll just continue that.
+
+PATIENT: That's been working well for me.
+
+DOCTOR: Good. And we'll continue your cholesterol medication as well. Now, while you're in the hospital, we're going to give you some heparin injections to prevent blood clots, just as a precaution since you're not moving around as much as usual.
+
+PATIENT: Alright, if that's necessary.
+
+DOCTOR: It's standard. We're planning on a short stay, just to get your therapy started and make sure your symptoms are well-managed. Then you'll go home and follow up with neurology and dermatology as an outpatient.
+
+PATIENT: How long do you think I'll be here?
+
+DOCTOR: Probably just a few days. We want to make sure you're set up with the right treatment plan before you go home.
+
+PATIENT: That's fine. I just want to get this itching under control.
+
+DOCTOR: I understand, and we're going to do our best to help you with that. Do you have any questions for me?
+
+PATIENT: No, I think you've explained everything very clearly. Thank you, doctor.
+
+DOCTOR: You're welcome. We'll check on you regularly, and don't hesitate to ask the nurses if you need anything or have concerns.
+
+PATIENT: I will. Thank you.
+
+DOCTOR: Take care, Ms. Kraus.
