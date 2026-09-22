@@ -59,6 +59,7 @@ Map<String, String> _sections(Map<String, dynamic> j) =>
 
 void main() {
   _admissionTurns();
+  _admissionHpiAsk();
   _headingsOnce();
   group('turn order', () {
     test('the eight probes resolve, in the measured order', () {
@@ -432,10 +433,16 @@ void _admissionTurns() {
       });
     });
 
-    test('the renamed asks carry the same wording as the follow-up asks', () {
+    test('the asks differ only by name, and by the measured age sentence', () {
+      // The History of Present Illness ask adds one sentence: with the H&P
+      // name and without it, the model invented ages (admission40 arm C).
+      const ageSentence =
+          'Do not open with an age or a demographic summary unless the age '
+          'was spoken. ';
       String body(SectionProbe p) => p.instruction
           .replaceAll(p.section, 'X')
-          .replaceAll(RegExp(r'\s+'), ' ');
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .replaceAll(ageSentence.replaceAll(RegExp(r'\s+'), ' '), '');
       final fu = multipassTurnProbesFor(NoteType.outpatientFollowup);
       final adm = multipassTurnProbesFor(NoteType.admissionHp);
       for (var i = 0; i < adm.length; i++) {
@@ -483,5 +490,19 @@ void _headingsOnce() {
       expect(note, contains('* amoxicillin'));
       expect(note, contains('* ibuprofen'));
     });
+  });
+}
+
+void _admissionHpiAsk() {
+  test('the admission history ask forbids an invented age', () {
+    final probe = multipassTurnProbesFor(NoteType.admissionHp).first;
+    expect(probe.section, 'History of Present Illness');
+    expect(
+      probe.instruction,
+      contains('Do not open with an age or a demographic summary'),
+    );
+    // The follow-up ask is unchanged: it invented no ages (arm B).
+    final fu = multipassTurnProbesFor(NoteType.outpatientFollowup).first;
+    expect(fu.instruction, isNot(contains('demographic summary')));
   });
 }

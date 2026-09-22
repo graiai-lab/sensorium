@@ -918,13 +918,21 @@ const List<SectionProbe> admissionProbes = [
     variant: 'hp1',
     instruction:
         'Write the "## History of Present Illness" section of a clinical '
-        'note for this visit. One fact per bullet point. Anything said in the '
-        'conversation may go in the note. Anything else may not. If nothing '
-        'is mentioned just return [NOT MENTIONED]. Output nothing else.',
+        'note for this visit. One fact per bullet point. Do not open with an '
+        'age or a demographic summary unless the age was spoken. Anything '
+        'said in the conversation may go in the note. Anything else may not. '
+        'If nothing is mentioned just return [NOT MENTIONED]. Output nothing '
+        'else.',
     why:
-        'h1 with the section named for an admission. h1 is the first-turn '
-        'form (no "Now ... of the same note", which has no referent on turn '
-        'one).',
+        'h1 with the section named for an admission, plus one sentence. h1 '
+        'is the first-turn form (no "Now ... of the same note", which has no '
+        'referent on turn one). The age sentence is measured: with the H&P '
+        'name and without it, the model opened "62-year-old male with ..." '
+        'and invented the age - 11 numbers not in the transcript across 9 of '
+        '40 cases, against 0 of 529 for the same turns named Interval '
+        'History. Two were decades out (born 2002 written as 62; born 1969 '
+        'written as 54) and two cases state no age or birth date at all '
+        '(admission40 arm C, 2026-09-22).',
   ),
   SectionProbe(
     section: 'Reason for Admission',
