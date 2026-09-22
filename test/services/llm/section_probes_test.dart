@@ -111,7 +111,8 @@ void main() {
             multipassConciseProbes.length +
             groupedProbes.length +
             tenSectionProbes.length +
-            extractionProbes.length,
+            extractionProbes.length +
+            admissionProbes.length,
       );
     });
   });
@@ -323,7 +324,8 @@ void main() {
             multipassConciseProbes.length +
             groupedProbes.length +
             tenSectionProbes.length +
-            extractionProbes.length,
+            extractionProbes.length +
+            admissionProbes.length,
       );
     });
 

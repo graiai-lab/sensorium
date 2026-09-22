@@ -276,10 +276,28 @@ void main() {
       final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       await svc
+          .generateFromTranscript('x', noteType: NoteType.erInitial)
+          .drain<void>();
+
+      expect(
+        fake.streamedFromPrompts.first,
+        contains('emergency department note'),
+      );
+    });
+
+    test('admission H&P takes the multipass path, not a single call', () async {
+      // Measured 2026-09-22 on 40 admission conversations: the multipass
+      // turns scored 0.885 against this prompt's 0.836, so admissionHp
+      // stopped being a single-call type.
+      final fake = FakeLlmService();
+      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
+
+      await svc
           .generateFromTranscript('x', noteType: NoteType.admissionHp)
           .drain<void>();
 
-      expect(fake.streamedFromPrompts.first, contains('History and Physical'));
+      expect(fake.streamedFromPrompts, isEmpty);
+      expect(NoteGenerationService.usesMultipass(NoteType.admissionHp), isTrue);
     });
 
     test('each single-call note type produces a distinct prompt shape',
@@ -287,7 +305,6 @@ void main() {
       for (final entry in {
         NoteType.outpatientInitial: 'comprehensive initial visit note',
         NoteType.erInitial: 'emergency department note',
-        NoteType.admissionHp: 'History and Physical',
         NoteType.inpatientSoap: 'daily progress note',
         NoteType.consultSpecialty: 'specialty consultation note',
       }.entries) {

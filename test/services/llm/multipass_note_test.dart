@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/multipass_journal.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
+import 'package:sensorium/services/llm/note_generation_service.dart';
+import 'package:sensorium/services/llm/section_probes.dart';
 
 /// A scripted conversation: answers each ask from [replies] in order and
 /// records every message it was sent.
@@ -56,6 +58,7 @@ Map<String, String> _sections(Map<String, dynamic> j) =>
     j.map((k, v) => MapEntry(k, v as String));
 
 void main() {
+  _admissionTurns();
   group('turn order', () {
     test('the eight probes resolve, in the measured order', () {
       final probes = multipassTurnProbes();
@@ -391,6 +394,55 @@ void main() {
       expect(r.error, 'model not loaded');
       expect(r.turns, isEmpty);
       expect(r.note, '');
+    });
+  });
+}
+
+void _admissionTurns() {
+  group('admission H&P turns', () {
+    test('every admission turn resolves to a probe', () {
+      final probes = multipassTurnProbesFor(NoteType.admissionHp);
+      expect(probes.length, kAdmissionMultipassTurns.length);
+      expect(
+        probes.map((p) => p.section).toList(),
+        kAdmissionMultipassTurns.map((t) => t.section).toList(),
+      );
+    });
+
+    test('only the two section names differ from the follow-up turns', () {
+      final fu = multipassTurnsFor(NoteType.outpatientFollowup);
+      final adm = multipassTurnsFor(NoteType.admissionHp);
+      expect(adm.length, fu.length);
+      final renamed = <String, String>{};
+      for (var i = 0; i < adm.length; i++) {
+        if (adm[i].section != fu[i].section) {
+          renamed[fu[i].section] = adm[i].section;
+        }
+      }
+      expect(renamed, {
+        'Interval History': 'History of Present Illness',
+        'Reason for Visit': 'Reason for Admission',
+      });
+    });
+
+    test('the renamed asks carry the same wording as the follow-up asks', () {
+      String body(SectionProbe p) => p.instruction
+          .replaceAll(p.section, 'X')
+          .replaceAll(RegExp(r'\s+'), ' ');
+      final fu = multipassTurnProbesFor(NoteType.outpatientFollowup);
+      final adm = multipassTurnProbesFor(NoteType.admissionHp);
+      for (var i = 0; i < adm.length; i++) {
+        expect(body(adm[i]), body(fu[i]), reason: adm[i].section);
+      }
+    });
+
+    test('admission H&P and outpatient follow-up both use multipass', () {
+      expect(NoteGenerationService.usesMultipass(NoteType.admissionHp), isTrue);
+      expect(
+        NoteGenerationService.usesMultipass(NoteType.outpatientFollowup),
+        isTrue,
+      );
+      expect(NoteGenerationService.usesMultipass(NoteType.erInitial), isFalse);
     });
   });
 }

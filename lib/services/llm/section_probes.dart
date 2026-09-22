@@ -905,6 +905,38 @@ List<SectionProbe> get allProbes => [
   ...groupedProbes,
   ...tenSectionProbes,
   ...extractionProbes,
+  ...admissionProbes,
+];
+
+/// The two probes that differ for an admission H&P: the same asks as the
+/// follow-up turns with the section named as an admission names it. Nothing
+/// else changes, so a run of these against the follow-up turns on the same
+/// transcripts moves one variable (admission40 arm B -> arm C, 2026-09-22).
+const List<SectionProbe> admissionProbes = [
+  SectionProbe(
+    section: 'History of Present Illness',
+    variant: 'hp1',
+    instruction:
+        'Write the "## History of Present Illness" section of a clinical '
+        'note for this visit. One fact per bullet point. Anything said in the '
+        'conversation may go in the note. Anything else may not. If nothing '
+        'is mentioned just return [NOT MENTIONED]. Output nothing else.',
+    why:
+        'h1 with the section named for an admission. h1 is the first-turn '
+        'form (no "Now ... of the same note", which has no referent on turn '
+        'one).',
+  ),
+  SectionProbe(
+    section: 'Reason for Admission',
+    variant: 'm1c',
+    instruction:
+        'Now write the "## Reason for Admission" section of the same '
+        'note. One fact per bullet point, at most four bullet points, each at '
+        'most eight words. Anything said in the conversation may go in the '
+        'note. Anything else may not. If nothing is mentioned just return '
+        '[NOT MENTIONED]. Output nothing else.',
+    why: 'm1c with the section named for an admission; same cap.',
+  ),
 ];
 
 /// Look a probe up by `section/variant`, e.g. `Physical Exam/v0`.

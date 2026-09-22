@@ -22,6 +22,7 @@
 /// fixtures under `test/fixtures/multipass_split/`.
 library;
 
+import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/multipass_journal.dart';
@@ -45,6 +46,36 @@ const List<MultipassTurn> kMultipassTurns = [
   (section: 'Data', variant: 'm10'),
   (section: 'Assessment and Plan', variant: 'm3'),
   (section: 'Reason for Visit', variant: 'm1c'),
+];
+
+/// The same eight turns for an admission H&P: two sections renamed
+/// (History of Present Illness, Reason for Admission), everything else
+/// identical, so the only variable against [kMultipassTurns] is the names.
+/// Past surgical history stays inside the grouped Histories turn, where the
+/// admission references also put it.
+const List<MultipassTurn> kAdmissionMultipassTurns = [
+  (section: 'History of Present Illness', variant: 'hp1'),
+  (section: 'Histories', variant: 'g1'),
+  (section: 'Medications', variant: 'm5'),
+  (section: 'Review of Systems', variant: 'm8'),
+  (section: 'Physical Exam', variant: 'm9'),
+  (section: 'Data', variant: 'm10'),
+  (section: 'Assessment and Plan', variant: 'm3'),
+  (section: 'Reason for Admission', variant: 'm1c'),
+];
+
+/// The turns for [noteType]: admission H&P has its own names, every other
+/// multipass note type uses [kMultipassTurns].
+List<MultipassTurn> multipassTurnsFor(NoteType noteType) =>
+    noteType == NoteType.admissionHp
+    ? kAdmissionMultipassTurns
+    : kMultipassTurns;
+
+/// The probes of [multipassTurnsFor], resolved. Throws if one is renamed.
+List<SectionProbe> multipassTurnProbesFor(NoteType noteType) => [
+  for (final t in multipassTurnsFor(noteType))
+    probeFor(t.section, t.variant) ??
+        (throw StateError('no probe ${t.section}/${t.variant}')),
 ];
 
 /// Turns whose body carries its OWN sub-headings (`## Past Medical
