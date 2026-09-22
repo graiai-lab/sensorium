@@ -1,0 +1,29 @@
+name	declared_in_files	calling_files	files
+build	18	18	lib/main.dart lib/screens/cancel_probe_screen.dart lib/screens/encounter_screen.dart lib/screens/encounter_viewer_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/home_screen.dart lib/screens/section_probe_screen.dart lib/screens/settings_screen.dart lib/services/llm/section_probes.dart lib/widgets/mdm_panel.dart lib/widgets/note_editor.dart lib/widgets/recording_controls.dart lib/widgets/sim_mode_panel.dart lib/widgets/spot_weld_review_sheet.dart lib/widgets/status_bar.dart lib/widgets/transcript_panel.dart
+dispose	14	14	lib/screens/encounter_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/home_screen.dart lib/screens/settings_screen.dart lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart lib/services/asr/sim_asr_service.dart lib/services/audio/audio_capture_service.dart lib/services/llm/llm_service.dart lib/services/ner/mdm_ner_service.dart lib/widgets/note_editor.dart lib/widgets/transcript_panel.dart
+createState	11	11	lib/screens/cancel_probe_screen.dart lib/screens/encounter_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/home_screen.dart lib/screens/section_probe_screen.dart lib/screens/settings_screen.dart lib/widgets/note_editor.dart lib/widgets/spot_weld_review_sheet.dart lib/widgets/transcript_panel.dart
+setState	10	10	lib/screens/cancel_probe_screen.dart lib/screens/encounter_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/home_screen.dart lib/screens/section_probe_screen.dart lib/screens/settings_screen.dart lib/widgets/note_editor.dart lib/widgets/spot_weld_review_sheet.dart
+toString	8	8	lib/models/clinical_entity.dart lib/models/transcription_segment.dart lib/services/asr/circular_buffer.dart lib/services/asr/sim_vad_compactor.dart lib/services/asr/whisper_bindings.dart lib/services/audio/wav_reader.dart lib/services/note/number_consistency_guard.dart lib/services/note_editing/spot_weld_scanner.dart
+initState	8	8	lib/screens/cancel_probe_screen.dart lib/screens/encounter_screen.dart lib/screens/harness_arm_screen.dart lib/screens/home_screen.dart lib/screens/section_probe_screen.dart lib/screens/settings_screen.dart lib/widgets/note_editor.dart lib/widgets/transcript_panel.dart
+toJson	6	6	lib/models/clinical_entity.dart lib/models/mdm_result.dart lib/models/pipeline_capture.dart lib/models/transcription_segment.dart lib/services/note/number_consistency_guard.dart lib/services/note_editing/spot_weld_scanner.dart
+_say	4	4	lib/screens/cancel_probe_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/section_probe_screen.dart
+_run	4	4	lib/screens/cancel_probe_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/section_probe_screen.dart
+reset	3	3	lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart lib/services/note/note_service.dart
+initialize	3	3	lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart lib/services/ner/mdm_ner_service.dart
+decode	3	3	lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart lib/services/asr/isolated_offline_recognizer.dart
+final	2	4	lib/screens/home_screen.dart lib/screens/settings_screen.dart
+_caseIds	2	2	lib/screens/harness_arm_screen.dart lib/screens/section_probe_screen.dart
+didUpdateWidget	2	2	lib/widgets/note_editor.dart lib/widgets/transcript_panel.dart
+load	2	3	lib/services/llm/multipass_journal.dart lib/services/settings_service.dart
+start	2	2	lib/services/platform/generation_foreground_service.dart lib/services/platform/recording_foreground_service.dart
+stop	2	3	lib/services/platform/generation_foreground_service.dart lib/services/platform/recording_foreground_service.dart
+_call	2	2	lib/services/platform/generation_foreground_service.dart lib/services/platform/recording_foreground_service.dart
+_initializeOnce	2	2	lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart
+resetForTesting	2	2	lib/services/asr/silero_ort_vad.dart lib/services/asr/whisper_bindings.dart
+cancel	2	2	lib/services/asr/isolated_whisper_transcriber.dart lib/services/asr/sim_asr_service.dart
+_workerEntrypoint	2	2	lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart
+spawn	2	2	lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart
+_cleanup	2	2	lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart
+_handleResponse	2	2	lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart
+_handleIsolateDeath	2	2	lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart
+stopGeneration	2	2	lib/services/llm/llm_service.dart lib/services/llm/note_generation_service.dart

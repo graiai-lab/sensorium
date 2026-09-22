@@ -1,0 +1,448 @@
+name	calling_files	declared_in_files	files
+debugPrint	18	0	lib/main.dart lib/models/transcription_segment.dart lib/screens/cancel_probe_screen.dart lib/screens/encounter_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/section_probe_screen.dart lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart lib/services/audio/audio_capture_service.dart lib/services/capture/pipeline_capture_log.dart lib/services/llm/model_manager.dart lib/services/llm/note_generation_service.dart lib/services/ner/mdm_ner_service.dart lib/services/platform/battery_exemption.dart lib/services/platform/generation_foreground_service.dart lib/services/platform/recording_foreground_service.dart
+build	18	18	lib/main.dart lib/screens/cancel_probe_screen.dart lib/screens/encounter_screen.dart lib/screens/encounter_viewer_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/home_screen.dart lib/screens/section_probe_screen.dart lib/screens/settings_screen.dart lib/services/llm/section_probes.dart lib/widgets/mdm_panel.dart lib/widgets/note_editor.dart lib/widgets/recording_controls.dart lib/widgets/sim_mode_panel.dart lib/widgets/spot_weld_review_sheet.dart lib/widgets/status_bar.dart lib/widgets/transcript_panel.dart
+dispose	14	14	lib/screens/encounter_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/home_screen.dart lib/screens/settings_screen.dart lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart lib/services/asr/sim_asr_service.dart lib/services/audio/audio_capture_service.dart lib/services/llm/llm_service.dart lib/services/ner/mdm_ner_service.dart lib/widgets/note_editor.dart lib/widgets/transcript_panel.dart
+createState	11	11	lib/screens/cancel_probe_screen.dart lib/screens/encounter_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/home_screen.dart lib/screens/section_probe_screen.dart lib/screens/settings_screen.dart lib/widgets/note_editor.dart lib/widgets/spot_weld_review_sheet.dart lib/widgets/transcript_panel.dart
+notifyListeners	11	0	lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart lib/services/asr/sim_asr_service.dart lib/services/audio/audio_capture_service.dart lib/services/llm/llm_service.dart lib/services/llm/model_manager.dart lib/services/llm/note_generation_service.dart lib/services/model_download_service.dart lib/services/ner/mdm_ner_service.dart lib/services/note/note_service.dart lib/services/settings_service.dart
+unawaited	10	0	lib/screens/encounter_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/home_screen.dart lib/screens/settings_screen.dart lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart lib/services/asr/sim_asr_service.dart lib/services/audio/audio_capture_service.dart lib/services/llm/llm_service.dart lib/services/platform/generation_foreground_service.dart
+setState	10	10	lib/screens/cancel_probe_screen.dart lib/screens/encounter_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/home_screen.dart lib/screens/section_probe_screen.dart lib/screens/settings_screen.dart lib/widgets/note_editor.dart lib/widgets/spot_weld_review_sheet.dart
+jsonEncode	10	0	lib/screens/cancel_probe_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/section_probe_screen.dart lib/services/capture/pipeline_capture_log.dart lib/services/llm/model_manager.dart lib/services/llm/multipass_journal.dart lib/services/note/note_service.dart lib/services/settings_service.dart
+getApplicationDocumentsDirectory	10	0	lib/screens/cancel_probe_screen.dart lib/screens/gemma_asr_test_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/section_probe_screen.dart lib/services/asr/model_paths.dart lib/services/llm/model_manager.dart lib/services/llm/note_generation_service.dart lib/services/model_download_service.dart lib/services/settings_service.dart
+toString	8	8	lib/models/clinical_entity.dart lib/models/transcription_segment.dart lib/services/asr/circular_buffer.dart lib/services/asr/sim_vad_compactor.dart lib/services/asr/whisper_bindings.dart lib/services/audio/wav_reader.dart lib/services/note/number_consistency_guard.dart lib/services/note_editing/spot_weld_scanner.dart
+initState	8	8	lib/screens/cancel_probe_screen.dart lib/screens/encounter_screen.dart lib/screens/harness_arm_screen.dart lib/screens/home_screen.dart lib/screens/section_probe_screen.dart lib/screens/settings_screen.dart lib/widgets/note_editor.dart lib/widgets/transcript_panel.dart
+jsonDecode	7	0	lib/screens/harness_arm_screen.dart lib/screens/section_probe_screen.dart lib/services/llm/model_manager.dart lib/services/llm/multipass_journal.dart lib/services/ner/mdm_ner_service.dart lib/services/note/note_service.dart lib/services/settings_service.dart
+toJson	6	6	lib/models/clinical_entity.dart lib/models/mdm_result.dart lib/models/pipeline_capture.dart lib/models/transcription_segment.dart lib/services/note/number_consistency_guard.dart lib/services/note_editing/spot_weld_scanner.dart
+b	4	0	lib/models/transcription_segment.dart lib/services/asr/medasr_post_processor.dart lib/services/llm/note_renderer.dart lib/services/note_editing/spot_weld_scanner.dart
+final	4	2	lib/screens/encounter_screen.dart lib/screens/home_screen.dart lib/screens/settings_screen.dart lib/services/llm/multipass_note.dart
+_say	4	4	lib/screens/cancel_probe_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/section_probe_screen.dart
+_run	4	4	lib/screens/cancel_probe_screen.dart lib/screens/gen_bench_screen.dart lib/screens/harness_arm_screen.dart lib/screens/section_probe_screen.dart
+probeFor	3	1	lib/screens/section_probe_screen.dart lib/services/llm/multipass_note.dart lib/services/llm/section_probes.dart
+renderNote	3	1	lib/screens/encounter_screen.dart lib/screens/harness_arm_screen.dart lib/services/llm/note_renderer.dart
+load	3	2	lib/services/asr/fusion/drug_vocab.dart lib/services/llm/multipass_journal.dart lib/services/settings_service.dart
+stop	3	2	lib/services/llm/llm_service.dart lib/services/platform/generation_foreground_service.dart lib/services/platform/recording_foreground_service.dart
+_documentsDirProvider	3	0	lib/services/capture/pipeline_capture_log.dart lib/services/debug/capture_export_service.dart lib/services/note/note_service.dart
+reset	3	3	lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart lib/services/note/note_service.dart
+initialize	3	3	lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart lib/services/ner/mdm_ner_service.dart
+decode	3	3	lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart lib/services/asr/isolated_offline_recognizer.dart
+failed	2	0	lib/main.dart lib/services/asr/isolated_whisper_transcriber.dart
+sensoriumTheme	2	1	lib/main.dart lib/theme.dart
+_caseIds	2	2	lib/screens/harness_arm_screen.dart lib/screens/section_probe_screen.dart
+probe	2	0	lib/screens/cancel_probe_screen.dart lib/screens/section_probe_screen.dart
+alternatingSegmentColor	2	1	lib/screens/encounter_screen.dart lib/widgets/transcript_panel.dart
+benchmark	2	0	lib/screens/gen_bench_screen.dart lib/screens/home_screen.dart
+sumChunks	2	0	lib/screens/harness_arm_screen.dart lib/services/llm/multipass_note.dart
+multipassTurnProbes	2	1	lib/screens/cancel_probe_screen.dart lib/services/llm/multipass_note.dart
+turnMessage	2	0	lib/screens/cancel_probe_screen.dart lib/services/llm/multipass_note.dart
+didUpdateWidget	2	2	lib/widgets/note_editor.dart lib/widgets/transcript_panel.dart
+applyAcceptedHunks	2	0	lib/services/note_editing/diff.dart lib/widgets/spot_weld_review_sheet.dart
+mode	2	0	lib/services/audio/audio_capture_service.dart lib/services/model_download_service.dart
+start	2	2	lib/services/platform/generation_foreground_service.dart lib/services/platform/recording_foreground_service.dart
+_call	2	2	lib/services/platform/generation_foreground_service.dart lib/services/platform/recording_foreground_service.dart
+computeDiffHunks	2	1	lib/services/note_editing/diff.dart lib/services/note_editing/spot_weld_service.dart
+scanSpotWeldEdit	2	0	lib/services/note_editing/spot_weld_scanner.dart lib/services/note_editing/spot_weld_service.dart
+_initializeOnce	2	2	lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart
+processSegment	2	1	lib/services/asr/conversation_asr_service.dart lib/services/asr/dictation_asr_service.dart
+fuseAllText	2	0	lib/services/asr/conversation_asr_service.dart lib/services/asr/fusion/transcript_fusion.dart
+rmsDitherPreprocess	2	0	lib/services/asr/conversation_asr_service.dart lib/services/asr/parakeet_preprocess.dart
+init	2	0	lib/services/asr/silero_ort_vad.dart lib/services/asr/whisper_bindings.dart
+resetForTesting	2	2	lib/services/asr/silero_ort_vad.dart lib/services/asr/whisper_bindings.dart
+transcribe	2	0	lib/services/asr/isolated_whisper_transcriber.dart lib/services/asr/sim_asr_service.dart
+cancel	2	2	lib/services/asr/isolated_whisper_transcriber.dart lib/services/asr/sim_asr_service.dart
+_workerEntrypoint	2	2	lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart
+spawn	2	2	lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart
+_handleIsolateDeath	2	2	lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart
+_cleanup	2	2	lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart
+_handleResponse	2	2	lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart
+failure	2	0	lib/services/asr/isolated_offline_recognizer.dart lib/services/asr/isolated_whisper_transcriber.dart
+stopGeneration	2	2	lib/services/llm/llm_service.dart lib/services/llm/note_generation_service.dart
+it	2	0	lib/services/llm/clinical_prompts.dart lib/services/llm/section_probes.dart
+example	2	0	lib/services/llm/clinical_prompts.dart lib/services/llm/section_probes.dart
+dose	2	0	lib/services/llm/clinical_prompts.dart lib/services/llm/section_probes.dart
+sections	2	0	lib/services/llm/clinical_prompts.dart lib/services/llm/section_probes.dart
+form	2	0	lib/services/llm/clinical_prompts.dart lib/services/llm/section_probes.dart
+multipassTurnProbesFor	2	1	lib/services/llm/multipass_note.dart lib/services/llm/note_generation_service.dart
+multipassChunks	2	1	lib/services/llm/multipass_note.dart lib/services/llm/note_generation_service.dart
+split	2	0	lib/services/llm/multipass_note.dart lib/services/llm/transcript_chunker.dart
+isNumericToken	2	1	lib/services/asr/fusion/fusion_tokens.dart lib/services/asr/fusion/transcript_fusion.dart
+alignWords	2	1	lib/services/asr/fusion/transcript_fusion.dart lib/services/asr/fusion/word_aligner.dart
+main	1	1	lib/main.dart
+runApp	1	0	lib/main.dart
+copyWith	1	0	lib/theme.dart
+lerp	1	1	lib/theme.dart
+typeFromLabel	1	1	lib/models/clinical_entity.dart
+_generateId	1	1	lib/models/transcription_segment.dart
+updateFromStream1	1	0	lib/models/transcription_segment.dart
+_analyzeMedicalContent	1	1	lib/models/transcription_segment.dart
+completeStream1	1	1	lib/models/transcription_segment.dart
+updateFromStream2	1	0	lib/models/transcription_segment.dart
+setFusedText	1	1	lib/models/transcription_segment.dart
+_checkSafetyIssues	1	1	lib/models/transcription_segment.dart
+finalize	1	1	lib/models/transcription_segment.dart
+setHallucinationFlag	1	0	lib/models/transcription_segment.dart
+_randomString	1	1	lib/models/transcription_segment.dart
+typeFromBioLabel	1	1	lib/models/mdm_result.dart
+_determineProblemLevel	1	1	lib/models/mdm_result.dart
+_determineDataLevel	1	1	lib/models/mdm_result.dart
+_determineRiskLevel	1	1	lib/models/mdm_result.dart
+speakerLabel	1	1	lib/models/encounter.dart
+_formatEntityText	1	1	lib/models/encounter.dart
+primock57	1	0	lib/screens/gemma_asr_test_screen.dart
+nazmulkazi	1	0	lib/screens/gemma_asr_test_screen.dart
+osce	1	0	lib/screens/gemma_asr_test_screen.dart
+_loadModel	1	1	lib/screens/gemma_asr_test_screen.dart
+ready	1	0	lib/screens/gemma_asr_test_screen.dart
+_loadWavFromAsset	1	1	lib/screens/gemma_asr_test_screen.dart
+_runClip	1	1	lib/screens/gemma_asr_test_screen.dart
+_appendResultToFile	1	1	lib/screens/gemma_asr_test_screen.dart
+_runAll	1	1	lib/screens/gemma_asr_test_screen.dart
+_initModelManager	1	1	lib/screens/settings_screen.dart
+_switchModel	1	1	lib/screens/settings_screen.dart
+_onUpdate	1	1	lib/screens/settings_screen.dart
+_buildGemmaTile	1	1	lib/screens/settings_screen.dart
+_buildModelTile	1	1	lib/screens/settings_screen.dart
+_confirmGemmaUninstall	1	1	lib/screens/settings_screen.dart
+_confirmUninstall	1	1	lib/screens/settings_screen.dart
+_generateNote	1	1	lib/screens/encounter_screen.dart
+_conversationAtBottom	1	1	lib/screens/encounter_screen.dart
+_scrollConversationToBottom	1	1	lib/screens/encounter_screen.dart
+_onAsrUpdate	1	1	lib/screens/encounter_screen.dart
+_onDictationPartial	1	1	lib/screens/encounter_screen.dart
+_onNoteEditorFocus	1	1	lib/screens/encounter_screen.dart
+_toggleRecording	1	1	lib/screens/encounter_screen.dart
+_setSimDemoFixtures	1	1	lib/screens/encounter_screen.dart
+_runSimTranscription	1	0	lib/screens/encounter_screen.dart
+_analyzeMdm	1	1	lib/screens/encounter_screen.dart
+_saveEncounter	1	1	lib/screens/encounter_screen.dart
+_showMdmBottomSheet	1	1	lib/screens/encounter_screen.dart
+_buildNoteTypeMenu	1	1	lib/screens/encounter_screen.dart
+_pipelineButton	1	0	lib/screens/encounter_screen.dart
+_importSimAudio	1	1	lib/screens/encounter_screen.dart
+_spotWeldEdit	1	1	lib/screens/encounter_screen.dart
+_buildConversationLayout	1	1	lib/screens/encounter_screen.dart
+_buildDictationLayout	1	1	lib/screens/encounter_screen.dart
+_buildSimLayout	1	1	lib/screens/encounter_screen.dart
+_onSimUpdate	1	1	lib/screens/encounter_screen.dart
+_generateSimFeedback	1	1	lib/screens/encounter_screen.dart
+_buildSegmentWidgets	1	1	lib/screens/encounter_screen.dart
+_buildNumberWarning	1	1	lib/screens/encounter_screen.dart
+_buildSectionConflictWarning	1	1	lib/screens/encounter_screen.dart
+_loadEncounters	1	1	lib/screens/home_screen.dart
+_onSettingsUpdate	1	1	lib/screens/home_screen.dart
+_openEncounterViewer	1	1	lib/screens/home_screen.dart
+_openSimEncounter	1	1	lib/screens/home_screen.dart
+_resumeInterruptedNote	1	1	lib/screens/home_screen.dart
+_exportCaptures	1	1	lib/screens/home_screen.dart
+capture	1	0	lib/screens/home_screen.dart
+sim	1	0	lib/screens/home_screen.dart
+_startNoteUpdate	1	1	lib/screens/home_screen.dart
+_startNewEncounter	1	1	lib/screens/home_screen.dart
+captures	1	0	lib/screens/home_screen.dart
+test	1	0	lib/screens/home_screen.dart
+started	1	0	lib/screens/harness_arm_screen.dart
+arm	1	0	lib/screens/harness_arm_screen.dart
+_levelColor	1	1	lib/widgets/mdm_panel.dart
+elements	1	0	lib/widgets/mdm_panel.dart
+_buildComponentRow	1	0	lib/widgets/mdm_panel.dart
+_buildFeedbackSuggestions	1	1	lib/widgets/mdm_panel.dart
+_levelLabel	1	1	lib/widgets/mdm_panel.dart
+_buildSegment	1	0	lib/widgets/transcript_panel.dart
+_buildMdmBadge	1	1	lib/widgets/status_bar.dart
+_formatDuration	1	1	lib/widgets/status_bar.dart
+_mdmColor	1	1	lib/widgets/status_bar.dart
+_mdmLabel	1	1	lib/widgets/status_bar.dart
+insertAtCursor	1	1	lib/widgets/note_editor.dart
+setTentative	1	1	lib/widgets/note_editor.dart
+_stripTentativeText	1	1	lib/widgets/note_editor.dart
+commitTentative	1	1	lib/widgets/note_editor.dart
+clearTentative	1	1	lib/widgets/note_editor.dart
+_onTextChanged	1	1	lib/widgets/note_editor.dart
+_buildField	1	1	lib/widgets/note_editor.dart
+_hunkForFinding	1	1	lib/widgets/spot_weld_review_sheet.dart
+_scrollToHunk	1	1	lib/widgets/spot_weld_review_sheet.dart
+_severityColor	1	1	lib/widgets/spot_weld_review_sheet.dart
+edits	1	0	lib/widgets/spot_weld_review_sheet.dart
+onTap	1	0	lib/widgets/spot_weld_review_sheet.dart
+onToggleMode	1	0	lib/widgets/recording_controls.dart
+statusOf	1	1	lib/services/model_download_service.dart
+progressOf	1	1	lib/services/model_download_service.dart
+errorOf	1	1	lib/services/model_download_service.dart
+checkAll	1	1	lib/services/model_download_service.dart
+_modelsDir	1	1	lib/services/model_download_service.dart
+install	1	1	lib/services/model_download_service.dart
+_copyFile	1	1	lib/services/model_download_service.dart
+_downloadFile	1	0	lib/services/model_download_service.dart
+uninstall	1	1	lib/services/model_download_service.dart
+corrector	1	0	lib/services/model_download_service.dart
+v3	1	0	lib/services/model_download_service.dart
+transcription	1	0	lib/services/model_download_service.dart
+analysis	1	0	lib/services/model_download_service.dart
+setDemoMode	1	0	lib/services/settings_service.dart
+_save	1	1	lib/services/settings_service.dart
+debugResetAsked	1	1	lib/services/platform/generation_foreground_service.dart
+requestNotificationPermission	1	1	lib/services/platform/generation_foreground_service.dart
+_requestNotifications	1	1	lib/services/platform/generation_foreground_service.dart
+debugReset	1	1	lib/services/platform/battery_exemption.dart
+askOnce	1	1	lib/services/platform/battery_exemption.dart
+isExempt	1	0	lib/services/platform/battery_exemption.dart
+requestExemption	1	0	lib/services/platform/battery_exemption.dart
+_isExempt	1	1	lib/services/platform/battery_exemption.dart
+_request	1	1	lib/services/platform/battery_exemption.dart
+log	1	1	lib/services/capture/pipeline_capture_log.dart
+setNote	1	1	lib/services/note/note_service.dart
+mergeUpdate	1	1	lib/services/note/note_service.dart
+replaceNote	1	1	lib/services/note/note_service.dart
+undo	1	1	lib/services/note/note_service.dart
+startEmpty	1	1	lib/services/note/note_service.dart
+saveEncounter	1	1	lib/services/note/note_service.dart
+listEncounters	1	1	lib/services/note/note_service.dart
+loadSimEncounter	1	0	lib/services/note/note_service.dart
+loadEncounterNote	1	1	lib/services/note/note_service.dart
+loadEncounterBundle	1	1	lib/services/note/note_service.dart
+apply	1	1	lib/services/note/section_dedup_guard.dart
+check	1	1	lib/services/note/number_consistency_guard.dart
+_groundedDigitStrings	1	1	lib/services/note/number_consistency_guard.dart
+_digits	1	1	lib/services/note/number_consistency_guard.dart
+_dupSource	1	1	lib/services/note/number_consistency_guard.dart
+_snippet	1	1	lib/services/note/number_consistency_guard.dart
+untraceable	1	1	lib/services/note/number_consistency_guard.dart
+_spokenForms	1	1	lib/services/note/number_consistency_guard.dart
+_traceable	1	1	lib/services/note/number_consistency_guard.dart
+unit	1	1	lib/services/note/number_consistency_guard.dart
+tens	1	1	lib/services/note/number_consistency_guard.dart
+_spokenNumbers	1	1	lib/services/note/number_consistency_guard.dart
+flush	1	1	lib/services/note/number_consistency_guard.dart
+_isDupVariant	1	1	lib/services/note/number_consistency_guard.dart
+parseSections	1	1	lib/services/note/note_merger.dart
+merge	1	1	lib/services/note/note_merger.dart
+emptyNote	1	1	lib/services/note/note_merger.dart
+exportCaptures	1	1	lib/services/debug/capture_export_service.dart
+_listMatching	1	1	lib/services/debug/capture_export_service.dart
+_externalDirProvider	1	0	lib/services/debug/capture_export_service.dart
+_copyInto	1	1	lib/services/debug/capture_export_service.dart
+_lcsAnchors	1	0	lib/services/note_editing/diff.dart
+applyDictationEdit	1	0	lib/services/note_editing/spot_weld_service.dart
+generator	1	0	lib/services/note_editing/spot_weld_service.dart
+_stripWrapping	1	1	lib/services/note_editing/spot_weld_service.dart
+_escapeRe	1	1	lib/services/note_editing/spot_weld_scanner.dart
+splitChunks	1	1	lib/services/note_editing/spot_weld_scanner.dart
+distinctiveTokens	1	1	lib/services/note_editing/spot_weld_scanner.dart
+diffAdditions	1	1	lib/services/note_editing/spot_weld_scanner.dart
+_findRemovalTarget	1	1	lib/services/note_editing/spot_weld_scanner.dart
+_mentionCount	1	1	lib/services/note_editing/spot_weld_scanner.dart
+detectDroppedDictation	1	0	lib/services/note_editing/spot_weld_scanner.dart
+_extractDrugFromFreqChunk	1	1	lib/services/note_editing/spot_weld_scanner.dart
+_doseInLineForDrug	1	0	lib/services/note_editing/spot_weld_scanner.dart
+_chunkHasBareNumber	1	1	lib/services/note_editing/spot_weld_scanner.dart
+detectDoseSanity	1	0	lib/services/note_editing/spot_weld_scanner.dart
+_countSectionMentions	1	1	lib/services/note_editing/spot_weld_scanner.dart
+detectDuplicateServices	1	0	lib/services/note_editing/spot_weld_scanner.dart
+detectContradictions	1	0	lib/services/note_editing/spot_weld_scanner.dart
+found	1	0	lib/services/note_editing/spot_weld_scanner.dart
+timedSpawn	1	1	lib/services/asr/conversation_asr_service.dart
+_updateTranscript	1	1	lib/services/asr/conversation_asr_service.dart
+buildParakeetHandle	1	0	lib/services/asr/conversation_asr_service.dart
+buildParaformerHandle	1	0	lib/services/asr/conversation_asr_service.dart
+cancelByAddress	1	1	lib/services/asr/whisper_bindings.dart
+defaultOrtLibPath	1	1	lib/services/asr/silero_ort_vad.dart
+probs	1	1	lib/services/asr/silero_ort_vad.dart
+_ensureModelFile	1	1	lib/services/asr/silero_ort_vad.dart
+probsWithModel	1	0	lib/services/asr/silero_ort_vad.dart
+process	1	0	lib/services/asr/medasr_post_processor.dart
+_defaultTranscriberFactory	1	0	lib/services/asr/sim_asr_service.dart
+_setStatus	1	1	lib/services/asr/sim_asr_service.dart
+_modelPathProvider	1	0	lib/services/asr/sim_asr_service.dart
+_transcriberFactory	1	0	lib/services/asr/sim_asr_service.dart
+_mmss	1	1	lib/services/asr/sim_asr_service.dart
+write	1	1	lib/services/asr/circular_buffer.dart
+_updatePreRoll	1	1	lib/services/asr/circular_buffer.dart
+_dropOldestSamples	1	1	lib/services/asr/circular_buffer.dart
+_writeFromList	1	1	lib/services/asr/circular_buffer.dart
+min	1	0	lib/services/asr/circular_buffer.dart
+startPostRollCollection	1	1	lib/services/asr/circular_buffer.dart
+addPostRollSamples	1	1	lib/services/asr/circular_buffer.dart
+getSegmentWithContext	1	1	lib/services/asr/circular_buffer.dart
+readAll	1	1	lib/services/asr/circular_buffer.dart
+clear	1	1	lib/services/asr/circular_buffer.dart
+readAndClear	1	1	lib/services/asr/circular_buffer.dart
+buildWhisperHandle	1	1	lib/services/asr/isolated_whisper_transcriber.dart
+onSegment	1	0	lib/services/asr/isolated_whisper_transcriber.dart
+_defaultCancelNative	1	1	lib/services/asr/isolated_whisper_transcriber.dart
+_cancelNative	1	0	lib/services/asr/isolated_whisper_transcriber.dart
+buildFakeWhisperHandle	1	1	lib/services/asr/isolated_whisper_transcriber.dart
+_nextGaussian	1	1	lib/services/asr/parakeet_preprocess.dart
+_clampNeg	1	1	lib/services/asr/sim_vad_compactor.dart
+speechTimestamps	1	1	lib/services/asr/sim_vad_compactor.dart
+probsFn	1	0	lib/services/asr/sim_vad_compactor.dart
+speechTimestampsFromProbs	1	0	lib/services/asr/sim_vad_compactor.dart
+collect	1	1	lib/services/asr/sim_vad_compactor.dart
+compact	1	1	lib/services/asr/sim_vad_compactor.dart
+buildFakeRecognizerHandle	1	0	lib/services/asr/isolated_offline_recognizer.dart
+crash	1	0	lib/services/asr/isolated_offline_recognizer.dart
+checkAvailability	1	1	lib/services/asr/model_paths.dart
+consumeLastSegment	1	1	lib/services/asr/dictation_asr_service.dart
+processPreview	1	1	lib/services/asr/dictation_asr_service.dart
+clearPreview	1	1	lib/services/asr/dictation_asr_service.dart
+buildMedasrHandle	1	1	lib/services/asr/dictation_asr_service.dart
+getTemporaryDirectory	1	0	lib/services/llm/model_manager.dart
+loadSelection	1	1	lib/services/llm/model_manager.dart
+listAvailableModelFiles	1	1	lib/services/llm/model_manager.dart
+selectModel	1	1	lib/services/llm/model_manager.dart
+clearCompiledCache	1	1	lib/services/llm/model_manager.dart
+checkModelExists	1	1	lib/services/llm/model_manager.dart
+_findLocalModel	1	1	lib/services/llm/model_manager.dart
+downloadModel	1	1	lib/services/llm/model_manager.dart
+setStatus	1	0	lib/services/llm/model_manager.dart
+deleteModel	1	1	lib/services/llm/model_manager.dart
+ask	1	0	lib/services/llm/llm_service.dart
+seedHistory	1	0	lib/services/llm/llm_service.dart
+close	1	1	lib/services/llm/llm_service.dart
+loadModel	1	0	lib/services/llm/llm_service.dart
+loaded	1	0	lib/services/llm/llm_service.dart
+_loopPeriod	1	1	lib/services/llm/llm_service.dart
+hasRepetition	1	1	lib/services/llm/llm_service.dart
+trimRepetition	1	1	lib/services/llm/llm_service.dart
+_status	1	1	lib/services/llm/llm_service.dart
+_endConversation	1	1	lib/services/llm/llm_service.dart
+openConversation	1	1	lib/services/llm/llm_service.dart
+filterTurn	1	1	lib/services/llm/llm_service.dart
+driveTurn	1	0	lib/services/llm/llm_service.dart
+generateStream	1	1	lib/services/llm/llm_service.dart
+generation	1	0	lib/services/llm/llm_service.dart
+tokens	1	0	lib/services/llm/llm_service.dart
+generate	1	1	lib/services/llm/llm_service.dart
+resetOutput	1	1	lib/services/llm/llm_service.dart
+unloadModel	1	1	lib/services/llm/llm_service.dart
+qualifiers	1	0	lib/services/llm/section_probes.dart
+prompt	1	0	lib/services/llm/section_probes.dart
+entire	1	0	lib/services/llm/section_probes.dart
+elicited	1	0	lib/services/llm/section_probes.dart
+first	1	0	lib/services/llm/section_probes.dart
+keyFor	1	0	lib/services/llm/multipass_journal.dart
+append	1	0	lib/services/llm/multipass_journal.dart
+delete	1	1	lib/services/llm/multipass_journal.dart
+_isPlaceholderOnly	1	1	lib/services/llm/note_renderer.dart
+cleanVitalsValue	1	1	lib/services/llm/note_renderer.dart
+_trimNewlines	1	1	lib/services/llm/note_renderer.dart
+rank	1	1	lib/services/llm/note_renderer.dart
+multipassTurnsFor	1	1	lib/services/llm/multipass_note.dart
+_stripHeading	1	1	lib/services/llm/multipass_note.dart
+_isEmpty	1	1	lib/services/llm/multipass_note.dart
+_subblocks	1	0	lib/services/llm/multipass_note.dart
+sumSection	1	0	lib/services/llm/multipass_note.dart
+renderMultipass	1	0	lib/services/llm/multipass_note.dart
+run	1	0	lib/services/llm/multipass_note.dart
+open	1	0	lib/services/llm/multipass_note.dart
+onToken	1	0	lib/services/llm/multipass_note.dart
+details	1	0	lib/services/llm/clinical_prompts.dart
+ambiguous	1	0	lib/services/llm/clinical_prompts.dart
+abbreviations	1	0	lib/services/llm/clinical_prompts.dart
+markers	1	0	lib/services/llm/clinical_prompts.dart
+each	1	0	lib/services/llm/clinical_prompts.dart
+stated	1	0	lib/services/llm/clinical_prompts.dart
+_sectionPalette	1	0	lib/services/llm/clinical_prompts.dart
+_reasonHeading	1	1	lib/services/llm/clinical_prompts.dart
+_historyHeading	1	1	lib/services/llm/clinical_prompts.dart
+paletteFor	1	0	lib/services/llm/clinical_prompts.dart
+_alwaysInclude	1	1	lib/services/llm/clinical_prompts.dart
+_mergeTypeRules	1	1	lib/services/llm/clinical_prompts.dart
+history	1	0	lib/services/llm/clinical_prompts.dart
+_outputRules	1	1	lib/services/llm/clinical_prompts.dart
+outpatientFollowup	1	1	lib/services/llm/clinical_prompts.dart
+driver	1	0	lib/services/llm/clinical_prompts.dart
+encounter	1	0	lib/services/llm/clinical_prompts.dart
+content	1	0	lib/services/llm/clinical_prompts.dart
+outpatientInitial	1	1	lib/services/llm/clinical_prompts.dart
+erInitial	1	1	lib/services/llm/clinical_prompts.dart
+presentation	1	0	lib/services/llm/clinical_prompts.dart
+workup	1	0	lib/services/llm/clinical_prompts.dart
+admit	1	0	lib/services/llm/clinical_prompts.dart
+discharge	1	0	lib/services/llm/clinical_prompts.dart
+admissionHp	1	1	lib/services/llm/clinical_prompts.dart
+inpatientSoap	1	1	lib/services/llm/clinical_prompts.dart
+raised	1	0	lib/services/llm/clinical_prompts.dart
+line	1	0	lib/services/llm/clinical_prompts.dart
+consultSpecialty	1	1	lib/services/llm/clinical_prompts.dart
+subsections	1	0	lib/services/llm/clinical_prompts.dart
+calculated	1	0	lib/services/llm/clinical_prompts.dart
+emitted	1	0	lib/services/llm/clinical_prompts.dart
+chunkNote	1	0	lib/services/llm/clinical_prompts.dart
+values	1	0	lib/services/llm/clinical_prompts.dart
+entirely	1	0	lib/services/llm/clinical_prompts.dart
+mergeChunks	1	0	lib/services/llm/clinical_prompts.dart
+order	1	0	lib/services/llm/clinical_prompts.dart
+numbers	1	0	lib/services/llm/clinical_prompts.dart
+mentions	1	0	lib/services/llm/clinical_prompts.dart
+information	1	0	lib/services/llm/clinical_prompts.dart
+partials	1	0	lib/services/llm/clinical_prompts.dart
+formatPartialNotesBlock	1	1	lib/services/llm/clinical_prompts.dart
+mergeWithPrior	1	0	lib/services/llm/clinical_prompts.dart
+trend	1	0	lib/services/llm/clinical_prompts.dart
+appears	1	0	lib/services/llm/clinical_prompts.dart
+note	1	0	lib/services/llm/clinical_prompts.dart
+editSoap	1	1	lib/services/llm/clinical_prompts.dart
+simDebrief	1	1	lib/services/llm/clinical_prompts.dart
+spotWeld	1	0	lib/services/llm/clinical_prompts.dart
+count	1	0	lib/services/llm/clinical_prompts.dart
+verb	1	0	lib/services/llm/clinical_prompts.dart
+output	1	0	lib/services/llm/clinical_prompts.dart
+bullet	1	0	lib/services/llm/clinical_prompts.dart
+service	1	0	lib/services/llm/clinical_prompts.dart
+frame	1	0	lib/services/llm/clinical_prompts.dart
+name	1	0	lib/services/llm/clinical_prompts.dart
+item	1	0	lib/services/llm/clinical_prompts.dart
+justification	1	0	lib/services/llm/clinical_prompts.dart
+assessments	1	0	lib/services/llm/clinical_prompts.dart
+rules	1	0	lib/services/llm/clinical_prompts.dart
+needsMapReduce	1	1	lib/services/llm/transcript_chunker.dart
+_defaultJournalDir	1	1	lib/services/llm/note_generation_service.dart
+discardJournal	1	1	lib/services/llm/note_generation_service.dart
+usesMultipass	1	1	lib/services/llm/note_generation_service.dart
+generateFromTranscript	1	0	lib/services/llm/note_generation_service.dart
+_holdForeground	1	0	lib/services/llm/note_generation_service.dart
+_buildNoteTypePrompt	1	1	lib/services/llm/note_generation_service.dart
+_journalDir	1	0	lib/services/llm/note_generation_service.dart
+_runMultipass	1	0	lib/services/llm/note_generation_service.dart
+_streamToOutput	1	1	lib/services/llm/note_generation_service.dart
+_trimIfNeeded	1	1	lib/services/llm/note_generation_service.dart
+_releaseForeground	1	0	lib/services/llm/note_generation_service.dart
+_loadMdmDecoder	1	1	lib/services/ner/mdm_ner_service.dart
+analyzeNote	1	1	lib/services/ner/mdm_ner_service.dart
+attachServices	1	0	lib/services/audio/audio_capture_service.dart
+requestPermissions	1	1	lib/services/audio/audio_capture_service.dart
+startRecording	1	1	lib/services/audio/audio_capture_service.dart
+_handleSpeechStart	1	1	lib/services/audio/audio_capture_service.dart
+_handleSpeechEnd	1	1	lib/services/audio/audio_capture_service.dart
+stopRecording	1	1	lib/services/audio/audio_capture_service.dart
+_stopPreviewTimer	1	1	lib/services/audio/audio_capture_service.dart
+_flushCurrentSegment	1	1	lib/services/audio/audio_capture_service.dart
+_handleRawAudio	1	1	lib/services/audio/audio_capture_service.dart
+_meterLevel	1	1	lib/services/audio/audio_capture_service.dart
+_int16ToFloat32	1	1	lib/services/audio/audio_capture_service.dart
+_startPreviewTimer	1	1	lib/services/audio/audio_capture_service.dart
+ended	1	0	lib/services/audio/audio_capture_service.dart
+_emitPreview	1	1	lib/services/audio/audio_capture_service.dart
+takeSimRecording	1	1	lib/services/audio/audio_capture_service.dart
+read16kMonoPcm	1	1	lib/services/audio/wav_reader.dart
+supported	1	0	lib/services/audio/wav_reader.dart
+normalize	1	1	lib/services/asr/fusion/transcript_fusion.dart
+_words	1	1	lib/services/asr/fusion/transcript_fusion.dart
+tokenKey	1	1	lib/services/asr/fusion/transcript_fusion.dart
+tokenize	1	1	lib/services/asr/fusion/transcript_fusion.dart
+levenshtein	1	1	lib/services/asr/fusion/transcript_fusion.dart
+acousticSimilar	1	1	lib/services/asr/fusion/transcript_fusion.dart
+findLongestVocabPhrase	1	0	lib/services/asr/fusion/transcript_fusion.dart
+_isAnchor	1	1	lib/services/asr/fusion/transcript_fusion.dart
+_joinKey	1	1	lib/services/asr/fusion/transcript_fusion.dart
+_findVocabPhrases	1	0	lib/services/asr/fusion/transcript_fusion.dart
+_bestSubspan	1	0	lib/services/asr/fusion/transcript_fusion.dart
+_inflectionIdentity	1	1	lib/services/asr/fusion/transcript_fusion.dart
+_phrasePresent	1	1	lib/services/asr/fusion/transcript_fusion.dart
+fuseDrugs	1	0	lib/services/asr/fusion/transcript_fusion.dart
+isAnchorChunk	1	1	lib/services/asr/fusion/transcript_fusion.dart
+fuseDrugsTokens	1	0	lib/services/asr/fusion/transcript_fusion.dart
+fuseStructuralSingle	1	0	lib/services/asr/fusion/transcript_fusion.dart
+fuseStructuralSingleTokens	1	0	lib/services/asr/fusion/transcript_fusion.dart
+fuseStructural	1	0	lib/services/asr/fusion/transcript_fusion.dart
+fuseAll	1	0	lib/services/asr/fusion/transcript_fusion.dart
+fuseStructuralTokens	1	0	lib/services/asr/fusion/transcript_fusion.dart
+fuseAllTokens	1	0	lib/services/asr/fusion/transcript_fusion.dart
