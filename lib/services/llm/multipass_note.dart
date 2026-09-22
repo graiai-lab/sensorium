@@ -186,13 +186,17 @@ String sumSection(List<String> bodies, {bool grouped = false}) {
   return parts.where((p) => p.isNotEmpty).join('\n\n');
 }
 
-/// The sections of every chunk added together, in first-seen order. One
-/// chunk passes through untouched.
+/// The sections of every chunk added together, in first-seen order.
+///
+/// A single chunk goes through [sumSection] too: that is where a heading
+/// the model wrote itself is stripped, and the renderer prepends its own.
+/// Both twins used to pass one chunk through untouched, so every note the
+/// app produced carried each heading twice (38 of 40 rows in the
+/// 2026-09-21 phone run and the Linux baseline; measured 2026-09-22).
 Map<String, String> sumChunks(
   List<Map<String, String>> chunks, {
   Set<String> grouped = kGroupedSections,
 }) {
-  if (chunks.length == 1) return chunks.first;
   final order = <String>[];
   for (final c in chunks) {
     for (final s in c.keys) {

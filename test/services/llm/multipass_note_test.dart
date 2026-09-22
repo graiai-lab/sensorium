@@ -59,6 +59,7 @@ Map<String, String> _sections(Map<String, dynamic> j) =>
 
 void main() {
   _admissionTurns();
+  _headingsOnce();
   group('turn order', () {
     test('the eight probes resolve, in the measured order', () {
       final probes = multipassTurnProbes();
@@ -136,9 +137,15 @@ void main() {
   });
 
   group('sumChunks / renderMultipass', () {
-    test('one chunk passes through untouched', () {
+    test('one chunk keeps its content, trimmed, not the same map', () {
+      // It no longer passes through: one chunk goes through sumSection so a
+      // heading the model wrote itself is stripped once (2026-09-22).
       final one = {'Interval History': ' * a \n', 'Data': '[NOT MENTIONED]'};
-      expect(identical(sumChunks([one]), one), isTrue);
+      final out = sumChunks([one]);
+      expect(identical(out, one), isFalse);
+      expect(out['Interval History'], '* a');
+      expect(out['Data'], '[NOT MENTIONED]');
+      expect(out.keys.toList(), ['Interval History', 'Data']);
     });
 
     test('render prepends headings, grouped bare, empty skipped', () {
@@ -443,6 +450,38 @@ void _admissionTurns() {
         isTrue,
       );
       expect(NoteGenerationService.usesMultipass(NoteType.erInitial), isFalse);
+    });
+  });
+}
+
+void _headingsOnce() {
+  group('a heading the model wrote itself', () {
+    test('is stripped for one chunk, so the note carries it once', () {
+      final chunk = {
+        'Interval History': '## Interval History\n* cough 3 days',
+        'Medications': '## Medications\n* amoxicillin',
+      };
+      final note = renderMultipass(sumChunks([chunk]), [
+        'Interval History',
+        'Medications',
+      ]);
+      expect('## Interval History'.allMatches(note).length, 1);
+      expect('## Medications'.allMatches(note).length, 1);
+      expect(note, contains('* cough 3 days'));
+      expect(note, contains('* amoxicillin'));
+    });
+
+    test('is stripped the same way across two chunks', () {
+      final note = renderMultipass(
+        sumChunks([
+          {'Medications': '## Medications\n* amoxicillin'},
+          {'Medications': '## Medications\n* ibuprofen'},
+        ]),
+        ['Medications'],
+      );
+      expect('## Medications'.allMatches(note).length, 1);
+      expect(note, contains('* amoxicillin'));
+      expect(note, contains('* ibuprofen'));
     });
   });
 }
