@@ -4,6 +4,7 @@ import 'dart:isolate';
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
+import 'package:sensorium/services/asr/isolate_channel.dart';
 import 'package:sensorium/services/asr/whisper_bindings.dart';
 
 /// One finalized whisper segment, forwarded from the worker while a
@@ -321,56 +322,29 @@ class IsolatedWhisperTranscriber {
 
   final void Function(int ctxAddr) _cancelNative;
 
-  SendPort? _workerSend;
-  ReceivePort? _mainReceive;
-  ReceivePort? _errorPort;
-  ReceivePort? _exitPort;
-  StreamSubscription<dynamic>? _responseSub;
+  late final IsolateChannel _channel = IsolateChannel(
+    displayName: displayName,
+    onMessage: _handleResponse,
+    onDeath: _failInFlight,
+  );
 
   int _nextId = 0;
   int? _ctxAddr;
-  bool _isAlive = false;
-  bool _isDisposing = false;
-  Completer<void>? _readyCompleter;
 
   _InFlight? _inFlight;
 
   /// Whether the worker is alive and ready.
-  bool get isAlive => _isAlive;
+  bool get isAlive => _channel.isAlive;
 
   /// Whether a transcription is currently running.
   bool get isTranscribing => _inFlight != null;
 
   /// Spawn the worker (loads the model — several seconds for 1.65GB).
   /// Throws [StateError] on init failure.
-  Future<void> spawn() async {
-    if (_isAlive) {
-      throw StateError('$displayName worker is already alive');
-    }
-
-    _mainReceive = ReceivePort('$displayName-main');
-    _errorPort = ReceivePort('$displayName-error');
-    _exitPort = ReceivePort('$displayName-exit');
-    _readyCompleter = Completer<void>();
-
-    _responseSub = _mainReceive!.listen(_handleResponse);
-    _errorPort!.listen((_) => _handleIsolateDeath());
-    _exitPort!.listen((_) => _handleIsolateDeath());
-
-    try {
-      await Isolate.spawn(
-        _workerEntrypoint,
-        _WorkerInit(_mainReceive!.sendPort, initPayload, handleBuilder),
-        onError: _errorPort!.sendPort,
-        onExit: _exitPort!.sendPort,
-        debugName: '$displayName-worker',
-      );
-      await _readyCompleter!.future;
-    } on Object {
-      await _cleanup();
-      rethrow;
-    }
-  }
+  Future<void> spawn() => _channel.spawn(
+    _workerEntrypoint,
+    (mainSend) => _WorkerInit(mainSend, initPayload, handleBuilder),
+  );
 
   /// Transcribe [samples] (16kHz mono, the full compacted recording).
   /// [onSegment] fires per finalized segment (~every 30s of audio).
@@ -379,7 +353,8 @@ class IsolatedWhisperTranscriber {
     Float32List samples, {
     void Function(SegmentEvent event)? onSegment,
   }) {
-    if (!_isAlive || _workerSend == null) {
+    final send = _channel.workerSend;
+    if (!_channel.isAlive || send == null) {
       return Future.error(StateError('$displayName worker is not alive'));
     }
     if (_inFlight != null) {
@@ -390,7 +365,7 @@ class IsolatedWhisperTranscriber {
     final id = _nextId++;
     final inFlight = _InFlight(id, onSegment);
     _inFlight = inFlight;
-    _workerSend!.send(_TranscribeRequest(id, samples));
+    send.send(_TranscribeRequest(id, samples));
     return inFlight.completer.future;
   }
 
@@ -408,12 +383,11 @@ class IsolatedWhisperTranscriber {
   /// Cancel any in-flight run, then free native resources and exit the
   /// worker. Idempotent.
   Future<void> dispose() async {
-    if (_isDisposing) {
+    if (!_channel.beginDispose()) {
       return;
     }
-    _isDisposing = true;
 
-    if (_isAlive && _inFlight != null) {
+    if (_channel.isAlive && _inFlight != null) {
       cancel();
       // Wait for the blocked transcribe to unwind so sw_free never races
       // an in-flight sw_transcribe (use-after-free guard).
@@ -424,48 +398,32 @@ class IsolatedWhisperTranscriber {
     }
 
     _ctxAddr = null;
-    if (_isAlive) {
-      _isAlive = false;
-      _workerSend?.send(_DisposeRequest());
+    if (_channel.isAlive) {
+      _channel.markDisposed();
+      _channel.workerSend?.send(_DisposeRequest());
     }
 
-    final err = StateError('$displayName worker disposed');
+    _failInFlight(StateError('$displayName worker disposed'));
+
+    await _channel.cleanup();
+  }
+
+  /// Fail the transcription waiting on the worker, if any.
+  void _failInFlight(StateError error) {
+    _ctxAddr = null;
     final inFlight = _inFlight;
     if (inFlight != null && !inFlight.completer.isCompleted) {
-      inFlight.completer.completeError(err);
+      inFlight.completer.completeError(error);
     }
     _inFlight = null;
-
-    await _cleanup();
   }
 
-  Future<void> _cleanup() async {
-    await _responseSub?.cancel();
-    _responseSub = null;
-    _mainReceive?.close();
-    _mainReceive = null;
-    _errorPort?.close();
-    _errorPort = null;
-    _exitPort?.close();
-    _exitPort = null;
-    _workerSend = null;
-  }
-
-  void _handleResponse(dynamic msg) {
+  void _handleResponse(Object? msg) {
     if (msg is _ReadyResponse) {
-      _workerSend = msg.workerSend;
       _ctxAddr = msg.ctxAddr;
-      _isAlive = true;
-      if (_readyCompleter?.isCompleted == false) {
-        _readyCompleter!.complete();
-      }
+      _channel.markReady(msg.workerSend);
     } else if (msg is _InitErrorResponse) {
-      _isAlive = false;
-      if (_readyCompleter?.isCompleted == false) {
-        _readyCompleter!.completeError(
-          StateError('$displayName init failed: ${msg.message}'),
-        );
-      }
+      _channel.failReady(msg.message);
     } else if (msg is _SegmentResponse) {
       final inFlight = _inFlight;
       if (inFlight != null && inFlight.id == msg.id) {
@@ -488,27 +446,6 @@ class IsolatedWhisperTranscriber {
     }
   }
 
-  void _handleIsolateDeath() {
-    if (_isDisposing) {
-      return;
-    }
-    if (!_isAlive && (_readyCompleter?.isCompleted ?? false)) {
-      return;
-    }
-
-    _isAlive = false;
-    _ctxAddr = null;
-    final err = StateError('$displayName worker isolate died unexpectedly');
-    if (_readyCompleter != null && !_readyCompleter!.isCompleted) {
-      _readyCompleter!.completeError(err);
-    }
-    final inFlight = _inFlight;
-    if (inFlight != null && !inFlight.completer.isCompleted) {
-      inFlight.completer.completeError(err);
-    }
-    _inFlight = null;
-    _workerSend = null;
-  }
 }
 
 class _InFlight {

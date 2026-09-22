@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
+import 'package:sensorium/services/asr/isolate_channel.dart';
 
 /// Model-specific init data passed from main to the worker. Services
 /// subclass this with the strings/ints their [RecognizerHandle] builder
@@ -139,64 +140,34 @@ class IsolatedOfflineRecognizer {
   final HandleBuilder handleBuilder;
   final String displayName;
 
-  SendPort? _workerSend;
-  ReceivePort? _mainReceive;
-  ReceivePort? _errorPort;
-  ReceivePort? _exitPort;
-  StreamSubscription<dynamic>? _responseSub;
+  late final IsolateChannel _channel = IsolateChannel(
+    displayName: displayName,
+    onMessage: _handleResponse,
+    onDeath: _failPending,
+  );
 
   final Map<int, Completer<String>> _pending = {};
   int _nextId = 0;
-  bool _isAlive = false;
-  bool _isDisposing = false;
-  Completer<void>? _readyCompleter;
 
   /// Whether the worker isolate is alive and ready to accept decode
   /// requests. False before [spawn], after [dispose], or after the
   /// worker has crashed.
-  bool get isAlive => _isAlive;
+  bool get isAlive => _channel.isAlive;
 
   /// Spawn the worker, construct the handle, and wait for ready.
   /// Throws [StateError] if init fails (handle builder throws) or if
   /// the worker dies before sending ready.
-  Future<void> spawn() async {
-    if (_isAlive) {
-      throw StateError('$displayName worker is already alive');
-    }
-
-    _mainReceive = ReceivePort('$displayName-main');
-    _errorPort = ReceivePort('$displayName-error');
-    _exitPort = ReceivePort('$displayName-exit');
-    _readyCompleter = Completer<void>();
-
-    _responseSub = _mainReceive!.listen(_handleResponse);
-    _errorPort!.listen((_) => _handleIsolateDeath());
-    _exitPort!.listen((_) => _handleIsolateDeath());
-
-    try {
-      await Isolate.spawn(
-        _workerEntrypoint,
-        _WorkerInit(
-          _mainReceive!.sendPort,
-          initPayload,
-          handleBuilder,
-        ),
-        onError: _errorPort!.sendPort,
-        onExit: _exitPort!.sendPort,
-        debugName: '$displayName-worker',
-      );
-      await _readyCompleter!.future;
-    } on Object {
-      await _cleanup();
-      rethrow;
-    }
-  }
+  Future<void> spawn() => _channel.spawn(
+    _workerEntrypoint,
+    (mainSend) => _WorkerInit(mainSend, initPayload, handleBuilder),
+  );
 
   /// Run a decode on the worker. Returns the decoded text, or rejects
   /// if the handle's decode throws, the worker dies mid-call, or the
   /// recognizer has been disposed.
   Future<String> decode(Float32List samples) {
-    if (!_isAlive || _workerSend == null) {
+    final send = _channel.workerSend;
+    if (!_channel.isAlive || send == null) {
       return Future.error(
         StateError('$displayName worker is not alive'),
       );
@@ -204,58 +175,40 @@ class IsolatedOfflineRecognizer {
     final id = _nextId++;
     final completer = Completer<String>();
     _pending[id] = completer;
-    _workerSend!.send(_DecodeRequest(id, samples));
+    send.send(_DecodeRequest(id, samples));
     return completer.future;
   }
 
   /// Ask the worker to free native resources and exit. Idempotent.
   Future<void> dispose() async {
-    if (_isDisposing) return;
-    _isDisposing = true;
+    if (!_channel.beginDispose()) return;
 
-    if (!_isAlive) {
-      await _cleanup();
+    if (!_channel.isAlive) {
+      await _channel.cleanup();
       return;
     }
-    _isAlive = false;
-    _workerSend?.send(_DisposeRequest());
+    _channel.markDisposed();
+    _channel.workerSend?.send(_DisposeRequest());
 
     // Fail any in-flight decodes so callers don't hang.
-    final err = StateError('$displayName worker disposed');
+    _failPending(StateError('$displayName worker disposed'));
+
+    await _channel.cleanup();
+  }
+
+  /// Fail every decode still waiting on the worker.
+  void _failPending(StateError error) {
     for (final c in _pending.values) {
-      if (!c.isCompleted) c.completeError(err);
+      if (!c.isCompleted) c.completeError(error);
     }
     _pending.clear();
-
-    await _cleanup();
   }
 
-  Future<void> _cleanup() async {
-    await _responseSub?.cancel();
-    _responseSub = null;
-    _mainReceive?.close();
-    _mainReceive = null;
-    _errorPort?.close();
-    _errorPort = null;
-    _exitPort?.close();
-    _exitPort = null;
-    _workerSend = null;
-  }
-
-  void _handleResponse(dynamic msg) {
+  void _handleResponse(Object? msg) {
     if (msg is _ReadyResponse) {
-      _workerSend = msg.workerSend;
-      _isAlive = true;
-      if (_readyCompleter?.isCompleted == false) {
-        _readyCompleter!.complete();
-      }
+      _channel.markReady(msg.workerSend);
     } else if (msg is _InitErrorResponse) {
-      _isAlive = false;
-      if (_readyCompleter?.isCompleted == false) {
-        _readyCompleter!.completeError(
-          StateError('$displayName init failed: ${msg.message}'),
-        );
-      }
+      _channel.failReady(msg.message);
     } else if (msg is _DecodeResponse) {
       _pending.remove(msg.id)?.complete(msg.text);
     } else if (msg is _DecodeErrorResponse) {
@@ -267,22 +220,6 @@ class IsolatedOfflineRecognizer {
     }
   }
 
-  void _handleIsolateDeath() {
-    // If this was a graceful dispose, don't re-run cleanup.
-    if (_isDisposing) return;
-    if (!_isAlive && (_readyCompleter?.isCompleted ?? false)) return;
-
-    _isAlive = false;
-    final err = StateError('$displayName worker isolate died unexpectedly');
-    if (_readyCompleter != null && !_readyCompleter!.isCompleted) {
-      _readyCompleter!.completeError(err);
-    }
-    for (final c in _pending.values) {
-      if (!c.isCompleted) c.completeError(err);
-    }
-    _pending.clear();
-    _workerSend = null;
-  }
 }
 
 // =============================================================
