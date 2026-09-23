@@ -100,6 +100,8 @@ class FakeLlmService extends LlmService {
 }
 
 void main() {
+  // The note types are bundled assets; loading one needs the binding.
+  TestWidgetsFlutterBinding.ensureInitialized();
   late Directory journalRoot;
   Future<Directory> journalDir() async => journalRoot;
   setUp(() async {

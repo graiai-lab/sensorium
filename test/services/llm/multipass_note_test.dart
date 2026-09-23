@@ -58,12 +58,13 @@ Map<String, String> _sections(Map<String, dynamic> j) =>
     j.map((k, v) => MapEntry(k, v as String));
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   _admissionTurns();
   _admissionHpiAsk();
   _headingsOnce();
   group('turn order', () {
-    test('the eight probes resolve, in the measured order', () {
-      final probes = multipassTurnProbes();
+    test('the eight probes resolve, in the measured order', () async {
+      final probes = await multipassProbesFor(NoteType.outpatientFollowup);
       expect(probes.map((p) => p.section), [
         'Interval History',
         'Histories',
@@ -165,7 +166,7 @@ void main() {
     });
 
     for (final id in ['va_C737', 'va_F017', 'va_Q228']) {
-      test('parity with the harness split2 row $id', () {
+      test('parity with the harness split2 row $id', () async {
         final j =
             jsonDecode(
                   File(
@@ -178,14 +179,19 @@ void main() {
             .toList();
         final summed = sumChunks(chunks);
         expect(summed, _sections(j['sections'] as Map<String, dynamic>));
-        final order = kMultipassTurns.map((t) => t.section).toList();
+        final order = (await multipassProbesFor(NoteType.outpatientFollowup))
+            .map((p) => p.section)
+            .toList();
         expect(renderMultipass(summed, order), j['output']);
       });
     }
   });
 
   group('MultipassRunner', () {
-    final probes = multipassTurnProbes();
+    late List<SectionProbe> probes;
+    setUpAll(() async {
+      probes = await multipassProbesFor(NoteType.outpatientFollowup);
+    });
 
     test('one chunk: eight asks, transcript on the first, note rendered',
         () async {
@@ -408,18 +414,17 @@ void main() {
 
 void _admissionTurns() {
   group('admission H&P turns', () {
-    test('every admission turn resolves to a probe', () {
-      final probes = multipassTurnProbesFor(NoteType.admissionHp);
-      expect(probes.length, kAdmissionMultipassTurns.length);
-      expect(
-        probes.map((p) => p.section).toList(),
-        kAdmissionMultipassTurns.map((t) => t.section).toList(),
-      );
+    test('every admission turn resolves to a probe', () async {
+      final probes = await multipassProbesFor(NoteType.admissionHp);
+      expect(probes, hasLength(8));
+      expect(probes.first.section, 'History of Present Illness');
+      expect(probes.last.section, 'Reason for Admission');
     });
 
-    test('only the two section names differ from the follow-up turns', () {
-      final fu = multipassTurnsFor(NoteType.outpatientFollowup);
-      final adm = multipassTurnsFor(NoteType.admissionHp);
+    test('only the two section names differ from the follow-up turns',
+        () async {
+      final fu = await multipassProbesFor(NoteType.outpatientFollowup);
+      final adm = await multipassProbesFor(NoteType.admissionHp);
       expect(adm.length, fu.length);
       final renamed = <String, String>{};
       for (var i = 0; i < adm.length; i++) {
@@ -433,7 +438,8 @@ void _admissionTurns() {
       });
     });
 
-    test('the asks differ only by name, and by the measured age sentence', () {
+    test('the asks differ only by name, and by the measured age sentence',
+        () async {
       // The History of Present Illness ask adds one sentence: with the H&P
       // name and without it, the model invented ages (admission40 arm C).
       const ageSentence =
@@ -443,8 +449,8 @@ void _admissionTurns() {
           .replaceAll(p.section, 'X')
           .replaceAll(RegExp(r'\s+'), ' ')
           .replaceAll(ageSentence.replaceAll(RegExp(r'\s+'), ' '), '');
-      final fu = multipassTurnProbesFor(NoteType.outpatientFollowup);
-      final adm = multipassTurnProbesFor(NoteType.admissionHp);
+      final fu = await multipassProbesFor(NoteType.outpatientFollowup);
+      final adm = await multipassProbesFor(NoteType.admissionHp);
       for (var i = 0; i < adm.length; i++) {
         expect(body(adm[i]), body(fu[i]), reason: adm[i].section);
       }
@@ -494,15 +500,16 @@ void _headingsOnce() {
 }
 
 void _admissionHpiAsk() {
-  test('the admission history ask forbids an invented age', () {
-    final probe = multipassTurnProbesFor(NoteType.admissionHp).first;
+  test('the admission history ask forbids an invented age', () async {
+    final probe = (await multipassProbesFor(NoteType.admissionHp)).first;
     expect(probe.section, 'History of Present Illness');
     expect(
       probe.instruction,
       contains('Do not open with an age or a demographic summary'),
     );
     // The follow-up ask is unchanged: it invented no ages (arm B).
-    final fu = multipassTurnProbesFor(NoteType.outpatientFollowup).first;
+    final fu =
+        (await multipassProbesFor(NoteType.outpatientFollowup)).first;
     expect(fu.instruction, isNot(contains('demographic summary')));
   });
 }

@@ -321,7 +321,7 @@ class NoteGenerationService extends ChangeNotifier {
   }) async* {
     final runner = MultipassRunner(
       open: llmService.openConversation,
-      probes: multipassTurnProbesFor(noteType),
+      probes: await multipassProbesFor(noteType),
     );
     final controller = StreamController<String>();
     var first = true;

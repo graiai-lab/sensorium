@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -102,7 +103,7 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
       final transcript = await rootBundle.loadString(
         'assets/harness_cases/$_caseId.txt',
       );
-      final probes = multipassTurnProbes();
+      final probes = await multipassProbesFor(NoteType.outpatientFollowup);
       // Same sampler and model type as LlmService.openConversation.
       // CANCEL_CHAT=open uses openChat (a virtual session whose history
       // is held in Dart and replayed when the native conversation is

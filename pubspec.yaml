@@ -74,6 +74,10 @@ flutter:
 
   assets:
     - assets/models/
+    # The note types: each file holds a type's ordered turns and the
+    # exact text of every ask. thalamus/harness/note_types/ holds the same
+    # files; tool/sync_note_types.sh copies them and a test compares them.
+    - assets/note_types/
     - assets/vad/
     - assets/vocab/
     - assets/test_audio/
