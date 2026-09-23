@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
+import 'package:sensorium/screens/dev_log.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
@@ -59,16 +60,11 @@ class _GenBenchScreenState extends State<GenBenchScreen> {
 
   bool _running = false;
   bool _modelReady = false;
-  String _status = 'Idle';
-  final List<String> _log = [];
+  final DevLog _log = DevLog('genbench');
 
   void _say(String line) {
-    debugPrint('[genbench] $line');
-    if (!mounted) return;
-    setState(() {
-      _status = line;
-      _log.add(line);
-    });
+    _log.say(line);
+    if (mounted) setState(() {});
   }
 
   Future<void> _run() async {
@@ -168,7 +164,7 @@ class _GenBenchScreenState extends State<GenBenchScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_status, style: Theme.of(context).textTheme.titleMedium),
+            Text(_log.status, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _running ? null : _run,
@@ -177,11 +173,11 @@ class _GenBenchScreenState extends State<GenBenchScreen> {
             const SizedBox(height: 16),
             Expanded(
               child: ListView.builder(
-                itemCount: _log.length,
+                itemCount: _log.lines.length,
                 itemBuilder: (_, i) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Text(
-                    _log[_log.length - 1 - i],
+                    _log.lines[_log.lines.length - 1 - i],
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),

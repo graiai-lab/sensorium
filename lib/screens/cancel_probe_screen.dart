@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/models/note_type.dart';
+import 'package:sensorium/screens/dev_log.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -58,15 +59,11 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
 
   final ModelManager _modelManager = ModelManager();
   bool _running = false;
-  final List<String> _log = [];
+  final DevLog _log = DevLog('cancelprobe');
 
   void _say(String line) {
-    debugPrint('[cancelprobe] $line');
-    if (!mounted) return;
-    setState(() {
-      if (_log.length > 200) _log.removeAt(0);
-      _log.add(line);
-    });
+    _log.say(line);
+    if (mounted) setState(() {});
   }
 
   @override
@@ -202,9 +199,9 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
             const Divider(),
             Expanded(
               child: ListView.builder(
-                itemCount: _log.length,
+                itemCount: _log.lines.length,
                 itemBuilder: (_, i) => Text(
-                  _log[_log.length - 1 - i],
+                  _log.lines[_log.lines.length - 1 - i],
                   style: const TextStyle(fontSize: 11),
                 ),
               ),

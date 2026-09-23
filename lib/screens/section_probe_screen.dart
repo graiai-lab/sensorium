@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:path_provider/path_provider.dart';
+import 'package:sensorium/screens/dev_log.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/section_probes.dart';
@@ -38,21 +39,15 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
 
   bool _running = false;
   bool _modelReady = false;
-  String _status = 'Idle';
   /// A&P by default: it is the section clinicians read first and the
   /// one the whole-note run damaged most.
   SectionProbe _probe =
       probeFor('Assessment and Plan', 'v0') ?? baselineProbes.last;
-  final List<String> _log = [];
+  final DevLog _log = DevLog('sectionprobe');
 
   void _say(String line) {
-    debugPrint('[sectionprobe] $line');
-    if (!mounted) return;
-    setState(() {
-      _status = line;
-      if (_log.length > 200) _log.removeAt(0);
-      _log.add(line);
-    });
+    _log.say(line);
+    if (mounted) setState(() {});
   }
 
   Future<List<String>> _caseIds() async {
@@ -220,13 +215,13 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
                   : 'Run $_caseLimit cases: ${_probe.section}'),
             ),
             const SizedBox(height: 12),
-            Text(_status, style: Theme.of(context).textTheme.titleSmall),
+            Text(_log.status, style: Theme.of(context).textTheme.titleSmall),
             const Divider(),
             Expanded(
               child: ListView(
                 reverse: true,
                 children: [
-                  for (final line in _log.reversed)
+                  for (final line in _log.lines.reversed)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2),
                       child: Text(line,

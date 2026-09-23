@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
+import 'package:sensorium/screens/dev_log.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
@@ -58,17 +59,11 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
 
   bool _running = false;
   bool _modelReady = false;
-  String _status = 'Idle';
-  final List<String> _log = [];
+  final DevLog _log = DevLog('harnessarm');
 
   void _say(String line) {
-    debugPrint('[harnessarm] $line');
-    if (!mounted) return;
-    setState(() {
-      _status = line;
-      if (_log.length > 200) _log.removeAt(0);
-      _log.add(line);
-    });
+    _log.say(line);
+    if (mounted) setState(() {});
   }
 
   /// Every bundled case id, read from the asset manifest so adding a
@@ -341,13 +336,13 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
               child: Text(_running ? 'Running...' : 'Run all cases'),
             ),
             const SizedBox(height: 12),
-            Text(_status, style: Theme.of(context).textTheme.bodySmall),
+            Text(_log.status, style: Theme.of(context).textTheme.bodySmall),
             const Divider(),
             Expanded(
               child: ListView.builder(
-                itemCount: _log.length,
+                itemCount: _log.lines.length,
                 itemBuilder: (_, i) => Text(
-                  _log[_log.length - 1 - i],
+                  _log.lines[_log.lines.length - 1 - i],
                   style: const TextStyle(fontSize: 11),
                 ),
               ),
