@@ -2,9 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/screens/dev_log.dart';
+import 'package:sensorium/services/harness_cases.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/section_probes.dart';
@@ -50,17 +51,8 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<List<String>> _caseIds() async {
-    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-    final ids = manifest
-        .listAssets()
-        .where((k) =>
-            k.startsWith('assets/harness_cases/') && k.endsWith('.txt'))
-        .map((k) => k.split('/').last.replaceAll('.txt', ''))
-        .toList()
-      ..sort();
-    return ids.take(_caseLimit).toList();
-  }
+  Future<List<String>> _caseIds() async =>
+      HarnessCases.require(await HarnessCases.ids(limit: _caseLimit));
 
   Future<void> _run() async {
     if (_running) return;

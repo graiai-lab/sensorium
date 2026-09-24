@@ -3,11 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/screens/dev_log.dart';
+import 'package:sensorium/services/harness_cases.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
@@ -68,20 +69,10 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
 
   /// Every bundled case id, read from the asset manifest so adding a
   /// transcript needs no code change.
-  Future<List<String>> _caseIds() async {
-    // AssetManifest.json was removed in newer Flutter; the binary manifest
-    // is read through this API instead.
-    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-    final ids = manifest
-        .listAssets()
-        .where((k) => k.startsWith('assets/harness_cases/') &&
-            k.endsWith('.txt'))
-        .map((k) => k.split('/').last.replaceAll('.txt', ''))
-        .where((id) => id.startsWith(_casePrefix))
-        .toList()
-      ..sort();
-    return ids;
-  }
+  Future<List<String>> _caseIds() async => HarnessCases.require(
+    await HarnessCases.ids(prefix: _casePrefix),
+    prefix: _casePrefix,
+  );
 
   /// Start without a tap, so a 40-case run needs nobody at the phone.
   /// Set with --dart-define=AUTORUN=1.

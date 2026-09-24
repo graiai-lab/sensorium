@@ -3,11 +3,10 @@ import 'package:sensorium/screens/dev_log.dart';
 
 void main() {
   test('a line is kept, becomes the status, and notifies', () {
-    final log = DevLog('probe');
     var notified = 0;
-    log.addListener(() => notified++);
-
-    log.say('loading model');
+    final log = DevLog('probe')
+      ..addListener(() => notified++)
+      ..say('loading model');
 
     expect(log.status, 'loading model');
     expect(log.lines, ['loading model']);
@@ -16,16 +15,15 @@ void main() {
 
   test('the oldest lines go when the cap is reached', () {
     final log = DevLog('probe', maxLines: 3);
-    for (final line in ['a', 'b', 'c', 'd']) {
-      log.say(line);
-    }
+    ['a', 'b', 'c', 'd'].forEach(log.say);
     expect(log.lines, ['b', 'c', 'd']);
     expect(log.status, 'd');
   });
 
   test('clear empties the log and resets the status', () {
-    final log = DevLog('probe')..say('one');
-    log.clear();
+    final log = DevLog('probe')
+      ..say('one')
+      ..clear();
     expect(log.lines, isEmpty);
     expect(log.status, 'Idle');
   });
