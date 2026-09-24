@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_gemma/flutter_gemma.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 
 /// Standalone test screen: benchmark Gemma-3n-E4B audio-to-text on-device.
@@ -224,7 +224,7 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
       _status = 'Running all clips…';
     });
 
-    final dir = await getApplicationDocumentsDirectory();
+    final dir = await AppPaths.documents();
     final ts = DateTime.now()
         .toIso8601String()
         .replaceAll(':', '')

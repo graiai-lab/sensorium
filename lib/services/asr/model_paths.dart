@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:path_provider/path_provider.dart';
+import 'package:sensorium/services/app_paths.dart';
 
 /// Configuration for ASR model paths.
 ///
@@ -10,9 +10,7 @@ class AsrModelPaths {
 
   static Future<String> get basePath async {
     if (_basePath != null) return _basePath!;
-    final dir = await getApplicationDocumentsDirectory();
-    _basePath = '${dir.path}/models';
-    await Directory(_basePath!).create(recursive: true);
+    _basePath = (await AppPaths.models()).path;
     return _basePath!;
   }
 

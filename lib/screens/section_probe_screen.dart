@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/screens/dev_log.dart';
+import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/harness_cases.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
@@ -40,6 +40,7 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
 
   bool _running = false;
   bool _modelReady = false;
+
   /// A&P by default: it is the section clinicians read first and the
   /// one the whole-note run damaged most.
   SectionProbe _probe =
@@ -73,18 +74,17 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
       }
 
       final ids = await _caseIds();
-      final docs = await getApplicationDocumentsDirectory();
-      final dir = Directory('${docs.path}/debug_captures');
-      if (!dir.existsSync()) dir.createSync(recursive: true);
+      final dir = await AppPaths.debugCaptures();
 
       final bare = probe.section.replaceAll(RegExp('[^A-Za-z]'), '');
       final slug = '${bare}_${probe.variant}';
-      final existing = dir
-          .listSync()
-          .whereType<File>()
-          .where((f) => f.path.contains('section_$slug'))
-          .toList()
-        ..sort((a, b) => a.path.compareTo(b.path));
+      final existing =
+          dir
+              .listSync()
+              .whereType<File>()
+              .where((f) => f.path.contains('section_$slug'))
+              .toList()
+            ..sort((a, b) => a.path.compareTo(b.path));
 
       final File outFile;
       final done = <String>{};
@@ -101,15 +101,18 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
         outFile = File('${dir.path}/section_${slug}_$stamp.jsonl');
       }
 
-      _say('${probe.section}/${probe.variant} — '
-          '${probe.instructionWords} words of instruction — '
-          '${ids.length - done.length} cases');
+      _say(
+        '${probe.section}/${probe.variant} — '
+        '${probe.instructionWords} words of instruction — '
+        '${ids.length - done.length} cases',
+      );
 
       for (var i = 0; i < ids.length; i++) {
         final id = ids[i];
         if (done.contains(id)) continue;
-        final transcript =
-            await rootBundle.loadString('assets/harness_cases/$id.txt');
+        final transcript = await rootBundle.loadString(
+          'assets/harness_cases/$id.txt',
+        );
         final prompt = probe.build(transcript);
 
         final sw = Stopwatch()..start();
@@ -143,8 +146,10 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
         );
 
         final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
-        _say('[${i + 1}/${ids.length}] $id -> ${out.length}c in ${secs}s'
-            '${error != null ? " ERROR: $error" : ""}');
+        _say(
+          '[${i + 1}/${ids.length}] $id -> ${out.length}c in ${secs}s'
+          '${error != null ? " ERROR: $error" : ""}',
+        );
       }
       _say('DONE — pull debug_captures/section_$slug*.jsonl');
     } finally {
@@ -157,10 +162,8 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
   // bool.fromEnvironment only accepts the literal 'true'. Passing
   // AUTORUN=1 silently yields false, which is how the first GPU run
   // sat on the Start button for a build and an install.
-  static const String _autorunRaw =
-      String.fromEnvironment('AUTORUN');
-  static bool get _autorun =>
-      _autorunRaw == 'true' || _autorunRaw == '1';
+  static const String _autorunRaw = String.fromEnvironment('AUTORUN');
+  static bool get _autorun => _autorunRaw == 'true' || _autorunRaw == '1';
 
   @override
   void initState() {
@@ -191,20 +194,26 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
                 for (final p in allProbes)
                   DropdownMenuItem(
                     value: p,
-                    child: Text('${p.section} / ${p.variant} '
-                        '(${p.instructionWords}w)'),
+                    child: Text(
+                      '${p.section} / ${p.variant} '
+                      '(${p.instructionWords}w)',
+                    ),
                   ),
               ],
             ),
             const SizedBox(height: 8),
-            Text(_probe.instruction,
-                style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              _probe.instruction,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _running ? null : _run,
-              child: Text(_running
-                  ? 'Running...'
-                  : 'Run $_caseLimit cases: ${_probe.section}'),
+              child: Text(
+                _running
+                    ? 'Running...'
+                    : 'Run $_caseLimit cases: ${_probe.section}',
+              ),
             ),
             const SizedBox(height: 12),
             Text(_log.status, style: Theme.of(context).textTheme.titleSmall),
@@ -216,9 +225,13 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
                   for (final line in _log.lines.reversed)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Text(line,
-                          style: const TextStyle(
-                              fontFamily: 'monospace', fontSize: 11)),
+                      child: Text(
+                        line,
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 11,
+                        ),
+                      ),
                     ),
                 ],
               ),

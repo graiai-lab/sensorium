@@ -4,8 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/screens/dev_log.dart';
+import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
@@ -86,17 +86,17 @@ class _GenBenchScreenState extends State<GenBenchScreen> {
         _say('Model ready.');
       }
 
-      final docs = await getApplicationDocumentsDirectory();
-      final dir = Directory('${docs.path}/debug_captures');
-      if (!dir.existsSync()) dir.createSync(recursive: true);
+      final dir = await AppPaths.debugCaptures();
       final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
       final outFile = File('${dir.path}/gen_bench_$stamp.jsonl');
       _say('Writing ${outFile.path}');
 
       for (var i = 0; i < _cases.length; i++) {
         final c = _cases[i];
-        _say('[${i + 1}/${_cases.length}] ${c.chars} chars '
-            '(~${c.convMinutes} min) — generating...');
+        _say(
+          '[${i + 1}/${_cases.length}] ${c.chars} chars '
+          '(~${c.convMinutes} min) — generating...',
+        );
 
         // The bench corpus is real clinical text and is NOT shipped, so the
         // assets are usually absent. Report and skip rather than crash.
@@ -104,9 +104,11 @@ class _GenBenchScreenState extends State<GenBenchScreen> {
         try {
           transcript = await rootBundle.loadString(c.asset);
         } on Object catch (_) {
-          _say('[${i + 1}/${_cases.length}] MISSING asset ${c.asset} — '
-              're-stage assets/bench_transcripts/ and add the pubspec entry '
-              'to run this benchmark.');
+          _say(
+            '[${i + 1}/${_cases.length}] MISSING asset ${c.asset} — '
+            're-stage assets/bench_transcripts/ and add the pubspec entry '
+            'to run this benchmark.',
+          );
           continue;
         }
         final sw = Stopwatch()..start();
@@ -144,10 +146,12 @@ class _GenBenchScreenState extends State<GenBenchScreen> {
         );
 
         final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
-        _say('[${i + 1}/${_cases.length}] ${c.chars} chars -> ${secs}s'
-            '${cap?.usedMapReduce ?? false ? " (map-reduce, "
-                "${cap?.chunkPrompts.length} chunks)" : " (single-pass)"}'
-            '${error != null ? " ERROR: $error" : ""}');
+        _say(
+          '[${i + 1}/${_cases.length}] ${c.chars} chars -> ${secs}s'
+          '${cap?.usedMapReduce ?? false ? " (map-reduce, "
+                    "${cap?.chunkPrompts.length} chunks)" : " (single-pass)"}'
+          '${error != null ? " ERROR: $error" : ""}',
+        );
       }
       _say('DONE — export with the home-screen download button.');
     } finally {

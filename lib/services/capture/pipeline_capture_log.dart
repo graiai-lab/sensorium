@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:sensorium/services/app_paths.dart';
 
 /// Incremental on-disk debug log for one encounter's pipeline events.
 ///
@@ -17,8 +17,7 @@ class PipelineCaptureLog {
   PipelineCaptureLog({
     required this.encounterId,
     Future<Directory> Function()? documentsDirProvider,
-  }) : _documentsDirProvider =
-           documentsDirProvider ?? getApplicationDocumentsDirectory;
+  }) : _documentsDirProvider = documentsDirProvider ?? AppPaths.documents;
 
   final String encounterId;
   final Future<Directory> Function() _documentsDirProvider;
@@ -42,9 +41,9 @@ class PipelineCaptureLog {
     });
     return _writeQueue = _writeQueue.then((_) async {
       try {
-        final dir = await _documentsDirProvider();
-        final captureDir = Directory('${dir.path}/debug_captures');
-        await captureDir.create(recursive: true);
+        final captureDir = await AppPaths.debugCaptures(
+          _documentsDirProvider,
+        );
         final file = File('${captureDir.path}/$encounterId.jsonl');
         _path = file.path;
         await file.writeAsString(

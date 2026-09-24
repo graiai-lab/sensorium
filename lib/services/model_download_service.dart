@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:path_provider/path_provider.dart';
+import 'package:sensorium/services/app_paths.dart';
 
 /// Status of a single model's download/install.
 enum DownloadStatus {
@@ -133,10 +133,7 @@ class ModelDownloadService extends ChangeNotifier {
   }
 
   Future<String> _modelsDir() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final modelsDir = '${dir.path}/models';
-    await Directory(modelsDir).create(recursive: true);
-    return modelsDir;
+    return (await AppPaths.models()).path;
   }
 
   Future<void> _copyFile(String source, String dest) async {

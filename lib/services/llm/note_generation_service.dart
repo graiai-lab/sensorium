@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
+import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/multipass_journal.dart';
@@ -43,8 +43,7 @@ class NoteGenerationService extends ChangeNotifier {
        _journalDir = journalDirProvider ?? _defaultJournalDir;
 
   static Future<Directory> _defaultJournalDir() async {
-    final docs = await getApplicationDocumentsDirectory();
-    return Directory('${docs.path}/generation_journal');
+    return AppPaths.generationJournal();
   }
 
   /// Where multipass runs journal their turns (PLAN.md 16.5).

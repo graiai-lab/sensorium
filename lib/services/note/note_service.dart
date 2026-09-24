@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/models/mdm_result.dart';
 import 'package:sensorium/models/note_type.dart';
+import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/llm/multipass_journal.dart';
 import 'package:sensorium/services/note/note_merger.dart';
 
@@ -13,8 +13,7 @@ class NoteService extends ChangeNotifier {
   /// [documentsDirProvider] exists for tests (inject a temp dir); production
   /// code uses the platform documents directory.
   NoteService({Future<Directory> Function()? documentsDirProvider})
-    : _documentsDirProvider =
-          documentsDirProvider ?? getApplicationDocumentsDirectory;
+    : _documentsDirProvider = documentsDirProvider ?? AppPaths.documents;
 
   final Future<Directory> Function() _documentsDirProvider;
 
@@ -68,9 +67,7 @@ class NoteService extends ChangeNotifier {
   /// run (prompts, partials, raw output, number flags), every MDM analysis
   /// (all entities/spans/levels), and dictation raw/formatted utterances.
   Future<String> saveEncounter(Encounter encounter) async {
-    final dir = await _documentsDirProvider();
-    final encounterDir = Directory('${dir.path}/encounters');
-    await encounterDir.create(recursive: true);
+    final encounterDir = await AppPaths.encounters(_documentsDirProvider);
 
     final file = File('${encounterDir.path}/${encounter.id}.json');
     final data = {
@@ -105,10 +102,11 @@ class NoteService extends ChangeNotifier {
 
   /// Load encounter list (metadata only).
   Future<List<Map<String, dynamic>>> listEncounters() async {
-    final dir = await _documentsDirProvider();
-    final encounterDir = Directory('${dir.path}/encounters');
-
+    final encounterDir = await AppPaths.encounters(_documentsDirProvider);
     if (!encounterDir.existsSync()) return [];
+    final journalDir = await AppPaths.generationJournal(
+      _documentsDirProvider,
+    );
 
     final encounters = <Map<String, dynamic>>[];
     await for (final entity in encounterDir.list()) {
@@ -130,7 +128,7 @@ class NoteService extends ChangeNotifier {
                 transcript: transcript,
                 previousNote: null,
               );
-              final f = File('${dir.path}/generation_journal/$key.jsonl');
+              final f = File('${journalDir.path}/$key.jsonl');
               if (f.existsSync()) {
                 interrupted = noteType.name;
                 break;

@@ -5,9 +5,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_gemma/flutter_gemma.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/screens/dev_log.dart';
+import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/harness_cases.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
@@ -79,10 +79,8 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
   // bool.fromEnvironment only accepts the literal 'true'. Passing
   // AUTORUN=1 silently yields false, which is how the first GPU run
   // sat on the Start button for a build and an install.
-  static const String _autorunRaw =
-      String.fromEnvironment('AUTORUN');
-  static bool get _autorun =>
-      _autorunRaw == 'true' || _autorunRaw == '1';
+  static const String _autorunRaw = String.fromEnvironment('AUTORUN');
+  static bool get _autorun => _autorunRaw == 'true' || _autorunRaw == '1';
 
   /// Which note type every case is generated as. Default: outpatient
   /// follow-up, the type the va_* reference facts were written for.
@@ -96,8 +94,10 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
 
   /// Only bundled cases whose id starts with this run. Default va_, the 40
   /// holdout; CASE_PREFIX=adm_ runs the admission set.
-  static const String _casePrefix =
-      String.fromEnvironment('CASE_PREFIX', defaultValue: 'va_');
+  static const String _casePrefix = String.fromEnvironment(
+    'CASE_PREFIX',
+    defaultValue: 'va_',
+  );
 
   /// Names this arm's run file, so two arms over the same cases never resume
   /// each other's rows. Empty keeps the old name, multipass_arm_ plus the
@@ -167,25 +167,24 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
         return;
       }
 
-      final docs = await getApplicationDocumentsDirectory();
-      final dir = Directory('${docs.path}/debug_captures');
-      if (!dir.existsSync()) dir.createSync(recursive: true);
+      final dir = await AppPaths.debugCaptures();
       // Resume: append to the newest existing file and skip ids already in
       // it. A two-hour run WILL be interrupted — a USB drop killed this at
       // case 22 on 2026-08-29 — and redoing 22 cases at 3 minutes each to
       // reach case 23 is an hour of nothing.
-      final existing = dir
-          .listSync()
-          .whereType<File>()
-          .where(
-            (f) => _armLabel.isEmpty
-                // An unlabelled run resumes only unlabelled files:
-                // multipass_arm_ followed directly by the timestamp.
-                ? RegExp(r'multipass_arm_\d{4}-').hasMatch(f.path)
-                : f.path.contains(_filePrefix),
-          )
-          .toList()
-        ..sort((a, b) => a.path.compareTo(b.path));
+      final existing =
+          dir
+              .listSync()
+              .whereType<File>()
+              .where(
+                (f) => _armLabel.isEmpty
+                    // An unlabelled run resumes only unlabelled files:
+                    // multipass_arm_ followed directly by the timestamp.
+                    ? RegExp(r'multipass_arm_\d{4}-').hasMatch(f.path)
+                    : f.path.contains(_filePrefix),
+              )
+              .toList()
+            ..sort((a, b) => a.path.compareTo(b.path));
       final File outFile;
       final done = <String>{};
       if (existing.isNotEmpty) {
@@ -195,8 +194,10 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
           final id = (jsonDecode(line) as Map)['id'] as String?;
           if (id != null) done.add(id);
         }
-        _say('resuming ${outFile.uri.pathSegments.last}, '
-            '${done.length} already done');
+        _say(
+          'resuming ${outFile.uri.pathSegments.last}, '
+          '${done.length} already done',
+        );
       } else {
         final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
         outFile = File('${dir.path}/$_filePrefix$stamp.jsonl');
@@ -207,8 +208,9 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
         final id = ids[i];
         if (done.contains(id)) continue;
         final progress = '[${i + 1}/${ids.length}] $id';
-        final transcript =
-            await rootBundle.loadString('assets/harness_cases/$id.txt');
+        final transcript = await rootBundle.loadString(
+          'assets/harness_cases/$id.txt',
+        );
 
         final sw = Stopwatch()..start();
         String? error;
@@ -302,8 +304,10 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
         );
 
         final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
-        _say('$progress ${transcript.length}c -> ${rendered.length}c '
-            'in ${secs}s${error != null ? " ERROR: $error" : ""}');
+        _say(
+          '$progress ${transcript.length}c -> ${rendered.length}c '
+          'in ${secs}s${error != null ? " ERROR: $error" : ""}',
+        );
       }
       _say('DONE — pull with adb from debug_captures/.');
     } finally {

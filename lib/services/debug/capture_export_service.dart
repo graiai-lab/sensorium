@@ -1,7 +1,7 @@
 import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sensorium/services/app_paths.dart';
 
 /// Copies on-device debug artifacts to a location that `adb pull` can read.
 ///
@@ -26,8 +26,7 @@ class CaptureExportService {
     Future<Directory?> Function()? externalDirProvider,
     MethodChannel? platformChannel,
     bool? useMediaStore,
-  }) : _documentsDirProvider =
-           documentsDirProvider ?? getApplicationDocumentsDirectory,
+  }) : _documentsDirProvider = documentsDirProvider ?? AppPaths.documents,
        _externalDirProvider =
            externalDirProvider ?? getExternalStorageDirectory,
        _channel =
@@ -44,12 +43,15 @@ class CaptureExportService {
   /// destination directory and a count of each. Throws [StateError] if the
   /// platform exposes no writable destination.
   Future<({String destDir, int captureCount, int encounterCount})>
-      exportCaptures() async {
-    final docs = await _documentsDirProvider();
-    final captureFiles =
-        _listMatching(Directory('${docs.path}/debug_captures'), '.jsonl');
-    final encounterFiles =
-        _listMatching(Directory('${docs.path}/encounters'), '.json');
+  exportCaptures() async {
+    final captureFiles = _listMatching(
+      await AppPaths.debugCaptures(_documentsDirProvider),
+      '.jsonl',
+    );
+    final encounterFiles = _listMatching(
+      await AppPaths.encounters(_documentsDirProvider),
+      '.json',
+    );
 
     if (_useMediaStore) {
       final res = await _channel.invokeMapMethod<String, dynamic>(
@@ -78,8 +80,10 @@ class CaptureExportService {
     final dest = Directory('${external.path}/sensorium_debug');
     await dest.create(recursive: true);
     final captureCount = await _copyInto(captureFiles, dest);
-    final encounterCount =
-        await _copyInto(encounterFiles, Directory('${dest.path}/encounters'));
+    final encounterCount = await _copyInto(
+      encounterFiles,
+      Directory('${dest.path}/encounters'),
+    );
     return (
       destDir: dest.path,
       captureCount: captureCount,

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sensorium/services/app_paths.dart';
 
 enum ModelStatus {
   notDownloaded,
@@ -54,8 +55,8 @@ class ModelManager extends ChangeNotifier {
   /// Optional directory overrides for tests (app docs dir and the
   /// flutter_gemma compiled-cache dir).
   ModelManager({Directory? directory, Directory? cacheDirectory})
-      : _directory = directory,
-        _cacheDirectory = cacheDirectory;
+    : _directory = directory,
+      _cacheDirectory = cacheDirectory;
 
   final Directory? _directory;
   final Directory? _cacheDirectory;
@@ -82,7 +83,7 @@ class ModelManager extends ChangeNotifier {
       knownModels[_selectedModelFilename]?.type ?? ModelType.gemmaIt;
 
   Future<Directory> get _appDir async =>
-      _directory ?? await getApplicationDocumentsDirectory();
+      _directory ?? await AppPaths.documents();
 
   Future<Directory> get _cacheDir async =>
       _cacheDirectory ?? await getTemporaryDirectory();
@@ -198,8 +199,10 @@ class ModelManager extends ChangeNotifier {
         (f) => f.path.endsWith('.litertlm'),
       );
       if (files.isNotEmpty) {
-        debugPrint('Selected model absent; falling back to '
-            '${files.first.path}');
+        debugPrint(
+          'Selected model absent; falling back to '
+          '${files.first.path}',
+        );
         return files.first.path;
       }
     } on Exception catch (_) {}
@@ -219,8 +222,10 @@ class ModelManager extends ChangeNotifier {
     try {
       final localPath = await _findLocalModel();
       if (localPath != null) {
-        debugPrint('Installing from local file: $localPath '
-            '(type: $selectedModelType)');
+        debugPrint(
+          'Installing from local file: $localPath '
+          '(type: $selectedModelType)',
+        );
         await FlutterGemma.installModel(
           modelType: selectedModelType,
           // fileType picks the ENGINE and is NOT inferred from the filename.

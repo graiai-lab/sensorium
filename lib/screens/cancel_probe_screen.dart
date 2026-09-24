@@ -5,9 +5,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_gemma/flutter_gemma.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/screens/dev_log.dart';
+import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -89,9 +89,7 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
       );
       _say('model loaded');
 
-      final docs = await getApplicationDocumentsDirectory();
-      final dir = Directory('${docs.path}/debug_captures');
-      if (!dir.existsSync()) dir.createSync(recursive: true);
+      final dir = await AppPaths.debugCaptures();
       final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
       final out = File(
         '${dir.path}/cancel_probe_${_arm}_${_chatKind}_$stamp.jsonl',

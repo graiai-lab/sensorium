@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:sensorium/services/app_paths.dart';
 
 /// Persists app settings to a JSON file.
 ///
@@ -18,7 +18,7 @@ class SettingsService extends ChangeNotifier {
   bool get isLoaded => _loaded;
 
   Future<File> get _file async {
-    final dir = _directory ?? await getApplicationDocumentsDirectory();
+    final dir = _directory ?? await AppPaths.documents();
     return File('${dir.path}/settings.json');
   }
 
