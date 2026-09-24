@@ -48,8 +48,17 @@ class NoteTypeSpec {
   /// Throws [StateError] when the file is missing or a turn is incomplete:
   /// generating with half a note type would produce a note quietly missing
   /// sections.
-  static Future<NoteTypeSpec> load(NoteType type) async {
-    final id = type.name;
+  static Future<NoteTypeSpec> load(NoteType type) => loadId(type.name);
+
+  /// Load the note type named [id], which need not be a [NoteType].
+  ///
+  /// A harness arm is a note type with its own file: the arm
+  /// `admissionHp_examstrict` is the admission H&P with one ask
+  /// reworded. Arms are not offered to a clinician, so they are not in
+  /// the enum, and [load] cannot name them. Without this the phone
+  /// could not run an arm the Linux harness ran, which is the point of
+  /// the two copies being one definition.
+  static Future<NoteTypeSpec> loadId(String id) async {
     final cached = _cache[id];
     if (cached != null) return cached;
     final String raw;

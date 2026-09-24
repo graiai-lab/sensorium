@@ -35,4 +35,16 @@ void main() {
     expect(await NoteTypeSpec.exists(NoteType.consultSpecialty), isFalse);
     expect(await NoteTypeSpec.exists(NoteType.outpatientFollowup), isTrue);
   });
+
+  test('an arm file is loadable although it is not a NoteType', () async {
+    // admissionHp_examstrict is the admission H&P with the exam ask
+    // reworded. It has no enum member, so only loadId can reach it; if it
+    // cannot be loaded, the phone cannot run an arm the Linux harness ran.
+    final arm = await NoteTypeSpec.loadId('admissionHp_examstrict');
+    final base = await NoteTypeSpec.load(NoteType.admissionHp);
+    expect(arm.turns.length, base.turns.length);
+    final armExam = arm.turns.firstWhere((t) => t.section == 'Physical Exam');
+    final baseExam = base.turns.firstWhere((t) => t.section == 'Physical Exam');
+    expect(armExam.instruction, isNot(baseExam.instruction));
+  });
 }

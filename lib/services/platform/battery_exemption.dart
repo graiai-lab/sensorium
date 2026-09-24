@@ -48,8 +48,10 @@ class BatteryExemption {
     try {
       if (await isExempt()) return;
       await requestExemption();
-    // on Object: a plugin call with no activity attached throws an
-    // Error, not an Exception, and a note must not fail for that.
+    // A platform channel is a boundary: a missing activity, a plugin not
+    // registered, a permission the OEM removed. Which of those arrive as
+    // Error rather than Exception is unverified, so this catches both. A
+    // battery prompt must never be the reason a note fails.
     } on Object catch (e) {
       lastError = '$e';
       debugPrint('[battery_exemption] $lastError');
