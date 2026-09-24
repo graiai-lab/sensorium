@@ -27,10 +27,10 @@ void main() {
     final encounter = Encounter(mode: EncounterMode.conversation);
     encounter.segments.add(
       TranscriptionSegment(
-        id: 'seg_0',
-        startTime: Duration.zero,
-        endTime: const Duration(seconds: 10),
-      )
+          id: 'seg_0',
+          startTime: Duration.zero,
+          endTime: const Duration(seconds: 10),
+        )
         ..rawHypotheses = {
           'parakeet': 'raw parakeet',
           'medasr': 'raw medasr',
@@ -58,9 +58,9 @@ void main() {
 
     encounter.noteGenCaptures.add(
       NoteGenerationCapture(
-        noteType: 'outpatientFollowup',
-        transcript: 'fused text',
-      )
+          noteType: 'outpatientFollowup',
+          transcript: 'fused text',
+        )
         ..singlePassPrompt = 'the exact prompt'
         ..rawStreamedOutput = 'raw streamed note'
         ..finalNote = 'trimmed note',
@@ -216,33 +216,39 @@ void main() {
       expect(listed.first['mode'], 'conversation');
     });
 
-    test('listEncounters marks an encounter whose note was interrupted',
-        () async {
-      // Transcript saved, no note, and a journal for its inputs: the app
-      // was killed mid-generation (PLAN.md 16.5d).
-      final encounter = buildFullEncounter();
-      service.startEmpty();
-      await service.saveEncounter(encounter);
-      final key = MultipassJournal.keyFor(
-        noteType: 'outpatientFollowup',
-        transcript: encounter.transcriptText,
-        previousNote: null,
-      );
-      final journal = MultipassJournal(
-        root: Directory('${tempDir.path}/generation_journal'),
-        key: key,
-      );
-      await journal.append(chunk: 0, section: 'Interval History', text: '* a');
+    test(
+      'listEncounters marks an encounter whose note was interrupted',
+      () async {
+        // Transcript saved, no note, and a journal for its inputs: the app
+        // was killed mid-generation (PLAN.md 16.5d).
+        final encounter = buildFullEncounter();
+        service.startEmpty();
+        await service.saveEncounter(encounter);
+        final key = MultipassJournal.keyFor(
+          noteType: 'outpatientFollowup',
+          transcript: encounter.transcriptText,
+          previousNote: null,
+        );
+        final journal = MultipassJournal(
+          root: Directory('${tempDir.path}/generation_journal'),
+          key: key,
+        );
+        await journal.append(
+          chunk: 0,
+          section: 'Interval History',
+          text: '* a',
+        );
 
-      final listed = await service.listEncounters();
-      expect(listed.single['noteInterrupted'], isTrue);
-      expect(listed.single['interruptedNoteType'], 'outpatientFollowup');
+        final listed = await service.listEncounters();
+        expect(listed.single['noteInterrupted'], isTrue);
+        expect(listed.single['interruptedNoteType'], 'outpatientFollowup');
 
-      // Once the note is saved, or the journal gone, it is no longer marked.
-      await journal.delete();
-      final after = await service.listEncounters();
-      expect(after.single['noteInterrupted'], isFalse);
-    });
+        // Once the note is saved, or the journal gone, it is no longer marked.
+        await journal.delete();
+        final after = await service.listEncounters();
+        expect(after.single['noteInterrupted'], isFalse);
+      },
+    );
 
     test('loadEncounterBundle restores note, transcript, and MDM', () async {
       final encounter = buildFullEncounter();

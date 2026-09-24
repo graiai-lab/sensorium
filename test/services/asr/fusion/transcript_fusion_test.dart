@@ -89,8 +89,10 @@ void main() {
 
     test('fuseAll reproduces every chunk fixture byte-for-byte', () {
       final file = File('test/services/asr/fusion/chunk_fixtures.jsonl');
-      final lines =
-          file.readAsLinesSync().where((l) => l.trim().isNotEmpty).toList();
+      final lines = file
+          .readAsLinesSync()
+          .where((l) => l.trim().isNotEmpty)
+          .toList();
       expect(lines.length, 9);
 
       for (final line in lines) {
@@ -179,18 +181,20 @@ void main() {
       expect('lisinopril'.allMatches(present).length, 1);
     });
 
-    test('v4 refines drug span out of a merged substitute (span pollution)',
-        () {
-      // Parakeet merges the drug with an adjacent error; v4 must recover the
-      // drug alone without dragging MedASR's other rewording in.
-      final fused = fuseAll(
-        'patient takes lysinoprol tablet daily',
-        'patient takes lisinopril tablets daily',
-        'patient takes lysinoprol tablet daily',
-        vocab,
-      );
-      expect(fused, 'patient takes lisinopril tablet daily');
-    });
+    test(
+      'v4 refines drug span out of a merged substitute (span pollution)',
+      () {
+        // Parakeet merges the drug with an adjacent error; v4 must recover the
+        // drug alone without dragging MedASR's other rewording in.
+        final fused = fuseAll(
+          'patient takes lysinoprol tablet daily',
+          'patient takes lisinopril tablets daily',
+          'patient takes lysinoprol tablet daily',
+          vocab,
+        );
+        expect(fused, 'patient takes lisinopril tablet daily');
+      },
+    );
 
     test('MedASR control tokens do not leak into the fused transcript', () {
       // On-device MedASR emits tokens like {new line}; normalize turns them
@@ -230,25 +234,27 @@ void main() {
       }
     });
 
-    test('fuseAllText preserves decimals, slash, casing while correcting drug',
-        () {
-      // Full three-model pipeline on a realistic utterance: Parakeet has the
-      // rich form (BP 152/94, LDL 6.2, TSH 3.2, misspelled drug); the token
-      // path corrects the drug and keeps every number/format intact, where the
-      // string fuseAll would emit "152 94", "6 2", "3 2", "tsh".
-      final out = fuseAllText(
-        'BP 152/94 and LDL 6.2, takes lysinoprol, TSH 3.2 today',
-        'bp 152/94 and ldl 6.2 takes lisinopril tsh 3.2 today',
-        'bp 152/94 and ldl 6.2 takes lisinopril tsh 3.2 today',
-        vocab,
-      );
-      expect(out, contains('152/94'));
-      expect(out, contains('6.2'));
-      expect(out, contains('3.2'));
-      expect(out, contains('TSH'));
-      expect(out, contains('lisinopril'));
-      expect(out, isNot(contains('lysinoprol')));
-    });
+    test(
+      'fuseAllText preserves decimals, slash, casing while correcting drug',
+      () {
+        // Full three-model pipeline on a realistic utterance: Parakeet has the
+        // rich form (BP 152/94, LDL 6.2, TSH 3.2, misspelled drug); the token
+        // path corrects the drug and keeps every number/format intact, where the
+        // string fuseAll would emit "152 94", "6 2", "3 2", "tsh".
+        final out = fuseAllText(
+          'BP 152/94 and LDL 6.2, takes lysinoprol, TSH 3.2 today',
+          'bp 152/94 and ldl 6.2 takes lisinopril tsh 3.2 today',
+          'bp 152/94 and ldl 6.2 takes lisinopril tsh 3.2 today',
+          vocab,
+        );
+        expect(out, contains('152/94'));
+        expect(out, contains('6.2'));
+        expect(out, contains('3.2'));
+        expect(out, contains('TSH'));
+        expect(out, contains('lisinopril'));
+        expect(out, isNot(contains('lysinoprol')));
+      },
+    );
 
     test('token drug fusion corrects the drug but keeps decimal + casing', () {
       // Same acoustic drug correction as the string path, but a decimal (3.2)
@@ -271,10 +277,10 @@ void main() {
     // Emit original surface forms while aligning/inserting on keys. Proves the
     // per-token-key approach preserves decimals, casing, and punctuation the
     // WER-style normalize() would flatten. See the normalization spec doc.
-    String fuse(String primary, String secondary) =>
-        fuseStructuralSingleTokens(tokenize(primary), tokenize(secondary))
-            .map((t) => t.text)
-            .join(' ');
+    String fuse(String primary, String secondary) => fuseStructuralSingleTokens(
+      tokenize(primary),
+      tokenize(secondary),
+    ).map((t) => t.text).join(' ');
 
     test('tokenKey keeps internal punctuation but trims edges', () {
       expect(tokenKey('3.2,'), '3.2'); // decimal kept, trailing comma trimmed
@@ -285,8 +291,10 @@ void main() {
 
     test('preserves decimals, casing, and punctuation with no insertion', () {
       expect(
-        fuse('Your TSH was 3.2, so the dose looks fine.',
-            'your tsh was 3.2 so the dose looks fine'),
+        fuse(
+          'Your TSH was 3.2, so the dose looks fine.',
+          'your tsh was 3.2 so the dose looks fine',
+        ),
         'Your TSH was 3.2, so the dose looks fine.',
       );
     });
@@ -300,8 +308,10 @@ void main() {
 
     test('inserts a missed negation while preserving primary formatting', () {
       expect(
-        fuse('Patient is allergic to Penicillin.',
-            'patient is not allergic to penicillin'),
+        fuse(
+          'Patient is allergic to Penicillin.',
+          'patient is not allergic to penicillin',
+        ),
         'Patient is not allergic to Penicillin.',
       );
     });

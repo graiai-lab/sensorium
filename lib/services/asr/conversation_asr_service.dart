@@ -47,8 +47,7 @@ class ConversationAsrService extends ChangeNotifier {
   /// encounter screen to stream debug captures to disk as they happen.
   void Function(TranscriptionSegment segment)? onSegmentCaptured;
 
-  bool get isInitialized =>
-      _isInitialized && (_worker?.isAlive ?? false);
+  bool get isInitialized => _isInitialized && (_worker?.isAlive ?? false);
   bool get isProcessing => _isProcessing;
   String get transcript => _transcript;
   String get statusMessage => _statusMessage;
@@ -193,8 +192,11 @@ class ConversationAsrService extends ChangeNotifier {
       final paraformerFut =
           _paraformerWorker?.decode(audioSamples) ?? Future<String>.value('');
 
-      final results =
-          await Future.wait([parakeetFut, medasrFut, paraformerFut]);
+      final results = await Future.wait([
+        parakeetFut,
+        medasrFut,
+        paraformerFut,
+      ]);
       final parakeetText = results[0];
       final medasrText = results[1];
       final paraformerText = results[2];

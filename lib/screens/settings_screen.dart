@@ -47,8 +47,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Switched to ${_modelManager.modelDisplayName}. '
-              'Restart the app if a note was already generated this session.'),
+          content: Text(
+            'Switched to ${_modelManager.modelDisplayName}. '
+            'Restart the app if a note was already generated this session.',
+          ),
         ),
       );
       setState(() {});

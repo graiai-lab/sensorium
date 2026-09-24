@@ -23,8 +23,7 @@ class RecordingForegroundService {
   static bool? get debugIsAndroid => _service.isAndroidOverride;
 
   @visibleForTesting
-  static set debugIsAndroid(bool? value) =>
-      _service.isAndroidOverride = value;
+  static set debugIsAndroid(bool? value) => _service.isAndroidOverride = value;
 
   /// True when the service was asked to start and the platform accepted.
   static Future<bool> start() => _service.start();

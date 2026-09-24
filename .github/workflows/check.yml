@@ -1,0 +1,49 @@
+name: check
+
+# The gate is tool/check.sh, the same file run locally, so "it passed on my
+# machine" and "it passed in CI" cannot mean two different things.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sensorium
+        uses: actions/checkout@v4
+        with:
+          path: sensorium
+
+      # pubspec.yaml depends on ../lens/dart by path, so lens must sit
+      # beside this repo or `flutter pub get` cannot resolve. Both repos are
+      # private, and GITHUB_TOKEN only covers the repo being built, so this
+      # needs a PAT with read access to graiai-lab/lens in the repository
+      # secret GRAIAI_REPO_TOKEN. Without it this step fails loudly, which
+      # is the point: a green run that skipped the dependency would be a lie.
+      - name: Check out lens beside it
+        uses: actions/checkout@v4
+        with:
+          repository: graiai-lab/lens
+          path: lens
+          token: ${{ secrets.GRAIAI_REPO_TOKEN }}
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+
+      - name: Fetch packages
+        working-directory: sensorium
+        run: flutter pub get
+
+      # The whisper integration test skips itself when the large-v3 q8 model
+      # is absent, which it is here: the model is not in the repo. Every
+      # other test runs.
+      - name: Run the gate
+        working-directory: sensorium
+        run: ./tool/check.sh

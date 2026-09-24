@@ -100,10 +100,9 @@ void nativeVadParityMain() {
 
       // Prob-level parity vs the fw-generated fixture (6-decimal dump).
       final fixtureProbs = [
-        for (final l
-            in File(
-              'test/fixtures/sim_vad/sim1_probs.txt',
-            ).readAsLinesSync())
+        for (final l in File(
+          'test/fixtures/sim_vad/sim1_probs.txt',
+        ).readAsLinesSync())
           if (l.trim().isNotEmpty && !l.startsWith('#')) double.parse(l),
       ];
       expect(fixtureProbs.length, probs.length);
@@ -127,10 +126,9 @@ void nativeVadParityMain() {
       // fw's segments on the same audio (test/fixtures/sim_vad):
       // 0..2791168, 2820864..2839808, 2856960..9250304(≈), 9264128..10080000
       final expected = [
-        for (final l
-            in File(
-              'test/fixtures/sim_vad/sim1_expected_segments.tsv',
-            ).readAsLinesSync().skip(1))
+        for (final l in File(
+          'test/fixtures/sim_vad/sim1_expected_segments.tsv',
+        ).readAsLinesSync().skip(1))
           if (l.trim().isNotEmpty)
             (
               int.parse(l.split('\t')[0]),

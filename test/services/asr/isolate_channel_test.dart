@@ -57,8 +57,7 @@ void main() {
     await channel.cleanup();
   });
 
-  test('a worker that cannot start makes spawn throw, ports closed',
-      () async {
+  test('a worker that cannot start makes spawn throw, ports closed', () async {
     late IsolateChannel channel;
     channel = IsolateChannel(
       displayName: 'bad',

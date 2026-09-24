@@ -7,16 +7,19 @@ import 'package:sensorium/theme.dart';
 import 'package:sensorium/widgets/spot_weld_review_sheet.dart';
 
 void main() {
-  const prior = 'CC: chest pain\nMeds:\n- Continue miralax 17 g daily\n'
+  const prior =
+      'CC: chest pain\nMeds:\n- Continue miralax 17 g daily\n'
       '- Continue Zosyn 4.5 g q8h\nPlan:\n- Monitor overnight';
-  const edited = 'CC: chest pain\nMeds:\n- Continue miralax 17 g BID\n'
+  const edited =
+      'CC: chest pain\nMeds:\n- Continue miralax 17 g BID\n'
       '- Discontinue Zosyn.\n- Start meropenem.\nPlan:\n- Monitor overnight\n'
       '- Consult ID.';
 
   SpotWeldEditResult result({List<ScannerFinding> findings = const []}) =>
       SpotWeldEditResult(
         priorNote: prior,
-        dictation: 'increase miralax to BID, change Zosyn to meropenem, '
+        dictation:
+            'increase miralax to BID, change Zosyn to meropenem, '
             'consult ID',
         editedNote: edited,
         hunks: computeDiffHunks(prior, edited),

@@ -52,12 +52,16 @@ class MdmPanel extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: _levelColor(context, result!.overallLevel)
-                  .withValues(alpha: 0.1),
+              color: _levelColor(
+                context,
+                result!.overallLevel,
+              ).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: _levelColor(context, result!.overallLevel)
-                    .withValues(alpha: 0.4),
+                color: _levelColor(
+                  context,
+                  result!.overallLevel,
+                ).withValues(alpha: 0.4),
               ),
             ),
             child: Column(

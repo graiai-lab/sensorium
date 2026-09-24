@@ -36,8 +36,10 @@ Float32List rmsDitherPreprocess(
 
   // Content-addressed seed (FNV-1a over the raw sample bytes): identical audio
   // -> identical dither realization -> deterministic transcript.
-  final bytes =
-      samples.buffer.asUint8List(samples.offsetInBytes, samples.lengthInBytes);
+  final bytes = samples.buffer.asUint8List(
+    samples.offsetInBytes,
+    samples.lengthInBytes,
+  );
   var h = 0x811c9dc5;
   for (final b in bytes) {
     h = ((h ^ b) * 0x01000193) & 0xffffffff;

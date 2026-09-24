@@ -114,21 +114,28 @@ class SensoriumColors extends ThemeExtension<SensoriumColors> {
     if (other == null) return this;
     return SensoriumColors(
       warning: Color.lerp(warning, other.warning, t)!,
-      warningContainer:
-          Color.lerp(warningContainer, other.warningContainer, t)!,
-      onWarningContainer:
-          Color.lerp(onWarningContainer, other.onWarningContainer, t)!,
+      warningContainer: Color.lerp(
+        warningContainer,
+        other.warningContainer,
+        t,
+      )!,
+      onWarningContainer: Color.lerp(
+        onWarningContainer,
+        other.onWarningContainer,
+        t,
+      )!,
       success: Color.lerp(success, other.success, t)!,
       onSuccess: Color.lerp(onSuccess, other.onSuccess, t)!,
-      mdmStraightforward:
-          Color.lerp(mdmStraightforward, other.mdmStraightforward, t)!,
+      mdmStraightforward: Color.lerp(
+        mdmStraightforward,
+        other.mdmStraightforward,
+        t,
+      )!,
       mdmLow: Color.lerp(mdmLow, other.mdmLow, t)!,
       mdmModerate: Color.lerp(mdmModerate, other.mdmModerate, t)!,
       mdmHigh: Color.lerp(mdmHigh, other.mdmHigh, t)!,
-      transcriptTurnA:
-          Color.lerp(transcriptTurnA, other.transcriptTurnA, t)!,
-      transcriptTurnB:
-          Color.lerp(transcriptTurnB, other.transcriptTurnB, t)!,
+      transcriptTurnA: Color.lerp(transcriptTurnA, other.transcriptTurnA, t)!,
+      transcriptTurnB: Color.lerp(transcriptTurnB, other.transcriptTurnB, t)!,
     );
   }
 }

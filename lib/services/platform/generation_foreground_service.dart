@@ -34,8 +34,7 @@ class GenerationForegroundService {
   static bool? get debugIsAndroid => _service.isAndroidOverride;
 
   @visibleForTesting
-  static set debugIsAndroid(bool? value) =>
-      _service.isAndroidOverride = value;
+  static set debugIsAndroid(bool? value) => _service.isAndroidOverride = value;
 
   static bool _askedForNotifications = false;
 

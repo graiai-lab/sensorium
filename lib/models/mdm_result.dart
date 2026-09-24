@@ -186,14 +186,18 @@ class MdmResult {
   /// the old max-severity logic, which undercoded multi-chronic patients to Low
   /// and made the overall level hostage to one problem's severity tag.
   static MdmLevel _determineProblemLevel(List<MdmEntity> problems) {
-    final high =
-        problems.where((e) => e.type == MdmEntityType.problemHigh).length;
-    final moderate =
-        problems.where((e) => e.type == MdmEntityType.problemModerate).length;
-    final low =
-        problems.where((e) => e.type == MdmEntityType.problemLow).length;
-    final minimal =
-        problems.where((e) => e.type == MdmEntityType.problemMinimal).length;
+    final high = problems
+        .where((e) => e.type == MdmEntityType.problemHigh)
+        .length;
+    final moderate = problems
+        .where((e) => e.type == MdmEntityType.problemModerate)
+        .length;
+    final low = problems
+        .where((e) => e.type == MdmEntityType.problemLow)
+        .length;
+    final minimal = problems
+        .where((e) => e.type == MdmEntityType.problemMinimal)
+        .length;
 
     if (high >= 1) return MdmLevel.high;
     if (moderate >= 1 || low >= 2) return MdmLevel.moderate;

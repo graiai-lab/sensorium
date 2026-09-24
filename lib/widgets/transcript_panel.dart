@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:sensorium/models/transcription_segment.dart';
 import 'package:sensorium/theme.dart';
@@ -159,10 +158,9 @@ class _FusionShimmerState extends State<_FusionShimmer>
       animation: _controller,
       builder: (context, child) => Container(
         decoration: BoxDecoration(
-          color: Theme.of(context)
-              .colorScheme
-              .primary
-              .withValues(alpha: _controller.value * 0.08),
+          color: Theme.of(
+            context,
+          ).colorScheme.primary.withValues(alpha: _controller.value * 0.08),
           borderRadius: BorderRadius.circular(4),
         ),
         child: child,

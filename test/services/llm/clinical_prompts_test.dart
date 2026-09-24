@@ -79,15 +79,17 @@ void main() {
     // ever re-landed, it must be re-measured ON DEVICE first, and then this
     // test flipped in the same commit.
     // See thalamus/MEMORY.md and reports/device_note_patterns.md.
-    test('ships without the rich one-shot example, pending a device re-run',
-        () {
-      final prompt = ClinicalPrompts.outpatientFollowup('x');
-      expect(
-        prompt,
-        isNot(contains('EXAMPLE of a note from a longer encounter')),
-      );
-      expect(prompt, isNot(contains('DECLINED on both occasions')));
-    });
+    test(
+      'ships without the rich one-shot example, pending a device re-run',
+      () {
+        final prompt = ClinicalPrompts.outpatientFollowup('x');
+        expect(
+          prompt,
+          isNot(contains('EXAMPLE of a note from a longer encounter')),
+        );
+        expect(prompt, isNot(contains('DECLINED on both occasions')));
+      },
+    );
   });
 
   group('ClinicalPrompts.outpatientInitial', () {
@@ -135,9 +137,14 @@ void main() {
       // The vital set, its order and its formats are SPECIFIED, not left to
       // the model — and an unmeasured vital is omitted from the line, not
       // blanked (user, 2026-08-05).
-      expect(prompt, contains('the only vital signs are temperature, blood '
+      expect(
+        prompt,
+        contains(
+          'the only vital signs are temperature, blood '
           'pressure, heart rate, respiratory rate, oxygen saturation, and '
-          'weight'));
+          'weight',
+        ),
+      );
       expect(prompt, contains('ALWAYS in that order'));
       // Format slots are SYMBOLIC. Literal example numbers in the rule were
       // copied verbatim into notes as the patient's vitals on 2026-08-05
@@ -175,8 +182,13 @@ void main() {
       // And the nine-system list was being read as a checklist to fill:
       // 105 of 139 placeholder lines were "General: Not documented" etc.
       expect(prompt, isNot(contains('General, HEENT, Neck, Cardiovascular')));
-      expect(prompt, contains('Include a system ONLY when a finding for it '
-          'was stated'));
+      expect(
+        prompt,
+        contains(
+          'Include a system ONLY when a finding for it '
+          'was stated',
+        ),
+      );
       // The exemplar must model it, not just instruct it — Gemma treats the
       // exemplar as a template (the v9 lesson).
       final peIdx = prompt.indexOf('## Physical Exam\n**Vitals:**');
@@ -263,7 +275,8 @@ void main() {
         // Drop the leading reason/history pair and everything from A&P on;
         // what remains must be the spine, in order, with nothing missing.
         // APSO: reason, A&P, [Disposition], history, ...spine..., Data
-        final start = palette.indexOf(
+        final start =
+            palette.indexOf(
               palette.firstWhere((x) => x.contains('History')),
             ) +
             1;

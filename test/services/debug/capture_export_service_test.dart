@@ -46,35 +46,38 @@ void main() {
     );
   });
 
-  test('copies saved encounter bundles into an encounters/ subfolder',
-      () async {
-    final encounters = Directory('${docs.path}/encounters')..createSync();
-    File('${encounters.path}/sim1.json').writeAsStringSync('{"id":"sim1"}');
-    File('${encounters.path}/sim2.json').writeAsStringSync('{"id":"sim2"}');
-    // A non-json file must be ignored.
-    File('${encounters.path}/index.tmp').writeAsStringSync('skip me');
+  test(
+    'copies saved encounter bundles into an encounters/ subfolder',
+    () async {
+      final encounters = Directory('${docs.path}/encounters')..createSync();
+      File('${encounters.path}/sim1.json').writeAsStringSync('{"id":"sim1"}');
+      File('${encounters.path}/sim2.json').writeAsStringSync('{"id":"sim2"}');
+      // A non-json file must be ignored.
+      File('${encounters.path}/index.tmp').writeAsStringSync('skip me');
 
-    final result = await service().exportCaptures();
+      final result = await service().exportCaptures();
 
-    expect(result.encounterCount, 2);
-    final encDest = Directory('${result.destDir}/encounters');
-    expect(encDest.existsSync(), isTrue);
-    final names = encDest
-        .listSync()
-        .whereType<File>()
-        .map((e) => e.uri.pathSegments.last)
-        .toSet();
-    expect(names, {'sim1.json', 'sim2.json'});
-    expect(
-      File('${encDest.path}/sim1.json').readAsStringSync(),
-      '{"id":"sim1"}',
-    );
-  });
+      expect(result.encounterCount, 2);
+      final encDest = Directory('${result.destDir}/encounters');
+      expect(encDest.existsSync(), isTrue);
+      final names = encDest
+          .listSync()
+          .whereType<File>()
+          .map((e) => e.uri.pathSegments.last)
+          .toSet();
+      expect(names, {'sim1.json', 'sim2.json'});
+      expect(
+        File('${encDest.path}/sim1.json').readAsStringSync(),
+        '{"id":"sim1"}',
+      );
+    },
+  );
 
   test('exports both sidecars and saved bundles in one pass', () async {
     Directory('${docs.path}/debug_captures').createSync();
-    File('${docs.path}/debug_captures/enc1.jsonl')
-        .writeAsStringSync('{"a":1}\n');
+    File(
+      '${docs.path}/debug_captures/enc1.jsonl',
+    ).writeAsStringSync('{"a":1}\n');
     Directory('${docs.path}/encounters').createSync();
     File('${docs.path}/encounters/sim1.json').writeAsStringSync('{"id":"1"}');
 

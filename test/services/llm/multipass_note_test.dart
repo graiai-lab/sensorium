@@ -179,9 +179,9 @@ void main() {
             .toList();
         final summed = sumChunks(chunks);
         expect(summed, _sections(j['sections'] as Map<String, dynamic>));
-        final order = (await multipassProbesFor(NoteType.outpatientFollowup))
-            .map((p) => p.section)
-            .toList();
+        final order = (await multipassProbesFor(
+          NoteType.outpatientFollowup,
+        )).map((p) => p.section).toList();
         expect(renderMultipass(summed, order), j['output']);
       });
     }
@@ -193,69 +193,73 @@ void main() {
       probes = await multipassProbesFor(NoteType.outpatientFollowup);
     });
 
-    test('one chunk: eight asks, transcript on the first, note rendered',
-        () async {
-      final log = <String>[];
-      final replies = List.generate(8, (i) => 'reply $i');
-      _FakeConversation? conv;
-      final runner = MultipassRunner(
-        open: () async => conv = _FakeConversation(replies, log),
-        probes: probes,
-      );
-      final starts = <String>[];
-      final tokens = StringBuffer();
-      final r = await runner.run(
-        'DOCTOR hello\n\nPATIENT hi',
-        onTurnStart: (c, n, s) => starts.add('$c/$n $s'),
-        onToken: (c, s, t) => tokens.write(t),
-      );
-      expect(log, hasLength(8));
-      expect(log.first, startsWith('DOCTOR hello\n\nPATIENT hi\n\n'));
-      expect(log.first, endsWith(probes.first.instruction));
-      for (var j = 1; j < 8; j++) {
-        expect(log[j], probes[j].instruction);
-      }
-      expect(starts.first, '0/1 Interval History');
-      expect(starts.last, '0/1 Reason for Visit');
-      expect(r.chunks, hasLength(1));
-      expect(r.sections['Reason for Visit'], 'reply 7');
-      expect(r.note, startsWith('## Interval History\nreply 0\n\nreply 1'));
-      expect(r.note, endsWith('## Reason for Visit\nreply 7'));
-      expect(r.turns, hasLength(8));
-      expect(r.turns[1].variant, 'g1');
-      expect(r.loops, isEmpty);
-      expect(r.error, isNull);
-      expect(r.cancelled, isFalse);
-      expect(conv!.closed, isTrue);
-      expect(tokens.toString(), contains('reply 3 '));
-    });
+    test(
+      'one chunk: eight asks, transcript on the first, note rendered',
+      () async {
+        final log = <String>[];
+        final replies = List.generate(8, (i) => 'reply $i');
+        _FakeConversation? conv;
+        final runner = MultipassRunner(
+          open: () async => conv = _FakeConversation(replies, log),
+          probes: probes,
+        );
+        final starts = <String>[];
+        final tokens = StringBuffer();
+        final r = await runner.run(
+          'DOCTOR hello\n\nPATIENT hi',
+          onTurnStart: (c, n, s) => starts.add('$c/$n $s'),
+          onToken: (c, s, t) => tokens.write(t),
+        );
+        expect(log, hasLength(8));
+        expect(log.first, startsWith('DOCTOR hello\n\nPATIENT hi\n\n'));
+        expect(log.first, endsWith(probes.first.instruction));
+        for (var j = 1; j < 8; j++) {
+          expect(log[j], probes[j].instruction);
+        }
+        expect(starts.first, '0/1 Interval History');
+        expect(starts.last, '0/1 Reason for Visit');
+        expect(r.chunks, hasLength(1));
+        expect(r.sections['Reason for Visit'], 'reply 7');
+        expect(r.note, startsWith('## Interval History\nreply 0\n\nreply 1'));
+        expect(r.note, endsWith('## Reason for Visit\nreply 7'));
+        expect(r.turns, hasLength(8));
+        expect(r.turns[1].variant, 'g1');
+        expect(r.loops, isEmpty);
+        expect(r.error, isNull);
+        expect(r.cancelled, isFalse);
+        expect(conv!.closed, isTrue);
+        expect(tokens.toString(), contains('reply 3 '));
+      },
+    );
 
-    test('two chunks: two conversations, sections summed, loops tagged',
-        () async {
-      final log = <String>[];
-      final runner = MultipassRunner(
-        open: () async => _FakeConversation(
-          ['* x', '[NOT MENTIONED]', '* m'],
-          log,
-          loopOn: 'Medications',
-        ),
-        probes: probes,
-        split: (t) => t.split('|'),
-      );
-      final r = await runner.run('first half|second half');
-      expect(log, hasLength(16));
-      expect(log[0], startsWith('first half\n\n'));
-      expect(log[8], startsWith('second half\n\n'));
-      expect(r.chunks, ['first half', 'second half']);
-      expect(r.chunkSections, hasLength(2));
-      // Each turn cycles x / NOT MENTIONED / m, so the summed sections are
-      // the split_sum rules applied twice over.
-      expect(r.sections['Interval History'], '* x\n* x');
-      expect(r.sections['Histories'], '[NOT MENTIONED]');
-      expect(r.sections['Medications'], '* m\n* m');
-      expect(r.loops, ['chunk 1 Medications', 'chunk 2 Medications']);
-      expect(r.turns.where((t) => t.chunk == 1), hasLength(8));
-    });
+    test(
+      'two chunks: two conversations, sections summed, loops tagged',
+      () async {
+        final log = <String>[];
+        final runner = MultipassRunner(
+          open: () async => _FakeConversation(
+            ['* x', '[NOT MENTIONED]', '* m'],
+            log,
+            loopOn: 'Medications',
+          ),
+          probes: probes,
+          split: (t) => t.split('|'),
+        );
+        final r = await runner.run('first half|second half');
+        expect(log, hasLength(16));
+        expect(log[0], startsWith('first half\n\n'));
+        expect(log[8], startsWith('second half\n\n'));
+        expect(r.chunks, ['first half', 'second half']);
+        expect(r.chunkSections, hasLength(2));
+        // Each turn cycles x / NOT MENTIONED / m, so the summed sections are
+        // the split_sum rules applied twice over.
+        expect(r.sections['Interval History'], '* x\n* x');
+        expect(r.sections['Histories'], '[NOT MENTIONED]');
+        expect(r.sections['Medications'], '* m\n* m');
+        expect(r.loops, ['chunk 1 Medications', 'chunk 2 Medications']);
+        expect(r.turns.where((t) => t.chunk == 1), hasLength(8));
+      },
+    );
 
     group('journal and resume (16.5c)', () {
       late Directory dir;
@@ -286,46 +290,52 @@ void main() {
         expect(turns.first.raw, isNull);
       });
 
-      test('resume: journaled turns are not asked, history is seeded',
-          () async {
-        final journal = MultipassJournal(root: dir, key: 'j');
-        await journal.append(chunk: 0, section: 'Interval History', text: 'ih');
-        await journal.append(
-          chunk: 0,
-          section: 'Histories',
-          text: 'hist',
-          raw: 'hist hist hist',
-        );
-        await journal.append(chunk: 0, section: 'Medications', text: 'meds');
-        final log = <String>[];
-        _FakeConversation? conv;
-        final runner = MultipassRunner(
-          open: () async => conv = _FakeConversation(['r'], log),
-          probes: probes,
-        );
-        final r = await runner.run('T', journal: journal);
-        // Five asks, from Review of Systems on.
-        expect(log, hasLength(5));
-        expect(log.first, probes[3].instruction);
-        // The seed is the three completed turns, user then assistant, with
-        // the transcript on the first user turn and RAW text where kept.
-        expect(conv!.seeded, hasLength(6));
-        expect(conv!.seeded[0].role, 'user');
-        expect(conv!.seeded[0].text, 'T\n\n${probes[0].instruction}');
-        expect(conv!.seeded[1], (role: 'assistant', text: 'ih'));
-        expect(conv!.seeded[2].text, probes[1].instruction);
-        expect(conv!.seeded[3], (role: 'assistant', text: 'hist hist hist'));
-        expect(conv!.seeded[5], (role: 'assistant', text: 'meds'));
-        // The note carries the journaled sections and the new ones.
-        expect(r.sections['Interval History'], 'ih');
-        expect(r.sections['Histories'], 'hist');
-        expect(r.sections['Review of Systems'], 'r');
-        expect(r.turns, hasLength(8));
-        expect(r.turns.take(3).every((t) => t.resumed), isTrue);
-        expect(r.turns[3].resumed, isFalse);
-        // The journal now holds all eight.
-        expect(await journal.load(), hasLength(8));
-      });
+      test(
+        'resume: journaled turns are not asked, history is seeded',
+        () async {
+          final journal = MultipassJournal(root: dir, key: 'j');
+          await journal.append(
+            chunk: 0,
+            section: 'Interval History',
+            text: 'ih',
+          );
+          await journal.append(
+            chunk: 0,
+            section: 'Histories',
+            text: 'hist',
+            raw: 'hist hist hist',
+          );
+          await journal.append(chunk: 0, section: 'Medications', text: 'meds');
+          final log = <String>[];
+          _FakeConversation? conv;
+          final runner = MultipassRunner(
+            open: () async => conv = _FakeConversation(['r'], log),
+            probes: probes,
+          );
+          final r = await runner.run('T', journal: journal);
+          // Five asks, from Review of Systems on.
+          expect(log, hasLength(5));
+          expect(log.first, probes[3].instruction);
+          // The seed is the three completed turns, user then assistant, with
+          // the transcript on the first user turn and RAW text where kept.
+          expect(conv!.seeded, hasLength(6));
+          expect(conv!.seeded[0].role, 'user');
+          expect(conv!.seeded[0].text, 'T\n\n${probes[0].instruction}');
+          expect(conv!.seeded[1], (role: 'assistant', text: 'ih'));
+          expect(conv!.seeded[2].text, probes[1].instruction);
+          expect(conv!.seeded[3], (role: 'assistant', text: 'hist hist hist'));
+          expect(conv!.seeded[5], (role: 'assistant', text: 'meds'));
+          // The note carries the journaled sections and the new ones.
+          expect(r.sections['Interval History'], 'ih');
+          expect(r.sections['Histories'], 'hist');
+          expect(r.sections['Review of Systems'], 'r');
+          expect(r.turns, hasLength(8));
+          expect(r.turns.take(3).every((t) => t.resumed), isTrue);
+          expect(r.turns[3].resumed, isFalse);
+          // The journal now holds all eight.
+          expect(await journal.load(), hasLength(8));
+        },
+      );
 
       test('resume: a fully journaled chunk opens no conversation', () async {
         final journal = MultipassJournal(root: dir, key: 'j');
@@ -354,8 +364,7 @@ void main() {
         expect(r.chunkSections[1]['Histories'], 'r');
       });
 
-      test('resume: everything journaled means no model call at all',
-          () async {
+      test('resume: everything journaled means no model call at all', () async {
         final journal = MultipassJournal(root: dir, key: 'j');
         for (final p in probes) {
           await journal.append(chunk: 0, section: p.section, text: 'done');
@@ -421,40 +430,44 @@ void _admissionTurns() {
       expect(probes.last.section, 'Reason for Admission');
     });
 
-    test('only the two section names differ from the follow-up turns',
-        () async {
-      final fu = await multipassProbesFor(NoteType.outpatientFollowup);
-      final adm = await multipassProbesFor(NoteType.admissionHp);
-      expect(adm.length, fu.length);
-      final renamed = <String, String>{};
-      for (var i = 0; i < adm.length; i++) {
-        if (adm[i].section != fu[i].section) {
-          renamed[fu[i].section] = adm[i].section;
+    test(
+      'only the two section names differ from the follow-up turns',
+      () async {
+        final fu = await multipassProbesFor(NoteType.outpatientFollowup);
+        final adm = await multipassProbesFor(NoteType.admissionHp);
+        expect(adm.length, fu.length);
+        final renamed = <String, String>{};
+        for (var i = 0; i < adm.length; i++) {
+          if (adm[i].section != fu[i].section) {
+            renamed[fu[i].section] = adm[i].section;
+          }
         }
-      }
-      expect(renamed, {
-        'Interval History': 'History of Present Illness',
-        'Reason for Visit': 'Reason for Admission',
-      });
-    });
+        expect(renamed, {
+          'Interval History': 'History of Present Illness',
+          'Reason for Visit': 'Reason for Admission',
+        });
+      },
+    );
 
-    test('the asks differ only by name, and by the measured age sentence',
-        () async {
-      // The History of Present Illness ask adds one sentence: with the H&P
-      // name and without it, the model invented ages (admission40 arm C).
-      const ageSentence =
-          'Do not open with an age or a demographic summary unless the age '
-          'was spoken. ';
-      String body(SectionProbe p) => p.instruction
-          .replaceAll(p.section, 'X')
-          .replaceAll(RegExp(r'\s+'), ' ')
-          .replaceAll(ageSentence.replaceAll(RegExp(r'\s+'), ' '), '');
-      final fu = await multipassProbesFor(NoteType.outpatientFollowup);
-      final adm = await multipassProbesFor(NoteType.admissionHp);
-      for (var i = 0; i < adm.length; i++) {
-        expect(body(adm[i]), body(fu[i]), reason: adm[i].section);
-      }
-    });
+    test(
+      'the asks differ only by name, and by the measured age sentence',
+      () async {
+        // The History of Present Illness ask adds one sentence: with the H&P
+        // name and without it, the model invented ages (admission40 arm C).
+        const ageSentence =
+            'Do not open with an age or a demographic summary unless the age '
+            'was spoken. ';
+        String body(SectionProbe p) => p.instruction
+            .replaceAll(p.section, 'X')
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .replaceAll(ageSentence.replaceAll(RegExp(r'\s+'), ' '), '');
+        final fu = await multipassProbesFor(NoteType.outpatientFollowup);
+        final adm = await multipassProbesFor(NoteType.admissionHp);
+        for (var i = 0; i < adm.length; i++) {
+          expect(body(adm[i]), body(fu[i]), reason: adm[i].section);
+        }
+      },
+    );
 
     test('admission H&P and outpatient follow-up both use multipass', () {
       expect(NoteGenerationService.usesMultipass(NoteType.admissionHp), isTrue);
@@ -508,8 +521,7 @@ void _admissionHpiAsk() {
       contains('Do not open with an age or a demographic summary'),
     );
     // The follow-up ask is unchanged: it invented no ages (arm B).
-    final fu =
-        (await multipassProbesFor(NoteType.outpatientFollowup)).first;
+    final fu = (await multipassProbesFor(NoteType.outpatientFollowup)).first;
     expect(fu.instruction, isNot(contains('demographic summary')));
   });
 }

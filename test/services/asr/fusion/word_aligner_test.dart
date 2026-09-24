@@ -26,8 +26,10 @@ void main() {
   group('alignWords', () {
     test('reproduces jiwer/rapidfuzz opcodes on the exported fixtures', () {
       final file = File('test/services/asr/fusion/aligner_cases.jsonl');
-      final lines =
-          file.readAsLinesSync().where((l) => l.trim().isNotEmpty).toList();
+      final lines = file
+          .readAsLinesSync()
+          .where((l) => l.trim().isNotEmpty)
+          .toList();
       expect(lines, isNotEmpty);
 
       for (final line in lines) {

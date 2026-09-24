@@ -53,20 +53,22 @@ void main() {
     expect(a, matches(RegExp(r'^[0-9a-f]{64}$')));
   });
 
-  test('a turn written is a turn read back, in order, after reopening',
-      () async {
-    final j = MultipassJournal(root: dir, key: 'k1');
-    await j.append(chunk: 0, section: 'Interval History', text: '* a\n* b');
-    await j.append(chunk: 0, section: 'Histories', text: '## PMH\n* c');
-    await j.append(chunk: 1, section: 'Interval History', text: '* d');
-    final again = MultipassJournal(root: dir, key: 'k1');
-    final turns = await again.load();
-    expect(turns, [
-      (chunk: 0, section: 'Interval History', text: '* a\n* b', raw: null),
-      (chunk: 0, section: 'Histories', text: '## PMH\n* c', raw: null),
-      (chunk: 1, section: 'Interval History', text: '* d', raw: null),
-    ]);
-  });
+  test(
+    'a turn written is a turn read back, in order, after reopening',
+    () async {
+      final j = MultipassJournal(root: dir, key: 'k1');
+      await j.append(chunk: 0, section: 'Interval History', text: '* a\n* b');
+      await j.append(chunk: 0, section: 'Histories', text: '## PMH\n* c');
+      await j.append(chunk: 1, section: 'Interval History', text: '* d');
+      final again = MultipassJournal(root: dir, key: 'k1');
+      final turns = await again.load();
+      expect(turns, [
+        (chunk: 0, section: 'Interval History', text: '* a\n* b', raw: null),
+        (chunk: 0, section: 'Histories', text: '## PMH\n* c', raw: null),
+        (chunk: 1, section: 'Interval History', text: '* d', raw: null),
+      ]);
+    },
+  );
 
   test('every append is on disk at once, not at close', () async {
     final j = MultipassJournal(root: dir, key: 'k2');
@@ -79,8 +81,9 @@ void main() {
   test('a torn last line is dropped, the rows before it kept', () async {
     final j = MultipassJournal(root: dir, key: 'k3');
     await j.append(chunk: 0, section: 'Interval History', text: 'x');
-    File('${dir.path}/k3.jsonl')
-        .writeAsStringSync('{"chunk":0,"section":"Hist', mode: FileMode.append);
+    File(
+      '${dir.path}/k3.jsonl',
+    ).writeAsStringSync('{"chunk":0,"section":"Hist', mode: FileMode.append);
     expect((await j.load()).length, 1);
   });
 

@@ -202,7 +202,6 @@ class SimAsrService extends ChangeNotifier {
   /// Abort the in-flight transcription (sub-second). No-op when idle.
   void cancel() => _transcriber?.cancel();
 
-
   /// [mm:ss] prefix from centiseconds of the compacted timeline.
   static String _mmss(int cs) {
     final totalSeconds = cs ~/ 100;

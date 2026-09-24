@@ -48,11 +48,11 @@ class ScannerFinding {
   final String evidence;
 
   Map<String, Object?> toJson() => {
-        'type': type,
-        'severity': severity,
-        'message': message,
-        'evidence': evidence,
-      };
+    'type': type,
+    'severity': severity,
+    'message': message,
+    'evidence': evidence,
+  };
 
   @override
   String toString() => 'ScannerFinding($type/$severity: $message)';
@@ -60,28 +60,73 @@ class ScannerFinding {
 
 /// Consult service names (longer first so matches are specific).
 const List<String> serviceNames = [
-  'cardiothoracic surgery', 'vascular surgery', 'trauma surgery',
-  'neurosurgery', 'plastic surgery', 'general surgery',
-  'speech-language pathology', 'critical care', 'case management',
-  'case mgmt', 'social work', 'palliative care', 'palliative',
-  'cardiology', 'neurology', 'nephrology', 'rheumatology',
-  'pulmonary', 'hematology', 'oncology', 'psychiatry', 'urology',
-  'anesthesia', 'ophthalmology', 'orthopedics', 'otolaryngology',
-  'radiology', 'pharmacy', 'nutrition',
-  'GI', 'ID', 'IR', 'ENT', 'OB', 'GYN', 'PT', 'OT', 'SLP',
-  'MICU', 'SICU',
+  'cardiothoracic surgery',
+  'vascular surgery',
+  'trauma surgery',
+  'neurosurgery',
+  'plastic surgery',
+  'general surgery',
+  'speech-language pathology',
+  'critical care',
+  'case management',
+  'case mgmt',
+  'social work',
+  'palliative care',
+  'palliative',
+  'cardiology',
+  'neurology',
+  'nephrology',
+  'rheumatology',
+  'pulmonary',
+  'hematology',
+  'oncology',
+  'psychiatry',
+  'urology',
+  'anesthesia',
+  'ophthalmology',
+  'orthopedics',
+  'otolaryngology',
+  'radiology',
+  'pharmacy',
+  'nutrition',
+  'GI',
+  'ID',
+  'IR',
+  'ENT',
+  'OB',
+  'GYN',
+  'PT',
+  'OT',
+  'SLP',
+  'MICU',
+  'SICU',
 ];
 
 const List<String> _freqPatterns = [
-  r'\bBID\b', r'\bTID\b', r'\bQID\b', r'\bq\d+h\b',
-  r'\bdaily\b', r'\bnightly\b', r'\bQHS\b', r'\bQAM\b', r'\bQPM\b',
-  r'\bonce a day\b', r'\btwice a day\b',
-  r'\bthree times a day\b', r'\bfour times a day\b',
+  r'\bBID\b',
+  r'\bTID\b',
+  r'\bQID\b',
+  r'\bq\d+h\b',
+  r'\bdaily\b',
+  r'\bnightly\b',
+  r'\bQHS\b',
+  r'\bQAM\b',
+  r'\bQPM\b',
+  r'\bonce a day\b',
+  r'\btwice a day\b',
+  r'\bthree times a day\b',
+  r'\bfour times a day\b',
   r'\bevery\s+\d+\s*(?:hours?|hrs?)\b',
 ];
 
 const List<String> _removalVerbs = [
-  'stop', 'discontinue', 'd/c', 'dc', 'hold', 'cease', 'off',
+  'stop',
+  'discontinue',
+  'd/c',
+  'dc',
+  'hold',
+  'cease',
+  'off',
 ];
 
 final RegExp _tokenRe = RegExp(r'\d+(?:\.\d+)?|[a-zA-Z][\w/-]*');
@@ -92,24 +137,82 @@ final RegExp _doseRe = RegExp(
 );
 
 const Set<String> _stopwords = {
-  'the', 'and', 'to', 'for', 'of', 'a', 'an', 'in', 'on', 'at',
-  'is', 'are', 'was', 'were', 'this', 'that', 'with', 'as', 'by',
-  'from', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does',
-  'did', 'will', 'would', 'could', 'should', 'may', 'might', 'can',
-  'him', 'her', 'them', 'his', 'hers', 'their', 'he', 'she', 'it',
-  'we', 'they', 'i', 'you', 'my', 'your', 'our', 'us',
-  'one', 'two', 'three', 'four', 'five', 'about', 'just', 'only',
-  'also', 'not', 'no', 'yes',
+  'the',
+  'and',
+  'to',
+  'for',
+  'of',
+  'a',
+  'an',
+  'in',
+  'on',
+  'at',
+  'is',
+  'are',
+  'was',
+  'were',
+  'this',
+  'that',
+  'with',
+  'as',
+  'by',
+  'from',
+  'be',
+  'been',
+  'being',
+  'have',
+  'has',
+  'had',
+  'do',
+  'does',
+  'did',
+  'will',
+  'would',
+  'could',
+  'should',
+  'may',
+  'might',
+  'can',
+  'him',
+  'her',
+  'them',
+  'his',
+  'hers',
+  'their',
+  'he',
+  'she',
+  'it',
+  'we',
+  'they',
+  'i',
+  'you',
+  'my',
+  'your',
+  'our',
+  'us',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'about',
+  'just',
+  'only',
+  'also',
+  'not',
+  'no',
+  'yes',
 };
 
-final Set<String> _serviceTokensLower =
-    serviceNames.map((s) => s.toLowerCase()).toSet();
+final Set<String> _serviceTokensLower = serviceNames
+    .map((s) => s.toLowerCase())
+    .toSet();
 
 /// Escape regex metacharacters in `s` for safe inclusion in a pattern.
 String _escapeRe(String s) => s.replaceAllMapped(
-      RegExp(r'[\\^$.|?*+()\[\]{}/]'),
-      (m) => '\\${m.group(0)}',
-    );
+  RegExp(r'[\\^$.|?*+()\[\]{}/]'),
+  (m) => '\\${m.group(0)}',
+);
 
 /// Split a dictation on commas and ' and ' into discrete instructions.
 ///
@@ -117,10 +220,7 @@ String _escapeRe(String s) => s.replaceAllMapped(
 List<String> splitChunks(String dictation) {
   final s = dictation.replaceAll(RegExp(r'\.+$'), '').trim();
   final parts = s.split(RegExp(r',\s*|\s+and\s+', caseSensitive: false));
-  return parts
-      .map((p) => p.trim())
-      .where((p) => p.isNotEmpty)
-      .toList();
+  return parts.map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
 }
 
 /// Lowercase tokens from a chunk.
@@ -129,9 +229,7 @@ List<String> splitChunks(String dictation) {
 /// would otherwise be filtered by length. Filters stopwords and anything
 /// else with length < 3.
 List<String> distinctiveTokens(String chunk) {
-  final toks = _tokenRe
-      .allMatches(chunk)
-      .map((m) => m.group(0)!.toLowerCase());
+  final toks = _tokenRe.allMatches(chunk).map((m) => m.group(0)!.toLowerCase());
   final out = <String>[];
   for (final t in toks) {
     if (_stopwords.contains(t)) continue;
@@ -181,8 +279,10 @@ List<ScannerFinding> detectDroppedDictation({
 
   for (final chunk in splitChunks(dictation)) {
     final hasRemovalVerb = _removalVerbs.any(
-      (v) => RegExp(r'\b' + _escapeRe(v) + r'\b', caseSensitive: false)
-          .hasMatch(chunk),
+      (v) => RegExp(
+        r'\b' + _escapeRe(v) + r'\b',
+        caseSensitive: false,
+      ).hasMatch(chunk),
     );
 
     if (hasRemovalVerb) {
@@ -198,13 +298,16 @@ List<ScannerFinding> detectDroppedDictation({
         if (reInAdditions.hasMatch(additionsLower)) {
           continue; // moved to a new Discontinue/Hold bullet
         }
-        findings.add(ScannerFinding(
-          type: 'dropped_dictation',
-          severity: 'warning',
-          message: 'Dictation directed a removal of "$target" but edited note '
-              'still mentions it and no new discontinue/hold bullet was added. Verify.',
-          evidence: chunk,
-        ));
+        findings.add(
+          ScannerFinding(
+            type: 'dropped_dictation',
+            severity: 'warning',
+            message:
+                'Dictation directed a removal of "$target" but edited note '
+                'still mentions it and no new discontinue/hold bullet was added. Verify.',
+            evidence: chunk,
+          ),
+        );
         continue;
       }
       // No target extracted — fall through to additive coverage check.
@@ -214,13 +317,16 @@ List<ScannerFinding> detectDroppedDictation({
     if (toks.isEmpty) continue;
     final anyMatch = toks.any(additionsLower.contains);
     if (!anyMatch) {
-      findings.add(ScannerFinding(
-        type: 'dropped_dictation',
-        severity: 'warning',
-        message: 'Dictation chunk may not have been applied — '
-            'no matching content found in the lines added to the note.',
-        evidence: chunk,
-      ));
+      findings.add(
+        ScannerFinding(
+          type: 'dropped_dictation',
+          severity: 'warning',
+          message:
+              'Dictation chunk may not have been applied — '
+              'no matching content found in the lines added to the note.',
+          evidence: chunk,
+        ),
+      );
     }
   }
   return findings;
@@ -275,15 +381,19 @@ List<ScannerFinding> detectDoseSanity({
     if (priorDose == null || editedDose == null) continue;
     if (priorDose.value != editedDose.value ||
         priorDose.unit != editedDose.unit) {
-      findings.add(ScannerFinding(
-        type: 'dose_sanity',
-        severity: 'warning',
-        message: 'Dictation directed a frequency change for "$drug" with '
-            'no new numeric dose, but the edited note changed the dose '
-            'from ${priorDose.value} ${priorDose.unit} to '
-            '${editedDose.value} ${editedDose.unit}. Verify this is intended.',
-        evidence: chunk,
-      ));
+      findings.add(
+        ScannerFinding(
+          type: 'dose_sanity',
+          severity: 'warning',
+          message:
+              'Dictation directed a frequency change for "$drug" with '
+              'no new numeric dose, but the edited note changed the dose '
+              'from ${priorDose.value} ${priorDose.unit} to '
+              '${editedDose.value} ${editedDose.unit}. '
+              'Verify this is intended.',
+          evidence: chunk,
+        ),
+      );
     }
   }
   return findings;
@@ -304,14 +414,17 @@ List<ScannerFinding> detectDuplicateServices({
     final priorCount = _countSectionMentions(prior, service);
     final editedCount = _countSectionMentions(edited, service);
     if (editedCount > priorCount && editedCount >= 2) {
-      findings.add(ScannerFinding(
-        type: 'duplicate_service',
-        severity: 'info',
-        message: 'Service "$service" now appears in $editedCount sections '
-            '(was in $priorCount). Possible duplicate — verify these refer '
-            'to the same consult.',
-        evidence: service,
-      ));
+      findings.add(
+        ScannerFinding(
+          type: 'duplicate_service',
+          severity: 'info',
+          message:
+              'Service "$service" now appears in $editedCount sections '
+              '(was in $priorCount). Possible duplicate — verify these refer '
+              'to the same consult.',
+          evidence: service,
+        ),
+      );
     }
   }
   return findings;
@@ -325,34 +438,40 @@ List<ScannerFinding> detectContradictions({required String edited}) {
     caseSensitive: false,
     multiLine: true,
   );
-  final csLines = codeStatusRe
-      .allMatches(edited)
-      .map((m) {
-        final start = m.start;
-        final end = edited.indexOf('\n', start);
-        return edited.substring(start, end < 0 ? edited.length : end).trim();
-      })
-      .toList();
+  final csLines = codeStatusRe.allMatches(edited).map((m) {
+    final start = m.start;
+    final end = edited.indexOf('\n', start);
+    return edited.substring(start, end < 0 ? edited.length : end).trim();
+  }).toList();
   if (csLines.length > 1) {
-    findings.add(ScannerFinding(
-      type: 'contradiction',
-      severity: 'warning',
-      message: 'Multiple "Code status:" lines found (${csLines.length}) — '
-          'single-value field; must be unique.',
-      evidence: csLines.join(' | '),
-    ));
+    findings.add(
+      ScannerFinding(
+        type: 'contradiction',
+        severity: 'warning',
+        message:
+            'Multiple "Code status:" lines found (${csLines.length}) — '
+            'single-value field; must be unique.',
+        evidence: csLines.join(' | '),
+      ),
+    );
   }
 
   final hasDnr = RegExp(r'\bDNR\b|\bDNI\b').hasMatch(edited);
-  final hasFullCode = RegExp(r'\bfull code\b', caseSensitive: false).hasMatch(edited);
+  final hasFullCode = RegExp(
+    r'\bfull code\b',
+    caseSensitive: false,
+  ).hasMatch(edited);
   if (hasDnr && hasFullCode) {
-    findings.add(const ScannerFinding(
-      type: 'contradiction',
-      severity: 'warning',
-      message: 'Edited note contains both DNR/DNI and "full code" — '
-          'code status is ambiguous. One value must win.',
-      evidence: 'DNR/DNI and "full code" both present',
-    ));
+    findings.add(
+      const ScannerFinding(
+        type: 'contradiction',
+        severity: 'warning',
+        message:
+            'Edited note contains both DNR/DNI and "full code" — '
+            'code status is ambiguous. One value must win.',
+        evidence: 'DNR/DNI and "full code" both present',
+      ),
+    );
   }
 
   final allergyRe = RegExp(
@@ -360,22 +479,22 @@ List<ScannerFinding> detectContradictions({required String edited}) {
     caseSensitive: false,
     multiLine: true,
   );
-  final alLines = allergyRe
-      .allMatches(edited)
-      .map((m) {
-        final start = m.start;
-        final end = edited.indexOf('\n', start);
-        return edited.substring(start, end < 0 ? edited.length : end).trim();
-      })
-      .toList();
+  final alLines = allergyRe.allMatches(edited).map((m) {
+    final start = m.start;
+    final end = edited.indexOf('\n', start);
+    return edited.substring(start, end < 0 ? edited.length : end).trim();
+  }).toList();
   if (alLines.length > 1) {
-    findings.add(ScannerFinding(
-      type: 'contradiction',
-      severity: 'warning',
-      message: 'Multiple "Allergies:" lines found (${alLines.length}) — '
-          'single-value field; must be unique.',
-      evidence: alLines.join(' | '),
-    ));
+    findings.add(
+      ScannerFinding(
+        type: 'contradiction',
+        severity: 'warning',
+        message:
+            'Multiple "Allergies:" lines found (${alLines.length}) — '
+            'single-value field; must be unique.',
+        evidence: alLines.join(' | '),
+      ),
+    );
   }
 
   return findings;

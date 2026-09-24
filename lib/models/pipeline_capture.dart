@@ -96,24 +96,25 @@ class NoteGenerationCapture {
   }) : startedAt = startedAt ?? DateTime.now();
 
   factory NoteGenerationCapture.fromJson(Map<String, dynamic> json) {
-    final capture = NoteGenerationCapture(
-      noteType: json['noteType'] as String,
-      transcript: json['transcript'] as String,
-      previousNote: json['previousNote'] as String?,
-      startedAt: DateTime.parse(json['startedAt'] as String),
-    )
-      ..usedMapReduce = (json['usedMapReduce'] as bool?) ?? false
-      ..usedMultipass = (json['usedMultipass'] as bool?) ?? false
-      ..multipassError = json['multipassError'] as String?
-      ..singlePassPrompt = json['singlePassPrompt'] as String?
-      ..mergePrompt = json['mergePrompt'] as String?
-      ..todayNote = json['todayNote'] as String?
-      ..priorMergePrompt = json['priorMergePrompt'] as String?
-      ..rawStreamedOutput = (json['rawStreamedOutput'] as String?) ?? ''
-      ..repetitionDetected = (json['repetitionDetected'] as bool?) ?? false
-      ..cancelled = (json['cancelled'] as bool?) ?? false
-      ..finalNote = (json['finalNote'] as String?) ?? ''
-      ..durationMs = (json['durationMs'] as int?) ?? 0;
+    final capture =
+        NoteGenerationCapture(
+            noteType: json['noteType'] as String,
+            transcript: json['transcript'] as String,
+            previousNote: json['previousNote'] as String?,
+            startedAt: DateTime.parse(json['startedAt'] as String),
+          )
+          ..usedMapReduce = (json['usedMapReduce'] as bool?) ?? false
+          ..usedMultipass = (json['usedMultipass'] as bool?) ?? false
+          ..multipassError = json['multipassError'] as String?
+          ..singlePassPrompt = json['singlePassPrompt'] as String?
+          ..mergePrompt = json['mergePrompt'] as String?
+          ..todayNote = json['todayNote'] as String?
+          ..priorMergePrompt = json['priorMergePrompt'] as String?
+          ..rawStreamedOutput = (json['rawStreamedOutput'] as String?) ?? ''
+          ..repetitionDetected = (json['repetitionDetected'] as bool?) ?? false
+          ..cancelled = (json['cancelled'] as bool?) ?? false
+          ..finalNote = (json['finalNote'] as String?) ?? ''
+          ..durationMs = (json['durationMs'] as int?) ?? 0;
     capture.chunkPrompts.addAll(
       ((json['chunkPrompts'] as List<dynamic>?) ?? []).cast<String>(),
     );

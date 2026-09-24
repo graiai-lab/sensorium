@@ -183,7 +183,8 @@ void main() {
   group('detectDuplicateServices', () {
     test('flags a service appearing in more sections than the prior', () {
       const prior = '## Plan\n**1. Anemia**\n- GI consult pending.\n';
-      const edited = '## Plan\n**1. Anemia**\n- GI consult pending.\n'
+      const edited =
+          '## Plan\n**1. Anemia**\n- GI consult pending.\n'
           '## Pending consults / tasks\n- GI scope tomorrow.\n';
       final findings = detectDuplicateServices(prior: prior, edited: edited);
       expect(findings, hasLength(1));
@@ -211,9 +212,11 @@ Code status: full code
       final findings = detectContradictions(edited: edited);
       expect(findings, isNotEmpty);
       expect(
-        findings.any((f) =>
-            f.type == 'contradiction' &&
-            f.message.contains('DNR/DNI and "full code"')),
+        findings.any(
+          (f) =>
+              f.type == 'contradiction' &&
+              f.message.contains('DNR/DNI and "full code"'),
+        ),
         isTrue,
       );
     });
@@ -225,9 +228,11 @@ Code status: DNR/DNI (confirmed)
 ''';
       final findings = detectContradictions(edited: edited);
       expect(
-        findings.any((f) =>
-            f.type == 'contradiction' &&
-            f.message.contains('Multiple "Code status:"')),
+        findings.any(
+          (f) =>
+              f.type == 'contradiction' &&
+              f.message.contains('Multiple "Code status:"'),
+        ),
         isTrue,
       );
     });

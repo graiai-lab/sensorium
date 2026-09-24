@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:sensorium/services/note_editing/diff.dart';
 import 'package:sensorium/services/note_editing/spot_weld_scanner.dart';
@@ -199,10 +198,9 @@ class _HunkCard extends StatelessWidget {
             if (hunk.priorLines.isNotEmpty)
               Container(
                 width: double.infinity,
-                color: Theme.of(context)
-                    .colorScheme
-                    .error
-                    .withValues(alpha: 0.12),
+                color: Theme.of(
+                  context,
+                ).colorScheme.error.withValues(alpha: 0.12),
                 padding: const EdgeInsets.all(6),
                 child: Text(
                   hunk.priorLines.join('\n'),
@@ -214,10 +212,9 @@ class _HunkCard extends StatelessWidget {
             if (hunk.editedLines.isNotEmpty)
               Container(
                 width: double.infinity,
-                color: Theme.of(context)
-                    .sensorium
-                    .success
-                    .withValues(alpha: 0.12),
+                color: Theme.of(
+                  context,
+                ).sensorium.success.withValues(alpha: 0.12),
                 padding: const EdgeInsets.all(6),
                 child: Text(hunk.editedLines.join('\n')),
               ),

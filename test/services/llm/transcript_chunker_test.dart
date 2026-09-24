@@ -130,24 +130,28 @@ void main() {
         expect(
           TranscriptChunker.needsMapReduce('a' * entry.value),
           isTrue,
-          reason: '${entry.key} (${entry.value} prompt chars) broke on device '
+          reason:
+              '${entry.key} (${entry.value} prompt chars) broke on device '
               'and must not take the single-pass path',
         );
       }
     });
 
     // The old threshold is kept as a negative case so it cannot come back.
-    test('the old transcript-sized threshold would have missed all of them',
-        () {
-      const oldTranscriptThreshold = 17000;
-      const lowestBreakingTranscript = 12965; // va_V087
-      expect(
-        lowestBreakingTranscript > oldTranscriptThreshold,
-        isFalse,
-        reason: 'va_V087 broke at a 12,965-char transcript, well under the '
-            'old 17,000-char transcript threshold — which is why the guard '
-            'never fired',
-      );
-    });
+    test(
+      'the old transcript-sized threshold would have missed all of them',
+      () {
+        const oldTranscriptThreshold = 17000;
+        const lowestBreakingTranscript = 12965; // va_V087
+        expect(
+          lowestBreakingTranscript > oldTranscriptThreshold,
+          isFalse,
+          reason:
+              'va_V087 broke at a 12,965-char transcript, well under the '
+              'old 17,000-char transcript threshold — which is why the guard '
+              'never fired',
+        );
+      },
+    );
   });
 }

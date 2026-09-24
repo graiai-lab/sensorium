@@ -176,8 +176,10 @@ class AudioCaptureService extends ChangeNotifier {
     // which it is here: this runs from the Rec tap. A failed start leaves
     // the recording unprotected, never stopped.
     final held = await RecordingForegroundService.start();
-    debugPrint('recording service: ${held ? 'started' : 'NOT started '
-        '(${RecordingForegroundService.lastError})'}');
+    debugPrint(
+      'recording service: ${held ? 'started' : 'NOT started '
+                '(${RecordingForegroundService.lastError})'}',
+    );
 
     final rawStream = (await _recorder.startStream(config)).asBroadcastStream();
 
@@ -326,9 +328,11 @@ class AudioCaptureService extends ChangeNotifier {
       _levelWindows++;
       final rms = math.sqrt(_levelSumSq / _levelSamples);
       final zeros = 100 * _levelZeros / _levelSamples;
-      debugPrint('[mic-level] t=${_levelWindows * 5}s '
-          'rms=${rms.toStringAsFixed(1)} peak=$_levelPeak '
-          'zeros=${zeros.toStringAsFixed(1)}% bytes=$_rawBytesReceived');
+      debugPrint(
+        '[mic-level] t=${_levelWindows * 5}s '
+        'rms=${rms.toStringAsFixed(1)} peak=$_levelPeak '
+        'zeros=${zeros.toStringAsFixed(1)}% bytes=$_rawBytesReceived',
+      );
       _levelSamples = 0;
       _levelZeros = 0;
       _levelPeak = 0;

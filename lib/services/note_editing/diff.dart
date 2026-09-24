@@ -55,23 +55,27 @@ List<DiffHunk> computeDiffHunks(String prior, String edited) {
     final pi = anchor.$1;
     final ej = anchor.$2;
     if (pi > i || ej > j) {
-      hunks.add(DiffHunk(
-        priorLines: priorLines.sublist(i, pi),
-        editedLines: editedLines.sublist(j, ej),
-        priorStart: i,
-        editedStart: j,
-      ));
+      hunks.add(
+        DiffHunk(
+          priorLines: priorLines.sublist(i, pi),
+          editedLines: editedLines.sublist(j, ej),
+          priorStart: i,
+          editedStart: j,
+        ),
+      );
     }
     i = pi + 1;
     j = ej + 1;
   }
   if (i < priorLines.length || j < editedLines.length) {
-    hunks.add(DiffHunk(
-      priorLines: priorLines.sublist(i),
-      editedLines: editedLines.sublist(j),
-      priorStart: i,
-      editedStart: j,
-    ));
+    hunks.add(
+      DiffHunk(
+        priorLines: priorLines.sublist(i),
+        editedLines: editedLines.sublist(j),
+        priorStart: i,
+        editedStart: j,
+      ),
+    );
   }
   return hunks;
 }

@@ -234,8 +234,9 @@ void main() {
     });
 
     test('any PROBLEM_MODERATE = Moderate', () {
-      final r =
-          MdmResult.fromEntities([problem(MdmEntityType.problemModerate)]);
+      final r = MdmResult.fromEntities([
+        problem(MdmEntityType.problemModerate),
+      ]);
       expect(r.problemLevel, MdmLevel.moderate);
     });
 
@@ -249,22 +250,22 @@ void main() {
 
     test('a single self-limited/minor problem (PROBLEM_MINIMAL) = '
         'Straightforward', () {
-      final r =
-          MdmResult.fromEntities([problem(MdmEntityType.problemMinimal)]);
+      final r = MdmResult.fromEntities([problem(MdmEntityType.problemMinimal)]);
       expect(r.problemLevel, MdmLevel.straightforward);
     });
 
-    test('any PROBLEM_HIGH = High even alongside lower problems (regression)',
-        () {
-      final r = MdmResult.fromEntities([
-        problem(MdmEntityType.problemLow),
-        problem(MdmEntityType.problemHigh),
-      ]);
-      expect(r.problemLevel, MdmLevel.high);
-    });
+    test(
+      'any PROBLEM_HIGH = High even alongside lower problems (regression)',
+      () {
+        final r = MdmResult.fromEntities([
+          problem(MdmEntityType.problemLow),
+          problem(MdmEntityType.problemHigh),
+        ]);
+        expect(r.problemLevel, MdmLevel.high);
+      },
+    );
 
-    test('multi-chronic follow-up is a STABLE Moderate (real demo scenario)',
-        () {
+    test('multi-chronic follow-up is a STABLE Moderate (demo case)', () {
       // 4 stable chronic illnesses + reviewed labs + prescription drug mgmt.
       // Old max-severity logic undercoded this to Low (and flipped when one
       // problem happened to be tagged MODERATE); count rule makes it Moderate

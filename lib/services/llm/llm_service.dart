@@ -148,6 +148,7 @@ class LlmService extends ChangeNotifier {
   bool _stopRequested = false;
   String _currentOutput = '';
   InferenceModel? _model;
+
   /// The single-call path's chat (generateStream).
   InferenceChat? _activeChat;
 

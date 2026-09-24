@@ -141,25 +141,24 @@ class _ShimHandle implements WhisperHandle {
     // sw_transcribe caller thread — this worker's own thread — so it
     // synchronously re-enters Dart. Body stays minimal (decode-critical
     // path): decode the strings and hand off.
-    final callable =
-        NativeCallable<SwSegmentCbNative>.isolateLocal((
-          int segIndex,
-          int nSegments,
-          int t0,
-          int t1,
-          Pointer<Utf8> text,
-          Pointer<Void> userData,
-        ) {
-          onSegment(
-            SegmentEvent(
-              index: segIndex,
-              nSegments: nSegments,
-              t0Cs: t0,
-              t1Cs: t1,
-              text: text.toDartString(),
-            ),
-          );
-        });
+    final callable = NativeCallable<SwSegmentCbNative>.isolateLocal((
+      int segIndex,
+      int nSegments,
+      int t0,
+      int t1,
+      Pointer<Utf8> text,
+      Pointer<Void> userData,
+    ) {
+      onSegment(
+        SegmentEvent(
+          index: segIndex,
+          nSegments: nSegments,
+          t0Cs: t0,
+          t1Cs: t1,
+          text: text.toDartString(),
+        ),
+      );
+    });
 
     try {
       final ret = b.swTranscribeFn(
@@ -445,7 +444,6 @@ class IsolatedWhisperTranscriber {
       }
     }
   }
-
 }
 
 class _InFlight {
@@ -514,8 +512,7 @@ class _FakeWhisperHandle implements WhisperHandle {
       throw StateError('fake transcribe failure');
     }
     if (_payload.delayMs > 0) {
-      final until =
-          DateTime.now().millisecondsSinceEpoch + _payload.delayMs;
+      final until = DateTime.now().millisecondsSinceEpoch + _payload.delayMs;
       while (DateTime.now().millisecondsSinceEpoch < until) {
         // Busy-wait so we actually simulate blocking work.
       }

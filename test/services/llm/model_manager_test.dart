@@ -30,8 +30,9 @@ void main() {
     });
 
     test('loadSelection reads persisted parameter', () async {
-      File('${appDir.path}/llm_model_selection.json')
-          .writeAsStringSync(jsonEncode({'model': 'gemma-4-E2B-it.litertlm'}));
+      File(
+        '${appDir.path}/llm_model_selection.json',
+      ).writeAsStringSync(jsonEncode({'model': 'gemma-4-E2B-it.litertlm'}));
       final m = mm();
       await m.loadSelection();
       expect(m.selectedModelFilename, 'gemma-4-E2B-it.litertlm');
@@ -39,45 +40,50 @@ void main() {
     });
 
     test('corrupt selection file falls back to default', () async {
-      File('${appDir.path}/llm_model_selection.json')
-          .writeAsStringSync('not json');
+      File(
+        '${appDir.path}/llm_model_selection.json',
+      ).writeAsStringSync('not json');
       final m = mm();
       await m.loadSelection();
       expect(m.selectedModelFilename, ModelManager.defaultModelFilename);
     });
 
-    test('listAvailableModelFiles finds only .litertlm files, sorted',
-        () async {
-      File('${appDir.path}/gemma-4-E4B-it.litertlm').writeAsStringSync('x');
-      File('${appDir.path}/gemma-4-E2B-it.litertlm').writeAsStringSync('x');
-      File('${appDir.path}/e2b.litertlm.bak').writeAsStringSync('x');
-      File('${appDir.path}/settings.json').writeAsStringSync('{}');
-      final files = await mm().listAvailableModelFiles();
-      expect(files,
-          ['gemma-4-E2B-it.litertlm', 'gemma-4-E4B-it.litertlm']);
-    });
+    test(
+      'listAvailableModelFiles finds only .litertlm files, sorted',
+      () async {
+        File('${appDir.path}/gemma-4-E4B-it.litertlm').writeAsStringSync('x');
+        File('${appDir.path}/gemma-4-E2B-it.litertlm').writeAsStringSync('x');
+        File('${appDir.path}/e2b.litertlm.bak').writeAsStringSync('x');
+        File('${appDir.path}/settings.json').writeAsStringSync('{}');
+        final files = await mm().listAvailableModelFiles();
+        expect(files, ['gemma-4-E2B-it.litertlm', 'gemma-4-E4B-it.litertlm']);
+      },
+    );
 
-    test('selectModel persists, clears compiled cache, resets status',
-        () async {
-      final cacheBin = File('${cacheDir.path}/compiled_model.bin')
-        ..writeAsStringSync('stale');
-      final keepMe = File('${cacheDir.path}/other.txt')..writeAsStringSync('k');
+    test(
+      'selectModel persists, clears compiled cache, resets status',
+      () async {
+        final cacheBin = File('${cacheDir.path}/compiled_model.bin')
+          ..writeAsStringSync('stale');
+        final keepMe = File('${cacheDir.path}/other.txt')
+          ..writeAsStringSync('k');
 
-      final m = mm();
-      final changed = await m.selectModel('gemma-4-E2B-it.litertlm');
+        final m = mm();
+        final changed = await m.selectModel('gemma-4-E2B-it.litertlm');
 
-      expect(changed, isTrue);
-      expect(m.selectedModelFilename, 'gemma-4-E2B-it.litertlm');
-      expect(m.status, ModelStatus.notDownloaded);
-      // Cache .bin gone (stale compiled caches poison model swaps);
-      // non-.bin files untouched.
-      expect(cacheBin.existsSync(), isFalse);
-      expect(keepMe.existsSync(), isTrue);
-      // Persisted: a fresh manager loads the new selection.
-      final m2 = mm();
-      await m2.loadSelection();
-      expect(m2.selectedModelFilename, 'gemma-4-E2B-it.litertlm');
-    });
+        expect(changed, isTrue);
+        expect(m.selectedModelFilename, 'gemma-4-E2B-it.litertlm');
+        expect(m.status, ModelStatus.notDownloaded);
+        // Cache .bin gone (stale compiled caches poison model swaps);
+        // non-.bin files untouched.
+        expect(cacheBin.existsSync(), isFalse);
+        expect(keepMe.existsSync(), isTrue);
+        // Persisted: a fresh manager loads the new selection.
+        final m2 = mm();
+        await m2.loadSelection();
+        expect(m2.selectedModelFilename, 'gemma-4-E2B-it.litertlm');
+      },
+    );
 
     test('selectModel with same file is a no-op', () async {
       final m = mm();

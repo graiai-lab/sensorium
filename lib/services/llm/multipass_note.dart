@@ -87,11 +87,8 @@ final RegExp _headingLine = RegExp(r'^\s*#{1,6}\s');
 /// The renderer prepends `## Section`; a chunk sometimes writes the same
 /// heading again above its bullets, and concatenation would put it
 /// mid-section.
-String _stripHeading(String body) => body
-    .split('\n')
-    .where((l) => !_headingLine.hasMatch(l))
-    .join('\n')
-    .trim();
+String _stripHeading(String body) =>
+    body.split('\n').where((l) => !_headingLine.hasMatch(l)).join('\n').trim();
 
 bool _isEmpty(String body) {
   final s = _stripHeading(body);
@@ -346,9 +343,7 @@ class MultipassRunner {
               transcript: chunks[k],
               instruction: p.instruction,
             ),
-            onToken: onToken == null
-                ? null
-                : (t) => onToken(k, p.section, t),
+            onToken: onToken == null ? null : (t) => onToken(k, p.section, t),
           );
           turns.add(
             MultipassTurnRecord(

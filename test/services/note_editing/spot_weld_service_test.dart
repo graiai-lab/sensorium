@@ -12,10 +12,12 @@ void main() {
   group('SpotWeldService.applyDictationEdit', () {
     test('passes the formatted v4 prompt to the generator', () async {
       String? seenPrompt;
-      final svc = SpotWeldService(generator: (p) async {
-        seenPrompt = p;
-        return 'X';
-      });
+      final svc = SpotWeldService(
+        generator: (p) async {
+          seenPrompt = p;
+          return 'X';
+        },
+      );
       await svc.applyDictationEdit(
         priorNote: 'prior contents',
         dictation: 'do something',
@@ -28,10 +30,12 @@ void main() {
     });
 
     test('returns hunks + findings on a clean successful edit', () async {
-      const prior = '**1. Constipation**\n'
+      const prior =
+          '**1. Constipation**\n'
           '*   Miralax 17 g PO daily.\n'
           '*   Senna 8.6 mg PO BID PRN.\n';
-      const edited = '**1. Constipation**\n'
+      const edited =
+          '**1. Constipation**\n'
           '*   Miralax 17 g PO BID.\n'
           '*   Senna 8.6 mg PO BID PRN.\n';
 

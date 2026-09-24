@@ -89,14 +89,36 @@ abstract final class NumberConsistencyGuard {
   static final RegExp _number = RegExp(r'\d+(?:\.\d+)?');
 
   static const Map<String, int> _units = {
-    'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
-    'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11,
-    'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15,
-    'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19,
+    'zero': 0,
+    'one': 1,
+    'two': 2,
+    'three': 3,
+    'four': 4,
+    'five': 5,
+    'six': 6,
+    'seven': 7,
+    'eight': 8,
+    'nine': 9,
+    'ten': 10,
+    'eleven': 11,
+    'twelve': 12,
+    'thirteen': 13,
+    'fourteen': 14,
+    'fifteen': 15,
+    'sixteen': 16,
+    'seventeen': 17,
+    'eighteen': 18,
+    'nineteen': 19,
   };
   static const Map<String, int> _tens = {
-    'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60,
-    'seventy': 70, 'eighty': 80, 'ninety': 90,
+    'twenty': 20,
+    'thirty': 30,
+    'forty': 40,
+    'fifty': 50,
+    'sixty': 60,
+    'seventy': 70,
+    'eighty': 80,
+    'ninety': 90,
   };
 
   /// Returns suspected number corruptions in [note] relative to [transcript].
@@ -137,15 +159,18 @@ abstract final class NumberConsistencyGuard {
         }
         // Ungrounded: is it a digit-duplication lengthening of a grounded
         // value (transcript) or a clean value stated elsewhere in the note?
-        final source = _dupSource(dn, groundedDigits) ??
+        final source =
+            _dupSource(dn, groundedDigits) ??
             _dupSource(dn, noteDigits.where((d) => d != dn));
         if (source != null) {
-          flags.add(NumberFlag(
-            noteValue: raw,
-            suggested: source,
-            section: currentSection,
-            context: _snippet(line, m.start, raw),
-          ));
+          flags.add(
+            NumberFlag(
+              noteValue: raw,
+              suggested: source,
+              section: currentSection,
+              context: _snippet(line, m.start, raw),
+            ),
+          );
         }
       }
     }
@@ -163,8 +188,7 @@ abstract final class NumberConsistencyGuard {
   /// times, list numbering and redaction marks are not measurements.
   static List<NumberFlag> untraceable(String transcript, String note) {
     final t = transcript.toLowerCase();
-    final grounded = _groundedDigitStrings(transcript)
-      ..addAll(_spokenForms(t));
+    final grounded = _groundedDigitStrings(transcript)..addAll(_spokenForms(t));
     final flags = <NumberFlag>[];
     var currentSection = 'Note';
     for (final line in note.split('\n')) {
@@ -181,13 +205,15 @@ abstract final class NumberConsistencyGuard {
       for (final m in _number.allMatches(body)) {
         final raw = m[0]!;
         if (_traceable(raw, t, grounded)) continue;
-        flags.add(NumberFlag(
-          noteValue: raw,
-          suggested: '',
-          section: currentSection,
-          context: _snippet(line, line.indexOf(raw), raw),
-          kind: NumberFlagKind.untraceable,
-        ));
+        flags.add(
+          NumberFlag(
+            noteValue: raw,
+            suggested: '',
+            section: currentSection,
+            context: _snippet(line, line.indexOf(raw), raw),
+            kind: NumberFlagKind.untraceable,
+          ),
+        );
       }
     }
     return flags;
@@ -196,8 +222,7 @@ abstract final class NumberConsistencyGuard {
   static final RegExp _redaction = RegExp('@+');
   static final RegExp _listMarker = RegExp(r'^\s*\d+[.)]\s', multiLine: true);
   // COVID-19, H1N1, B12, T2DM: a number glued to a name.
-  static final RegExp _nameNumber =
-      RegExp(r'\b[A-Za-z]+(?:-?\d+[A-Za-z]*)+\b');
+  static final RegExp _nameNumber = RegExp(r'\b[A-Za-z]+(?:-?\d+[A-Za-z]*)+\b');
   // 4:00 PM, 10:30.
   static final RegExp _clock = RegExp(r'\b\d{1,2}:\d{2}\b');
 
@@ -335,7 +360,8 @@ abstract final class NumberConsistencyGuard {
         final u1 = unit(words[i + 1]);
         if (t1 != null) {
           var lo = t1;
-          if (i + 2 < words.length && unit(words[i + 2]) != null &&
+          if (i + 2 < words.length &&
+              unit(words[i + 2]) != null &&
               unit(words[i + 2])! < 10) {
             lo += unit(words[i + 2])!;
           }
@@ -345,7 +371,8 @@ abstract final class NumberConsistencyGuard {
           // "two ten" 210, "one nineteen" 119, "twenty oh two" handled below
           out.add('${hi * 100 + u1}');
         }
-        if (words[i + 1] == 'oh' && i + 2 < words.length &&
+        if (words[i + 1] == 'oh' &&
+            i + 2 < words.length &&
             unit(words[i + 2]) != null) {
           out.add('${hi * 100 + unit(words[i + 2])!}');
         }

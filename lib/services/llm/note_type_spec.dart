@@ -94,9 +94,7 @@ class NoteTypeSpec {
       noteType: id,
       name: map['name'] as String? ?? id,
       turns: turns,
-      grouped: ((map['grouped'] as List?) ?? const [])
-          .cast<String>()
-          .toSet(),
+      grouped: ((map['grouped'] as List?) ?? const []).cast<String>().toSet(),
       notMentioned: map['notMentioned'] as String? ?? '[NOT MENTIONED]',
     );
     _cache[id] = spec;

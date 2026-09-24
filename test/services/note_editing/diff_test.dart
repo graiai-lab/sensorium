@@ -32,8 +32,10 @@ void main() {
     });
 
     test('two non-contiguous changes emit two hunks', () {
-      final hunks =
-          computeDiffHunks('a\nold1\nb\nold2\nc', 'a\nnew1\nb\nnew2\nc');
+      final hunks = computeDiffHunks(
+        'a\nold1\nb\nold2\nc',
+        'a\nnew1\nb\nnew2\nc',
+      );
       expect(hunks, hasLength(2));
       expect(hunks[0].priorLines, ['old1']);
       expect(hunks[0].editedLines, ['new1']);
@@ -49,10 +51,12 @@ void main() {
     });
 
     test('realistic ward_1_v4 medication change lands as one hunk', () {
-      const prior = '**1. Aspiration pneumonia**\n'
+      const prior =
+          '**1. Aspiration pneumonia**\n'
           '*   Continue Zosyn 3.375 g IV q8h, day 3.\n'
           '*   Incentive spirometry.\n';
-      const edited = '**1. Aspiration pneumonia**\n'
+      const edited =
+          '**1. Aspiration pneumonia**\n'
           '*   Discontinue Zosyn.\n'
           '*   Start meropenem.\n'
           '*   Incentive spirometry.\n';

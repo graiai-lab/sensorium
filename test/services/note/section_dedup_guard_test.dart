@@ -4,7 +4,8 @@ import 'package:sensorium/services/note/section_dedup_guard.dart';
 void main() {
   group('SectionDedupGuard', () {
     test('leaves a note without duplicates untouched', () {
-      const note = '## Chief Complaint (CC)\nFollow-up.\n\n'
+      const note =
+          '## Chief Complaint (CC)\nFollow-up.\n\n'
           '## Medications\nLisinopril 20 mg.\n\n'
           '## Plan\nContinue.';
       final r = SectionDedupGuard.apply(note);
@@ -15,9 +16,11 @@ void main() {
     });
 
     test('drops a verbatim-identical duplicate section (take-4 shape)', () {
-      const meds = 'Lisinopril 20 mg once daily, '
+      const meds =
+          'Lisinopril 20 mg once daily, '
           'Hydrochlorothiazide 25 mg once daily.';
-      const note = '## Chief Complaint (CC)\nFollow-up.\n\n'
+      const note =
+          '## Chief Complaint (CC)\nFollow-up.\n\n'
           '## History of Present Illness (HPI)\nHeadaches.\n\n'
           '## Medications\n$meds\n\n'
           '## Past Medical History (PMH)\nNot documented\n\n'
@@ -44,7 +47,8 @@ void main() {
     });
 
     test('NEVER merges or drops unequal duplicates — flags them instead', () {
-      const note = '## Medications\nLisinopril 20 mg.\n\n'
+      const note =
+          '## Medications\nLisinopril 20 mg.\n\n'
           '## Plan\nContinue.\n\n'
           '## Medications\nLisinopril 20 mg.\nRosuvastatin 10 mg.';
       final r = SectionDedupGuard.apply(note);
@@ -54,7 +58,8 @@ void main() {
     });
 
     test('whitespace-only differences still count as identical', () {
-      const note = '## Medications\nLisinopril 20 mg.\n\n\n'
+      const note =
+          '## Medications\nLisinopril 20 mg.\n\n\n'
           '## Medications\nLisinopril 20 mg.\n';
       final r = SectionDedupGuard.apply(note);
       expect(r.collapsed, ['Medications']);
@@ -62,7 +67,8 @@ void main() {
     });
 
     test('triplicate: identical copies drop, differing copy conflicts', () {
-      const note = '## Plan\nRecheck in six weeks.\n\n'
+      const note =
+          '## Plan\nRecheck in six weeks.\n\n'
           '## Plan\nRecheck in six weeks.\n\n'
           '## Plan\nRecheck in six weeks. Add a third agent.';
       final r = SectionDedupGuard.apply(note);
@@ -72,7 +78,8 @@ void main() {
     });
 
     test('headings that differ in suffix are distinct sections', () {
-      const note = '## Past Medical History (PMH)\nHTN.\n\n'
+      const note =
+          '## Past Medical History (PMH)\nHTN.\n\n'
           '## Past Medical History\nHTN.';
       final r = SectionDedupGuard.apply(note);
       expect(r.changed, isFalse);
@@ -80,7 +87,8 @@ void main() {
     });
 
     test('preamble text before the first heading is preserved', () {
-      const note = 'Preamble line.\n\n'
+      const note =
+          'Preamble line.\n\n'
           '## Medications\nLisinopril.\n\n'
           '## Medications\nLisinopril.';
       final r = SectionDedupGuard.apply(note);

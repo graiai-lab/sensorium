@@ -195,7 +195,8 @@ String renderNote(String note) {
       .map(
         // Strip only NEWLINES, never spaces: trim() would eat the leading
         // indentation of a nested plan bullet and silently reflow the note.
-        (i) => '## ${kept[i].name}\n'
+        (i) =>
+            '## ${kept[i].name}\n'
             '${_trimNewlines(kept[i].body.join('\n'))}',
       )
       .join('\n\n');

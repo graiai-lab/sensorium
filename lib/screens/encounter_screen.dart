@@ -157,10 +157,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
     if (simSeed != null && simSeed.isNotEmpty) {
       _encounter.segments.add(
         TranscriptionSegment(
-          startTime: Duration.zero,
-          endTime: Duration.zero,
-          initialText: simSeed,
-        )
+            startTime: Duration.zero,
+            endTime: Duration.zero,
+            initialText: simSeed,
+          )
           ..completeStream1()
           ..setFusedText(simSeed, 1)
           ..finalize(),
@@ -174,10 +174,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
     if (resumeSeed != null && resumeSeed.isNotEmpty) {
       _encounter.segments.add(
         TranscriptionSegment(
-          startTime: Duration.zero,
-          endTime: Duration.zero,
-          initialText: resumeSeed,
-        )
+            startTime: Duration.zero,
+            endTime: Duration.zero,
+            initialText: resumeSeed,
+          )
           ..completeStream1()
           ..setFusedText(resumeSeed, 1)
           ..finalize(),
@@ -272,7 +272,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
   void _onAsrUpdate() {
     if (!mounted) return;
     // Capture stick-to-bottom intent BEFORE the rebuild grows the list.
-    final stickToBottom = _encounter.mode == EncounterMode.conversation &&
+    final stickToBottom =
+        _encounter.mode == EncounterMode.conversation &&
         _conversationAtBottom();
     setState(() {
       if (_encounter.mode == EncounterMode.conversation) {
@@ -1060,7 +1061,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
           autofocus: true,
           maxLines: 4,
           decoration: const InputDecoration(
-            hintText: 'e.g. Increase miralax to BID, change Zosyn to '
+            hintText:
+                'e.g. Increase miralax to BID, change Zosyn to '
                 'meropenem, need to speak to ID',
           ),
         ),
@@ -1417,7 +1419,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
       child: Column(
         children: [
           _buildNumberWarning(),
-        _buildSectionConflictWarning(),
+          _buildSectionConflictWarning(),
           Expanded(
             child: ListenableBuilder(
               listenable: _noteService,

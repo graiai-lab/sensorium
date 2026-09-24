@@ -4,18 +4,19 @@ import 'package:sensorium/models/transcription_segment.dart';
 void main() {
   group('TranscriptionSegment rawHypotheses', () {
     test('round-trips per-model hypotheses through JSON', () {
-      final segment = TranscriptionSegment(
-        id: 'seg_0',
-        startTime: Duration.zero,
-        endTime: const Duration(seconds: 12),
-      )
-        ..rawHypotheses = {
-          'parakeet': 'patient denies chest pain',
-          'medasr': 'patient denies chest pane',
-          'paraformer-en': 'patient denies chest pain',
-        }
-        ..setFusedText('patient denies chest pain', 0.85)
-        ..finalize();
+      final segment =
+          TranscriptionSegment(
+              id: 'seg_0',
+              startTime: Duration.zero,
+              endTime: const Duration(seconds: 12),
+            )
+            ..rawHypotheses = {
+              'parakeet': 'patient denies chest pain',
+              'medasr': 'patient denies chest pane',
+              'paraformer-en': 'patient denies chest pain',
+            }
+            ..setFusedText('patient denies chest pain', 0.85)
+            ..finalize();
 
       final restored = TranscriptionSegment.fromJson(segment.toJson());
 

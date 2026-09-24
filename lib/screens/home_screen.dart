@@ -154,8 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// dictation encounter seeded with that note (spot-weld edits happen
   /// from within the encounter screen).
   Future<void> _startNoteUpdate() async {
-    final withNotes =
-        _encounters.where((e) => e['hasNote'] == true).toList();
+    final withNotes = _encounters.where((e) => e['hasNote'] == true).toList();
     if (withNotes.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -370,8 +369,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         'sim' => (Icons.monitor_heart, 'Code/Sim'),
                         _ => (Icons.mic, 'Dictation'),
                       };
-                      final interrupted =
-                          encounter['noteInterrupted'] == true;
+                      final interrupted = encounter['noteInterrupted'] == true;
                       return ListTile(
                         leading: Icon(
                           interrupted ? Icons.restart_alt : modeIcon,

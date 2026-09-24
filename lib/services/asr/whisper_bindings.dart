@@ -32,12 +32,16 @@ typedef SwSegmentCbNative =
 
 /// Native signature of `sw_init`.
 typedef SwInitNative = Pointer<Void> Function(Pointer<Utf8>);
+
 /// Dart signature of `sw_init`.
 typedef SwInitDart = Pointer<Void> Function(Pointer<Utf8>);
+
 /// Native signature of `sw_last_error`.
 typedef SwLastErrorNative = Pointer<Utf8> Function();
+
 /// Dart signature of `sw_last_error`.
 typedef SwLastErrorDart = Pointer<Utf8> Function();
+
 /// Native signature of `sw_transcribe`.
 typedef SwTranscribeNative =
     Int32 Function(
@@ -48,6 +52,7 @@ typedef SwTranscribeNative =
       Pointer<NativeFunction<SwSegmentCbNative>>,
       Pointer<Void>,
     );
+
 /// Dart signature of `sw_transcribe`.
 typedef SwTranscribeDart =
     int Function(
@@ -58,16 +63,22 @@ typedef SwTranscribeDart =
       Pointer<NativeFunction<SwSegmentCbNative>>,
       Pointer<Void>,
     );
+
 /// Native signature of `sw_result_text`.
 typedef SwResultTextNative = Pointer<Utf8> Function(Pointer<Void>);
+
 /// Dart signature of `sw_result_text`.
 typedef SwResultTextDart = Pointer<Utf8> Function(Pointer<Void>);
+
 /// Native signature of `sw_cancel`.
 typedef SwCancelNative = Void Function(Pointer<Void>);
+
 /// Dart signature of `sw_cancel`.
 typedef SwCancelDart = void Function(Pointer<Void>);
+
 /// Native signature of `sw_free`.
 typedef SwFreeNative = Void Function(Pointer<Void>);
+
 /// Dart signature of `sw_free`.
 typedef SwFreeDart = void Function(Pointer<Void>);
 
@@ -87,10 +98,9 @@ typedef SwFreeDart = void Function(Pointer<Void>);
 class WhisperBindings {
   WhisperBindings._(DynamicLibrary shim)
     : swInitFn = shim.lookupFunction<SwInitNative, SwInitDart>('sw_init'),
-      swLastErrorFn = shim
-          .lookupFunction<SwLastErrorNative, SwLastErrorDart>(
-            'sw_last_error',
-          ),
+      swLastErrorFn = shim.lookupFunction<SwLastErrorNative, SwLastErrorDart>(
+        'sw_last_error',
+      ),
       swTranscribeFn = shim
           .lookupFunction<SwTranscribeNative, SwTranscribeDart>(
             'sw_transcribe',
@@ -163,8 +173,7 @@ class WhisperBindings {
         shim = DynamicLibrary.open('libsensorium_whisper_shim.so');
       } else if (Platform.isLinux) {
         final dir =
-            libDir ??
-            '${File(Platform.resolvedExecutable).parent.path}/lib';
+            libDir ?? '${File(Platform.resolvedExecutable).parent.path}/lib';
         DynamicLibrary.open('$dir/libggml-base.so.0');
         DynamicLibrary.open('$dir/libggml-cpu.so.0');
         DynamicLibrary.open('$dir/libggml.so.0');

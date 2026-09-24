@@ -204,10 +204,12 @@ List<_VocabHit> _findVocabPhrases(
       if (!allowed.contains(j - 1)) break;
       final joined = _joinKey(pWords.sublist(i, j).join());
       final dist = levenshtein(joined, target);
-      final maxLen =
-          joined.length > target.length ? joined.length : target.length;
+      final maxLen = joined.length > target.length
+          ? joined.length
+          : target.length;
       final lenDiff = (joined.length - target.length).abs();
-      final better = !has ||
+      final better =
+          !has ||
           dist < bestDist ||
           (dist == bestDist && lenDiff < bestLenDiff) ||
           (dist == bestDist && lenDiff == bestLenDiff && i < bestI);
@@ -403,7 +405,8 @@ String fuseDrugs(
 
         final ac = acousticSimilar(pSpanText, ph.phrase);
         final ratio = found.maxLen > 0 ? found.dist / found.maxLen : 1.0;
-        final fire = ac.similar ||
+        final fire =
+            ac.similar ||
             (hasAnchor &&
                 (maxAnchorEditRatio == null || ratio <= maxAnchorEditRatio));
         if (!fire) continue;
@@ -562,7 +565,8 @@ List<FusionToken> fuseDrugsTokens(
 
         final ac = acousticSimilar(pSpanText, ph.phrase);
         final ratio = found.maxLen > 0 ? found.dist / found.maxLen : 1.0;
-        final fire = ac.similar ||
+        final fire =
+            ac.similar ||
             (hasAnchor &&
                 (maxAnchorEditRatio == null || ratio <= maxAnchorEditRatio));
         if (!fire) continue;
@@ -742,7 +746,9 @@ String fuseAllText(
   String medasr,
   String paraformer,
   DrugVocab vocab,
-) =>
-    fuseAllTokens(parakeet, medasr, paraformer, vocab)
-        .map((t) => t.text)
-        .join(' ');
+) => fuseAllTokens(
+  parakeet,
+  medasr,
+  paraformer,
+  vocab,
+).map((t) => t.text).join(' ');

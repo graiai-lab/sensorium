@@ -48,10 +48,10 @@ class BatteryExemption {
     try {
       if (await isExempt()) return;
       await requestExemption();
-    // A platform channel is a boundary: a missing activity, a plugin not
-    // registered, a permission the OEM removed. Which of those arrive as
-    // Error rather than Exception is unverified, so this catches both. A
-    // battery prompt must never be the reason a note fails.
+      // A platform channel is a boundary: a missing activity, a plugin not
+      // registered, a permission the OEM removed. Which of those arrive as
+      // Error rather than Exception is unverified, so this catches both. A
+      // battery prompt must never be the reason a note fails.
     } on Object catch (e) {
       lastError = '$e';
       debugPrint('[battery_exemption] $lastError');

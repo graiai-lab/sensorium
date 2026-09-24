@@ -120,8 +120,7 @@ void main() {
       await dir.delete(recursive: true);
     });
 
-    test('a multipass run is journaled under the key of its inputs',
-        () async {
+    test('a multipass run is journaled under the key of its inputs', () async {
       final fake = FakeLlmService()..turnReply = (i, a) => '* fact';
       final svc = NoteGenerationService(
         fake,
@@ -142,35 +141,37 @@ void main() {
       expect(svc.lastCapture!.multipassTurns.where((t) => t.resumed), isEmpty);
     });
 
-    test('a second run after a kill resumes from the journal, silently',
-        () async {
-      const transcript = 'DOCTOR hi\n\nPATIENT hello';
-      final key = MultipassJournal.keyFor(
-        noteType: 'outpatientFollowup',
-        transcript: transcript,
-        previousNote: null,
-      );
-      final j = MultipassJournal(root: dir, key: key);
-      await j.append(chunk: 0, section: 'Interval History', text: '* before');
-      await j.append(chunk: 0, section: 'Histories', text: '## PMH\n* old');
-      final fake = FakeLlmService()..turnReply = (i, a) => '* after';
-      final svc = NoteGenerationService(
-        fake,
-        journalDirProvider: () async => dir,
-        holdForeground: () async {},
-        releaseForeground: () async {},
-      );
-      final streamed = StringBuffer();
-      await svc.generateFromTranscript(transcript).forEach(streamed.write);
-      final turns = svc.lastCapture!.multipassTurns;
-      expect(turns.where((t) => t.resumed), hasLength(2));
-      expect(fake.conversationAsks, hasLength(6));
-      expect(svc.finalNote, contains('* before'));
-      expect(svc.finalNote, contains('* after'));
-      // Resumed runs do not stream turn by turn: the note arrives whole.
-      expect(streamed.toString(), svc.finalNote);
-      expect(await j.load(), hasLength(8));
-    });
+    test(
+      'a second run after a kill resumes from the journal, silently',
+      () async {
+        const transcript = 'DOCTOR hi\n\nPATIENT hello';
+        final key = MultipassJournal.keyFor(
+          noteType: 'outpatientFollowup',
+          transcript: transcript,
+          previousNote: null,
+        );
+        final j = MultipassJournal(root: dir, key: key);
+        await j.append(chunk: 0, section: 'Interval History', text: '* before');
+        await j.append(chunk: 0, section: 'Histories', text: '## PMH\n* old');
+        final fake = FakeLlmService()..turnReply = (i, a) => '* after';
+        final svc = NoteGenerationService(
+          fake,
+          journalDirProvider: () async => dir,
+          holdForeground: () async {},
+          releaseForeground: () async {},
+        );
+        final streamed = StringBuffer();
+        await svc.generateFromTranscript(transcript).forEach(streamed.write);
+        final turns = svc.lastCapture!.multipassTurns;
+        expect(turns.where((t) => t.resumed), hasLength(2));
+        expect(fake.conversationAsks, hasLength(6));
+        expect(svc.finalNote, contains('* before'));
+        expect(svc.finalNote, contains('* after'));
+        // Resumed runs do not stream turn by turn: the note arrives whole.
+        expect(streamed.toString(), svc.finalNote);
+        expect(await j.load(), hasLength(8));
+      },
+    );
 
     test("discardJournal removes the run's journal", () async {
       final fake = FakeLlmService()..turnReply = (i, a) => '* fact';
@@ -188,27 +189,29 @@ void main() {
   });
 
   group('foreground hold (PLAN.md 16.2)', () {
-    test('held before the first token and released when the note is done',
-        () async {
-      final events = <String>[];
-      final fake = FakeLlmService()..response = (p) => 'CC: test.';
-      final svc = NoteGenerationService(
-        fake,
-        holdForeground: () async => events.add('hold'),
-        releaseForeground: () async => events.add('release'),
-      );
-      await svc
-          .generateFromTranscript(
-            'short transcript',
-            noteType: NoteType.outpatientInitial,
-          )
-          .forEach((_) => events.add('token'));
-      expect(events.first, 'hold');
-      expect(events.last, 'release');
-      expect(events.where((e) => e == 'hold'), hasLength(1));
-      expect(events.where((e) => e == 'release'), hasLength(1));
-      expect(events, contains('token'));
-    });
+    test(
+      'held before the first token and released when the note is done',
+      () async {
+        final events = <String>[];
+        final fake = FakeLlmService()..response = (p) => 'CC: test.';
+        final svc = NoteGenerationService(
+          fake,
+          holdForeground: () async => events.add('hold'),
+          releaseForeground: () async => events.add('release'),
+        );
+        await svc
+            .generateFromTranscript(
+              'short transcript',
+              noteType: NoteType.outpatientInitial,
+            )
+            .forEach((_) => events.add('token'));
+        expect(events.first, 'hold');
+        expect(events.last, 'release');
+        expect(events.where((e) => e == 'hold'), hasLength(1));
+        expect(events.where((e) => e == 'release'), hasLength(1));
+        expect(events, contains('token'));
+      },
+    );
 
     test('released when generation throws', () async {
       final events = <String>[];
@@ -302,26 +305,32 @@ void main() {
       expect(NoteGenerationService.usesMultipass(NoteType.admissionHp), isTrue);
     });
 
-    test('each single-call note type produces a distinct prompt shape',
-        () async {
-      for (final entry in {
-        NoteType.outpatientInitial: 'comprehensive initial visit note',
-        NoteType.erInitial: 'emergency department note',
-        NoteType.inpatientSoap: 'daily progress note',
-        NoteType.consultSpecialty: 'specialty consultation note',
-      }.entries) {
-        final fake = FakeLlmService();
-        final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-        await svc
-            .generateFromTranscript('x', noteType: entry.key)
-            .drain<void>();
-        expect(
-          fake.streamedFromPrompts.first,
-          contains(entry.value),
-          reason: 'Note type ${entry.key} should use fragment "${entry.value}"',
-        );
-      }
-    });
+    test(
+      'each single-call note type produces a distinct prompt shape',
+      () async {
+        for (final entry in {
+          NoteType.outpatientInitial: 'comprehensive initial visit note',
+          NoteType.erInitial: 'emergency department note',
+          NoteType.inpatientSoap: 'daily progress note',
+          NoteType.consultSpecialty: 'specialty consultation note',
+        }.entries) {
+          final fake = FakeLlmService();
+          final svc = NoteGenerationService(
+            fake,
+            journalDirProvider: journalDir,
+          );
+          await svc
+              .generateFromTranscript('x', noteType: entry.key)
+              .drain<void>();
+          expect(
+            fake.streamedFromPrompts.first,
+            contains(entry.value),
+            reason:
+                'Note type ${entry.key} should use fragment "${entry.value}"',
+          );
+        }
+      },
+    );
   });
 
   group('single-pass with prior', () {
@@ -533,51 +542,52 @@ void main() {
   });
 
   group('multipass (outpatient follow-up)', () {
-    test('short transcript: one conversation, eight asks, live stream',
-        () async {
-      final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
+    test(
+      'short transcript: one conversation, eight asks, live stream',
+      () async {
+        final fake = FakeLlmService();
+        final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
-      final buf = StringBuffer();
-      await svc
-          .generateFromTranscript('DOCTOR hello\n\nPATIENT hi')
-          .forEach(buf.write);
+        final buf = StringBuffer();
+        await svc
+            .generateFromTranscript('DOCTOR hello\n\nPATIENT hi')
+            .forEach(buf.write);
 
-      expect(fake.streamedFromPrompts, isEmpty);
-      expect(fake.generatedFromPrompts, isEmpty);
-      expect(fake.conversationAsks, hasLength(8));
-      expect(fake.conversationAsks.first, startsWith('DOCTOR hello'));
-      expect(fake.conversationAsks[1], isNot(contains('DOCTOR hello')));
+        expect(fake.streamedFromPrompts, isEmpty);
+        expect(fake.generatedFromPrompts, isEmpty);
+        expect(fake.conversationAsks, hasLength(8));
+        expect(fake.conversationAsks.first, startsWith('DOCTOR hello'));
+        expect(fake.conversationAsks[1], isNot(contains('DOCTOR hello')));
 
-      // The live stream carries headings and tokens as they arrive.
-      final streamed = buf.toString();
-      expect(streamed, startsWith('## Interval History\nturn 0 '));
-      expect(streamed, contains('\n\n## Medications\nturn 2 '));
-      // Grouped Histories gets no heading of its own.
-      expect(streamed, isNot(contains('## Histories')));
+        // The live stream carries headings and tokens as they arrive.
+        final streamed = buf.toString();
+        expect(streamed, startsWith('## Interval History\nturn 0 '));
+        expect(streamed, contains('\n\n## Medications\nturn 2 '));
+        // Grouped Histories gets no heading of its own.
+        expect(streamed, isNot(contains('## Histories')));
 
-      // The assembled note is the one to keep, and currentOutput matches it.
-      expect(svc.finalNote, isNotNull);
-      expect(
-        svc.finalNote,
-        startsWith('## Interval History\nturn 0\n\nturn 1'),
-      );
-      expect(svc.finalNote, endsWith('## Reason for Visit\nturn 7'));
-      expect(svc.currentOutput, svc.finalNote);
-      expect(svc.progressStatus, 'Done');
+        // The assembled note is the one to keep, and currentOutput matches it.
+        expect(svc.finalNote, isNotNull);
+        expect(
+          svc.finalNote,
+          startsWith('## Interval History\nturn 0\n\nturn 1'),
+        );
+        expect(svc.finalNote, endsWith('## Reason for Visit\nturn 7'));
+        expect(svc.currentOutput, svc.finalNote);
+        expect(svc.progressStatus, 'Done');
 
-      final capture = svc.lastCapture!;
-      expect(capture.usedMultipass, isTrue);
-      expect(capture.usedMapReduce, isFalse);
-      expect(capture.multipassTurns, hasLength(8));
-      expect(capture.multipassTurns[1].variant, 'g1');
-      expect(capture.chunkChars, ['DOCTOR hello\n\nPATIENT hi'.length]);
-      expect(capture.multipassLoops, isEmpty);
-      expect(capture.multipassError, isNull);
-    });
+        final capture = svc.lastCapture!;
+        expect(capture.usedMultipass, isTrue);
+        expect(capture.usedMapReduce, isFalse);
+        expect(capture.multipassTurns, hasLength(8));
+        expect(capture.multipassTurns[1].variant, 'g1');
+        expect(capture.chunkChars, ['DOCTOR hello\n\nPATIENT hi'.length]);
+        expect(capture.multipassLoops, isEmpty);
+        expect(capture.multipassError, isNull);
+      },
+    );
 
-    test('long transcript: chunks run silently, note emitted once',
-        () async {
+    test('long transcript: chunks run silently, note emitted once', () async {
       final long = _longTranscript();
       final chunks = multipassChunks(long).length;
       expect(chunks, greaterThan(1));
@@ -596,8 +606,7 @@ void main() {
       expect(svc.lastCapture!.multipassTurns, hasLength(8 * chunks));
     });
 
-    test('with a prior note: multipass silent, prior-merge streams',
-        () async {
+    test('with a prior note: multipass silent, prior-merge streams', () async {
       final fake = FakeLlmService()..response = (p) => 'PRIOR-MERGED';
       final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 

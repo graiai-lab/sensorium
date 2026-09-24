@@ -67,8 +67,7 @@ class SimModePanel extends StatelessWidget {
                     Expanded(
                       child: Text(switch (status) {
                         SimAsrStatus.compacting => 'Removing silence…',
-                        SimAsrStatus.loadingModel =>
-                          'Loading whisper model…',
+                        SimAsrStatus.loadingModel => 'Loading whisper model…',
                         _ =>
                           'Transcribing… '
                               '${(progressFraction * 100).round()}% '

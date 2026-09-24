@@ -112,30 +112,32 @@ Follow-up.''';
       expect(out, contains('     - Continue lisinopril.'));
     });
 
-    test('never invents or rewrites text: output lines come from the input',
-        () {
-      const note = '''
+    test(
+      'never invents or rewrites text: output lines come from the input',
+      () {
+        const note = '''
 ## Physical Exam
 **Vitals:**
 **Respiratory:** Scattered wheeze on auscultation, no crackles.
 
 ## Reason for Visit
 Follow-up for COPD.''';
-      final inputLines = note
-          .split('\n')
-          .map((l) => l.trim())
-          .where((l) => l.isNotEmpty)
-          .toSet();
-      for (final line in renderNote(note).split('\n')) {
-        final t = line.trim();
-        if (t.isEmpty) continue;
-        expect(
-          inputLines.contains(t),
-          isTrue,
-          reason: 'rendered line not present in the input: $t',
-        );
-      }
-    });
+        final inputLines = note
+            .split('\n')
+            .map((l) => l.trim())
+            .where((l) => l.isNotEmpty)
+            .toSet();
+        for (final line in renderNote(note).split('\n')) {
+          final t = line.trim();
+          if (t.isEmpty) continue;
+          expect(
+            inputLines.contains(t),
+            isTrue,
+            reason: 'rendered line not present in the input: $t',
+          );
+        }
+      },
+    );
 
     test('leaves a clean note untouched', () {
       const note = '''
@@ -180,10 +182,10 @@ Follow-up for hypertension.
 ## Reason for Visit
 * follow-up''';
       final out = renderNote(note);
-      final headings = RegExp(r'^## (.+)$', multiLine: true)
-          .allMatches(out)
-          .map((m) => m.group(1))
-          .toList();
+      final headings = RegExp(
+        r'^## (.+)$',
+        multiLine: true,
+      ).allMatches(out).map((m) => m.group(1)).toList();
       expect(headings, [
         'Reason for Visit',
         'Assessment and Plan',

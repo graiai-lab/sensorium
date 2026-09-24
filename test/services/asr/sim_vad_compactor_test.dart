@@ -30,10 +30,9 @@ void main() {
       expect(probs.length, 19688, reason: 'fixture sanity');
 
       final expected = [
-        for (final l
-            in File(
-              'test/fixtures/sim_vad/sim1_expected_segments.tsv',
-            ).readAsLinesSync().skip(1))
+        for (final l in File(
+          'test/fixtures/sim_vad/sim1_expected_segments.tsv',
+        ).readAsLinesSync().skip(1))
           if (l.trim().isNotEmpty)
             SpeechSegment(
               startSample: int.parse(l.split('\t')[0]),

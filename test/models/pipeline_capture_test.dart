@@ -6,30 +6,31 @@ import 'package:sensorium/services/note/number_consistency_guard.dart';
 void main() {
   group('NoteGenerationCapture', () {
     test('round-trips all fields through JSON', () {
-      final capture = NoteGenerationCapture(
-        noteType: 'outpatientFollowup',
-        transcript: 'patient reports chest pain',
-        previousNote: 'CC: prior visit',
-        startedAt: DateTime.parse('2026-07-05T10:00:00.000'),
-      )
-        ..usedMapReduce = true
-        ..singlePassPrompt = null
-        ..mergePrompt = 'merge these partials'
-        ..todayNote = 'today note'
-        ..priorMergePrompt = 'merge with prior'
-        ..rawStreamedOutput = 'RAW OUTPUT RAW OUTPUT'
-        ..repetitionDetected = true
-        ..cancelled = false
-        ..finalNote = 'RAW OUTPUT'
-        ..durationMs = 4321
-        ..numberFlags = const [
-          NumberFlag(
-            noteValue: '1520',
-            suggested: '152',
-            section: 'Plan',
-            context: 'BP 1520/94',
-          ),
-        ];
+      final capture =
+          NoteGenerationCapture(
+              noteType: 'outpatientFollowup',
+              transcript: 'patient reports chest pain',
+              previousNote: 'CC: prior visit',
+              startedAt: DateTime.parse('2026-07-05T10:00:00.000'),
+            )
+            ..usedMapReduce = true
+            ..singlePassPrompt = null
+            ..mergePrompt = 'merge these partials'
+            ..todayNote = 'today note'
+            ..priorMergePrompt = 'merge with prior'
+            ..rawStreamedOutput = 'RAW OUTPUT RAW OUTPUT'
+            ..repetitionDetected = true
+            ..cancelled = false
+            ..finalNote = 'RAW OUTPUT'
+            ..durationMs = 4321
+            ..numberFlags = const [
+              NumberFlag(
+                noteValue: '1520',
+                suggested: '152',
+                section: 'Plan',
+                context: 'BP 1520/94',
+              ),
+            ];
       capture.chunkPrompts.addAll(['chunk prompt 1', 'chunk prompt 2']);
       capture.chunkPartials.addAll(['partial 1', 'partial 2']);
 
