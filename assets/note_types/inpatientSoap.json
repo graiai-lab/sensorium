@@ -1,0 +1,29 @@
+{
+  "name": "Inpatient progress",
+  "noteType": "inpatientSoap",
+  "note": "Four sections, the ones the single-call prompt asks for (harness/prompts/note_inpatientSoap.txt). A progress note carries no static history: the first ask is Interval History, meaning what changed since the last note, which is why it keeps the no-opening-age sentence. Unmeasured: no reference exists for cases_ip40 yet.",
+  "grouped": [],
+  "notMentioned": "[NOT MENTIONED]",
+  "turns": [
+    {
+      "section": "Interval History",
+      "variant": "ih1",
+      "instruction": "Write the \"## Interval History\" section of a clinical note for this visit. One fact per bullet point. Do not open with an age or a demographic summary unless the age was spoken. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Physical Exam",
+      "variant": "m9",
+      "instruction": "Now write the \"## Physical Exam\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Data",
+      "variant": "m10",
+      "instruction": "Now write the \"## Data\" section of the same note, meaning results that came back from a test. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Assessment and Plan",
+      "variant": "m3",
+      "instruction": "Now write the \"## Assessment and Plan\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    }
+  ]
+}
