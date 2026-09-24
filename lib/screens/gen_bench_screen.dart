@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sensorium/screens/dev_log.dart';
+import 'package:sensorium/screens/long_dev_run.dart';
 import 'package:sensorium/services/capture/jsonl_sink.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
@@ -66,89 +67,96 @@ class _GenBenchScreenState extends State<GenBenchScreen> {
   }
 
   Future<void> _run() async {
+    // Held on for the whole run: with the screen off OxygenOS killed
+    // the app mid-run (2026-09-13, 16 of 40 rows in). This screen did
+    // not take the wakelock at all until 2026-09-23.
+    // The guard is OUTSIDE the hold: a second tap that returned from
+    // inside it would release the wakelock while the first run was still
+    // going, which is worse than not holding it at all.
     if (_running) return;
     setState(() => _running = true);
-
-    try {
-      if (!_modelReady) {
-        _say('Loading model...');
-        await _modelManager.loadSelection();
-        await _modelManager.downloadModel();
-        final loaded = await _llmService.loadModel();
-        if (!loaded) {
-          _say('MODEL LOAD FAILED: ${_llmService.debugInfo}');
-          setState(() => _running = false);
-          return;
-        }
-        _modelReady = true;
-        _say('Model ready.');
-      }
-
-      final sink = await JsonlSink.open('gen_bench_');
-      _say('Writing ${sink.file.path}');
-
-      for (var i = 0; i < _cases.length; i++) {
-        final c = _cases[i];
-        _say(
-          '[${i + 1}/${_cases.length}] ${c.chars} chars '
-          '(~${c.convMinutes} min) — generating...',
-        );
-
-        // The bench corpus is real clinical text and is NOT shipped, so the
-        // assets are usually absent. Report and skip rather than crash.
-        String transcript;
-        try {
-          transcript = await rootBundle.loadString(c.asset);
-        } on Object catch (_) {
-          _say(
-            '[${i + 1}/${_cases.length}] MISSING asset ${c.asset} — '
-            're-stage assets/bench_transcripts/ and add the pubspec entry '
-            'to run this benchmark.',
-          );
-          continue;
-        }
-        final sw = Stopwatch()..start();
-        var outChars = 0;
-        String? error;
-        try {
-          await for (final _ in _noteGen.generateFromTranscript(transcript)) {
-            // Drain the stream; the capture holds the text.
+    await LongDevRun.holdScreenOn(() async {
+      try {
+        if (!_modelReady) {
+          _say('Loading model...');
+          await _modelManager.loadSelection();
+          await _modelManager.downloadModel();
+          final loaded = await _llmService.loadModel();
+          if (!loaded) {
+            _say('MODEL LOAD FAILED: ${_llmService.debugInfo}');
+            setState(() => _running = false);
+            return;
           }
-          outChars = _noteGen.currentOutput.length;
-        } on Object catch (e) {
-          error = e.toString();
+          _modelReady = true;
+          _say('Model ready.');
         }
-        sw.stop();
 
-        final cap = _noteGen.lastCapture;
-        final row = <String, dynamic>{
-          'asset': c.asset.split('/').last,
-          'transcriptChars': transcript.length,
-          'estConversationMinutes': c.convMinutes,
-          'wallClockMs': sw.elapsedMilliseconds,
-          'captureDurationMs': cap?.durationMs,
-          'usedMapReduce': cap?.usedMapReduce,
-          'chunkCount': cap?.chunkPrompts.length,
-          'outputChars': outChars,
-          'repetitionDetected': cap?.repetitionDetected,
-          'error': error,
-          'finishedAt': DateTime.now().toIso8601String(),
-        };
-        // ONE LINE PER CASE, flushed now — a kill mid-run keeps prior cases.
-        sink.append(row);
+        final sink = await JsonlSink.open('gen_bench_');
+        _say('Writing ${sink.file.path}');
 
-        final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
-        _say(
-          '[${i + 1}/${_cases.length}] ${c.chars} chars -> ${secs}s'
-          '${cap?.usedMapReduce ?? false ? " (map-reduce, "
-                    "${cap?.chunkPrompts.length} chunks)" : " (single-pass)"}'
-          '${error != null ? " ERROR: $error" : ""}',
-        );
+        for (var i = 0; i < _cases.length; i++) {
+          final c = _cases[i];
+          _say(
+            '[${i + 1}/${_cases.length}] ${c.chars} chars '
+            '(~${c.convMinutes} min) — generating...',
+          );
+
+          // The bench corpus is real clinical text and is NOT shipped, so the
+          // assets are usually absent. Report and skip rather than crash.
+          String transcript;
+          try {
+            transcript = await rootBundle.loadString(c.asset);
+          } on Object catch (_) {
+            _say(
+              '[${i + 1}/${_cases.length}] MISSING asset ${c.asset} — '
+              're-stage assets/bench_transcripts/ and add the pubspec entry '
+              'to run this benchmark.',
+            );
+            continue;
+          }
+          final sw = Stopwatch()..start();
+          var outChars = 0;
+          String? error;
+          try {
+            await for (final _ in _noteGen.generateFromTranscript(transcript)) {
+              // Drain the stream; the capture holds the text.
+            }
+            outChars = _noteGen.currentOutput.length;
+          } on Object catch (e) {
+            error = e.toString();
+          }
+          sw.stop();
+
+          final cap = _noteGen.lastCapture;
+          final row = <String, dynamic>{
+            'asset': c.asset.split('/').last,
+            'transcriptChars': transcript.length,
+            'estConversationMinutes': c.convMinutes,
+            'wallClockMs': sw.elapsedMilliseconds,
+            'captureDurationMs': cap?.durationMs,
+            'usedMapReduce': cap?.usedMapReduce,
+            'chunkCount': cap?.chunkPrompts.length,
+            'outputChars': outChars,
+            'repetitionDetected': cap?.repetitionDetected,
+            'error': error,
+            'finishedAt': DateTime.now().toIso8601String(),
+          };
+          // ONE LINE PER CASE, flushed now — a kill mid-run keeps prior cases.
+          sink.append(row);
+
+          final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
+          _say(
+            '[${i + 1}/${_cases.length}] ${c.chars} chars -> ${secs}s'
+            '${cap?.usedMapReduce ?? false ? " (map-reduce, "
+                      "${cap?.chunkPrompts.length} chunks)" : " (single-pass)"}'
+            '${error != null ? " ERROR: $error" : ""}',
+          );
+        }
+        _say('DONE — export with the home-screen download button.');
+      } finally {
+        if (mounted) setState(() => _running = false);
       }
-      _say('DONE — export with the home-screen download button.');
-    } finally {
-      if (mounted) setState(() => _running = false);
-    }
+    });
   }
 
   @override

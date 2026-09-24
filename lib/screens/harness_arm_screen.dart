@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/screens/dev_log.dart';
+import 'package:sensorium/screens/long_dev_run.dart';
 import 'package:sensorium/services/capture/jsonl_sink.dart';
 import 'package:sensorium/services/harness_cases.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
@@ -13,7 +14,6 @@ import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
 import 'package:sensorium/services/llm/note_renderer.dart';
 import 'package:sensorium/services/platform/generation_foreground_service.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// DEV-ONLY: run the harness dev set THROUGH THE DEVICE and write real notes.
 ///
@@ -119,173 +119,176 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
     // killed the app mid-run (2026-09-13, 21:24, 'has died: fg BKUP',
     // 16 of 40 rows in), the same way encounter_screen holds it while a
     // note generates.
-    await WakelockPlus.enable();
-    // PLAN.md 16.1: --dart-define=FGS=1 holds the Android foreground
-    // service for the run, so that it is the one variable between a run
-    // that is killed in the background and one that is not.
-    const fgs = String.fromEnvironment('FGS');
-    if (fgs == '1' || fgs == 'true') {
-      final started = await GenerationForegroundService.start();
-      final why = GenerationForegroundService.lastError;
-      _say(
-        started
-            ? 'foreground service: started'
-            : 'foreground service: NOT started ($why)',
-      );
-    } else {
-      _say('foreground service: off');
-    }
+    // One copy of the enable/disable pairing; the helper releases it in
+    // a finally however the run ends. The foreground service is stopped
+    // in this run's own finally, since only this screen takes one.
+    await LongDevRun.holdScreenOn(() async {
+      // PLAN.md 16.1: --dart-define=FGS=1 holds the Android foreground
+      // service for the run, so that it is the one variable between a run
+      // that is killed in the background and one that is not.
+      const fgs = String.fromEnvironment('FGS');
+      if (fgs == '1' || fgs == 'true') {
+        final started = await GenerationForegroundService.start();
+        final why = GenerationForegroundService.lastError;
+        _say(
+          started
+              ? 'foreground service: started'
+              : 'foreground service: NOT started ($why)',
+        );
+      } else {
+        _say('foreground service: off');
+      }
 
-    try {
-      if (!_modelReady) {
-        _say('Loading model...');
-        await _modelManager.loadSelection();
-        await _modelManager.downloadModel();
-        // GPU is opt-in for the digit-corruption retest only, never a
-        // default: --dart-define=BACKEND=gpu. The corruption was measured at
-        // ~47% of notes on Adreno and is why LlmService defaults to CPU.
-        const backendName = String.fromEnvironment('BACKEND');
-        final loaded = backendName == 'gpu'
-            ? await _llmService.loadModel(backend: PreferredBackend.gpu)
-            : await _llmService.loadModel();
-        _say('backend: ${backendName == 'gpu' ? 'GPU' : 'CPU'}');
-        if (!loaded) {
-          _say('MODEL LOAD FAILED: ${_llmService.debugInfo}');
+      try {
+        if (!_modelReady) {
+          _say('Loading model...');
+          await _modelManager.loadSelection();
+          await _modelManager.downloadModel();
+          // GPU is opt-in for the digit-corruption retest only, never a
+          // default: --dart-define=BACKEND=gpu. The corruption was measured at
+          // ~47% of notes on Adreno and is why LlmService defaults to CPU.
+          const backendName = String.fromEnvironment('BACKEND');
+          final loaded = backendName == 'gpu'
+              ? await _llmService.loadModel(backend: PreferredBackend.gpu)
+              : await _llmService.loadModel();
+          _say('backend: ${backendName == 'gpu' ? 'GPU' : 'CPU'}');
+          if (!loaded) {
+            _say('MODEL LOAD FAILED: ${_llmService.debugInfo}');
+            setState(() => _running = false);
+            return;
+          }
+          _modelReady = true;
+          _say('Model ready.');
+        }
+
+        final ids = await _caseIds();
+        if (ids.isEmpty) {
+          _say('NO CASES — is assets/harness_cases/ in pubspec.yaml?');
           setState(() => _running = false);
           return;
         }
-        _modelReady = true;
-        _say('Model ready.');
-      }
 
-      final ids = await _caseIds();
-      if (ids.isEmpty) {
-        _say('NO CASES — is assets/harness_cases/ in pubspec.yaml?');
-        setState(() => _running = false);
-        return;
-      }
-
-      final sink = await JsonlSink.openOrResume(
-        _filePrefix,
-        // An unlabelled run resumes only unlabelled files: multipass_arm_
-        // followed directly by the timestamp, never a labelled arm's file.
-        match: _armLabel.isEmpty
-            ? RegExp(r'multipass_arm_\d{4}-')
-            : _filePrefix,
-      );
-      final done = sink.done;
-      if (done.isNotEmpty) {
-        _say('resuming ${sink.name}, ${done.length} already done');
-      }
-      _say('${ids.length - done.length} cases to run -> ${sink.file.path}');
-
-      for (var i = 0; i < ids.length; i++) {
-        final id = ids[i];
-        if (done.contains(id)) continue;
-        final progress = '[${i + 1}/${ids.length}] $id';
-        final transcript = await rootBundle.loadString(
-          'assets/harness_cases/$id.txt',
+        final sink = await JsonlSink.openOrResume(
+          _filePrefix,
+          // An unlabelled run resumes only unlabelled files: multipass_arm_
+          // followed directly by the timestamp, never a labelled arm's file.
+          match: _armLabel.isEmpty
+              ? RegExp(r'multipass_arm_\d{4}-')
+              : _filePrefix,
         );
+        final done = sink.done;
+        if (done.isNotEmpty) {
+          _say('resuming ${sink.name}, ${done.length} already done');
+        }
+        _say('${ids.length - done.length} cases to run -> ${sink.file.path}');
 
-        final sw = Stopwatch()..start();
-        String? error;
-        try {
-          await for (final _ in _noteGen.generateFromTranscript(
-            transcript,
-            noteType: _noteType,
-          )) {
-            // Drain; the capture holds the text.
+        for (var i = 0; i < ids.length; i++) {
+          final id = ids[i];
+          if (done.contains(id)) continue;
+          final progress = '[${i + 1}/${ids.length}] $id';
+          final transcript = await rootBundle.loadString(
+            'assets/harness_cases/$id.txt',
+          );
+
+          final sw = Stopwatch()..start();
+          String? error;
+          try {
+            await for (final _ in _noteGen.generateFromTranscript(
+              transcript,
+              noteType: _noteType,
+            )) {
+              // Drain; the capture holds the text.
+            }
+          } on Object catch (e) {
+            error = e.toString();
           }
-        } on Object catch (e) {
-          error = e.toString();
+          sw.stop();
+
+          final cap = _noteGen.lastCapture;
+          // The assembled note before the renderer: what the harness scored.
+          final output = _noteGen.finalNote ?? _noteGen.currentOutput;
+          // The same pass encounter_screen applies: the note a clinician sees.
+          final rendered = output.isEmpty ? '' : renderNote(output);
+
+          // Per chunk, the sections in turn order; the harness's `chunks`.
+          final turns = cap?.multipassTurns ?? const <MultipassTurnRecord>[];
+          final chunkCount = cap == null || cap.chunkChars.isEmpty
+              ? 1
+              : cap.chunkChars.length;
+          final chunkSections = List.generate(
+            chunkCount,
+            (k) => <String, String>{
+              for (final t in turns)
+                if (t.chunk == k) t.section: t.output,
+            },
+          );
+          final perSectionSecs = <String, double>{};
+          for (final t in turns) {
+            perSectionSecs[t.section] =
+                ((perSectionSecs[t.section] ?? 0) * 10 + t.elapsedMs / 100)
+                    .roundToDouble() /
+                10;
+          }
+          final Map<String, String> sections;
+          if (!(cap?.usedMultipass ?? false)) {
+            sections = const {};
+          } else if (chunkCount == 1) {
+            sections = chunkSections.first;
+          } else {
+            sections = sumChunks(chunkSections);
+          }
+
+          final row = <String, dynamic>{
+            'id': id,
+            'transcriptChars': transcript.length,
+            'wallClockMs': sw.elapsedMilliseconds,
+            'perSectionSecs': perSectionSecs,
+            'sections': sections,
+            'output': output,
+            'outputChars': output.length,
+            'rendered': rendered,
+            'renderedChars': rendered.length,
+            'error': error ?? cap?.multipassError,
+            'loopTrimmed': cap?.multipassLoops ?? const <String>[],
+            'nChunks': chunkCount,
+            'chunkChars': cap?.chunkChars ?? const <int>[],
+            'chunks': chunkCount > 1 ? chunkSections : null,
+            'turns': [
+              for (final t in turns)
+                {
+                  'chunk': t.chunk,
+                  'section': t.section,
+                  'variant': t.variant,
+                  'tokens': t.tokens,
+                  'elapsedMs': t.elapsedMs,
+                  'looped': t.looped,
+                  'resumed': t.resumed,
+                  'rawOutput': t.rawOutput,
+                  'error': t.error,
+                },
+            ],
+            'usedMultipass': cap?.usedMultipass,
+            'usedMapReduce': cap?.usedMapReduce,
+            'noteType': _noteType.name,
+            'armLabel': _armLabel,
+            'runtime': 'litertlm-android-cpu-multipass',
+            'sampler': 'topk1-topp1.0-t0.1',
+            'finishedAt': DateTime.now().toIso8601String(),
+          };
+          sink.append(row);
+
+          final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
+          _say(
+            '$progress ${transcript.length}c -> ${rendered.length}c '
+            'in ${secs}s${error != null ? " ERROR: $error" : ""}',
+          );
         }
-        sw.stop();
-
-        final cap = _noteGen.lastCapture;
-        // The assembled note before the renderer: what the harness scored.
-        final output = _noteGen.finalNote ?? _noteGen.currentOutput;
-        // The same pass encounter_screen applies: the note a clinician sees.
-        final rendered = output.isEmpty ? '' : renderNote(output);
-
-        // Per chunk, the sections in turn order; the harness's `chunks`.
-        final turns = cap?.multipassTurns ?? const <MultipassTurnRecord>[];
-        final chunkCount = cap == null || cap.chunkChars.isEmpty
-            ? 1
-            : cap.chunkChars.length;
-        final chunkSections = List.generate(
-          chunkCount,
-          (k) => <String, String>{
-            for (final t in turns)
-              if (t.chunk == k) t.section: t.output,
-          },
-        );
-        final perSectionSecs = <String, double>{};
-        for (final t in turns) {
-          perSectionSecs[t.section] =
-              ((perSectionSecs[t.section] ?? 0) * 10 + t.elapsedMs / 100)
-                  .roundToDouble() /
-              10;
-        }
-        final Map<String, String> sections;
-        if (!(cap?.usedMultipass ?? false)) {
-          sections = const {};
-        } else if (chunkCount == 1) {
-          sections = chunkSections.first;
-        } else {
-          sections = sumChunks(chunkSections);
-        }
-
-        final row = <String, dynamic>{
-          'id': id,
-          'transcriptChars': transcript.length,
-          'wallClockMs': sw.elapsedMilliseconds,
-          'perSectionSecs': perSectionSecs,
-          'sections': sections,
-          'output': output,
-          'outputChars': output.length,
-          'rendered': rendered,
-          'renderedChars': rendered.length,
-          'error': error ?? cap?.multipassError,
-          'loopTrimmed': cap?.multipassLoops ?? const <String>[],
-          'nChunks': chunkCount,
-          'chunkChars': cap?.chunkChars ?? const <int>[],
-          'chunks': chunkCount > 1 ? chunkSections : null,
-          'turns': [
-            for (final t in turns)
-              {
-                'chunk': t.chunk,
-                'section': t.section,
-                'variant': t.variant,
-                'tokens': t.tokens,
-                'elapsedMs': t.elapsedMs,
-                'looped': t.looped,
-                'resumed': t.resumed,
-                'rawOutput': t.rawOutput,
-                'error': t.error,
-              },
-          ],
-          'usedMultipass': cap?.usedMultipass,
-          'usedMapReduce': cap?.usedMapReduce,
-          'noteType': _noteType.name,
-          'armLabel': _armLabel,
-          'runtime': 'litertlm-android-cpu-multipass',
-          'sampler': 'topk1-topp1.0-t0.1',
-          'finishedAt': DateTime.now().toIso8601String(),
-        };
-        sink.append(row);
-
-        final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
-        _say(
-          '$progress ${transcript.length}c -> ${rendered.length}c '
-          'in ${secs}s${error != null ? " ERROR: $error" : ""}',
-        );
+        _say('DONE — pull with adb from debug_captures/.');
+      } finally {
+        await GenerationForegroundService.stop();
+        if (mounted) setState(() => _running = false);
       }
-      _say('DONE — pull with adb from debug_captures/.');
-    } finally {
-      await GenerationForegroundService.stop();
-      await WakelockPlus.disable();
-      if (mounted) setState(() => _running = false);
-    }
+    });
   }
 
   @override

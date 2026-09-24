@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sensorium/screens/dev_log.dart';
+import 'package:sensorium/screens/long_dev_run.dart';
 import 'package:sensorium/services/capture/jsonl_sink.dart';
 import 'package:sensorium/services/harness_cases.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
@@ -53,83 +54,91 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
       HarnessCases.require(await HarnessCases.ids(limit: _caseLimit));
 
   Future<void> _run() async {
+    // Held on for the whole run: with the screen off OxygenOS killed
+    // the app mid-run (2026-09-13, 16 of 40 rows in). This screen did
+    // not take the wakelock at all until 2026-09-23.
+    // The guard is OUTSIDE the hold: a second tap that returned from
+    // inside it would release the wakelock while the first run was still
+    // going, which is worse than not holding it at all.
     if (_running) return;
     setState(() => _running = true);
-    final probe = _probe;
+    await LongDevRun.holdScreenOn(() async {
+      final probe = _probe;
 
-    try {
-      if (!_modelReady) {
-        _say('Loading model...');
-        await _modelManager.loadSelection();
-        await _modelManager.downloadModel();
-        if (!await _llmService.loadModel()) {
-          _say('MODEL LOAD FAILED: ${_llmService.debugInfo}');
-          return;
+      try {
+        if (!_modelReady) {
+          _say('Loading model...');
+          await _modelManager.loadSelection();
+          await _modelManager.downloadModel();
+          if (!await _llmService.loadModel()) {
+            _say('MODEL LOAD FAILED: ${_llmService.debugInfo}');
+            return;
+          }
+          _modelReady = true;
+          _say('Model ready.');
         }
-        _modelReady = true;
-        _say('Model ready.');
-      }
 
-      final ids = await _caseIds();
+        final ids = await _caseIds();
 
-      final bare = probe.section.replaceAll(RegExp('[^A-Za-z]'), '');
-      final slug = '${bare}_${probe.variant}';
-      final sink = await JsonlSink.openOrResume('section_${slug}_');
-      final done = sink.done;
-      if (done.isNotEmpty) {
-        _say('resuming ${sink.name}, ${done.length} done');
-      }
-
-      _say(
-        '${probe.section}/${probe.variant} — '
-        '${probe.instructionWords} words of instruction — '
-        '${ids.length - done.length} cases',
-      );
-
-      for (var i = 0; i < ids.length; i++) {
-        final id = ids[i];
-        if (done.contains(id)) continue;
-        final transcript = await rootBundle.loadString(
-          'assets/harness_cases/$id.txt',
-        );
-        final prompt = probe.build(transcript);
-
-        final sw = Stopwatch()..start();
-        var out = '';
-        String? error;
-        try {
-          out = await _llmService.generate(prompt);
-        } on Object catch (e) {
-          error = e.toString();
+        final bare = probe.section.replaceAll(RegExp('[^A-Za-z]'), '');
+        final slug = '${bare}_${probe.variant}';
+        final sink = await JsonlSink.openOrResume('section_${slug}_');
+        final done = sink.done;
+        if (done.isNotEmpty) {
+          _say('resuming ${sink.name}, ${done.length} done');
         }
-        sw.stop();
 
-        sink.append(<String, dynamic>{
-          'id': id,
-          'section': probe.section,
-          'variant': probe.variant,
-          'instruction': probe.instruction,
-          'instructionWords': probe.instructionWords,
-          'transcriptChars': transcript.length,
-          'promptChars': prompt.length,
-          'wallClockMs': sw.elapsedMilliseconds,
-          'outputChars': out.length,
-          'output': out,
-          'repetitionDetected': _llmService.repetitionDetected,
-          'error': error,
-          'finishedAt': DateTime.now().toIso8601String(),
-        });
-
-        final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
         _say(
-          '[${i + 1}/${ids.length}] $id -> ${out.length}c in ${secs}s'
-          '${error != null ? " ERROR: $error" : ""}',
+          '${probe.section}/${probe.variant} — '
+          '${probe.instructionWords} words of instruction — '
+          '${ids.length - done.length} cases',
         );
+
+        for (var i = 0; i < ids.length; i++) {
+          final id = ids[i];
+          if (done.contains(id)) continue;
+          final transcript = await rootBundle.loadString(
+            'assets/harness_cases/$id.txt',
+          );
+          final prompt = probe.build(transcript);
+
+          final sw = Stopwatch()..start();
+          var out = '';
+          String? error;
+          try {
+            out = await _llmService.generate(prompt);
+          } on Object catch (e) {
+            error = e.toString();
+          }
+          sw.stop();
+
+          sink.append(<String, dynamic>{
+            'id': id,
+            'section': probe.section,
+            'variant': probe.variant,
+            'instruction': probe.instruction,
+            'instructionWords': probe.instructionWords,
+            'transcriptChars': transcript.length,
+            'promptChars': prompt.length,
+            'wallClockMs': sw.elapsedMilliseconds,
+            'outputChars': out.length,
+            'output': out,
+            'repetitionDetected': _llmService.repetitionDetected,
+            'error': error,
+            'finishedAt': DateTime.now().toIso8601String(),
+          });
+
+          final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
+          _say(
+            '[${i + 1}/${ids.length}] $id -> ${out.length}c in ${secs}s'
+            '${error != null ? " ERROR: $error" : ""}',
+          );
+        }
+        _say('DONE — pull debug_captures/section_$slug*.jsonl');
+      } finally {
+        if (mounted) setState(() => _running = false);
       }
-      _say('DONE — pull debug_captures/section_$slug*.jsonl');
-    } finally {
-      if (mounted) setState(() => _running = false);
-    }
+    });
   }
 
   /// Start without a tap, so the probe can run on a display nobody is
