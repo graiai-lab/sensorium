@@ -1,13 +1,11 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/screens/dev_log.dart';
-import 'package:sensorium/services/app_paths.dart';
+import 'package:sensorium/services/capture/jsonl_sink.dart';
 import 'package:sensorium/services/harness_cases.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
@@ -167,42 +165,19 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
         return;
       }
 
-      final dir = await AppPaths.debugCaptures();
-      // Resume: append to the newest existing file and skip ids already in
-      // it. A two-hour run WILL be interrupted — a USB drop killed this at
-      // case 22 on 2026-08-29 — and redoing 22 cases at 3 minutes each to
-      // reach case 23 is an hour of nothing.
-      final existing =
-          dir
-              .listSync()
-              .whereType<File>()
-              .where(
-                (f) => _armLabel.isEmpty
-                    // An unlabelled run resumes only unlabelled files:
-                    // multipass_arm_ followed directly by the timestamp.
-                    ? RegExp(r'multipass_arm_\d{4}-').hasMatch(f.path)
-                    : f.path.contains(_filePrefix),
-              )
-              .toList()
-            ..sort((a, b) => a.path.compareTo(b.path));
-      final File outFile;
-      final done = <String>{};
-      if (existing.isNotEmpty) {
-        outFile = existing.last;
-        for (final line in outFile.readAsLinesSync()) {
-          if (line.trim().isEmpty) continue;
-          final id = (jsonDecode(line) as Map)['id'] as String?;
-          if (id != null) done.add(id);
-        }
-        _say(
-          'resuming ${outFile.uri.pathSegments.last}, '
-          '${done.length} already done',
-        );
-      } else {
-        final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-        outFile = File('${dir.path}/$_filePrefix$stamp.jsonl');
+      final sink = await JsonlSink.openOrResume(
+        _filePrefix,
+        // An unlabelled run resumes only unlabelled files: multipass_arm_
+        // followed directly by the timestamp, never a labelled arm's file.
+        match: _armLabel.isEmpty
+            ? RegExp(r'multipass_arm_\d{4}-')
+            : _filePrefix,
+      );
+      final done = sink.done;
+      if (done.isNotEmpty) {
+        _say('resuming ${sink.name}, ${done.length} already done');
       }
-      _say('${ids.length - done.length} cases to run -> ${outFile.path}');
+      _say('${ids.length - done.length} cases to run -> ${sink.file.path}');
 
       for (var i = 0; i < ids.length; i++) {
         final id = ids[i];
@@ -297,11 +272,7 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
           'sampler': 'topk1-topp1.0-t0.1',
           'finishedAt': DateTime.now().toIso8601String(),
         };
-        outFile.writeAsStringSync(
-          '${jsonEncode(row)}\n',
-          mode: FileMode.append,
-          flush: true,
-        );
+        sink.append(row);
 
         final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
         _say(

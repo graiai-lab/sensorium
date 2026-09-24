@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sensorium/screens/dev_log.dart';
-import 'package:sensorium/services/app_paths.dart';
+import 'package:sensorium/services/capture/jsonl_sink.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
@@ -86,10 +84,8 @@ class _GenBenchScreenState extends State<GenBenchScreen> {
         _say('Model ready.');
       }
 
-      final dir = await AppPaths.debugCaptures();
-      final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-      final outFile = File('${dir.path}/gen_bench_$stamp.jsonl');
-      _say('Writing ${outFile.path}');
+      final sink = await JsonlSink.open('gen_bench_');
+      _say('Writing ${sink.file.path}');
 
       for (var i = 0; i < _cases.length; i++) {
         final c = _cases[i];
@@ -139,11 +135,7 @@ class _GenBenchScreenState extends State<GenBenchScreen> {
           'finishedAt': DateTime.now().toIso8601String(),
         };
         // ONE LINE PER CASE, flushed now — a kill mid-run keeps prior cases.
-        outFile.writeAsStringSync(
-          '${jsonEncode(row)}\n',
-          mode: FileMode.append,
-          flush: true,
-        );
+        sink.append(row);
 
         final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
         _say(

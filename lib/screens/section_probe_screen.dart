@@ -1,10 +1,8 @@
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sensorium/screens/dev_log.dart';
-import 'package:sensorium/services/app_paths.dart';
+import 'package:sensorium/services/capture/jsonl_sink.dart';
 import 'package:sensorium/services/harness_cases.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
@@ -74,31 +72,13 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
       }
 
       final ids = await _caseIds();
-      final dir = await AppPaths.debugCaptures();
 
       final bare = probe.section.replaceAll(RegExp('[^A-Za-z]'), '');
       final slug = '${bare}_${probe.variant}';
-      final existing =
-          dir
-              .listSync()
-              .whereType<File>()
-              .where((f) => f.path.contains('section_$slug'))
-              .toList()
-            ..sort((a, b) => a.path.compareTo(b.path));
-
-      final File outFile;
-      final done = <String>{};
-      if (existing.isNotEmpty) {
-        outFile = existing.last;
-        for (final line in outFile.readAsLinesSync()) {
-          if (line.trim().isEmpty) continue;
-          final id = (jsonDecode(line) as Map)['id'] as String?;
-          if (id != null) done.add(id);
-        }
-        _say('resuming ${outFile.uri.pathSegments.last}, ${done.length} done');
-      } else {
-        final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-        outFile = File('${dir.path}/section_${slug}_$stamp.jsonl');
+      final sink = await JsonlSink.openOrResume('section_${slug}_');
+      final done = sink.done;
+      if (done.isNotEmpty) {
+        _say('resuming ${sink.name}, ${done.length} done');
       }
 
       _say(
@@ -125,25 +105,21 @@ class _SectionProbeScreenState extends State<SectionProbeScreen> {
         }
         sw.stop();
 
-        outFile.writeAsStringSync(
-          '${jsonEncode(<String, dynamic>{
-            'id': id,
-            'section': probe.section,
-            'variant': probe.variant,
-            'instruction': probe.instruction,
-            'instructionWords': probe.instructionWords,
-            'transcriptChars': transcript.length,
-            'promptChars': prompt.length,
-            'wallClockMs': sw.elapsedMilliseconds,
-            'outputChars': out.length,
-            'output': out,
-            'repetitionDetected': _llmService.repetitionDetected,
-            'error': error,
-            'finishedAt': DateTime.now().toIso8601String(),
-          })}\n',
-          mode: FileMode.append,
-          flush: true,
-        );
+        sink.append(<String, dynamic>{
+          'id': id,
+          'section': probe.section,
+          'variant': probe.variant,
+          'instruction': probe.instruction,
+          'instructionWords': probe.instructionWords,
+          'transcriptChars': transcript.length,
+          'promptChars': prompt.length,
+          'wallClockMs': sw.elapsedMilliseconds,
+          'outputChars': out.length,
+          'output': out,
+          'repetitionDetected': _llmService.repetitionDetected,
+          'error': error,
+          'finishedAt': DateTime.now().toIso8601String(),
+        });
 
         final secs = (sw.elapsedMilliseconds / 1000).toStringAsFixed(1);
         _say(

@@ -1,13 +1,11 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/screens/dev_log.dart';
-import 'package:sensorium/services/app_paths.dart';
+import 'package:sensorium/services/capture/jsonl_sink.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -89,10 +87,8 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
       );
       _say('model loaded');
 
-      final dir = await AppPaths.debugCaptures();
-      final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-      final out = File(
-        '${dir.path}/cancel_probe_${_arm}_${_chatKind}_$stamp.jsonl',
+      final sink = await JsonlSink.open(
+        'cancel_probe_${_arm}_${_chatKind}_',
       );
 
       final transcript = await rootBundle.loadString(
@@ -162,17 +158,13 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
           'text': text.toString(),
           'finishedAt': DateTime.now().toIso8601String(),
         };
-        out.writeAsStringSync(
-          '${jsonEncode(row)}\n',
-          mode: FileMode.append,
-          flush: true,
-        );
+        sink.append(row);
         _say(
           'turn $j ${p.section}: $n tokens, ${sw.elapsedMilliseconds} ms, '
           'stopAt=$stopCalledAt afterStop=$tokensAfterStop error=$error',
         );
       }
-      _say('DONE -> ${out.path}');
+      _say('DONE -> ${sink.file.path}');
     } on Object catch (e) {
       _say('FAILED: $e');
     } finally {
