@@ -6,6 +6,8 @@ import 'package:flutter_gemma/core/registry/hugging_face_resolver.dart'
 import 'package:flutter_gemma/core/registry/hugging_face_resolver_source.dart'
     show HuggingFaceResolverSource;
 import 'package:flutter_gemma/core/registry/inference_engine_provider.dart';
+import 'package:flutter_gemma/core/domain/platform_types.dart'
+    show ActivationDataType;
 import 'package:flutter_gemma/core/registry/runtime_config.dart';
 import 'package:flutter_gemma/core/utils/gemma_log.dart';
 import 'package:flutter_gemma/flutter_gemma_interface.dart' show InferenceModel;
@@ -123,6 +125,13 @@ class LiteRtLmEngine
           enableAudio: args.enableAudio,
           audioBackend: args.audioBackend,
           enableSpeculativeDecoding: config.enableSpeculativeDecoding,
+          // flutter_gemma 1.10.0 added this; float32 fixes the GPU digit
+          // scrambling. engine.h maps 0 to F32 and 1 to F16.
+          activationDataType: switch (config.activationDataType) {
+            ActivationDataType.float32 => 0,
+            ActivationDataType.float16 => 1,
+            null => null,
+          },
         );
       },
       shutdownClient: (client) => client.shutdown(),

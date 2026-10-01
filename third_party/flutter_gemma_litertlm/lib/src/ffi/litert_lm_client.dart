@@ -669,6 +669,7 @@ class LiteRtLmFfiClient {
     bool enableAudio = false,
     String audioBackend = 'cpu',
     bool? enableSpeculativeDecoding,
+    int? activationDataType,
   }) async {
     final initSw = Stopwatch()..start();
     _ensureBindings();
@@ -733,6 +734,40 @@ class LiteRtLmFfiClient {
 
       if (maxNumImages > 0) {
         b.litert_lm_engine_settings_set_max_num_images(settings, maxNumImages);
+      }
+
+      // Activation precision for the GPU text decoder. LiteRT-LM defaults to
+      // F16 and the published Gemma 4 .litertlm asks for F16 through
+      // prefer_activation_type, which scrambles digits in long prompts: a
+      // number token's argmax flips under fp16 accumulation. F32 fixes it.
+      // Values per engine.h: 0 F32, 1 F16, 2 I16, 3 I8. Only F32 and F16 are
+      // safe at this pin; with I16/I8 the delegate still compiles at fp16
+      // while use_fp16_precision stays false, so the attention mask gets the
+      // fp32 fill value. Null leaves the model's own setting alone.
+      //
+      // MEASURED on our corpus before this existed: GPU corrupted a number in
+      // 37.5% of notes against CPU's 7.5% (2026-09-03), which is why the app
+      // runs on CPU and pays 2.1x in speed.
+      //
+      // 🛑 F32 costs prefill time, and if the GPU engine cannot be created at
+      // F32 the SDK falls back to CPU WITHOUT an error. Any measurement must
+      // assert the backend actually used, or a clean result may just be CPU.
+      if (activationDataType != null) {
+        if (activationDataType < 0 || activationDataType > 1) {
+          throw ArgumentError.value(
+            activationDataType,
+            'activationDataType',
+            'only 0 (F32) and 1 (F16) are supported at this LiteRT-LM pin',
+          );
+        }
+        b.litert_lm_engine_settings_set_activation_data_type(
+          settings,
+          activationDataType,
+        );
+        gemmaLog(
+          '[LiteRtLmFfi] activation data type: '
+          '${activationDataType == 0 ? "F32" : "F16"}',
+        );
       }
 
       // MTP / speculative decoding (LiteRT-LM v0.11.0+). Skip when null so
