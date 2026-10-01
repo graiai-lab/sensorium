@@ -112,6 +112,19 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
     }
   }
 
+  /// Maps `--dart-define=ACTIVATION=` to an activation type, null when unset.
+  ///
+  /// A method rather than an inline ternary on purpose: `activationName` comes
+  /// from `String.fromEnvironment`, so it is a compile-time constant and the
+  /// analyzer folds an inline ternary to null in the default build and then
+  /// reports the argument as redundant.
+  static ActivationDataType? _activationFromDefine(String name) =>
+      switch (name) {
+        'float32' => ActivationDataType.float32,
+        'float16' => ActivationDataType.float16,
+        _ => null,
+      };
+
   Future<void> _run() async {
     if (_running) return;
     setState(() => _running = true);
@@ -148,12 +161,39 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
           // default: --dart-define=BACKEND=gpu. The corruption was measured at
           // ~47% of notes on Adreno and is why LlmService defaults to CPU.
           const backendName = String.fromEnvironment('BACKEND');
-          final loaded = backendName == 'gpu'
-              ? await _llmService.loadModel(backend: PreferredBackend.gpu)
+          // --dart-define=ACTIVATION=float32 makes the GPU compute
+          // activations at fp32. That is the fix for the digit corruption
+          // (DenisovAV/flutter_gemma#520), and it only means anything with
+          // BACKEND=gpu.
+          const activationName = String.fromEnvironment('ACTIVATION');
+          const wantGpu = backendName == 'gpu';
+          final loaded = wantGpu
+              ? await _llmService.loadModel(
+                  backend: PreferredBackend.gpu,
+                  activationDataType: _activationFromDefine(activationName),
+                )
               : await _llmService.loadModel();
-          _say('backend: ${backendName == 'gpu' ? 'GPU' : 'CPU'}');
           if (!loaded) {
             _say('MODEL LOAD FAILED: ${_llmService.debugInfo}');
+            setState(() => _running = false);
+            return;
+          }
+          // Report the backend the model GOT, not the one asked for, and
+          // refuse to run a GPU arm that silently landed on CPU. At float32
+          // the GPU engine may fail to create for want of memory and the SDK
+          // falls back to CPU without an error, so a clean result would
+          // otherwise be CPU wearing a GPU label.
+          final got = _llmService.activeBackend;
+          final activationNote = activationName.isEmpty
+              ? ''
+              : '  activation: $activationName';
+          _say(
+            'backend asked: ${wantGpu ? 'gpu' : 'cpu'}  '
+            'got: $got$activationNote',
+          );
+          if (wantGpu && got != PreferredBackend.gpu) {
+            _say('ABORTED: asked for GPU and got $got. '
+                'A GPU arm that runs on CPU measures nothing.');
             setState(() => _running = false);
             return;
           }

@@ -164,8 +164,17 @@ class LlmService extends ChangeNotifier {
   String get debugInfo => _debugInfo;
   bool get repetitionDetected => _repetitionDetected;
 
+  /// The backend the loaded model actually runs on, or null before a load.
+  ///
+  /// NOT the backend that was asked for. If the GPU engine cannot be created
+  /// the SDK falls back to CPU and reports no error, so a GPU arm that trusts
+  /// its own request can measure CPU and call it GPU
+  /// (DenisovAV/flutter_gemma#520 review).
+  PreferredBackend? get activeBackend => _model?.activeBackend;
+
   Future<bool> loadModel({
     PreferredBackend backend = PreferredBackend.cpu,
+    ActivationDataType? activationDataType,
   }) async {
     modelManager.setStatus(ModelStatus.loading);
 
@@ -189,11 +198,20 @@ class LlmService extends ChangeNotifier {
       // At 8192 a real 2300-word encounter left ~1500 tokens for the note and
       // truncated it mid-line after Medications, losing the Assessment and
       // Plan entirely (measured on-device 2026-08-28, va_V087).
+      // activationDataType is flutter_gemma 1.10.0+. float32 makes the GPU
+      // text decoder compute activations at fp32 instead of fp16, which is
+      // the digit corruption above: a number token's argmax flips under fp16
+      // accumulation. Null keeps the model's own setting, so CPU runs and
+      // every existing caller are untouched. It costs prefill time and more
+      // GPU memory, and it is UNMEASURED on our corpus.
       _model = await FlutterGemma.getActiveModel(
         maxTokens: 8192,
         preferredBackend: backend,
+        activationDataType: activationDataType,
       );
-      _debugInfo = 'Model loaded ($backend, 8192 ctx)';
+      final got = _model?.activeBackend;
+      _debugInfo = 'Model loaded (asked $backend, got $got, 8192 ctx'
+          '${activationDataType == null ? '' : ', $activationDataType'})';
       modelManager.setStatus(ModelStatus.ready);
       notifyListeners();
       return true;
