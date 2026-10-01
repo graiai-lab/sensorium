@@ -210,7 +210,8 @@ class LlmService extends ChangeNotifier {
         activationDataType: activationDataType,
       );
       final got = _model?.activeBackend;
-      _debugInfo = 'Model loaded (asked $backend, got $got, 8192 ctx'
+      _debugInfo =
+          'Model loaded (asked $backend, got $got, 8192 ctx'
           '${activationDataType == null ? '' : ', $activationDataType'})';
       modelManager.setStatus(ModelStatus.ready);
       notifyListeners();
@@ -359,17 +360,22 @@ class LlmService extends ChangeNotifier {
   }
 
   /// The text tokens of a session's reply, filtered the way `InferenceChat`
-  /// filters plain text: Gemma thinking markers removed, and on iOS the
-  /// `<end_of_turn>` stop token. Pure over the stream so it is testable.
+  /// filters plain text: Gemma thinking markers removed. Pure over the stream
+  /// so it is testable.
+  ///
+  /// StopTokenFilter was here and is gone. Read in flutter_gemma 1.11.3,
+  /// `core/chat.dart:1295`: `filterStopTokens` yields the original stream
+  /// unchanged unless the file is .litertlm AND not web AND the platform is
+  /// iOS, so on Android and Linux it never did anything. Its deprecation
+  /// notice says "No engine needs this since 0.14.0: LiteRT-LM ends the turn
+  /// natively on every platform, and InferenceChat no longer applies it", and
+  /// we are far past 0.14.0. UNVERIFIED on iOS: there is no iOS device here,
+  /// so that half rests on the package's own statement, not a measurement.
   static Stream<String> filterTurn(Stream<String> raw) {
     final responses = raw.map<ModelResponse>(TextResponse.new);
-    final noThinking = ModelThinkingFilter.filterThinkingStream(
+    return ModelThinkingFilter.filterThinkingStream(
       responses,
       modelType: ModelType.gemmaIt,
-    ).where((r) => r is! ThinkingResponse);
-    return StopTokenFilter.filterStopTokens(
-      noThinking,
-      fileType: ModelFileType.litertlm,
     ).where((r) => r is TextResponse).map((r) => (r as TextResponse).token);
   }
 

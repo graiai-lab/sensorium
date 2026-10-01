@@ -192,8 +192,10 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
             'got: $got$activationNote',
           );
           if (wantGpu && got != PreferredBackend.gpu) {
-            _say('ABORTED: asked for GPU and got $got. '
-                'A GPU arm that runs on CPU measures nothing.');
+            _say(
+              'ABORTED: asked for GPU and got $got. '
+              'A GPU arm that runs on CPU measures nothing.',
+            );
             setState(() => _running = false);
             return;
           }
