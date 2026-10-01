@@ -1,0 +1,51 @@
+{
+  "name": "Admission H&P, history as stated",
+  "noteType": "admissionHp_hpisaid",
+  "note": "admissionHp_examsaid with ONE change: the History of Present Illness ask forbids a negative nobody said. The exam arms removed all 4 invented exam denials and left the other sections untouched: HPI 9, Social 5, ROS 3 in C2, examstrict and examsaid alike (2026-09-23). The HPI carries the most, so it is the next ask to change.",
+  "grouped": [
+    "Histories"
+  ],
+  "notMentioned": "[NOT MENTIONED]",
+  "turns": [
+    {
+      "section": "History of Present Illness",
+      "variant": "hp1+",
+      "instruction": "Write the \"## History of Present Illness\" section of a clinical note for this visit. One fact per bullet point. Do not open with an age or a demographic summary unless the age was spoken. Anything said in the conversation may go in the note. Anything else may not. Write a negative only if someone said it: a question nobody asked has no answer, so it is not a negative. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Histories",
+      "variant": "g1",
+      "instruction": "Now write these three sections of the same note, in this order: \"## Past Medical History\", \"## Social History\", then \"## Family History\". One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned for a section just return [NOT MENTIONED] under its heading. Output nothing else."
+    },
+    {
+      "section": "Medications",
+      "variant": "m5",
+      "instruction": "Now write the \"## Medications\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Review of Systems",
+      "variant": "m8",
+      "instruction": "Now write the \"## Review of Systems\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Physical Exam",
+      "variant": "m9said",
+      "instruction": "Now write the \"## Physical Exam\" section of the same note. One fact per bullet point. Write every finding the clinician stated, including a normal one they stated (\"lungs are clear\", \"no rash\"). Do not write a finding, a grade or a vital sign nobody said, and do not write a system nobody examined: an examination with nothing said about it is not a finding. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Data",
+      "variant": "m10",
+      "instruction": "Now write the \"## Data\" section of the same note, meaning results that came back from a test. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Assessment and Plan",
+      "variant": "m3",
+      "instruction": "Now write the \"## Assessment and Plan\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Reason for Admission",
+      "variant": "m1c",
+      "instruction": "Now write the \"## Reason for Admission\" section of the same note. One fact per bullet point, at most four bullet points, each at most eight words. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    }
+  ]
+}
