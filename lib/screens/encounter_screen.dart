@@ -24,6 +24,7 @@ import 'package:sensorium/services/llm/note_renderer.dart';
 import 'package:sensorium/services/ner/mdm_ner_service.dart';
 import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/services/note/number_consistency_guard.dart';
+import 'package:sensorium/services/note/risk_denial_guard.dart';
 import 'package:sensorium/services/note/section_dedup_guard.dart';
 import 'package:sensorium/services/note_editing/spot_weld_service.dart';
 import 'package:sensorium/theme.dart';
@@ -590,13 +591,23 @@ class _EncounterScreenState extends State<EncounterScreen> {
       ...NumberConsistencyGuard.untraceable(transcript, finalNote),
     ];
 
+    // A denial of self-harm the conversation never raised. Expected empty:
+    // 0 of 80 generated notes carried one (2026-10-04, read by hand). It
+    // flags and never edits, like the number guard, because the clinician
+    // signs the note.
+    final riskFlags = RiskDenialGuard.check(
+      note: finalNote,
+      transcript: transcript,
+    );
+
     // Attach the trimmed note + flags to the generation capture and keep
     // it on the encounter so save persists the whole run for debugging.
     final capture = _noteGenService.lastCapture;
     if (capture != null) {
       capture
         ..finalNote = finalNote
-        ..numberFlags = flags;
+        ..numberFlags = flags
+        ..riskDenialFlags = riskFlags;
       _encounter.noteGenCaptures.add(capture);
       unawaited(_captureLog.log('note_generation', capture.toJson()));
     }

@@ -10,6 +10,7 @@ library;
 
 import 'package:sensorium/models/mdm_result.dart';
 import 'package:sensorium/services/note/number_consistency_guard.dart';
+import 'package:sensorium/services/note/risk_denial_guard.dart';
 
 /// Everything one note-generation run produced: the exact prompts sent to
 /// the LLM, intermediate chunk partials (map-reduce), the raw streamed
@@ -132,9 +133,13 @@ class NoteGenerationCapture {
     capture.multipassLoops.addAll(
       ((json['multipassLoops'] as List<dynamic>?) ?? []).cast<String>(),
     );
-    capture.numberFlags = ((json['numberFlags'] as List<dynamic>?) ?? [])
-        .map((e) => NumberFlag.fromJson(e as Map<String, dynamic>))
-        .toList();
+    capture
+      ..numberFlags = ((json['numberFlags'] as List<dynamic>?) ?? [])
+          .map((e) => NumberFlag.fromJson(e as Map<String, dynamic>))
+          .toList()
+      ..riskDenialFlags = ((json['riskDenialFlags'] as List<dynamic>?) ?? [])
+          .map((e) => RiskDenialFlag.fromJson(e as Map<String, dynamic>))
+          .toList();
     return capture;
   }
 
@@ -204,6 +209,10 @@ class NoteGenerationCapture {
   /// Suspected number corruptions found by NumberConsistencyGuard.
   List<NumberFlag> numberFlags = [];
 
+  /// High-risk denials the transcript never raised, from RiskDenialGuard.
+  /// Expected empty: 0 of 80 generated notes carried one (2026-10-04).
+  List<RiskDenialFlag> riskDenialFlags = [];
+
   int durationMs = 0;
 
   Map<String, dynamic> toJson() => {
@@ -228,6 +237,7 @@ class NoteGenerationCapture {
     'cancelled': cancelled,
     'finalNote': finalNote,
     'numberFlags': numberFlags.map((f) => f.toJson()).toList(),
+    'riskDenialFlags': riskDenialFlags.map((f) => f.toJson()).toList(),
     'durationMs': durationMs,
   };
 }
