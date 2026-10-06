@@ -92,14 +92,22 @@ class NoteGenerationService extends ChangeNotifier {
   /// follow-up turns scored 0.885 against the single-call admission
   /// prompt's 0.836 and admission-named turns are what ship (arm C).
   ///
-  /// This is an allow-list on purpose. `assets/note_types/` also holds turn
-  /// files for the ER, first-visit and inpatient-progress notes, written
-  /// 2026-09-23, but no reference facts exist for those three yet, so
-  /// nothing has been measured and they keep the single call. Adding a file
-  /// must not be what switches a note type over.
+  /// This is an allow-list on purpose: adding a turn file to
+  /// `assets/note_types/` must not be what switches a note type over. A type
+  /// goes on this list when it has been MEASURED against hand-written
+  /// reference facts.
+  ///
+  /// Five of the six are now measured, 40 cases each, anchor recall against
+  /// 200 hand-written references (2026-10-05/06):
+  ///
+  ///   inpatientSoap       0.936     erInitial    0.927
+  ///   outpatientInitial   0.933     admissionHp  0.894
+  ///   outpatientFollowup  0.847
+  ///
+  /// consultSpecialty stays off: there is no conversation data for it, so it
+  /// cannot be measured, and it keeps the single call.
   static bool usesMultipass(NoteType noteType) =>
-      noteType == NoteType.outpatientFollowup ||
-      noteType == NoteType.admissionHp;
+      noteType != NoteType.consultSpecialty;
 
   NoteGenerationCapture? _lastCapture;
 

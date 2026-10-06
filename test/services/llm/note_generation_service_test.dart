@@ -202,7 +202,7 @@ void main() {
         await svc
             .generateFromTranscript(
               'short transcript',
-              noteType: NoteType.outpatientInitial,
+              noteType: NoteType.consultSpecialty,
             )
             .forEach((_) => events.add('token'));
         expect(events.first, 'hold');
@@ -226,7 +226,7 @@ void main() {
         svc
             .generateFromTranscript(
               'short transcript',
-              noteType: NoteType.outpatientInitial,
+              noteType: NoteType.consultSpecialty,
             )
             .drain<void>(),
         throwsStateError,
@@ -245,7 +245,7 @@ void main() {
       await svc
           .generateFromTranscript(
             'short transcript',
-            noteType: NoteType.outpatientInitial,
+            noteType: NoteType.consultSpecialty,
           )
           .forEach(buf.write);
       expect(buf.toString().trim(), 'CC: test.');
@@ -261,7 +261,7 @@ void main() {
       await svc
           .generateFromTranscript(
             'short transcript',
-            noteType: NoteType.outpatientInitial,
+            noteType: NoteType.consultSpecialty,
           )
           .forEach(buf.write);
 
@@ -270,23 +270,25 @@ void main() {
       expect(fake.streamedFromPrompts.first, contains('short transcript'));
       expect(
         fake.streamedFromPrompts.first,
-        contains('comprehensive initial visit note'),
+        contains('specialty consultation note'),
       );
       expect(buf.toString().trim(), equals('CC: test. HPI: brief.'));
       expect(svc.currentOutput.trim(), equals('CC: test. HPI: brief.'));
     });
 
     test('uses note type specified', () async {
+      // consultSpecialty, not erInitial: the ER note is multipass since
+      // 2026-10-06, so its single-call prompt is built and never streamed.
       final fake = FakeLlmService();
       final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       await svc
-          .generateFromTranscript('x', noteType: NoteType.erInitial)
+          .generateFromTranscript('x', noteType: NoteType.consultSpecialty)
           .drain<void>();
 
       expect(
         fake.streamedFromPrompts.first,
-        contains('emergency department note'),
+        contains('specialty consultation note'),
       );
     });
 
@@ -308,10 +310,12 @@ void main() {
     test(
       'each single-call note type produces a distinct prompt shape',
       () async {
+        // Only consultSpecialty still goes through the single call. The
+        // other four are multipass since 2026-10-06, so their prompts are
+        // built but never streamed, and asserting on streamedFromPrompts
+        // for them would assert nothing. Their wording is covered by the
+        // note_types/*.json parity test instead.
         for (final entry in {
-          NoteType.outpatientInitial: 'comprehensive initial visit note',
-          NoteType.erInitial: 'emergency department note',
-          NoteType.inpatientSoap: 'daily progress note',
           NoteType.consultSpecialty: 'specialty consultation note',
         }.entries) {
           final fake = FakeLlmService();
@@ -349,7 +353,7 @@ void main() {
           .generateFromTranscript(
             'transcript',
             previousNote: 'prior note content',
-            noteType: NoteType.outpatientInitial,
+            noteType: NoteType.consultSpecialty,
           )
           .forEach(buf.write);
 
@@ -370,7 +374,7 @@ void main() {
           .generateFromTranscript(
             'x',
             previousNote: '   ',
-            noteType: NoteType.outpatientInitial,
+            noteType: NoteType.consultSpecialty,
           )
           .drain<void>();
 
@@ -393,7 +397,7 @@ void main() {
 
       final buf = StringBuffer();
       await svc
-          .generateFromTranscript(long, noteType: NoteType.outpatientInitial)
+          .generateFromTranscript(long, noteType: NoteType.consultSpecialty)
           .forEach(buf.write);
 
       // N silent generates (one per chunk), 1 streamed (merge).
@@ -421,7 +425,7 @@ void main() {
             .generateFromTranscript(
               long,
               previousNote: 'prior note',
-              noteType: NoteType.outpatientInitial,
+              noteType: NoteType.consultSpecialty,
             )
             .forEach(buf.write);
 
@@ -465,7 +469,7 @@ void main() {
       });
 
       await svc
-          .generateFromTranscript(long, noteType: NoteType.outpatientInitial)
+          .generateFromTranscript(long, noteType: NoteType.consultSpecialty)
           .drain<void>();
 
       expect(
@@ -488,13 +492,13 @@ void main() {
       await svc
           .generateFromTranscript(
             'short transcript',
-            noteType: NoteType.outpatientInitial,
+            noteType: NoteType.consultSpecialty,
           )
           .drain<void>();
 
       final capture = svc.lastCapture;
       expect(capture, isNotNull);
-      expect(capture!.noteType, 'outpatientInitial');
+      expect(capture!.noteType, 'consultSpecialty');
       expect(capture.transcript, 'short transcript');
       expect(capture.usedMapReduce, isFalse);
       expect(capture.singlePassPrompt, contains('short transcript'));
@@ -509,7 +513,7 @@ void main() {
       final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       await svc
-          .generateFromTranscript(long, noteType: NoteType.outpatientInitial)
+          .generateFromTranscript(long, noteType: NoteType.consultSpecialty)
           .drain<void>();
 
       final capture = svc.lastCapture!;
@@ -529,7 +533,7 @@ void main() {
           .generateFromTranscript(
             'short',
             previousNote: 'PRIOR NOTE',
-            noteType: NoteType.outpatientInitial,
+            noteType: NoteType.consultSpecialty,
           )
           .drain<void>();
 

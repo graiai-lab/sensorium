@@ -469,13 +469,33 @@ void _admissionTurns() {
       },
     );
 
-    test('admission H&P and outpatient follow-up both use multipass', () {
-      expect(NoteGenerationService.usesMultipass(NoteType.admissionHp), isTrue);
+    test('every measured note type uses multipass', () {
+      // Five of six are measured against hand-written reference facts, 40
+      // cases each: inpatient 0.936, first visit 0.933, ER 0.927, admission
+      // 0.894, follow-up 0.847 (2026-10-05/06).
+      for (final t in [
+        NoteType.outpatientFollowup,
+        NoteType.admissionHp,
+        NoteType.erInitial,
+        NoteType.inpatientSoap,
+        NoteType.outpatientInitial,
+      ]) {
+        expect(
+          NoteGenerationService.usesMultipass(t),
+          isTrue,
+          reason: '$t is measured and should be multipass',
+        );
+      }
+    });
+
+    test('consultSpecialty stays single-call, because it is unmeasured', () {
+      // No conversation data exists for it, so no reference facts can be
+      // written and nothing can be measured. A turn file alone must never be
+      // what switches a type over.
       expect(
-        NoteGenerationService.usesMultipass(NoteType.outpatientFollowup),
-        isTrue,
+        NoteGenerationService.usesMultipass(NoteType.consultSpecialty),
+        isFalse,
       );
-      expect(NoteGenerationService.usesMultipass(NoteType.erInitial), isFalse);
     });
   });
 }
