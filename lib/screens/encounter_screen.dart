@@ -480,7 +480,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
       } on Exception catch (e) {
         debugPrint('Model activate: $e');
       }
-      final loaded = await _llmService.loadModel();
+      final loaded = await _llmService.loadModelWithFallback();
       if (!loaded && mounted) {
         setState(() => _encounter.isGeneratingNote = false);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -988,7 +988,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
       } on Exception catch (e) {
         debugPrint('Model activate: $e');
       }
-      final loaded = await _llmService.loadModel();
+      final loaded = await _llmService.loadModelWithFallback();
       if (!loaded) {
         if (mounted) {
           setState(() => _isGeneratingSimFeedback = false);

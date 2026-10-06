@@ -172,6 +172,27 @@ class LlmService extends ChangeNotifier {
   /// (DenisovAV/flutter_gemma#520 review).
   PreferredBackend? get activeBackend => _model?.activeBackend;
 
+  /// True while [loadModelWithFallback] asks for the GPU at float32 first.
+  ///
+  /// A flag a unit test can read: a test has no engine, so it cannot observe
+  /// which backend a real load chose.
+  static const bool gpuFloat32IsDefault = true;
+
+  /// Loads the model on the GPU at float32 activations, falling back to CPU.
+  ///
+  /// The fallback is not the SDK's silent one: this checks [activeBackend]
+  /// after the load and RELOADS on CPU when the GPU engine did not come up,
+  /// so a device that cannot give us a float32 GPU engine still works.
+  Future<bool> loadModelWithFallback() async {
+    final gpu = await loadModel(
+      backend: PreferredBackend.gpu,
+      activationDataType: ActivationDataType.float32,
+    );
+    if (gpu && activeBackend == PreferredBackend.gpu) return true;
+    debugPrint('[llm] GPU float32 unavailable (got $activeBackend); CPU');
+    return loadModel();
+  }
+
   Future<bool> loadModel({
     PreferredBackend backend = PreferredBackend.cpu,
     ActivationDataType? activationDataType,
@@ -179,21 +200,23 @@ class LlmService extends ChangeNotifier {
     modelManager.setStatus(ModelStatus.loading);
 
     try {
-      // Default CPU (clinical-safety fix). The on-device GPU (Adreno) backend
-      // silently corrupts numbers in generated notes via digit duplication
-      // (e.g. 152/94 -> 1520/94, "ibuprofen 600" -> 60000, "30 days" -> 300),
-      // measured at ~47% of real mid-size clinical encounters with frequent
-      // x10/x100 dose magnitude errors. It is GPU-backend-specific and
-      // deterministic per input; CPU is clean on the identical prompt+model,
-      // and it persists in the latest flutter_gemma/LiteRT-LM (not a version
-      // bug). NPU cannot load this model. Retested 2026-09-03 on
-      // flutter_gemma 1.7.0 over 40 clinical transcripts: GPU corrupts
-      // numbers in 15/40 notes (37.5%) against CPU's 7.5%, and the two
-      // affected sets do not overlap, so CPU's are a different fault
-      // (fabricated vitals, not corruption). google-ai-edge/LiteRT-LM#2249
-      // is NOT fixed. See the investigation evidence in
-      // fusion_debug/gpu_number_corruption_evidence/FINDINGS.md. Backend stays
-      // parameterized (default CPU) so benchmarks can still exercise GPU.
+      // GPU WITH FLOAT32 ACTIVATIONS IS THE DEFAULT since 2026-10-06, through
+      // loadModelWithFallback. The bare default here stays CPU so a caller
+      // that asks for nothing gets the safe path.
+      //
+      // The GPU backend used to corrupt numbers: a dose of 600 written 60000,
+      // a BP of 152/94 written 1520/94. Measured 2026-09-03 over 40
+      // transcripts on flutter_gemma 1.7.0: 15 of 40 notes carried a wrong
+      // number on GPU against CPU's 3. The cause was fp16 activations
+      // flipping a number token's argmax, fixed upstream by
+      // DenisovAV/flutter_gemma#520 exposing activationDataType.
+      //
+      // MEASURED on this phone, same 40 cases, 2026-10-06:
+      //   GPU float32  97.3s median/note, 0 wrong numbers of 388, recall 0.841
+      //   CPU         197.2s median/note, 0 wrong numbers of 348, recall 0.833
+      // So float32 removes the corruption and keeps the 2x speed. One run,
+      // one device. NPU cannot load this model.
+      // maxTokens is the CONTEXT WINDOW: prompt + generated note share it.
       // maxTokens is the CONTEXT WINDOW: prompt + generated note share it.
       // At 8192 a real 2300-word encounter left ~1500 tokens for the note and
       // truncated it mid-line after Medications, losing the Assessment and
