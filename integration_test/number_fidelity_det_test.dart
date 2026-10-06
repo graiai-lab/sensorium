@@ -18,7 +18,8 @@ import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:sensorium/services/llm/clinical_prompts.dart';
+import 'package:sensorium/models/note_type.dart';
+import 'package:sensorium/services/llm/note_type_spec.dart';
 
 import '_number_fidelity_det.g.dart';
 
@@ -82,7 +83,13 @@ void main() {
         } on Object catch (_) {}
         active = null;
       }
-      final prompt = ClinicalPrompts.outpatientFollowup(c.transcript);
+      // ClinicalPrompts.outpatientFollowup went on 2026-10-06 with the
+      // single-call path. This probe only needs ONE long prompt that
+      // restates the transcript's numbers, so it uses the first
+      // multipass ask, which is what the app now sends first.
+      final spec = await NoteTypeSpec.load(NoteType.outpatientFollowup);
+      final prompt = '${spec.turns.first.instruction}\n\n'
+          '<transcript>\n${c.transcript}\n</transcript>';
       final chat = await model.createChat(
         temperature: 0.1,
         modelType: ModelType.gemmaIt,

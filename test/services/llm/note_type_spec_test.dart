@@ -28,11 +28,14 @@ void main() {
   });
 
   test('a note type with no file is reported, not guessed at', () async {
+    // consultSpecialty was the example until 2026-10-06, when it gained a
+    // turn file and every note type moved to multipass. All six real types
+    // have a file now, so the example has to be a name that is not one.
     expect(
-      () => NoteTypeSpec.load(NoteType.consultSpecialty),
+      () => NoteTypeSpec.loadId('noSuchNoteType'),
       throwsA(isA<StateError>()),
     );
-    expect(await NoteTypeSpec.exists(NoteType.consultSpecialty), isFalse);
+    expect(await NoteTypeSpec.exists(NoteType.consultSpecialty), isTrue);
     expect(await NoteTypeSpec.exists(NoteType.outpatientFollowup), isTrue);
   });
 

@@ -488,14 +488,14 @@ void _admissionTurns() {
       }
     });
 
-    test('consultSpecialty stays single-call, because it is unmeasured', () {
-      // No conversation data exists for it, so no reference facts can be
-      // written and nothing can be measured. A turn file alone must never be
-      // what switches a type over.
-      expect(
-        NoteGenerationService.usesMultipass(NoteType.consultSpecialty),
-        isFalse,
-      );
+    test('every note type is multipass, including the unmeasured consult', () {
+      // consultSpecialty carries no measurement: no conversation data exists
+      // for it. It is on the list on the clinical argument instead - it is an
+      // H&P focused on one specialty, so the shape that works for an H&P
+      // should work for it (Grey, 2026-10-06).
+      for (final t in NoteType.values) {
+        expect(NoteGenerationService.usesMultipass(t), isTrue, reason: '$t');
+      }
     });
   });
 }

@@ -9,7 +9,6 @@ import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/multipass_journal.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
-import 'package:sensorium/services/llm/transcript_chunker.dart';
 import 'package:sensorium/services/platform/generation_foreground_service.dart';
 
 // NoteType moved to models/note_type.dart so ClinicalPrompts can consume it
@@ -104,10 +103,19 @@ class NoteGenerationService extends ChangeNotifier {
   ///   outpatientInitial   0.933     admissionHp  0.894
   ///   outpatientFollowup  0.847
   ///
-  /// consultSpecialty stays off: there is no conversation data for it, so it
-  /// cannot be measured, and it keeps the single call.
-  static bool usesMultipass(NoteType noteType) =>
-      noteType != NoteType.consultSpecialty;
+  /// consultSpecialty is on the list WITHOUT a measurement, and that is a
+  /// deliberate exception. No conversation data exists for it, so no
+  /// reference facts can be written and no arm can be run. Grey, 2026-10-06:
+  /// "Specialty consult is essentially an H&P, its just going to be focused
+  /// on a specific specialty. That means its almost certainly going to be
+  /// better with the 8 prompt method." Its turn file is the settled
+  /// admission shape with consult wording.
+  ///
+  /// So every note type is multipass, and this predicate is now always true.
+  /// It stays as a named function because the single-call and map-reduce
+  /// paths it guards are being removed separately, and a predicate that
+  /// says why is clearer than a deleted branch.
+  static bool usesMultipass(NoteType noteType) => true;
 
   NoteGenerationCapture? _lastCapture;
 
@@ -159,16 +167,9 @@ class NoteGenerationService extends ChangeNotifier {
         debugPrint('[notegen] foreground hold failed: $e');
       }
       final hasPrior = previousNote != null && previousNote.trim().isNotEmpty;
-      String todayNote;
 
-      // Build the prompt first: the routing decision is about the whole
-      // prompt, not the bare transcript. The boilerplate is ~11.7KB and
-      // shares the 8192-token window with it. See
-      // TranscriptChunker.singlePassThresholdChars.
-      final singlePassPrompt = _buildNoteTypePrompt(noteType, transcript);
-
-      if (usesMultipass(noteType)) {
-        // --- Multipass path (Phase 15) -------------------------------
+      {
+        // --- Multipass, the only path (Phase 15; sole path 2026-10-06) ---
         capture.usedMultipass = true;
         // Every turn goes to the journal as it lands, so a kill costs one
         // turn: a run with the same inputs picks up at the first missing
@@ -211,66 +212,7 @@ class NoteGenerationService extends ChangeNotifier {
           _finalNote = result.note;
           return;
         }
-        todayNote = result.note;
-        capture.todayNote = todayNote;
-      } else if (!TranscriptChunker.needsMapReduce(singlePassPrompt)) {
-        // --- Single-pass path ----------------------------------------
-        final prompt = singlePassPrompt;
-        capture.singlePassPrompt = prompt;
-
-        if (!hasPrior) {
-          // Single-pass with no prior = the generation IS the final stream.
-          _progressStatus = 'Generating note...';
-          notifyListeners();
-          yield* _streamToOutput(prompt);
-          return;
-        }
-
-        // Single-pass with prior: run silently, then prior-merge streams.
-        _progressStatus = 'Generating note from conversation...';
-        notifyListeners();
-        todayNote = _trimIfNeeded(await llmService.generate(prompt));
-        capture.todayNote = todayNote;
-      } else {
-        // --- Map-reduce path -----------------------------------------
-        capture.usedMapReduce = true;
-        final chunks = TranscriptChunker.split(transcript);
-        final partials = <String>[];
-
-        for (var i = 0; i < chunks.length; i++) {
-          if (_stopRequested) return;
-          _progressStatus = 'Processing chunk ${i + 1} of ${chunks.length}...';
-          notifyListeners();
-          final chunkPrompt = ClinicalPrompts.chunkNote(
-            chunkIdx: i + 1,
-            totalChunks: chunks.length,
-            chunk: chunks[i],
-            noteType: noteType,
-          );
-          capture.chunkPrompts.add(chunkPrompt);
-          final partial = _trimIfNeeded(await llmService.generate(chunkPrompt));
-          partials.add(partial);
-          capture.chunkPartials.add(partial);
-        }
-
-        if (_stopRequested) return;
-        _progressStatus = 'Consolidating into final note...';
-        notifyListeners();
-        final mergePrompt = ClinicalPrompts.mergeChunks(
-          totalChunks: chunks.length,
-          partialNotesBlock: ClinicalPrompts.formatPartialNotesBlock(partials),
-          noteType: noteType,
-        );
-        capture.mergePrompt = mergePrompt;
-
-        if (!hasPrior) {
-          // Map-reduce with no prior = merge output IS the final stream.
-          yield* _streamToOutput(mergePrompt);
-          return;
-        }
-
-        todayNote = _trimIfNeeded(await llmService.generate(mergePrompt));
-        capture.todayNote = todayNote;
+        capture.todayNote = result.note;
       }
 
       // --- Prior-merge stage (only reached if hasPrior) ---------------
@@ -278,7 +220,7 @@ class NoteGenerationService extends ChangeNotifier {
       _progressStatus = 'Merging with previous note...';
       notifyListeners();
       final priorMergePrompt = ClinicalPrompts.mergeWithPrior(
-        todayNote: todayNote,
+        todayNote: _lastMultipass!.note,
         priorNotes: [previousNote],
       );
       capture.priorMergePrompt = priorMergePrompt;
@@ -378,30 +320,6 @@ class NoteGenerationService extends ChangeNotifier {
     if (result.error != null) {
       _progressStatus = 'Error: ${result.error}';
       notifyListeners();
-    }
-  }
-
-  String _trimIfNeeded(String note) {
-    if (llmService.repetitionDetected) {
-      return LlmService.trimRepetition(note);
-    }
-    return note;
-  }
-
-  String _buildNoteTypePrompt(NoteType noteType, String transcript) {
-    switch (noteType) {
-      case NoteType.outpatientFollowup:
-        return ClinicalPrompts.outpatientFollowup(transcript);
-      case NoteType.outpatientInitial:
-        return ClinicalPrompts.outpatientInitial(transcript);
-      case NoteType.erInitial:
-        return ClinicalPrompts.erInitial(transcript);
-      case NoteType.admissionHp:
-        return ClinicalPrompts.admissionHp(transcript);
-      case NoteType.inpatientSoap:
-        return ClinicalPrompts.inpatientSoap(transcript);
-      case NoteType.consultSpecialty:
-        return ClinicalPrompts.consultSpecialty(transcript);
     }
   }
 }

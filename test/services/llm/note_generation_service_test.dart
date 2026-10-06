@@ -196,6 +196,7 @@ void main() {
         final fake = FakeLlmService()..response = (p) => 'CC: test.';
         final svc = NoteGenerationService(
           fake,
+          journalDirProvider: journalDir,
           holdForeground: () async => events.add('hold'),
           releaseForeground: () async => events.add('release'),
         );
@@ -213,31 +214,34 @@ void main() {
       },
     );
 
-    test('released when generation throws', () async {
+    test('released when the engine is unusable', () async {
+      // It used to assert a thrown StateError. Multipass does not throw: a
+      // failed run is CAPTURED (multipassError) and the stream ends empty,
+      // which the multipass group asserts separately. What matters here is
+      // that the hold is still released, and that is what this now checks.
       final events = <String>[];
-      final fake = FakeLlmService()
-        ..response = (p) => throw StateError('engine died');
+      final fake = FakeLlmService()..haveModel = false;
       final svc = NoteGenerationService(
         fake,
+        journalDirProvider: journalDir,
         holdForeground: () async => events.add('hold'),
         releaseForeground: () async => events.add('release'),
       );
-      await expectLater(
-        svc
-            .generateFromTranscript(
-              'short transcript',
-              noteType: NoteType.consultSpecialty,
-            )
-            .drain<void>(),
-        throwsStateError,
-      );
+      await svc
+          .generateFromTranscript(
+            'short transcript',
+            noteType: NoteType.consultSpecialty,
+          )
+          .drain<void>();
       expect(events, ['hold', 'release']);
+      expect(svc.lastCapture!.multipassError, 'model not loaded');
     });
 
     test('a hold that fails does not stop the note', () async {
-      final fake = FakeLlmService()..response = (p) => 'CC: test.';
+      final fake = FakeLlmService();
       final svc = NoteGenerationService(
         fake,
+        journalDirProvider: journalDir,
         holdForeground: () async => throw StateError('no service'),
         releaseForeground: () async {},
       );
@@ -248,196 +252,21 @@ void main() {
             noteType: NoteType.consultSpecialty,
           )
           .forEach(buf.write);
-      expect(buf.toString().trim(), 'CC: test.');
+      expect(buf.toString(), isNotEmpty);
+      expect(svc.lastCapture!.multipassError, isNull);
     });
   });
 
-  group('single-pass, no prior', () {
-    test('short transcript routes to single-pass, streams to output', () async {
-      final fake = FakeLlmService()..response = (p) => 'CC: test. HPI: brief.';
-      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-
-      final buf = StringBuffer();
-      await svc
-          .generateFromTranscript(
-            'short transcript',
-            noteType: NoteType.consultSpecialty,
-          )
-          .forEach(buf.write);
-
-      expect(fake.streamedFromPrompts, hasLength(1));
-      expect(fake.generatedFromPrompts, isEmpty);
-      expect(fake.streamedFromPrompts.first, contains('short transcript'));
-      expect(
-        fake.streamedFromPrompts.first,
-        contains('specialty consultation note'),
-      );
-      expect(buf.toString().trim(), equals('CC: test. HPI: brief.'));
-      expect(svc.currentOutput.trim(), equals('CC: test. HPI: brief.'));
-    });
-
-    test('uses note type specified', () async {
-      // consultSpecialty, not erInitial: the ER note is multipass since
-      // 2026-10-06, so its single-call prompt is built and never streamed.
-      final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-
-      await svc
-          .generateFromTranscript('x', noteType: NoteType.consultSpecialty)
-          .drain<void>();
-
-      expect(
-        fake.streamedFromPrompts.first,
-        contains('specialty consultation note'),
-      );
-    });
-
-    test('admission H&P takes the multipass path, not a single call', () async {
-      // Measured 2026-09-22 on 40 admission conversations: the multipass
-      // turns scored 0.885 against this prompt's 0.836, so admissionHp
-      // stopped being a single-call type.
-      final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-
-      await svc
-          .generateFromTranscript('x', noteType: NoteType.admissionHp)
-          .drain<void>();
-
-      expect(fake.streamedFromPrompts, isEmpty);
-      expect(NoteGenerationService.usesMultipass(NoteType.admissionHp), isTrue);
-    });
-
-    test(
-      'each single-call note type produces a distinct prompt shape',
-      () async {
-        // Only consultSpecialty still goes through the single call. The
-        // other four are multipass since 2026-10-06, so their prompts are
-        // built but never streamed, and asserting on streamedFromPrompts
-        // for them would assert nothing. Their wording is covered by the
-        // note_types/*.json parity test instead.
-        for (final entry in {
-          NoteType.consultSpecialty: 'specialty consultation note',
-        }.entries) {
-          final fake = FakeLlmService();
-          final svc = NoteGenerationService(
-            fake,
-            journalDirProvider: journalDir,
-          );
-          await svc
-              .generateFromTranscript('x', noteType: entry.key)
-              .drain<void>();
-          expect(
-            fake.streamedFromPrompts.first,
-            contains(entry.value),
-            reason:
-                'Note type ${entry.key} should use fragment "${entry.value}"',
-          );
-        }
-      },
-    );
-  });
-
-  group('single-pass with prior', () {
-    test('silently generates today note then streams prior-merge', () async {
-      final fake = FakeLlmService()
-        ..response = (p) {
-          if (p.contains('<today_note>')) {
-            return 'MERGED FINAL NOTE';
-          }
-          return 'TODAY ONLY NOTE';
-        };
-      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-
-      final buf = StringBuffer();
-      await svc
-          .generateFromTranscript(
-            'transcript',
-            previousNote: 'prior note content',
-            noteType: NoteType.consultSpecialty,
-          )
-          .forEach(buf.write);
-
-      // 1 silent generate (today's note), 1 streamed (prior-merge).
-      expect(fake.generatedFromPrompts, hasLength(1));
-      expect(fake.streamedFromPrompts, hasLength(1));
-      expect(fake.streamedFromPrompts.first, contains('<today_note>'));
-      expect(fake.streamedFromPrompts.first, contains('TODAY ONLY NOTE'));
-      expect(fake.streamedFromPrompts.first, contains('prior note content'));
-      expect(buf.toString().trim(), equals('MERGED FINAL NOTE'));
-    });
-
-    test('empty previousNote treated as no prior (single-pass only)', () async {
-      final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-
-      await svc
-          .generateFromTranscript(
-            'x',
-            previousNote: '   ',
-            noteType: NoteType.consultSpecialty,
-          )
-          .drain<void>();
-
-      // Only 1 stream call, no silent generate.
-      expect(fake.streamedFromPrompts, hasLength(1));
-      expect(fake.generatedFromPrompts, isEmpty);
-    });
-  });
-
-  group('map-reduce', () {
-    test('long transcript chunks silently, streams merge', () async {
-      // Force map-reduce by exceeding the single-pass threshold.
-      final long = _longTranscript();
-      final fake = FakeLlmService()
-        ..response = (p) {
-          if (p.contains('<task>Merge')) return 'MERGED FROM CHUNKS';
-          return 'CHUNK PARTIAL';
-        };
-      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-
-      final buf = StringBuffer();
-      await svc
-          .generateFromTranscript(long, noteType: NoteType.consultSpecialty)
-          .forEach(buf.write);
-
-      // N silent generates (one per chunk), 1 streamed (merge).
-      expect(fake.generatedFromPrompts.length, greaterThanOrEqualTo(2));
-      expect(fake.streamedFromPrompts, hasLength(1));
-      expect(fake.streamedFromPrompts.first, contains('<task>Merge'));
-      expect(fake.streamedFromPrompts.first, contains('CHUNK PARTIAL'));
-      expect(buf.toString().trim(), equals('MERGED FROM CHUNKS'));
-    });
-
-    test(
-      'long transcript with prior: chunks silent, prior-merge streams',
-      () async {
-        final long = _longTranscript();
-        final fake = FakeLlmService()
-          ..response = (p) {
-            if (p.contains('<today_note>')) return 'PRIOR-MERGED FINAL';
-            if (p.contains('<task>Merge')) return 'CHUNK-MERGED TODAY';
-            return 'CHUNK PARTIAL';
-          };
-        final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-
-        final buf = StringBuffer();
-        await svc
-            .generateFromTranscript(
-              long,
-              previousNote: 'prior note',
-              noteType: NoteType.consultSpecialty,
-            )
-            .forEach(buf.write);
-
-        // N chunks + 1 merge = N+1 silent. 1 streamed (prior-merge).
-        expect(fake.generatedFromPrompts.length, greaterThanOrEqualTo(3));
-        expect(fake.streamedFromPrompts, hasLength(1));
-        expect(fake.streamedFromPrompts.first, contains('<today_note>'));
-        expect(fake.streamedFromPrompts.first, contains('CHUNK-MERGED TODAY'));
-        expect(buf.toString().trim(), equals('PRIOR-MERGED FINAL'));
-      },
-    );
-  });
+  // The 'single-pass, no prior', 'single-pass with prior' and 'map-reduce'
+  // groups were here. All three tested paths deleted on 2026-10-06, when
+  // every note type moved to multipass: a whole note from one prompt, and
+  // splitting a long transcript into partial notes to merge. What replaced
+  // them is the multipass group below, which covers the short-transcript,
+  // long-transcript-chunked and with-prior cases on the path that runs.
+  //
+  // One assertion from them is kept in the multipass group rather than
+  // dropped: that a prior note still streams through the prior-merge stage,
+  // which is the only part of the old prior path that survived.
 
   group('NoteGenerationService progress reporting', () {
     test('notifies listeners with progress status during generation', () async {
@@ -455,94 +284,25 @@ void main() {
       expect(statuses.last, equals('Done'));
     });
 
-    test('map-reduce emits per-chunk status', () async {
-      final long = _longTranscript();
-      final fake = FakeLlmService();
-      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-
-      final statuses = <String>[];
-      svc.addListener(() {
-        if (svc.progressStatus.isNotEmpty &&
-            (statuses.isEmpty || statuses.last != svc.progressStatus)) {
-          statuses.add(svc.progressStatus);
-        }
-      });
-
-      await svc
-          .generateFromTranscript(long, noteType: NoteType.consultSpecialty)
-          .drain<void>();
-
-      expect(
-        statuses.any((s) => s.contains('Processing chunk 1 of')),
-        isTrue,
-        reason: 'statuses: $statuses',
-      );
-      expect(
-        statuses.any((s) => s.contains('Consolidating')),
-        isTrue,
-      );
-    });
+    // 'map-reduce emits per-chunk status' removed 2026-10-06 with the
+    // map-reduce path. Multipass reports progress per TURN, which the
+    // multipass group covers.
   });
 
   group('generation capture (debug storage)', () {
-    test('single-pass run captures prompt and raw output', () async {
-      final fake = FakeLlmService()..response = (p) => 'CC: test.';
-      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
+    // 'single-pass run captures prompt and raw output' removed
+    // 2026-10-06: there is no single-pass run. The multipass group's
+    // 'capture round-trips through JSON' covers capture now.
 
-      await svc
-          .generateFromTranscript(
-            'short transcript',
-            noteType: NoteType.consultSpecialty,
-          )
-          .drain<void>();
+    // 'map-reduce run captures every chunk prompt and partial' removed
+    // 2026-10-06 with the path. capture.chunkPrompts and chunkPartials
+    // stay on PipelineCapture so stored captures from before today
+    // still parse.
 
-      final capture = svc.lastCapture;
-      expect(capture, isNotNull);
-      expect(capture!.noteType, 'consultSpecialty');
-      expect(capture.transcript, 'short transcript');
-      expect(capture.usedMapReduce, isFalse);
-      expect(capture.singlePassPrompt, contains('short transcript'));
-      expect(capture.chunkPrompts, isEmpty);
-      expect(capture.rawStreamedOutput.trim(), 'CC: test.');
-      expect(capture.cancelled, isFalse);
-    });
-
-    test('map-reduce run captures every chunk prompt and partial', () async {
-      final long = _longTranscript();
-      final fake = FakeLlmService()..response = (p) => 'PARTIAL NOTE';
-      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-
-      await svc
-          .generateFromTranscript(long, noteType: NoteType.consultSpecialty)
-          .drain<void>();
-
-      final capture = svc.lastCapture!;
-      expect(capture.usedMapReduce, isTrue);
-      expect(capture.chunkPrompts.length, greaterThan(1));
-      expect(capture.chunkPartials.length, capture.chunkPrompts.length);
-      expect(capture.chunkPartials.first, 'PARTIAL NOTE');
-      expect(capture.mergePrompt, isNotNull);
-      expect(capture.rawStreamedOutput.trim(), 'PARTIAL NOTE');
-    });
-
-    test('prior-merge run captures todayNote and the merge prompt', () async {
-      final fake = FakeLlmService()..response = (p) => 'MERGED';
-      final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-
-      await svc
-          .generateFromTranscript(
-            'short',
-            previousNote: 'PRIOR NOTE',
-            noteType: NoteType.consultSpecialty,
-          )
-          .drain<void>();
-
-      final capture = svc.lastCapture!;
-      expect(capture.previousNote, 'PRIOR NOTE');
-      expect(capture.todayNote, 'MERGED');
-      expect(capture.priorMergePrompt, contains('PRIOR NOTE'));
-      expect(capture.rawStreamedOutput.trim(), 'MERGED');
-    });
+    // 'prior-merge run captures todayNote and the merge prompt' removed
+    // 2026-10-06: it drove the prior path through a SINGLE call. The
+    // multipass group's 'with a prior note' test covers the prior-merge
+    // stage on the path that runs.
   });
 
   group('multipass (outpatient follow-up)', () {

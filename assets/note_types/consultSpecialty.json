@@ -1,0 +1,51 @@
+{
+  "name": "Specialty consult",
+  "noteType": "consultSpecialty",
+  "note": "The eight turns of admissionHp_examsaid, which is the settled admission shape, with the consult-specific wording taken from the single-call consult prompt in clinical_prompts.dart. Grey, 2026-10-06: \"Specialty consult is essentially an H&P, its just going to be focused on a specific specialty. That means its almost certainly going to be better with the 8 prompt method.\" UNMEASURED: no conversation data exists for this note type, so no reference facts can be written and no arm can be run. It is here on the clinical argument, not on a number.",
+  "grouped": [
+    "Histories"
+  ],
+  "notMentioned": "[NOT MENTIONED]",
+  "turns": [
+    {
+      "section": "History of Present Illness",
+      "variant": "hp1",
+      "instruction": "Write the \"## History of Present Illness\" section of a clinical note for this visit. One fact per bullet point. Focus on what bears on the question the specialty service was asked, including prior evaluations for this issue. Do not open with an age or a demographic summary unless the age was spoken. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Histories",
+      "variant": "g1",
+      "instruction": "Now write these three sections of the same note, in this order: \"## Past Medical History\", \"## Social History\", then \"## Family History\". One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned for a section just return [NOT MENTIONED] under its heading. Output nothing else."
+    },
+    {
+      "section": "Medications",
+      "variant": "m5",
+      "instruction": "Now write the \"## Medications\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Review of Systems",
+      "variant": "m8",
+      "instruction": "Now write the \"## Review of Systems\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Physical Exam",
+      "variant": "m9said",
+      "instruction": "Now write the \"## Physical Exam\" section of the same note, by relevant system only. One fact per bullet point. Write every finding the clinician stated, including a normal one they stated (\"lungs are clear\", \"no rash\"). Do not write a finding, a grade or a vital sign nobody said, and do not write a system nobody examined: an examination with nothing said about it is not a finding. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Data",
+      "variant": "m10",
+      "instruction": "Now write the \"## Data\" section of the same note, meaning results that came back from a test. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Assessment and Plan",
+      "variant": "m3",
+      "instruction": "Now write the \"## Assessment and Plan\" section of the same note. One fact per bullet point. The recommendations are addressed TO the primary team: state them as specific actionable items, not as orders you are placing. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Reason for Consult",
+      "variant": "c1",
+      "instruction": "Now write the \"## Reason for Consult\" section of the same note. One sentence: the specific question being asked of the specialty service. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    }
+  ]
+}
