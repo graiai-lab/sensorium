@@ -18,18 +18,10 @@ jobs:
         with:
           path: sensorium
 
-      # pubspec.yaml depends on ../lens/dart by path, so lens must sit
-      # beside this repo or `flutter pub get` cannot resolve. Both repos are
-      # private, and GITHUB_TOKEN only covers the repo being built, so this
-      # needs a PAT with read access to graiai-lab/lens in the repository
-      # secret GRAIAI_REPO_TOKEN. Without it this step fails loudly, which
-      # is the point: a green run that skipped the dependency would be a lie.
-      - name: Check out lens beside it
-        uses: actions/checkout@v4
-        with:
-          repository: graiai-lab/lens
-          path: lens
-          token: ${{ secrets.GRAIAI_REPO_TOKEN }}
+      # lens is vendored at third_party/lens, so one checkout is enough.
+      # It used to be `path: ../lens/dart`, which needed a second private
+      # repo and a PAT, and every run from 2026-09-24 to 2026-10-06 failed
+      # at that step without ever reaching Flutter or the gate.
 
       - name: Install Flutter
         uses: subosito/flutter-action@v2

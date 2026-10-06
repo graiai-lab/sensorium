@@ -1,0 +1,9 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+linter:
+  rules:
+    # Disabled — overkill for internal packages (meant for pub.dev packages)
+    public_member_api_docs: false
+    # Sort preferences are stylistic and create noisy diffs
+    sort_constructors_first: false
+    always_put_required_named_parameters_first: false

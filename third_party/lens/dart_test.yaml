@@ -1,0 +1,4 @@
+tags:
+  # Loads the real MDM NER model through liblens_ort.so
+  # (build it with tool/build_desktop_lib.sh).
+  integration:
