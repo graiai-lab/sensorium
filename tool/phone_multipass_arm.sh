@@ -60,8 +60,13 @@ fetch() {
 case "$STEP" in
   build)
     cd "$HERE"
+    # BACKEND and ACTIVATION pass through to the arm screen, which ABORTS if
+    # it asks for the GPU and gets CPU. Default empty = CPU, as shipped.
+    #   BACKEND=gpu ACTIVATION=float32 tool/phone_multipass_arm.sh build
     flutter build apk --debug \
-      --dart-define=START_ROUTE=/harness-arm --dart-define=AUTORUN=1
+      --dart-define=START_ROUTE=/harness-arm --dart-define=AUTORUN=1 \
+      --dart-define=BACKEND="${BACKEND:-}" \
+      --dart-define=ACTIVATION="${ACTIVATION:-}"
     ls -l build/app/outputs/flutter-apk/app-debug.apk
     ;;
   install)
