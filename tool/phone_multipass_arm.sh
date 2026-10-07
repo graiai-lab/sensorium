@@ -15,6 +15,24 @@
 # The run resumes: a kill or a USB drop at case 22 keeps rows 1-21, and the
 # next launch skips them. Pull as often as you like; it is a copy.
 # Requires a DEBUGGABLE build (run-as). Usage: tool/phone_multipass_arm.sh <step> [serial]
+#
+# The arm is CHOSEN BY ENVIRONMENT, and every one of these must be set on
+# BOTH `build` and `pull`/`score`, because build bakes them into the APK and
+# pull/score name the file they land in:
+#
+#   NOTE_TYPE    a note type id (default outpatientFollowup)
+#   CASE_PREFIX  which bundled cases to run (default va_; adm_ = admission)
+#   CASES        the matching harness case set for scoring
+#                (default harness/cases_holdout.jsonl)
+#   ARM          names the pulled file, harness/runs/phone_<ARM>.jsonl
+#   ARM_LABEL    names the file ON THE PHONE, so two arms over the same
+#                cases never resume each other's rows
+#   BACKEND / ACTIVATION  gpu / float32 to mirror the shipped default
+#
+# Admission H&P on the GPU, the shipped default since 2026-10-06:
+#   BACKEND=gpu ACTIVATION=float32 NOTE_TYPE=admissionHp CASE_PREFIX=adm_ \
+#     ARM_LABEL=admgpu ARM=admission40_gpu_a511ea8 \
+#     CASES=harness/cases_admission40.jsonl tool/phone_multipass_arm.sh build
 
 set -euo pipefail
 
@@ -28,12 +46,17 @@ THALAMUS="$HERE/../thalamus"
 #   ARM=multipass_group_openchat tool/phone_multipass_arm.sh pull
 ARM="${ARM:-multipass_group}"
 OUT="$THALAMUS/harness/runs/phone_$ARM.jsonl"
+# The case set the run was MADE from. score_multipass_arm.sh reads the
+# transcripts from it, so a follow-up set against an admission run makes
+# every id miss and reports clean notes as exemplar leaks (measured on
+# admission arm C2, 5 hits against 0 real ones, 2026-09-23).
+CASES="${CASES:-harness/cases_holdout.jsonl}"
 
 # adb shell re-splits its argument on the phone, so quoting a compound
 # command for run-as is fragile; list the directory and filter here.
 newest() {
   "${ADB[@]}" shell "run-as $PKG ls -t app_flutter/debug_captures 2>/dev/null" \
-    | tr -d '\r' | { grep '^multipass_arm_.*\.jsonl$' || true; } | head -n 1 \
+    | tr -d '\r' | { grep "^multipass_arm_${ARM_LABEL:+${ARM_LABEL}_}.*\.jsonl$" || true; } | head -n 1 \
     | sed 's#^#app_flutter/debug_captures/#'
 }
 
@@ -66,7 +89,10 @@ case "$STEP" in
     flutter build apk --debug \
       --dart-define=START_ROUTE=/harness-arm --dart-define=AUTORUN=1 \
       --dart-define=BACKEND="${BACKEND:-}" \
-      --dart-define=ACTIVATION="${ACTIVATION:-}"
+      --dart-define=ACTIVATION="${ACTIVATION:-}" \
+      --dart-define=NOTE_TYPE="${NOTE_TYPE:-outpatientFollowup}" \
+      --dart-define=CASE_PREFIX="${CASE_PREFIX:-va_}" \
+      --dart-define=ARM_LABEL="${ARM_LABEL:-}"
     ls -l build/app/outputs/flutter-apk/app-debug.apk
     ;;
   install)
@@ -102,7 +128,7 @@ print(f'{p}: {len(rows)} rows, {bad} unparseable', flush=True)
 PY
     ;;
   score)
-    cd "$THALAMUS" && harness/score_multipass_arm.sh "phone_$ARM"
+    cd "$THALAMUS" && harness/score_multipass_arm.sh "phone_$ARM" "$CASES"
     ;;
   why)
     # Why the app last died. logcat's event buffer rolls over in minutes;
