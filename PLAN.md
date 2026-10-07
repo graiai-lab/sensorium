@@ -70,7 +70,22 @@ Bring the thalamus spot-weld experiment into sensorium as an optional edit layer
   STILL OPEN as of 2026-10-06. 9.4 is `lib/widgets/spot_weld_review_sheet.dart`
   with `test/widgets/spot_weld_review_sheet_test.dart`; 9.5 is wired at
   `encounter_screen.dart:1047` (`_spotWeldEdit`) and `:1117` (the sheet).
-  Nothing has run it on a device.
+  Nothing has run it on a device. HELD until 9.7, since the prompt shape it
+  would smoke-test is the one about to be replaced.
+- [ ] **9.7** Spot-weld on multiple prompts. `SpotWeldService.applyDictation
+  Edit` sends ONE prompt that rewrites the whole note
+  (`spot_weld_service.dart:73`), so the model must reproduce every unchanged
+  line verbatim to change one. That is the single-call shape multipass beat on
+  every note type measured: admission H&P 0.894 multipass against 0.836
+  single-call on the same 40 cases, and 0.842 against 0.884 on the phone.
+  Grey, 2026-10-06: "we did it with one pass previously, and now we probably
+  have to look again at multiple prompts given that's how we were most
+  successful with the others." UNMEASURED for spot-weld: no spot-weld output
+  is stored anywhere, so there is no baseline yet. First step is a baseline on
+  the ward fixtures, not a rewrite.
+- [ ] **9.8** `ClinicalPrompts.editSoap` (`clinical_prompts.dart:252`) is dead:
+  referenced nowhere in `lib/`, only by its own test. Delete it with 9.7 or
+  fold it in, whichever 9.7 decides.
 
 Gates: each subtask commits on green (flutter test + flutter analyze clean) before proceeding to the next. If a phase reveals a design issue, pause and update SPEC.md.
 
@@ -180,9 +195,15 @@ the harness already resumes a run by its rows.
 ## Known Cleanup
 Both of these were written before the multipass rewrite and NEITHER has been
 re-checked since. Each needs a measurement before it needs a fix.
-- Gemma adds "Explanation of Changes" to notes — needs trimming. No guard exists
-  anywhere in `lib/` or `test/` (grepped 2026-10-06). Unknown whether the eight
-  turns still produce it; the single-call prompt that did is gone.
+- ~~Gemma adds "Explanation of Changes" to notes~~ — MEASURED 2026-10-06 and
+  gone: **0 of 2,521 stored notes** carry any commentary tell, across every
+  `thalamus/harness/runs/*.jsonl`. The probe was proved first — it catches all
+  five planted positives ("Explanation of Changes", "Note:", "Here is the SOAP
+  note", "I have added", "As an AI") and passes two clean notes. Re-check with
+  `thalamus/harness/commentary_check.py --self-check`.
+  CAVEAT: all 2,521 are transcript→note runs. No spot-weld output is stored
+  anywhere, so the spot-weld prompt is UNMEASURED for commentary, and it is the
+  one carrying a rewrite instruction.
 - Model activation on app restart — needs automatic re-initialization.
   `encounter_screen` calls `downloadModel()` to re-activate before each
   generation, so the symptom may already be gone. Not tested.
