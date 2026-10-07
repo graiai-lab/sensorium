@@ -69,19 +69,6 @@ void main() {
   // Standalone edit.
   // -----------------------------------------------------------------
 
-  group('ClinicalPrompts.editSoap', () {
-    test('includes note and edit instruction', () {
-      const note = 'SUBJECTIVE: Patient reports pain.';
-      const command = 'Change pain to 3/10';
-
-      final prompt = ClinicalPrompts.editSoap(note, command);
-
-      expect(prompt, contains('NOTE:'));
-      expect(prompt, contains(note));
-      expect(prompt, contains('INSTRUCTION: $command'));
-    });
-  });
-
   group('ClinicalPrompts.spotWeld', () {
     // v4 verbatim port from thalamus/prompt_iteration/spot_weld.py.
     // See SPEC.md Stage 7. Tests assert structural shape only.

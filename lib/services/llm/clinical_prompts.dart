@@ -243,25 +243,6 @@ Generate the merged complete current-state note using ## Markdown headers. Emit 
   }
 
   // ---------------------------------------------------------------
-  // Standalone edit (unchanged from prior architecture; used when the user
-  // types a free-text edit instruction against an existing note).
-  // ---------------------------------------------------------------
-
-  /// Edit a clinical note with a free-text instruction. Returns the complete
-  /// updated note.
-  static String editSoap(String note, String command) {
-    return '''
-You are a medical scribe. Apply this edit to the clinical note. Output the complete updated note.
-
-NOTE:
-$note
-
-INSTRUCTION: $command
-
-Updated Note:''';
-  }
-
-  // ---------------------------------------------------------------
   // Spot-weld: apply a short dictation of discrete edits to an existing
   // note. Ported verbatim from thalamus/prompt_iteration/spot_weld.py
   // SPOT_WELD_PROMPT_V4 (commit d04d10525). Validated against 15 ward

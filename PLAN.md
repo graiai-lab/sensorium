@@ -83,9 +83,8 @@ Bring the thalamus spot-weld experiment into sensorium as an optional edit layer
   successful with the others." UNMEASURED for spot-weld: no spot-weld output
   is stored anywhere, so there is no baseline yet. First step is a baseline on
   the ward fixtures, not a rewrite.
-- [ ] **9.8** `ClinicalPrompts.editSoap` (`clinical_prompts.dart:252`) is dead:
-  referenced nowhere in `lib/`, only by its own test. Delete it with 9.7 or
-  fold it in, whichever 9.7 decides.
+- [x] **9.8** `ClinicalPrompts.editSoap` deleted 2026-10-06. It was referenced
+  nowhere in `lib/`, only by its own test; both are gone.
 
 Gates: each subtask commits on green (flutter test + flutter analyze clean) before proceeding to the next. If a phase reveals a design issue, pause and update SPEC.md.
 
@@ -204,14 +203,16 @@ re-checked since. Each needs a measurement before it needs a fix.
   CAVEAT: all 2,521 are transcript→note runs. No spot-weld output is stored
   anywhere, so the spot-weld prompt is UNMEASURED for commentary, and it is the
   one carrying a rewrite instruction.
-- Model activation on app restart — needs automatic re-initialization.
-  `encounter_screen` calls `downloadModel()` to re-activate before each
-  generation, so the symptom may already be gone. Not tested.
 - (lens, not sensorium) `lens/training/convert_to_onnx.py` used the wrong export
   class for conversation NER. Conversation NER is not in the pipeline.
 
+"Model activation on app restart" was dropped from this list on 2026-10-06. It
+had no reproduction, no measurement and no owner; `encounter_screen` already
+re-activates before every generation. If it recurs, write it down with the
+steps that produce it.
+
 ## Test Summary
-528 tests green as of 2026-10-06. The count fell from 535 because
+527 tests green as of 2026-10-06. The count fell from 535 because
 `full_pipeline_test.dart` and `conversation_ner_test.dart` were deleted (see
 Phase 6); one assertion from them moved to `mdm_ner_test.dart` and the
 spot-weld load test was added.
