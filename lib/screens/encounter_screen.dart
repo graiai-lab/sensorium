@@ -65,6 +65,12 @@ class EncounterScreen extends StatefulWidget {
   @visibleForTesting
   final ModelManager? modelManagerOverride;
 
+  /// Stands in for the screen's own [LlmService] in tests, so the paths that
+  /// must load the model before generating can be driven without the Gemma
+  /// plugin. Added 2026-10-06 for the spot-weld load defect.
+  @visibleForTesting
+  final LlmService? llmServiceOverride;
+
   const EncounterScreen({
     super.key,
     required this.mode,
@@ -75,6 +81,7 @@ class EncounterScreen extends StatefulWidget {
     this.resumeNoteType,
     this.initialSimFeedback,
     this.modelManagerOverride,
+    this.llmServiceOverride,
   });
 
   @override
@@ -141,7 +148,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
   void initState() {
     super.initState();
     _encounter = Encounter(mode: widget.mode);
-    _llmService = LlmService(_modelManager);
+    _llmService = widget.llmServiceOverride ?? LlmService(_modelManager);
     _noteGenService = NoteGenerationService(_llmService);
     _captureLog = PipelineCaptureLog(encounterId: _encounter.id);
 
@@ -1094,6 +1101,30 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
     setState(() => _isSpotWelding = true);
     try {
+      // The model must be resident before generate() is called. It returns
+      // '' when _model is null (llm_service.dart:466), SpotWeldService then
+      // reports isNoop, and the user is told "No changes were produced - try
+      // rephrasing" when the real cause is that nothing was ever loaded and
+      // rephrasing cannot help. The note-generation and sim-feedback paths
+      // both load first; this one never did, so Edit note on a fresh app
+      // launch silently did nothing. Found 2026-10-06 while setting up the
+      // 9.6 on-device smoke test, which could not have passed.
+      if (_modelManager.status == ModelStatus.downloaded) {
+        try {
+          await _modelManager.downloadModel(); // re-activates if needed
+        } on Exception catch (e) {
+          debugPrint('Model activate: $e');
+        }
+        if (!await _llmService.loadModelWithFallback()) {
+          if (mounted) {
+            setState(() => _isSpotWelding = false);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Failed to load LLM model.')),
+            );
+          }
+          return;
+        }
+      }
       final service = SpotWeldService(generator: _llmService.generate);
       final result = await service.applyDictationEdit(
         priorNote: prior,

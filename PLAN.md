@@ -1,11 +1,18 @@
 # Sensorium — Plan
 
 ## Current Status
-Full pipeline proven on device (March 2026). Core phases 1–8 complete. Active tracks:
-spot-weld UI completion (9.4–9.6) and the Code/Sim mode integration (Phases 10–14,
-planned 2026-07-06 — whisper.cpp fork port validated on-device at sustained RTF 0.89).
-Remaining debt: Gemma integration test (needs model on device), full pipeline
-integration tests, cleanup.
+Every note type generates by multipass turns on the phone, GPU float32 by default
+with CPU as the checked fallback. Measured against hand-written reference facts,
+40 cases each: inpatient SOAP 0.936, first visit 0.933, ER 0.927, admission H&P
+0.894 (Linux) / 0.879 (phone, GPU), follow-up 0.847 (Linux) / 0.841 (phone, GPU).
+
+Specialty consult ships on the same eight turns WITHOUT a measurement, because no
+conversation data exists for it, so no reference facts can be written. Settled
+2026-10-06; not an open item, do not re-raise.
+
+Open: spot-weld on-device smoke test (9.6), the two Known Cleanup items below,
+and Code/Sim integration (Phases 10–14 — whisper.cpp fork validated on-device at
+sustained RTF 0.89).
 
 ## Completed Phases
 
@@ -28,11 +35,20 @@ integration tests, cleanup.
 ### Phase 5: LLM Note Generation
 - [x] **5.1** Unit tests for `ClinicalPrompts` — 9 tests
 - [x] **5.2** Unit tests for `LlmService.trimRepetition` — 5 tests
-- [ ] **5.3** Integration test: Gemma via flutter_gemma (needs model on device)
+- [x] **5.3** Integration test: Gemma via flutter_gemma. `integration_test/` holds
+  the on-device suites (note latency, number fidelity, gemma_number); the harness
+  arm screen runs whole 40-case arms through the production service.
 
 ### Phase 6: Full Pipeline Integration
-- [ ] **6.1** End-to-end test: transcript → conversation NER → entity formatting → Gemma → SOAP note → MDM NER → MdmResult
-- [ ] **6.2** Multi-day test: Day 1 transcript → note, then Day 2 transcript + Day 1 note → updated note
+**6.1 and 6.2 are withdrawn, not done.** Both described the pipeline as
+transcript → conversation NER → entities → Gemma. That path was tested and
+REJECTED on 2026-03-26: direct transcript → Gemma beats it. The pipeline is
+transcript → Gemma → SOAP → MDM NER (billing, after note generation).
+
+`test/integration/full_pipeline_test.dart` and `conversation_ner_test.dart`
+encoded the rejected shape and were deleted on 2026-10-06. Their one assertion
+not covered elsewhere — feedback built from a real MDM run rather than a
+hand-built result — moved to `test/integration/mdm_ner_test.dart`.
 
 ### Phase 7: MDM Feedback
 - [x] **7.1** Implement MDM feedback formatter (MdmFeedback class)
@@ -48,9 +64,13 @@ Bring the thalamus spot-weld experiment into sensorium as an optional edit layer
 - [x] **9.1** Port `spot_weld_scanner.py` to Dart. Four scanners (dropped_dictation, dose_sanity, duplicate_service, contradiction). Pure string manipulation, no Flutter deps. Unit tests against all 15 ward_N_vN fixtures from thalamus; zero false positives required. (`456251a`)
 - [x] **9.2** Add `ClinicalPrompts.spotWeld(priorNote, dictation)` with v4 prompt verbatim from thalamus. Shape tests. (`c83fd59`)
 - [x] **9.3** Build `SpotWeldService` composing generator + scanner + diff. Service-level tests with fake generator. (`c83fd59`)
-- [ ] **9.4** Build `SpotWeldReviewSheet` widget: **clickable findings top-list** (tap scrolls to + highlights the affected hunk — UX decision 2026-07-06), per-hunk BEFORE/AFTER accept/reject. Widget tests for each of the 4 finding classes and the all-clean case, on ward fixtures.
-- [ ] **9.5** EncounterScreen integration: "Edit note" entry point (modal to type dictation), opens review sheet, commits accepted hunks to NoteService; bind `SpotWeldService.generator` to `LlmService.generate`. No voice capture yet — voice integration is a future phase.
+- [x] **9.4** Build `SpotWeldReviewSheet` widget: **clickable findings top-list** (tap scrolls to + highlights the affected hunk — UX decision 2026-07-06), per-hunk BEFORE/AFTER accept/reject. Widget tests for each of the 4 finding classes and the all-clean case, on ward fixtures.
+- [x] **9.5** EncounterScreen integration: "Edit note" entry point (modal to type dictation), opens review sheet, commits accepted hunks to NoteService; bind `SpotWeldService.generator` to `LlmService.generate`. No voice capture yet — voice integration is a future phase.
 - [ ] **9.6** On-device smoke test (may be blocked if no device connected; flag the result).
+  STILL OPEN as of 2026-10-06. 9.4 is `lib/widgets/spot_weld_review_sheet.dart`
+  with `test/widgets/spot_weld_review_sheet_test.dart`; 9.5 is wired at
+  `encounter_screen.dart:1047` (`_spotWeldEdit`) and `:1117` (the sheet).
+  Nothing has run it on a device.
 
 Gates: each subtask commits on green (flutter test + flutter analyze clean) before proceeding to the next. If a phase reveals a design issue, pause and update SPEC.md.
 
@@ -122,7 +142,10 @@ unmeasured for eight turns sharing the 8192 context.
 - [x] **15.6** Phone diff run: `phone_multipass_group` 0.819 vs Linux 0.843 (1348 vs 1387 of 1645). Digits 0 of 343 untraceable. 19 of the 39 missing facts were 15.7.
 - [x] **15.7** A loop stop killed the conversation: after `stopGeneration()` mid-turn every later turn returned 0 tokens, no error (va_P829 kept 1 section of 8). Reproduced with `/cancel-probe`; fixed by `openChat` plus a one-patch vendored `flutter_gemma_litertlm` 1.6.1 (`third_party/README.md`). Rerun `phone_multipass_group_openchat` in progress.
 - [x] **15.8** Repetition guard replaced: a loop is three contiguous exact copies of a 10-200 char unit. The old rule fired on bullets sharing a stem (378 of 10,013 stored multipass sections vs 8, all 8 genuine). Shared fixtures with `thalamus/harness/guards.py`; end-of-turn check; `rawText` / `rawOutput` keep the text as generated. Linux baseline re-run on it in progress (`linux_multipass_group_pguard`).
-- [ ] **15.9** One phone run on the new guard, after 15.7's rerun and 15.8's Linux run are both scored.
+- [x] **15.9** Phone run on the new guard: `phone_multipass_group` 0.829 against
+  the Linux baseline 0.845 (both on the 2026-09-23 anchor scale). Re-run on GPU
+  float32 2026-10-06: 0.841, 97.3 s a note against CPU's 197.2 s, 0 wrong numbers
+  in 388.
 
 ## Phase 16: Survive being backgrounded (planned 2026-09-17)
 Measured 2026-09-17 09:35-09:39 on the OnePlus: the app was backgrounded
@@ -155,10 +178,20 @@ the harness already resumes a run by its rows.
 - [x] **16.5f** Encounter-list resume on the phone, 2026-09-19, demo transcript, normal debug build. Generate, force-stop at 3 journaled turns (28 s), relaunch: the list shows "Note interrupted. Tap to resume." BUG FOUND: tapping it reopened the transcript and generated NOTHING for 10 min. The resume auto-start ran `_generateNote` on the first frame while `checkModelExists()` (started unawaited in initState) had not finished, so the status read notDownloaded and it returned. A manual Generate on the same screen resumed at turn 4 (3 -> 5 turns in 25 s), which isolated the cause. FIX: the auto-start waits for that check. Re-run on the fixed build: tap -> turns 4-8 generated unaided in 40 s; Save wrote the note and emptied the journal directory. Log: thalamus `harness/runs/phone_encounter_resume_demo.log`. CLOSED 2026-09-20: `test/screens/encounter_screen_resume_test.dart` pumps EncounterScreen with a stand-in ModelManager (new `modelManagerOverride`, the only service a widget test needs; path_provider mocked) whose check takes 50 ms and which records any read of `status` before it finishes. Seen to fail on the pre-fix line ("generation started before the model check finished") and pass after. 525 tests. The ongoing notification during generation was not checked in this run (POST_NOTIFICATIONS shows granted, USER_SET).
 
 ## Known Cleanup
-- Gemma adds "Explanation of Changes" to notes — needs trimming
-- Model activation on app restart — needs automatic re-initialization
-- `lens/training/convert_to_onnx.py` needs fixing (wrong export class was used for conversation NER)
+Both of these were written before the multipass rewrite and NEITHER has been
+re-checked since. Each needs a measurement before it needs a fix.
+- Gemma adds "Explanation of Changes" to notes — needs trimming. No guard exists
+  anywhere in `lib/` or `test/` (grepped 2026-10-06). Unknown whether the eight
+  turns still produce it; the single-call prompt that did is gone.
+- Model activation on app restart — needs automatic re-initialization.
+  `encounter_screen` calls `downloadModel()` to re-activate before each
+  generation, so the symptom may already be gone. Not tested.
+- (lens, not sensorium) `lens/training/convert_to_onnx.py` used the wrong export
+  class for conversation NER. Conversation NER is not in the pipeline.
 
 ## Test Summary
-517 tests green as of 2026-09-18 (Phase 16.5).
+528 tests green as of 2026-10-06. The count fell from 535 because
+`full_pipeline_test.dart` and `conversation_ner_test.dart` were deleted (see
+Phase 6); one assertion from them moved to `mdm_ner_test.dart` and the
+spot-weld load test was added.
 Zero lint violations (very_good_analysis).

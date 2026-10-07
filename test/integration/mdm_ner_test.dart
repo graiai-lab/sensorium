@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lens/lens.dart';
+import 'package:sensorium/models/mdm_feedback.dart';
 import 'package:sensorium/models/mdm_result.dart';
 
 /// Integration tests for the MDM NER model.
@@ -170,6 +171,38 @@ PLAN:
         );
         // ignore: avoid_print, integration test output for manual inspection
         print('  Overall: ${result.levelName}');
+      });
+
+      test('a real MDM run produces actionable billing feedback', () {
+        // The last live assertion from full_pipeline_test.dart, which was
+        // deleted on 2026-10-06 because the rest of it modelled the
+        // conversation-NER pipeline rejected on 2026-03-26.
+        // mdm_feedback_test.dart covers MdmFeedback.fromResult on
+        // hand-built results; this is the only place it is fed a result
+        // computed from the real model's output.
+        const soapNote = '''
+ASSESSMENT:
+1. Pneumonia requiring IV antibiotics and hospitalization.
+2. Acute kidney injury - creatinine trending up.
+
+PLAN:
+1. Continue vancomycin. Obtain blood cultures. Monitor respiratory status.
+2. IV fluids. Repeat BMP in AM. Nephrology consult if no improvement.''';
+
+        final result = MdmResult.fromEntities(
+          toMdmEntities(runMdmNer(soapNote)),
+        );
+        final feedback = MdmFeedback.fromResult(result);
+
+        expect(feedback.overallLevel, isNotEmpty);
+        expect(feedback.problemSummary, contains('entities'));
+        expect(feedback.dataSummary, contains('entities'));
+        expect(feedback.riskSummary, contains('entities'));
+        // ignore: avoid_print, integration test output for manual inspection
+        print(
+          '  feedback: ${feedback.overallLevel}, '
+          'weakest ${feedback.weakestCategories}',
+        );
       });
 
       test('returns empty entities for empty text', () {
