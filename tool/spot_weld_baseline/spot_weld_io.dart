@@ -1,0 +1,100 @@
+// Spot-weld baseline (PLAN 9.7): the Dart half.
+//
+// Two modes, both calling the PRODUCTION code so nothing is re-implemented:
+//
+//   prompts <fixtures_dir> <out.jsonl>
+//     For every ward_N_vN fixture, build the exact prompt
+//     SpotWeldService.applyDictationEdit sends (ClinicalPrompts.spotWeld on
+//     the trimmed prior note), and record whether LlmService would split it
+//     into a system turn (it splits on the literal 'Transcript:').
+//
+//   apply <raw.jsonl> <out.jsonl>
+//     Feed each raw model output back through SpotWeldService with a
+//     generator that returns it verbatim, and record what the app would
+//     show: the stripped editedNote, the diff hunks, the scanner findings.
+//
+// Usage: dart run tool/spot_weld_baseline/spot_weld_io.dart <mode> ...
+// Writes one line per fixture and flushes after each.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:sensorium/services/llm/clinical_prompts.dart';
+import 'package:sensorium/services/note_editing/spot_weld_service.dart';
+
+// LlmService._systemSplitMark; private there, so restated and checked here.
+const String _systemSplitMark = 'Transcript:';
+
+Future<void> main(List<String> args) async {
+  if (args.length != 3 || !{'prompts', 'apply'}.contains(args[0])) {
+    stderr.writeln(
+      'usage: prompts <fixtures_dir> <out.jsonl> | '
+      'apply <raw.jsonl> <out.jsonl>',
+    );
+    exit(2);
+  }
+  final out = File(args[2]).openWrite();
+  if (args[0] == 'prompts') {
+    final dirs =
+        Directory(args[1])
+            .listSync()
+            .whereType<Directory>()
+            .where((d) => RegExp(r'ward_\d+_v\d+$').hasMatch(d.path))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
+    for (final d in dirs) {
+      final id = d.uri.pathSegments.where((s) => s.isNotEmpty).last;
+      final prior = File('${d.path}/prior.md').readAsStringSync();
+      final dictation = File('${d.path}/dictation.txt').readAsStringSync();
+      // Same normalisation as applyDictationEdit before it builds the prompt.
+      final prompt = ClinicalPrompts.spotWeld(
+        priorNote: prior.trim(),
+        dictation: dictation,
+      );
+      out.writeln(
+        jsonEncode({
+          'id': id,
+          'prior': prior.trim(),
+          'dictation': dictation,
+          'prompt': prompt,
+          'systemSplitAt': prompt.indexOf(_systemSplitMark),
+        }),
+      );
+      await out.flush();
+      stdout.writeln('$id: prompt ${prompt.length} chars');
+    }
+  } else {
+    for (final line in File(args[1]).readAsLinesSync()) {
+      if (line.trim().isEmpty) continue;
+      final row = jsonDecode(line) as Map<String, dynamic>;
+      final raw = row['rawOutput'] as String;
+      final service = SpotWeldService(generator: (_) async => raw);
+      final r = await service.applyDictationEdit(
+        priorNote: row['prior'] as String,
+        dictation: row['dictation'] as String,
+      );
+      out.writeln(
+        jsonEncode({
+          'id': row['id'],
+          'editedNote': r.editedNote,
+          'isNoop': r.isNoop,
+          'hunks': [
+            for (final h in r.hunks)
+              {
+                'priorStart': h.priorStart,
+                'editedStart': h.editedStart,
+                'priorLines': h.priorLines,
+                'editedLines': h.editedLines,
+              },
+          ],
+          'findings': [for (final f in r.findings) f.toJson()],
+        }),
+      );
+      await out.flush();
+      stdout.writeln(
+        '${row['id']}: ${r.hunks.length} hunks, '
+        '${r.findings.length} findings',
+      );
+    }
+  }
+  await out.close();
+}

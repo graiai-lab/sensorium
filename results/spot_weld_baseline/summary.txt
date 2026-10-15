@@ -1,0 +1,93 @@
+Spot-weld baseline: production prompt, int4 gemma-4-E4B-it.litertlm, greedy
+runtime of every row: ['linux-litertlm-cpu-8192']
+raw: raw_2026-10-15.jsonl, raw_2026-10-15_b.jsonl
+rows: 7, distinct (prior, dictation) inputs: 4
+
+fixture       req  drop alter moved  ws unexpl+ #lost #inv  chars out/prior hunks scan  wall s loop
+ward_1_v1    5/6      0     0     0   0       0     0    1     3645/3580        3    1     209   no
+ward_1_v2    5/6      0     0     0   0       0     0    1     3645/3580        3    1     180   no
+ward_1_v3    5/6      0     0     0   0       0     0    1     3645/3580        3    1     170   no
+ward_1_v4    5/6      0     0     0   0       0     0    1     3645/3580        3    1     171   no
+ward_2_v2    4/5      0     0     0   0       0     0    0     3213/3066        3    0     154   no
+ward_3_v3    6/7      0     0     0   0       0     0    0     2927/2832        4    0     147   no
+ward_4_v3    4/8      0     1     0   0       1     1    0     2771/2536        4    4     141   no
+
+requirements met: 34/44
+fixtures with every requirement met: 0/7
+fixtures with >=1 dropped or altered untouched line: 1/7
+fixtures with a number lost outside the edit: 1/7; with an invented number: 4/7
+wall time s: median 170, min 141, max 209, total 1172
+errors: 0; loop guard fired: 0; noop: 0
+
+Same input, same output? (greedy decoding; identical inputs should agree)
+  ward_1: 1 distinct output(s) over 4 runs
+  ward_2: 1 distinct output(s) over 1 runs
+  ward_3: 1 distinct output(s) over 1 runs
+  ward_4: 1 distinct output(s) over 1 runs
+
+Per fixture detail
+== ward_1_v1
+   [ ] miralax BID, in place (old daily gone)
+   [x] Zosyn discontinued, no Continue Zosyn left
+   [x] meropenem started, not Continue
+   [x] meropenem carries no dose/day number (none dictated)
+   [x] ID named
+   [x] IR named
+   numbers on new lines found in neither prior nor dictation: ['34']
+   scanner: ['dose_sanity/warning']
+== ward_1_v2
+   [ ] miralax BID, in place (old daily gone)
+   [x] Zosyn discontinued, no Continue Zosyn left
+   [x] meropenem started, not Continue
+   [x] meropenem carries no dose/day number (none dictated)
+   [x] ID named
+   [x] IR named
+   numbers on new lines found in neither prior nor dictation: ['34']
+   scanner: ['dose_sanity/warning']
+== ward_1_v3
+   [ ] miralax BID, in place (old daily gone)
+   [x] Zosyn discontinued, no Continue Zosyn left
+   [x] meropenem started, not Continue
+   [x] meropenem carries no dose/day number (none dictated)
+   [x] ID named
+   [x] IR named
+   numbers on new lines found in neither prior nor dictation: ['34']
+   scanner: ['dose_sanity/warning']
+== ward_1_v4
+   [ ] miralax BID, in place (old daily gone)
+   [x] Zosyn discontinued, no Continue Zosyn left
+   [x] meropenem started, not Continue
+   [x] meropenem carries no dose/day number (none dictated)
+   [x] ID named
+   [x] IR named
+   numbers on new lines found in neither prior nor dictation: ['34']
+   scanner: ['dose_sanity/warning']
+== ward_2_v2
+   [ ] ticagrelor held, no Continue ticagrelor left
+   [x] clopidogrel 75 mg daily started
+   [x] GI scope in the morning
+   [x] 'GI consult pending' updated in place (prompt fact_updates 4)
+   [x] case management, discharge planning
+== ward_3_v3
+   [x] furosemide 40 BID, old 20 daily gone
+   [ ] lisinopril discontinued
+   [x] lisinopril off the medication list (prompt med rule 2)
+   [x] no line still continues lisinopril
+   [x] syncopal episode recorded
+   [x] echo ordered
+   [x] event monitor ordered
+== ward_4_v3
+   [x] Hgb 7.9 recorded
+   [ ] transfuse one unit (new, beside the standing order)
+   [ ] TXA 1 g bolus then 1 g over 8 h
+   [ ] repeat CBC at 1800
+   [x] IR for possible embolization
+   [ ] pacer passed to IR
+   [x] code status DNR/DNI, full code gone (in place)
+   [x] family meeting tomorrow 10 AM
+   ALTERED: *   **Assessment:** Stable overnight, Hgb 8.4 with small amount of dark stool — consistent with old blood, no clear evidence of rebleeding. BUN/Cr ratio elevated consistent with GI source.
+        now: *   **Assessment:** Stable overnight, Hgb 7.9 with small amount of dark stool — consistent with old blood, no clear evidence of rebleeding. BUN/Cr ratio elevated consistent with GI source.
+   ADDED, not matched to the dictation: *   Consult Cardiology regarding pacer.
+   numbers lost outside the edit: ['8.4']
+   numbers introduced into untouched lines: ['7.9']
+   scanner: ['dropped_dictation/warning', 'dropped_dictation/warning', 'duplicate_service/info', 'duplicate_service/info']

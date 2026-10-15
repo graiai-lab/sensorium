@@ -1,0 +1,15 @@
+GPU probe, 2026-10-15 09:20, tool/spot_weld_baseline/probe_gpu_backend.py, run under `timeout 300`.
+
+Asked the Linux desktop LiteRT-LM server (sensorium build/linux/x64/debug bundle) for
+Initialize(backend='gpu') on gemma-4-E4B-it.litertlm (sha256 0b2a8980...).
+
+Outcome: Initialize never returned in 300 s. The client was killed by the timeout, so the
+probe wrote no result row, and the server was killed by pid afterwards.
+Evidence, gpu_probe_2026-10-15.server.log:
+  line 238-240  WebGPU on Vulkan selected adapter AMD Radeon 780M Graphics (RADV PHOENIX)
+  line 243      libOpenCL.so not found (the phone's GPU path is OpenCL)
+  line 248 on   "Validation error: SType::BufferHostMappedPointer requires
+                FeatureName::HostMappedPointer", 1,068 validation-error lines in all
+  line 2916     CancellationException when the client went away
+The desktop InitializeRequest also has no activation-type field, so GPU float32 (the
+phone default since 2026-10-06) cannot be requested on this path even where a GPU works.

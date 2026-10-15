@@ -83,6 +83,13 @@ Bring the thalamus spot-weld experiment into sensorium as an optional edit layer
   successful with the others." UNMEASURED for spot-weld: no spot-weld output
   is stored anywhere, so there is no baseline yet. First step is a baseline on
   the ward fixtures, not a rewrite.
+  MEASURED 2026-10-15 (Linux LiteRT-LM, CPU, int4 E4B, prompt unchanged):
+  the 15 fixtures are only 4 distinct prior+dictation inputs (vN = the old
+  thalamus prompt version). 19/26 dictated requirements met; no input fully
+  correct; untouched lines kept verbatim except 1 altered in ward_4; ward_4
+  dropped 3 of 8 items (transfusion, TXA, CBC at 1800). Too small to rank a
+  multipass rewrite: about 40 distinct pairs are needed first.
+  `results/spot_weld_baseline/summary.txt`, `tool/spot_weld_baseline/`.
 - [x] **9.8** `ClinicalPrompts.editSoap` deleted 2026-10-06. It was referenced
   nowhere in `lib/`, only by its own test; both are gone.
 

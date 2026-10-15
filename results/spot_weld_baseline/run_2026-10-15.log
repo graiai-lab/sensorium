@@ -1,0 +1,24 @@
+starting LiteRT-LM server on 53707, log /home/grey/dev/graiai/sensorium/results/spot_weld_baseline/raw_2026-10-15.server.log
+model loaded in 1s  {"backend": "cpu", "maxTokens": 8192}
+[1/15] ward_1_v1: 3645c (prior 3580c) in 209s
+[2/15] ward_1_v2: 3645c (prior 3580c) in 180s
+[3/15] ward_1_v3: 3645c (prior 3580c) in 170s
+[4/15] ward_1_v4: 3645c (prior 3580c) in 171s
+Traceback (most recent call last):
+  File "/home/grey/dev/graiai/sensorium/tool/spot_weld_baseline/run_spot_weld_linux.py", line 157, in <module>
+    main()
+  File "/home/grey/dev/graiai/sensorium/tool/spot_weld_baseline/run_spot_weld_linux.py", line 112, in main
+    for resp in stub.Chat(pb.ChatRequest(
+  File "/home/grey/dev/graiai/thalamus/venv/lib/python3.12/site-packages/grpc/_channel.py", line 547, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/home/grey/dev/graiai/thalamus/venv/lib/python3.12/site-packages/grpc/_channel.py", line 956, in _next
+    _common.wait(self._state.condition.wait, _response_ready)
+  File "/home/grey/dev/graiai/thalamus/venv/lib/python3.12/site-packages/grpc/_common.py", line 154, in wait
+    _wait_once(wait_fn, MAXIMUM_WAIT_TIMEOUT, spin_cb)
+  File "/home/grey/dev/graiai/thalamus/venv/lib/python3.12/site-packages/grpc/_common.py", line 114, in _wait_once
+    wait_fn(timeout=timeout)
+  File "/usr/lib/python3.12/threading.py", line 359, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
