@@ -3,8 +3,8 @@
 Spot-weld here means adding what the draft left out (Grey, 2026-10-15:
 "for now, we'll just add things"). Each case is:
 
-  prior      Gemma's saved draft for one harness case (follow-up arm
-             linux_multipass_group, admission arm linux_admission40_C2)
+  prior      Gemma's saved draft for one harness case, from the best Linux
+             run of its note type (ARMS below; consult has no data)
   dictation  the facts that draft missed, as a clinician would say them,
              hand-written from the anchor scorer's miss list
   req        one requirement per dictated fact: target sections and
@@ -44,7 +44,11 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REPO = SCRIPT_DIR.parent.parent
 FIXTURES = REPO / 'test' / 'fixtures' / 'spot_weld_adds'
 RUNS = REPO.parent / 'thalamus' / 'harness' / 'runs'
-ARMS = {'va_': 'linux_multipass_group', 'adm_': 'linux_admission40_C2'}
+# The best Linux run of each note type with drafts. Consult has no
+# conversation data, so no drafts and no cases.
+ARMS = {'va_': 'linux_multipass_group', 'adm_': 'linux_admission40_C2',
+        'er_': 'linux_er40_base', 'ip_': 'linux_ip40_base',
+        'oi_': 'linux_oi40_base'}
 
 
 def drafts(arm: str) -> dict[str, str]:

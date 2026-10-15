@@ -23,8 +23,11 @@ def main() -> None:
     with OUT.open('w') as fh:
         fh.write(
             'Spot-weld ADD dictations, for your check before they count.\n'
-            f'{len(rows)} cases: 40 follow-up (Gemma draft linux_multipass_group), '
-            '40 admission H&P (linux_admission40_C2).\n'
+            f'{len(rows)} cases, by note type: '
+            + ', '.join(f'{p} {sum(r["id"].startswith(p) for r in rows)}'
+                        for p in ('va_', 'adm_', 'er_', 'ip_', 'oi_'))
+            + ' (follow-up, admission, ED, inpatient, new patient).\n'
+            'Each draft is the best Linux run of its type; consult has no data.\n'
             f'{n_req} dictated facts. {n_drop} missed facts left out, each with why. '
             f'{n_merged} folded into another requirement.\n'
             'A case with no dictation has nothing the draft truly missed; it is not run.\n'

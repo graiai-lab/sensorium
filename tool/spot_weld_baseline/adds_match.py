@@ -12,9 +12,10 @@ match inside '170').
 """
 import re
 
-# Reference section key -> header words the drafts use. Read off the two
-# runs' headers: follow-up uses 'Interval History' and 'Reason for Visit',
-# admission uses 'History of Present Illness' and 'Reason for Admission'.
+# Reference section key -> header words the drafts use, read off the
+# turn files of every note type with drafts: follow-up 'Interval History',
+# the others 'History of Present Illness'; 'Reason for Visit', 'Reason for
+# Admission'; the ED's three extra sections.
 SECTION_HEADERS = {
     'reason': ('reason for',),
     'hpi': ('interval history', 'history of present illness'),
@@ -26,6 +27,10 @@ SECTION_HEADERS = {
     'exam': ('physical exam',),
     'data': ('data',),
     'ap': ('assessment and plan',),
+    # ED only (erInitial.json turns).
+    'edcourse': ('ed course',),
+    'mdm': ('medical decision making',),
+    'disposition': ('disposition',),
 }
 HEADER = re.compile(r'^#{1,3}\s*(.+?)\s*$')
 
