@@ -38,6 +38,10 @@ class SensoriumApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Sensorium',
+      // Demo takes are filmed on a debug build, which keeps run-as for
+      // pulling the encounter to check the note against its own
+      // transcript; the DEBUG ribbon was in every frame of take12.
+      debugShowCheckedModeBanner: false,
       theme: sensoriumTheme(Brightness.light),
       darkTheme: sensoriumTheme(Brightness.dark),
       // Normally '/'. A dev build can open straight into a dev screen:
