@@ -25,15 +25,40 @@ import 'package:sensorium/services/note_editing/spot_weld_service.dart';
 const String _systemSplitMark = 'Transcript:';
 
 Future<void> main(List<String> args) async {
-  if (args.length != 3 || !{'prompts', 'apply'}.contains(args[0])) {
+  if (args.length != 3 || !{'prompts', 'cases', 'apply'}.contains(args[0])) {
     stderr.writeln(
       'usage: prompts <fixtures_dir> <out.jsonl> | '
+      'cases <cases.jsonl> <out.jsonl> | '
       'apply <raw.jsonl> <out.jsonl>',
     );
     exit(2);
   }
   final out = File(args[2]).openWrite();
-  if (args[0] == 'prompts') {
+  if (args[0] == 'cases') {
+    // The ADD cases (build_adds_cases.py): one JSON line per case carrying
+    // its own prior and dictation. Same prompt construction as 'prompts'.
+    for (final line in File(args[1]).readAsLinesSync()) {
+      if (line.trim().isEmpty) continue;
+      final row = jsonDecode(line) as Map<String, dynamic>;
+      final prior = (row['prior'] as String).trim();
+      final dictation = row['dictation'] as String;
+      final prompt = ClinicalPrompts.spotWeld(
+        priorNote: prior,
+        dictation: dictation,
+      );
+      out.writeln(
+        jsonEncode({
+          'id': row['id'],
+          'prior': prior,
+          'dictation': dictation,
+          'prompt': prompt,
+          'systemSplitAt': prompt.indexOf(_systemSplitMark),
+        }),
+      );
+      await out.flush();
+      stdout.writeln('${row['id']}: prompt ${prompt.length} chars');
+    }
+  } else if (args[0] == 'prompts') {
     final dirs =
         Directory(args[1])
             .listSync()
