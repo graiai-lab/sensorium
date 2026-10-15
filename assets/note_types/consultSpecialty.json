@@ -6,6 +6,18 @@
     "Histories"
   ],
   "notMentioned": "[NOT MENTIONED]",
+  "displayOrder": [
+    "Reason for Consult",
+    "Assessment and Plan",
+    "History of Present Illness",
+    "Past Medical History",
+    "Medications",
+    "Social History",
+    "Family History",
+    "Review of Systems",
+    "Physical Exam",
+    "Data"
+  ],
   "turns": [
     {
       "section": "History of Present Illness",

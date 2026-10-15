@@ -90,6 +90,52 @@ final RegExp _headingLine = RegExp(r'^\s*#{1,6}\s');
 String _stripHeading(String body) =>
     body.split('\n').where((l) => !_headingLine.hasMatch(l)).join('\n').trim();
 
+/// Drops, as tokens stream, a heading line the model writes at the start
+/// of a non-grouped turn.
+///
+/// The live view writes `## Section` itself before each turn; the asks name
+/// that heading in quotes and the model often opens its answer with it
+/// again (take12, 2026-10-15: 5 of 8 admission turns). [_stripHeading] does
+/// this for the saved note; this does it for what is on screen while the
+/// note is written, so the two agree.
+class LeadingHeadingFilter {
+  LeadingHeadingFilter({required this.active});
+
+  /// False for a grouped turn, whose own sub-headings are the content.
+  final bool active;
+
+  final StringBuffer _pending = StringBuffer();
+  bool _decided = false;
+  bool _skipBlank = false;
+
+  /// The text to show for [token], possibly empty while undecided.
+  String add(String token) {
+    if (!active) return token;
+    if (_decided) {
+      if (!_skipBlank) return token;
+      final t = token.replaceFirst(RegExp(r'^\n+'), '');
+      if (t.isNotEmpty) _skipBlank = false;
+      return t;
+    }
+    _pending.write(token);
+    final lead = _pending.toString().trimLeft();
+    if (lead.isEmpty) return '';
+    if (!_headingLine.hasMatch(lead) && !lead.startsWith('#')) {
+      _decided = true;
+      return _pending.toString();
+    }
+    final nl = lead.indexOf('\n');
+    if (nl < 0) return '';
+    _decided = true;
+    if (!_headingLine.hasMatch(lead.substring(0, nl + 1))) {
+      return _pending.toString();
+    }
+    final rest = lead.substring(nl + 1).replaceFirst(RegExp(r'^\n+'), '');
+    _skipBlank = rest.isEmpty;
+    return rest;
+  }
+}
+
 bool _isEmpty(String body) {
   final s = _stripHeading(body);
   return s.isEmpty || s == kNotMentioned;

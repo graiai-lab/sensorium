@@ -104,10 +104,20 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     final typeName = e['interruptedNoteType'] as String?;
-    final type = NoteType.values.firstWhere(
-      (t) => t.name == typeName,
-      orElse: () => NoteType.outpatientFollowup,
-    );
+    // An interrupted note resumes as the type it was being generated as,
+    // or not at all: falling back to follow-up would finish another type's
+    // note as a follow-up note.
+    final type = NoteType.values.where((t) => t.name == typeName).firstOrNull;
+    if (type == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Cannot resume: unknown note type "${typeName ?? ''}".',
+          ),
+        ),
+      );
+      return;
+    }
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => EncounterScreen(
@@ -223,6 +233,9 @@ class _HomeScreenState extends State<HomeScreen> {
               builder: (_) => EncounterScreen(
                 mode: mode,
                 isDemo: _settingsService.isDemoMode,
+                initialNoteType: _settingsService.lastNoteType,
+                onNoteTypeChanged: (t) =>
+                    unawaited(_settingsService.setLastNoteType(t)),
               ),
             ),
           )

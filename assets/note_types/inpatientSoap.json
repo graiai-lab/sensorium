@@ -4,6 +4,12 @@
   "note": "Four sections, the ones the single-call prompt asks for (harness/prompts/note_inpatientSoap.txt). A progress note carries no static history: the first ask is Interval History, meaning what changed since the last note, which is why it keeps the no-opening-age sentence. Unmeasured: no reference exists for cases_ip40 yet.",
   "grouped": [],
   "notMentioned": "[NOT MENTIONED]",
+  "displayOrder": [
+    "Assessment and Plan",
+    "Interval History",
+    "Physical Exam",
+    "Data"
+  ],
   "turns": [
     {
       "section": "Interval History",

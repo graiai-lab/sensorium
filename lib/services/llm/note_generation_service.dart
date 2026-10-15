@@ -17,15 +17,14 @@ export 'package:sensorium/models/note_type.dart';
 
 /// Orchestrates clinical note generation from a transcript.
 ///
-/// Outpatient follow-up notes are generated MULTIPASS (Phase 15): one Gemma
-/// conversation, one ask per section, headings prepended in code; a long
-/// transcript is chunked at speaker turns and the chunks' sections are
-/// added together with no merge call. See `multipass_note.dart` for the
-/// measurements. The other note types keep the single-call path: a
-/// single-pass note-type prompt when the prompt fits, map-reduce (chunk ->
-/// partials -> merge) when it does not. Either way the generated note can
-/// then be merged with a prior note using the precedence-aware prior-merge
-/// prompt (today wins on conflict, prior persists when today silent).
+/// Every note type is generated MULTIPASS: one Gemma conversation, one ask
+/// per section from that type's turn file (`assets/note_types/<id>.json`),
+/// headings prepended in code; a long transcript is chunked at speaker
+/// turns and the chunks' sections are added together with no merge call.
+/// See `multipass_note.dart` and [usesMultipass] for the measurements. The
+/// generated note can then be merged with a prior note using the
+/// precedence-aware prior-merge prompt (today wins on conflict, prior
+/// persists when today silent).
 ///
 /// Exposes progress status and the final streamed output via ChangeNotifier.
 /// Intermediate chunk generations are NOT shown to listeners; only the final
@@ -142,7 +141,7 @@ class NoteGenerationService extends ChangeNotifier {
   Stream<String> generateFromTranscript(
     String transcript, {
     String? previousNote,
-    NoteType noteType = NoteType.outpatientFollowup,
+    required NoteType noteType,
   }) async* {
     if (_isGenerating) return;
     _isGenerating = true;
@@ -278,6 +277,7 @@ class NoteGenerationService extends ChangeNotifier {
     );
     final controller = StreamController<String>();
     var first = true;
+    var heading = LeadingHeadingFilter(active: false);
     final done = runner
         .run(
           transcript,
@@ -286,6 +286,9 @@ class NoteGenerationService extends ChangeNotifier {
                 ? 'Writing $section, chunk ${chunk + 1} of $chunkCount...'
                 : 'Writing $section...';
             notifyListeners();
+            heading = LeadingHeadingFilter(
+              active: !kGroupedSections.contains(section),
+            );
             if (!live) return;
             final sep = first ? '' : '\n\n';
             first = false;
@@ -294,7 +297,9 @@ class NoteGenerationService extends ChangeNotifier {
             );
           },
           onToken: (chunk, section, token) {
-            if (live) controller.add(token);
+            // The model's own copy of the heading this view already wrote.
+            final shown = heading.add(token);
+            if (live && shown.isNotEmpty) controller.add(shown);
           },
           stopRequested: () => _stopRequested,
           journal: journal,

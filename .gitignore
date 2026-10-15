@@ -47,3 +47,4 @@ assets/*.wav
 
 # Sim-experiment VAD segments (34MB local audio; not for git or the APK asset bundle)
 assets/test_audio/vad_segments/
+__pycache__/

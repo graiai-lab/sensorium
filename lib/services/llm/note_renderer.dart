@@ -30,31 +30,11 @@
 /// Dart port of `thalamus/harness/render_note.py`.
 library;
 
-/// The order sections are emitted in, matching the prompt's own palette.
-/// The bare forms (`Past Medical History` without the abbreviation) are the
-/// multipass headings, written by the grouped Histories turn and by the
-/// section asks; they rank beside their abbreviated twins.
-const List<String> kCanonicalSectionOrder = [
-  'Reason for Visit',
-  'Reason for Consult',
-  'Assessment and Plan',
-  'Disposition',
-  'Interval History',
-  'History of Present Illness (HPI)',
-  'Past Medical History (PMH)',
-  'Past Medical History',
-  'Past Surgical History (PSH)',
-  'Medications',
-  'Allergies',
-  'Social History (SH)',
-  'Social History',
-  'Family History (FH)',
-  'Family History',
-  'Review of Systems (ROS)',
-  'Review of Systems',
-  'Physical Exam',
-  'Data',
-];
+/// A heading compared without a trailing abbreviation, so `Past Medical
+/// History (PMH)` (the merge prompt's palette) ranks with `Past Medical
+/// History` (the multipass heading).
+final RegExp _abbrev = RegExp(r'\s*\([A-Za-z&]+\)\s*$');
+String _bare(String name) => name.replaceFirst(_abbrev, '').trim();
 
 final RegExp _heading = RegExp(r'^##\s+(.+?)\s*$');
 final RegExp _boldLabel = RegExp(r'^(\s*[-*]?\s*)(\*\*.+?:\*\*)(.*)$');
@@ -124,8 +104,17 @@ class _Section {
   final List<String> body = [];
 }
 
-/// Clean and reorder [note]. Returns the rendered note.
-String renderNote(String note) {
+/// Clean [note] and put its sections in [order], the note type's own
+/// display order (`displayOrder` in `assets/note_types/<id>.json`, read by
+/// NoteTypeSpec). A section not in [order] keeps its place after the
+/// listed ones.
+///
+/// [order] is required: the fixed list this replaced was written for the
+/// follow-up note, so every other type's History of Present Illness, Reason
+/// for Admission, ED Course and Medical Decision Making sank to the bottom
+/// (40 of 40 phone admission notes opened with Assessment and Plan,
+/// phone_admission40_gpu_a511ea8, measured 2026-10-15).
+String renderNote(String note, {required List<String> order}) {
   final head = StringBuffer();
   final sections = <_Section>[];
   _Section? current;
@@ -180,9 +169,10 @@ String renderNote(String note) {
     }
   }
 
+  final wanted = [for (final s in order) _bare(s)];
   int rank(String name) {
-    final i = kCanonicalSectionOrder.indexOf(name);
-    return i < 0 ? kCanonicalSectionOrder.length : i;
+    final i = wanted.indexOf(_bare(name));
+    return i < 0 ? wanted.length : i;
   }
 
   final indexed = List.generate(kept.length, (i) => i)

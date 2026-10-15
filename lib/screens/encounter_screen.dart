@@ -21,6 +21,7 @@ import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
 import 'package:sensorium/services/llm/note_renderer.dart';
+import 'package:sensorium/services/llm/note_type_spec.dart';
 import 'package:sensorium/services/ner/mdm_ner_service.dart';
 import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/services/note/number_consistency_guard.dart';
@@ -60,6 +61,14 @@ class EncounterScreen extends StatefulWidget {
   final String? initialTranscript;
   final NoteType? resumeNoteType;
 
+  /// The note type to start on: the clinician's last choice, from
+  /// SettingsService. Null when none was ever chosen, and then Generate
+  /// asks for one instead of assuming follow-up.
+  final NoteType? initialNoteType;
+
+  /// Told when the clinician picks a note type, so the choice persists.
+  final ValueChanged<NoteType>? onNoteTypeChanged;
+
   /// Stands in for the screen's own [ModelManager] in tests, so the resume
   /// auto-start can be driven without the Gemma plugin.
   @visibleForTesting
@@ -79,6 +88,8 @@ class EncounterScreen extends StatefulWidget {
     this.initialSimTranscript,
     this.initialTranscript,
     this.resumeNoteType,
+    this.initialNoteType,
+    this.onNoteTypeChanged,
     this.initialSimFeedback,
     this.modelManagerOverride,
     this.llmServiceOverride,
@@ -119,9 +130,11 @@ class _EncounterScreenState extends State<EncounterScreen> {
   List<NumberFlag> _numberFlags = <NumberFlag>[];
   List<String> _sectionConflicts = <String>[];
 
-  // Note-type selection for generation. Persists for the encounter.
-  // Default follow-up is the most common clinic use case.
-  NoteType _noteType = NoteType.outpatientFollowup;
+  // Note-type selection for generation. Starts on the clinician's last
+  // choice; null until one is made. There is no default type: a default of
+  // follow-up generated an admission visit as a follow-up note (take12,
+  // 2026-10-15).
+  late NoteType? _noteType = widget.resumeNoteType ?? widget.initialNoteType;
 
   // Repaint cadence for streamed LLM output (note generation + sim debrief).
   // Neither is real-time, so coalescing paints to ~2x/second is smooth
@@ -453,6 +466,17 @@ class _EncounterScreenState extends State<EncounterScreen> {
   }
 
   Future<void> _generateNote() async {
+    final noteType = _noteType;
+    if (noteType == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Choose a note type before generating.'),
+          ),
+        );
+      }
+      return;
+    }
     if (_modelManager.status == ModelStatus.notDownloaded ||
         _modelManager.status == ModelStatus.error) {
       if (mounted) {
@@ -511,10 +535,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
       debugPrint('pre-generation save failed: $e');
     }
 
-    // NoteGenerationService routes outpatient follow-up through the
-    // multipass conversation and the other note types by prompt length
-    // (single-pass or map-reduce), then LLM-merges with previousNote if
-    // given.
+    // NoteGenerationService runs every note type through the multipass
+    // conversation, then LLM-merges with previousNote if given.
     // Intermediate stages run silently; we stream only the FINAL stage.
     final buffer = StringBuffer();
     var lastPaint = DateTime.now();
@@ -522,7 +544,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
         .generateFromTranscript(
           transcript,
           previousNote: previousNote,
-          noteType: _noteType,
+          noteType: noteType,
         )
         .forEach((token) {
           buffer.write(token);
@@ -550,7 +572,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
           }
         });
 
-    // Multipass (outpatient follow-up) hands over the assembled note: each
+    // Multipass (every note type) hands over the assembled note: each
     // turn already trimmed, headings placed. The token buffer is only the
     // note on the single-call paths.
     final assembled = _noteGenService.finalNote;
@@ -577,7 +599,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
     // takes it to 100% and removes empty labels, placeholder-only lines and
     // duplicate lines. It only ever DELETES contentless text or moves whole
     // sections -- clinical sentences are never reworded.
-    final rendered = renderNote(finalNote);
+    final rendered = renderNote(
+      finalNote,
+      order: (await NoteTypeSpec.load(noteType)).displayOrder,
+    );
     if (rendered != finalNote) {
       unawaited(
         _captureLog.log('note_render', {
@@ -1248,7 +1273,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
     return PopupMenuButton<NoteType>(
       tooltip: 'Note type for generation',
       initialValue: _noteType,
-      onSelected: (type) => setState(() => _noteType = type),
+      onSelected: (type) {
+        setState(() => _noteType = type);
+        widget.onNoteTypeChanged?.call(type);
+      },
       itemBuilder: (_) => NoteType.values
           .map(
             (t) => PopupMenuItem<NoteType>(
@@ -1273,7 +1301,9 @@ class _EncounterScreenState extends State<EncounterScreen> {
         child: Row(
           children: [
             Text(
-              _noteTypeLabels[_noteType] ?? _noteType.name,
+              _noteType == null
+                  ? 'Note type'
+                  : _noteTypeLabels[_noteType] ?? _noteType!.name,
               style: const TextStyle(fontSize: 14),
             ),
             const Icon(Icons.arrow_drop_down, size: 20),

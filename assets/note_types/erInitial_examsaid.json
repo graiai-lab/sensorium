@@ -6,6 +6,21 @@
     "Histories"
   ],
   "notMentioned": "[NOT MENTIONED]",
+  "displayOrder": [
+    "Reason for Visit",
+    "Assessment and Plan",
+    "Disposition",
+    "History of Present Illness",
+    "Past Medical History",
+    "Medications",
+    "Social History",
+    "Family History",
+    "Review of Systems",
+    "Physical Exam",
+    "Data",
+    "ED Course",
+    "Medical Decision Making"
+  ],
   "turns": [
     {
       "section": "History of Present Illness",

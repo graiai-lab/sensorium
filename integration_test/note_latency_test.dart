@@ -31,8 +31,9 @@ import '_long_transcripts.g.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('CPU note-generation latency vs transcript length',
-      (tester) async {
+  testWidgets('CPU note-generation latency vs transcript length', (
+    tester,
+  ) async {
     await FlutterGemma.initialize();
 
     // Reuse the already-pushed model (install-from-file is idempotent).
@@ -43,9 +44,9 @@ void main() {
         .where((f) => f.path.endsWith('.litertlm'))
         .toList();
     expect(localModels, isNotEmpty, reason: 'No .litertlm in ${appDir.path}');
-    await FlutterGemma.installModel(modelType: ModelType.gemmaIt)
-        .fromFile(localModels.first.path)
-        .install();
+    await FlutterGemma.installModel(
+      modelType: ModelType.gemmaIt,
+    ).fromFile(localModels.first.path).install();
 
     // Real app path: LlmService.loadModel() uses PreferredBackend.cpu (the
     // committed-pending fix), then NoteGenerationService orchestrates
@@ -58,7 +59,8 @@ void main() {
     final noteGen = NoteGenerationService(llm);
     final resultsFile = File('${appDir.path}/note_latency_results.tsv');
     await resultsFile.writeAsString(
-        'label\tchars\tchunks\tsecs\tnote_chars\ttok_per_s_approx\n');
+      'label\tchars\tchunks\tsecs\tnote_chars\ttok_per_s_approx\n',
+    );
 
     final cases = <String, String>{
       'singlePass_16k': LongTranscripts.singlePass,
@@ -75,7 +77,14 @@ void main() {
 
       final sw = Stopwatch()..start();
       final buffer = StringBuffer();
-      await noteGen.generateFromTranscript(transcript).forEach(buffer.write);
+      await noteGen
+          .generateFromTranscript(
+            transcript,
+            noteType: noteTypeFromDefine(
+              const String.fromEnvironment('NOTE_TYPE'),
+            ),
+          )
+          .forEach(buffer.write);
       sw.stop();
 
       // The streamed buffer is only the FINAL stage; currentOutput holds the
@@ -84,11 +93,15 @@ void main() {
       final secs = sw.elapsedMilliseconds / 1000.0;
       // ~4 chars/token; final-note tokens only (intermediate chunks excluded).
       final approxTps = (note.length / 4 / secs).toStringAsFixed(1);
-      final line = '$label\t${transcript.length}\t$chunks\t'
+      final line =
+          '$label\t${transcript.length}\t$chunks\t'
           '${secs.toStringAsFixed(1)}\t${note.length}\t$approxTps';
       // Append immediately so partial results survive a later crash.
-      await resultsFile.writeAsString('$line\n', mode: FileMode.append,
-          flush: true);
+      await resultsFile.writeAsString(
+        '$line\n',
+        mode: FileMode.append,
+        flush: true,
+      );
       debugPrint('LATENCY $line');
       expect(note.length, greaterThan(100), reason: '$label produced no note');
     }

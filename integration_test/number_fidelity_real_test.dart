@@ -39,11 +39,13 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   const backendName = String.fromEnvironment('BACKEND', defaultValue: 'cpu');
-  const backend =
-      backendName == 'gpu' ? PreferredBackend.gpu : PreferredBackend.cpu;
+  const backend = backendName == 'gpu'
+      ? PreferredBackend.gpu
+      : PreferredBackend.cpu;
 
-  testWidgets('real-world number fidelity via pipeline on $backendName',
-      (tester) async {
+  testWidgets('real-world number fidelity via pipeline on $backendName', (
+    tester,
+  ) async {
     await FlutterGemma.initialize();
 
     final appDir = await getApplicationDocumentsDirectory();
@@ -53,12 +55,14 @@ void main() {
         .where((f) => f.path.endsWith('.litertlm'))
         .toList();
     expect(localModels, isNotEmpty, reason: 'No .litertlm in ${appDir.path}');
-    await FlutterGemma.installModel(modelType: ModelType.gemmaIt)
-        .fromFile(localModels.first.path)
-        .install();
+    await FlutterGemma.installModel(
+      modelType: ModelType.gemmaIt,
+    ).fromFile(localModels.first.path).install();
 
-    debugPrint('MODEL_READY backend=$backendName cases='
-        '${kNumberFidelityCases.length}');
+    debugPrint(
+      'MODEL_READY backend=$backendName cases='
+      '${kNumberFidelityCases.length}',
+    );
 
     for (final c in kNumberFidelityCases) {
       // Fresh model + service per transcript (clean state; avoids GPU OOM).
@@ -69,8 +73,10 @@ void main() {
       // ignore: avoid_redundant_argument_values
       final loaded = await llm.loadModel(backend: backend);
       if (!loaded) {
-        debugPrint('MODEL_LOAD_FAILED backend=$backendName id=${c.id} '
-            'info=${llm.debugInfo}');
+        debugPrint(
+          'MODEL_LOAD_FAILED backend=$backendName id=${c.id} '
+          'info=${llm.debugInfo}',
+        );
         fail('model load failed: ${llm.debugInfo}');
       }
       final noteGen = NoteGenerationService(llm);
@@ -78,12 +84,21 @@ void main() {
       final chunks = TranscriptChunker.needsMapReduce(c.transcript)
           ? TranscriptChunker.split(c.transcript).length
           : 1;
-      debugPrint('GEN_START id=${c.id} chars=${c.transcript.length} '
-          'chunks=$chunks path=${chunks == 1 ? "single" : "mapreduce"}');
+      debugPrint(
+        'GEN_START id=${c.id} chars=${c.transcript.length} '
+        'chunks=$chunks path=${chunks == 1 ? "single" : "mapreduce"}',
+      );
 
       final buf = StringBuffer();
       try {
-        await noteGen.generateFromTranscript(c.transcript).forEach(buf.write);
+        await noteGen
+            .generateFromTranscript(
+              c.transcript,
+              noteType: noteTypeFromDefine(
+                const String.fromEnvironment('NOTE_TYPE'),
+              ),
+            )
+            .forEach(buf.write);
       } on Object catch (e) {
         debugPrint('GEN_ERROR id=${c.id} error=$e');
       }
@@ -120,9 +135,11 @@ void main() {
         }
       }
 
-      debugPrint('RESULT backend=$backendName id=${c.id} '
-          'note_chars=${note.length} corrupt=${corrupt.length} '
-          'CORRUPT=${corrupt.join("|")}');
+      debugPrint(
+        'RESULT backend=$backendName id=${c.id} '
+        'note_chars=${note.length} corrupt=${corrupt.length} '
+        'CORRUPT=${corrupt.join("|")}',
+      );
       debugPrint('NOTENUMS id=${c.id} ${noteNums.join(" ")}');
       debugPrint('NOTE_BEGIN id=${c.id}\n$note\nNOTE_END id=${c.id}');
     }

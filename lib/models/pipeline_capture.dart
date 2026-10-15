@@ -159,8 +159,8 @@ class NoteGenerationCapture {
   /// -> merge) instead of single-pass.
   bool usedMapReduce = false;
 
-  /// Whether the note came from the multipass conversation (outpatient
-  /// follow-up): one ask per section, headings prepended in code.
+  /// Whether the note came from the multipass conversation (every note
+  /// type): one ask per section, headings prepended in code.
   bool usedMultipass = false;
 
   /// Every multipass turn, every chunk, in the order they ran.

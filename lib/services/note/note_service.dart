@@ -6,7 +6,6 @@ import 'package:sensorium/models/mdm_result.dart';
 import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/llm/multipass_journal.dart';
-import 'package:sensorium/services/note/note_merger.dart';
 
 /// Manages note state, merging, and persistence.
 class NoteService extends ChangeNotifier {
@@ -30,13 +29,6 @@ class NoteService extends ChangeNotifier {
       _currentNote = note;
       notifyListeners();
     }
-  }
-
-  /// Merge a model-generated update into the current note.
-  void mergeUpdate(String update) {
-    _noteHistory.add(_currentNote);
-    _currentNote = NoteMerger.merge(_currentNote, update);
-    notifyListeners();
   }
 
   /// Replace the entire note (for first generation).

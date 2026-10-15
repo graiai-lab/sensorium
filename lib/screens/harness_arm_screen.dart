@@ -13,6 +13,7 @@ import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:sensorium/services/llm/note_generation_service.dart';
 import 'package:sensorium/services/llm/note_renderer.dart';
+import 'package:sensorium/services/llm/note_type_spec.dart';
 import 'package:sensorium/services/platform/generation_foreground_service.dart';
 
 /// DEV-ONLY: run the harness dev set THROUGH THE DEVICE and write real notes.
@@ -68,7 +69,12 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
   /// Every bundled case id, read from the asset manifest so adding a
   /// transcript needs no code change.
   Future<List<String>> _caseIds() async => HarnessCases.require(
+    // The analyzer sees the define's compile-time value '' and calls the
+    // argument redundant; the build sets it, and _run refuses an empty one.
+    // ignore: avoid_redundant_argument_values
     await HarnessCases.ids(prefix: _casePrefix),
+    // Same: a build-time define, not the default.
+    // ignore: avoid_redundant_argument_values
     prefix: _casePrefix,
   );
 
@@ -80,22 +86,17 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
   static const String _autorunRaw = String.fromEnvironment('AUTORUN');
   static bool get _autorun => _autorunRaw == 'true' || _autorunRaw == '1';
 
-  /// Which note type every case is generated as. Default: outpatient
-  /// follow-up, the type the va_* reference facts were written for.
-  /// --dart-define=NOTE_TYPE=admissionHp runs the admission path.
-  static const String _noteTypeName = String.fromEnvironment(
-    'NOTE_TYPE',
-    defaultValue: 'outpatientFollowup',
-  );
-  static NoteType get _noteType =>
-      NoteType.values.firstWhere((t) => t.name == _noteTypeName);
+  /// Which note type every case is generated as:
+  /// `--dart-define=NOTE_TYPE=<NoteType name>`. Required, with no default:
+  /// a default of follow-up quietly ran other types' cases as follow-up
+  /// notes.
+  static const String _noteTypeName = String.fromEnvironment('NOTE_TYPE');
+  static NoteType get _noteType => noteTypeFromDefine(_noteTypeName);
 
-  /// Only bundled cases whose id starts with this run. Default va_, the 40
-  /// holdout; CASE_PREFIX=adm_ runs the admission set.
-  static const String _casePrefix = String.fromEnvironment(
-    'CASE_PREFIX',
-    defaultValue: 'va_',
-  );
+  /// Only bundled cases whose id starts with this: --dart-define=
+  /// CASE_PREFIX=va_ (follow-up holdout), adm_, er_, ip_ or oi_. Required,
+  /// for the same reason as NOTE_TYPE.
+  static const String _casePrefix = String.fromEnvironment('CASE_PREFIX');
 
   /// GPU is opt-in: --dart-define=BACKEND=gpu. Class-level so the written
   /// row can name the backend and activation it ran under, not just the
@@ -138,6 +139,13 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
 
   Future<void> _run() async {
     if (_running) return;
+    if (_noteTypeName.isEmpty || _casePrefix.isEmpty) {
+      _say(
+        'NOT RUN: build with --dart-define=NOTE_TYPE=<type> and '
+        '--dart-define=CASE_PREFIX=<prefix>; neither has a default.',
+      );
+      return;
+    }
     setState(() => _running = true);
     // Hold the screen on for the whole run. With the screen off OxygenOS
     // killed the app mid-run (2026-09-13, 21:24, 'has died: fg BKUP',
@@ -264,7 +272,12 @@ class _HarnessArmScreenState extends State<HarnessArmScreen> {
           // The assembled note before the renderer: what the harness scored.
           final output = _noteGen.finalNote ?? _noteGen.currentOutput;
           // The same pass encounter_screen applies: the note a clinician sees.
-          final rendered = output.isEmpty ? '' : renderNote(output);
+          final rendered = output.isEmpty
+              ? ''
+              : renderNote(
+                  output,
+                  order: (await NoteTypeSpec.load(_noteType)).displayOrder,
+                );
 
           // Per chunk, the sections in turn order; the harness's `chunks`.
           final turns = cap?.multipassTurns ?? const <MultipassTurnRecord>[];

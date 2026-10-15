@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -129,7 +130,10 @@ void main() {
         releaseForeground: () async {},
       );
       await svc
-          .generateFromTranscript('DOCTOR hi\n\nPATIENT hello')
+          .generateFromTranscript(
+            'DOCTOR hi\n\nPATIENT hello',
+            noteType: NoteType.outpatientFollowup,
+          )
           .drain<void>();
       final key = MultipassJournal.keyFor(
         noteType: 'outpatientFollowup',
@@ -161,7 +165,12 @@ void main() {
           releaseForeground: () async {},
         );
         final streamed = StringBuffer();
-        await svc.generateFromTranscript(transcript).forEach(streamed.write);
+        await svc
+            .generateFromTranscript(
+              transcript,
+              noteType: NoteType.outpatientFollowup,
+            )
+            .forEach(streamed.write);
         final turns = svc.lastCapture!.multipassTurns;
         expect(turns.where((t) => t.resumed), hasLength(2));
         expect(fake.conversationAsks, hasLength(6));
@@ -181,7 +190,9 @@ void main() {
         holdForeground: () async {},
         releaseForeground: () async {},
       );
-      await svc.generateFromTranscript('t').drain<void>();
+      await svc
+          .generateFromTranscript('t', noteType: NoteType.outpatientFollowup)
+          .drain<void>();
       expect(dir.listSync().whereType<File>(), hasLength(1));
       await svc.discardJournal();
       expect(dir.listSync().whereType<File>(), isEmpty);
@@ -278,7 +289,9 @@ void main() {
         if (svc.progressStatus.isNotEmpty) statuses.add(svc.progressStatus);
       });
 
-      await svc.generateFromTranscript('x').drain<void>();
+      await svc
+          .generateFromTranscript('x', noteType: NoteType.outpatientFollowup)
+          .drain<void>();
 
       expect(statuses, isNotEmpty);
       expect(statuses.last, equals('Done'));
@@ -314,7 +327,10 @@ void main() {
 
         final buf = StringBuffer();
         await svc
-            .generateFromTranscript('DOCTOR hello\n\nPATIENT hi')
+            .generateFromTranscript(
+              'DOCTOR hello\n\nPATIENT hi',
+              noteType: NoteType.outpatientFollowup,
+            )
             .forEach(buf.write);
 
         expect(fake.streamedFromPrompts, isEmpty);
@@ -359,7 +375,9 @@ void main() {
       final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       final items = <String>[];
-      await svc.generateFromTranscript(long).forEach(items.add);
+      await svc
+          .generateFromTranscript(long, noteType: NoteType.outpatientFollowup)
+          .forEach(items.add);
 
       expect(fake.conversationAsks, hasLength(8 * chunks));
       expect(items, hasLength(1));
@@ -376,7 +394,11 @@ void main() {
 
       final buf = StringBuffer();
       await svc
-          .generateFromTranscript('t', previousNote: 'PRIOR')
+          .generateFromTranscript(
+            't',
+            previousNote: 'PRIOR',
+            noteType: NoteType.outpatientFollowup,
+          )
           .forEach(buf.write);
 
       expect(fake.conversationAsks, hasLength(8));
@@ -396,7 +418,9 @@ void main() {
       final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
 
       final items = <String>[];
-      await svc.generateFromTranscript('t').forEach(items.add);
+      await svc
+          .generateFromTranscript('t', noteType: NoteType.outpatientFollowup)
+          .forEach(items.add);
 
       expect(fake.conversationAsks, isEmpty);
       expect(items, isEmpty);
@@ -407,7 +431,9 @@ void main() {
     test('capture round-trips through JSON', () async {
       final fake = FakeLlmService();
       final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
-      await svc.generateFromTranscript('t').drain<void>();
+      await svc
+          .generateFromTranscript('t', noteType: NoteType.outpatientFollowup)
+          .drain<void>();
 
       final back = NoteGenerationCapture.fromJson(svc.lastCapture!.toJson());
       expect(back.usedMultipass, isTrue);
@@ -418,5 +444,73 @@ void main() {
       expect(back.multipassLoops, isEmpty);
       expect(back.multipassError, isNull);
     });
+  });
+
+  group('multipass, every note type', () {
+    // The follow-up group above was the only coverage until 2026-10-15;
+    // these run the same path for each type from its own turn file.
+    for (final type in NoteType.values) {
+      final spec =
+          jsonDecode(
+                File('assets/note_types/${type.name}.json').readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final turns = (spec['turns']! as List).cast<Map<String, dynamic>>();
+      final grouped = ((spec['grouped'] as List?) ?? const []).cast<String>();
+      final sections = [for (final t in turns) t['section'] as String];
+
+      test('${type.name}: one ask per turn, sections in turn order', () async {
+        final fake = FakeLlmService();
+        final svc = NoteGenerationService(fake, journalDirProvider: journalDir);
+        final buf = StringBuffer();
+        await svc
+            .generateFromTranscript(
+              'DOCTOR hi\n\nPATIENT hello',
+              noteType: type,
+            )
+            .forEach(buf.write);
+
+        expect(fake.conversationAsks, hasLength(turns.length));
+        expect(svc.lastCapture!.noteType, type.name);
+        final firstLive = sections.firstWhere((s) => !grouped.contains(s));
+        expect(buf.toString(), startsWith('## $firstLive\n'));
+        var at = -1;
+        for (final s in sections.where((s) => !grouped.contains(s))) {
+          final i = svc.finalNote!.indexOf('## $s\n');
+          expect(i, greaterThan(at), reason: '${type.name}: ## $s');
+          at = i;
+        }
+      });
+
+      test(
+        '${type.name}: a heading the model repeats is not shown twice live',
+        () async {
+          // take12 (2026-10-15): the model opened 5 of 8 admission answers
+          // with the heading the live view had already written.
+          final fake = FakeLlmService()
+            ..turnReply = (i, ask) =>
+                '## ${sections[i % sections.length]}\n* fact $i';
+          final svc = NoteGenerationService(
+            fake,
+            journalDirProvider: journalDir,
+          );
+          final buf = StringBuffer();
+          await svc
+              .generateFromTranscript('t', noteType: type)
+              .forEach(buf.write);
+          final live = buf.toString();
+          for (final s in sections.where((s) => !grouped.contains(s))) {
+            expect(
+              RegExp(
+                '^## ${RegExp.escape(s)}\$',
+                multiLine: true,
+              ).allMatches(live).length,
+              1,
+              reason: '${type.name}: ## $s on screen',
+            );
+          }
+        },
+      );
+    }
   });
 }

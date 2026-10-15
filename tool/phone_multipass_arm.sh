@@ -20,11 +20,12 @@
 # BOTH `build` and `pull`/`score`, because build bakes them into the APK and
 # pull/score name the file they land in:
 #
-#   NOTE_TYPE    a note type id (default outpatientFollowup)
-#   CASE_PREFIX  which bundled cases to run (default va_; adm_ = admission)
-#   CASES        the matching harness case set for scoring
-#                (default harness/cases_holdout.jsonl)
-#   ARM          names the pulled file, harness/runs/phone_<ARM>.jsonl
+#   NOTE_TYPE    a note type id, e.g. admissionHp (required)
+#   CASE_PREFIX  which bundled cases to run: va_, adm_, er_, ip_, oi_ (required)
+#   CASES        the matching harness case set for scoring (required)
+#   ARM          names the pulled file, harness/runs/phone_<ARM>.jsonl (required)
+# None has a default: defaults of follow-up ran other note types' work as
+# follow-up without a word (audit 2026-10-15).
 #   ARM_LABEL    names the file ON THE PHONE, so two arms over the same
 #                cases never resume each other's rows
 #   BACKEND / ACTIVATION  gpu / float32 to mirror the shipped default
@@ -44,13 +45,15 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 THALAMUS="$HERE/../thalamus"
 # ARM names the run file, so a second phone run does not overwrite the first:
 #   ARM=multipass_group_openchat tool/phone_multipass_arm.sh pull
-ARM="${ARM:-multipass_group}"
+ARM="${ARM:?set ARM}"
+NOTE_TYPE="${NOTE_TYPE:?set NOTE_TYPE}"
+CASE_PREFIX="${CASE_PREFIX:?set CASE_PREFIX}"
 OUT="$THALAMUS/harness/runs/phone_$ARM.jsonl"
 # The case set the run was MADE from. score_multipass_arm.sh reads the
 # transcripts from it, so a follow-up set against an admission run makes
 # every id miss and reports clean notes as exemplar leaks (measured on
 # admission arm C2, 5 hits against 0 real ones, 2026-09-23).
-CASES="${CASES:-harness/cases_holdout.jsonl}"
+CASES="${CASES:?set CASES}"
 
 # adb shell re-splits its argument on the phone, so quoting a compound
 # command for run-as is fragile; list the directory and filter here.
@@ -90,8 +93,8 @@ case "$STEP" in
       --dart-define=START_ROUTE=/harness-arm --dart-define=AUTORUN=1 \
       --dart-define=BACKEND="${BACKEND:-}" \
       --dart-define=ACTIVATION="${ACTIVATION:-}" \
-      --dart-define=NOTE_TYPE="${NOTE_TYPE:-outpatientFollowup}" \
-      --dart-define=CASE_PREFIX="${CASE_PREFIX:-va_}" \
+      --dart-define=NOTE_TYPE="$NOTE_TYPE" \
+      --dart-define=CASE_PREFIX="$CASE_PREFIX" \
       --dart-define=ARM_LABEL="${ARM_LABEL:-}"
     ls -l build/app/outputs/flutter-apk/app-debug.apk
     ;;

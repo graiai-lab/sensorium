@@ -20,6 +20,7 @@ class NoteTypeSpec {
     required this.turns,
     required this.grouped,
     required this.notMentioned,
+    required this.displayOrder,
   });
 
   /// The id, matching the NoteType enum value name.
@@ -37,6 +38,12 @@ class NoteTypeSpec {
 
   /// What a turn answers when the visit had nothing for that section.
   final String notMentioned;
+
+  /// The order the finished note shows its sections in (renderNote).
+  /// Separate from [turns]: the turns are ordered for what the model
+  /// writes best (Reason last), the note for what a clinician reads first
+  /// (APSO, clinical_prompts.dart _sectionPalette).
+  final List<String> displayOrder;
 
   static final Map<String, NoteTypeSpec> _cache = {};
 
@@ -90,12 +97,17 @@ class NoteTypeSpec {
     if (turns.isEmpty) {
       throw StateError('assets/note_types/$id.json has no turns');
     }
+    final display = (map['displayOrder'] as List?)?.cast<String>();
+    if (display == null || display.isEmpty) {
+      throw StateError('assets/note_types/$id.json has no displayOrder');
+    }
     final spec = NoteTypeSpec(
       noteType: id,
       name: map['name'] as String? ?? id,
       turns: turns,
       grouped: ((map['grouped'] as List?) ?? const []).cast<String>().toSet(),
       notMentioned: map['notMentioned'] as String? ?? '[NOT MENTIONED]',
+      displayOrder: display,
     );
     _cache[id] = spec;
     return spec;

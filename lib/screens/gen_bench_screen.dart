@@ -118,7 +118,12 @@ class _GenBenchScreenState extends State<GenBenchScreen> {
           var outChars = 0;
           String? error;
           try {
-            await for (final _ in _noteGen.generateFromTranscript(transcript)) {
+            await for (final _ in _noteGen.generateFromTranscript(
+              transcript,
+              noteType: noteTypeFromDefine(
+                const String.fromEnvironment('NOTE_TYPE'),
+              ),
+            )) {
               // Drain the stream; the capture holds the text.
             }
             outChars = _noteGen.currentOutput.length;
