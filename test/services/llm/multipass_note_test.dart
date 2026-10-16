@@ -450,17 +450,27 @@ void _admissionTurns() {
     );
 
     test(
-      'the asks differ only by name, and by the measured age sentence',
+      'the asks differ only by name, and by the two measured HPI sentences',
       () async {
-        // The History of Present Illness ask adds one sentence: with the H&P
-        // name and without it, the model invented ages (admission40 arm C).
+        // The History of Present Illness ask adds two sentences. The age
+        // one: with the H&P name and without it, the model invented ages
+        // (admission40 arm C). The scope one: the HPI carried today's exam,
+        // results, plan and code status in 37 of 40 admission notes
+        // (admissionHp_hpiscope, adopted 2026-10-16).
         const ageSentence =
             'Do not open with an age or a demographic summary unless the age '
             'was spoken. ';
+        const scopeSentences =
+            'Write only the story of the illness up to this visit: what '
+            'happened, when it started, how it changed, and what was tried '
+            "before. Today's examination, today's test results, the "
+            'diagnosis, the plan and code status have their own sections, '
+            'asked for later; leave them out of this one. ';
         String body(SectionProbe p) => p.instruction
             .replaceAll(p.section, 'X')
             .replaceAll(RegExp(r'\s+'), ' ')
-            .replaceAll(ageSentence.replaceAll(RegExp(r'\s+'), ' '), '');
+            .replaceAll(ageSentence, '')
+            .replaceAll(scopeSentences, '');
         final fu = await multipassProbesFor(NoteType.outpatientFollowup);
         final adm = await multipassProbesFor(NoteType.admissionHp);
         for (var i = 0; i < adm.length; i++) {

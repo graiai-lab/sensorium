@@ -1,7 +1,7 @@
 {
   "name": "ER initial",
   "noteType": "erInitial",
-  "note": "The admission turns with the emergency sections the single-call prompt already asks for (harness/prompts/note_erInitial.txt): ED Course and Medical Decision Making are added, and the last turn is Reason for Visit rather than Reason for Admission. Unmeasured: no reference exists for cases_er40 yet, so no arm has been run.",
+  "note": "The admission turns with the emergency sections the single-call prompt already asks for (harness/prompts/note_erInitial.txt): ED Course and Medical Decision Making are added, and the last turn is Reason for Visit rather than Reason for Admission. Unmeasured: no reference exists for cases_er40 yet, so no arm has been run. 2026-10-16: HPI ask scoped (arm erInitial_hpiscope, adopted): HPI bullets with exam, results, plan or code status fell, admission 37->6, ED 35->12, new patient 20->3 of 40; recall admission -14 of 2346, ED -4 of 2373, new patient +12 of 2356.",
   "grouped": [
     "Histories"
   ],
@@ -24,8 +24,8 @@
   "turns": [
     {
       "section": "History of Present Illness",
-      "variant": "hp1",
-      "instruction": "Write the \"## History of Present Illness\" section of a clinical note for this visit. One fact per bullet point. Do not open with an age or a demographic summary unless the age was spoken. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+      "variant": "hp1+",
+      "instruction": "Write the \"## History of Present Illness\" section of a clinical note for this visit. One fact per bullet point. Write only the story of the illness up to this visit: what happened, when it started, how it changed, and what was tried before. Today's examination, today's test results, the diagnosis, the plan and code status have their own sections, asked for later; leave them out of this one. Do not open with an age or a demographic summary unless the age was spoken. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
     },
     {
       "section": "Histories",
