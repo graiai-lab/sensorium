@@ -19,6 +19,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:sensorium/services/llm/clinical_prompts.dart';
+import 'package:sensorium/services/llm/note_renderer.dart';
 import 'package:sensorium/services/note_editing/spot_weld_service.dart';
 
 // LlmService._systemSplitMark; private there, so restated and checked here.
@@ -41,6 +42,22 @@ Future<void> main(List<String> args) async {
       if (line.trim().isEmpty) continue;
       final row = jsonDecode(line) as Map<String, dynamic>;
       final prior = (row['prior'] as String).trim();
+      // The app spot-welds the saved note, which renderNote produced. The
+      // builder renders with the Python twin; this checks the app's own
+      // renderer leaves that prior unchanged, so the prompt carries exactly
+      // what the app would hold.
+      final spec =
+          jsonDecode(
+                File(
+                  'assets/note_types/${row['noteType']}.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final order = (spec['displayOrder'] as List).cast<String>();
+      if (renderNote(prior, order: order).trim() != prior) {
+        stderr.writeln('${row['id']}: prior is not what renderNote saves');
+        exitCode = 1;
+      }
       final dictation = row['dictation'] as String;
       final prompt = ClinicalPrompts.spotWeld(
         priorNote: prior,

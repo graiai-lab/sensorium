@@ -26,6 +26,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from adds_match import SECTION_HEADERS
 from adds_match import HEADER
 from adds_match import count_in
 from adds_match import section_text
@@ -86,6 +87,11 @@ def ideal_edit(case: dict) -> str:
         if not heads:
             heads = [i for i, ln in enumerate(lines) if HEADER.match(ln)
                      and any(k in sections(ln + '\nx') for k in r['sec'])]
+        if not heads:
+            # A newSection requirement: the app's note has no such section,
+            # so the ideal edit writes the heading as well.
+            lines += ['', f"## {SECTION_HEADERS[r['sec'][0]][0].title()}"]
+            heads = [len(lines) - 1]
         lines.insert(heads[-1] + 1, f"* {case['dictation']}")
     return '\n'.join(lines)
 
