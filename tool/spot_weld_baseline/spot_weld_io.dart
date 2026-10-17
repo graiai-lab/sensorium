@@ -8,6 +8,12 @@
 //     the trimmed prior note), and record whether LlmService would split it
 //     into a system turn (it splits on the literal 'Transcript:').
 //
+//   cases <cases.jsonl> <out.jsonl> [variant]
+//     The same for the ADD cases (build_adds_cases.py).
+//
+//   prompts and cases take an optional last argument, a SpotWeldPrompt
+//   name (base, everyFact); the default is base, the shipped prompt.
+//
 //   apply <raw.jsonl> <out.jsonl>
 //     Feed each raw model output back through SpotWeldService with a
 //     generator that returns it verbatim, and record what the app would
@@ -26,11 +32,19 @@ import 'package:sensorium/services/note_editing/spot_weld_service.dart';
 const String _systemSplitMark = 'Transcript:';
 
 Future<void> main(List<String> args) async {
-  if (args.length != 3 || !{'prompts', 'cases', 'apply'}.contains(args[0])) {
+  final variant = args.length == 4
+      ? SpotWeldPrompt.values.where((v) => v.name == args[3]).firstOrNull
+      : SpotWeldPrompt.base;
+  if (args.length < 3 ||
+      args.length > 4 ||
+      variant == null ||
+      !{'prompts', 'cases', 'apply'}.contains(args[0]) ||
+      (args[0] == 'apply' && args.length == 4)) {
     stderr.writeln(
-      'usage: prompts <fixtures_dir> <out.jsonl> | '
-      'cases <cases.jsonl> <out.jsonl> | '
-      'apply <raw.jsonl> <out.jsonl>',
+      'usage: prompts <fixtures_dir> <out.jsonl> [variant] | '
+      'cases <cases.jsonl> <out.jsonl> [variant] | '
+      'apply <raw.jsonl> <out.jsonl>; variant one of '
+      '${SpotWeldPrompt.values.map((v) => v.name).join(', ')}',
     );
     exit(2);
   }
@@ -62,6 +76,7 @@ Future<void> main(List<String> args) async {
       final prompt = ClinicalPrompts.spotWeld(
         priorNote: prior,
         dictation: dictation,
+        variant: variant,
       );
       out.writeln(
         jsonEncode({
@@ -70,6 +85,7 @@ Future<void> main(List<String> args) async {
           'dictation': dictation,
           'prompt': prompt,
           'systemSplitAt': prompt.indexOf(_systemSplitMark),
+          'variant': variant.name,
         }),
       );
       await out.flush();
@@ -91,6 +107,7 @@ Future<void> main(List<String> args) async {
       final prompt = ClinicalPrompts.spotWeld(
         priorNote: prior.trim(),
         dictation: dictation,
+        variant: variant,
       );
       out.writeln(
         jsonEncode({
@@ -99,6 +116,7 @@ Future<void> main(List<String> args) async {
           'dictation': dictation,
           'prompt': prompt,
           'systemSplitAt': prompt.indexOf(_systemSplitMark),
+          'variant': variant.name,
         }),
       );
       await out.flush();

@@ -287,10 +287,16 @@ $transcript
 Write the debrief now.''';
   }
 
+  /// [variant] picks the prompt arm under test; [SpotWeldPrompt.base] is
+  /// the shipped prompt.
   static String spotWeld({
     required String priorNote,
     required String dictation,
+    SpotWeldPrompt variant = SpotWeldPrompt.base,
   }) {
+    final completeness = variant == SpotWeldPrompt.everyFact
+        ? _spotWeldEveryFact
+        : '';
     return '''
 <task>You are editing an existing clinical note based on a short dictation of discrete changes. Apply ONLY the changes the dictation directs. Preserve everything else in the prior note exactly as written.</task>
 
@@ -404,7 +410,7 @@ If the dictation does not direct a removal via one of those paths, the line stay
 
 Scope test: if you are about to write a word that is not in the prior note and is not directed by the dictation, delete it -- unless the medication_changes, fact_updates, or problem_linkage rules above require it.
 </preservation>
-
+$completeness
 <prior_note>
 ${priorNote.trim()}
 </prior_note>
@@ -415,4 +421,24 @@ ${dictation.trim()}
 
 Output the complete edited note using the same section headers and formatting as the prior note. Do NOT output a diff, change list, commentary, or summary -- output the full note with the changes applied.''';
   }
+
+  /// The everyFact arm's one added block (2026-10-17). The base prompt is
+  /// all correction and preservation rules and never says the dictation's
+  /// facts must land; on 170 add-only cases the base returned the prior
+  /// verbatim 95 times and placed 69 of 546 facts.
+  static const String _spotWeldEveryFact = '''
+
+<completeness>
+Every fact the dictation states must appear in the edited note, each in the section of the note it belongs to. Add each one as its own bullet. If the note has no section for a fact, add that section with a `## ` header. Returning the prior note unchanged is wrong whenever the dictation states a fact.
+</completeness>
+''';
+}
+
+/// Prompt arms for [ClinicalPrompts.spotWeld].
+enum SpotWeldPrompt {
+  /// The shipped prompt (v4 port).
+  base,
+
+  /// [base] plus one block requiring every dictated fact to be placed.
+  everyFact,
 }

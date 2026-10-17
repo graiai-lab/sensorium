@@ -122,6 +122,23 @@ void main() {
       expect(prompt, contains('<dictation>\ndo X.\n</dictation>'));
     });
 
+    test('the everyFact arm is the base prompt plus one block', () {
+      final base = ClinicalPrompts.spotWeld(priorNote: 'x', dictation: 'y');
+      final arm = ClinicalPrompts.spotWeld(
+        priorNote: 'x',
+        dictation: 'y',
+        variant: SpotWeldPrompt.everyFact,
+      );
+
+      expect(base, isNot(contains('<completeness>')));
+      final block = RegExp(
+        r'\n<completeness>\n[^<]*</completeness>\n',
+      ).firstMatch(arm)!;
+      expect(arm.replaceRange(block.start, block.end, ''), base);
+      // A blank line before the block, as between the base's blocks.
+      expect(block.start, arm.indexOf('</preservation>') + 16);
+    });
+
     test('forbids output meta-commentary in the closing instruction', () {
       final prompt = ClinicalPrompts.spotWeld(
         priorNote: 'x',
