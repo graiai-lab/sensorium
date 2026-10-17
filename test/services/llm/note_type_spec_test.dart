@@ -27,29 +27,32 @@ void main() {
     expect(spec.turns.last.section, 'Reason for Admission');
   });
 
-  test('the HPI ask is scoped for the three types it was measured on',
-      () async {
-    // Adopted 2026-10-16 from the *_hpiscope arms: the HPI had carried
-    // today's exam, results, plan and code status. Consult has its own HPI
-    // ask and no data; follow-up and inpatient SOAP have no HPI turn.
-    const scoped = 'Write only the story of the illness up to this visit';
-    const measured = {
-      NoteType.admissionHp,
-      NoteType.erInitial,
-      NoteType.outpatientInitial,
-    };
-    for (final type in NoteType.values) {
-      final hpi = (await NoteTypeSpec.load(type)).turns
-          .where((t) => t.section == 'History of Present Illness');
-      if (measured.contains(type)) {
-        expect(hpi.single.instruction, contains(scoped), reason: type.name);
-      } else {
-        for (final t in hpi) {
-          expect(t.instruction, isNot(contains(scoped)), reason: type.name);
+  test(
+    'the HPI ask is scoped for the three types it was measured on',
+    () async {
+      // Adopted 2026-10-16 from the *_hpiscope arms: the HPI had carried
+      // today's exam, results, plan and code status. Consult has its own HPI
+      // ask and no data; follow-up and inpatient SOAP have no HPI turn.
+      const scoped = 'Write only the story of the illness up to this visit';
+      const measured = {
+        NoteType.admissionHp,
+        NoteType.erInitial,
+        NoteType.outpatientInitial,
+      };
+      for (final type in NoteType.values) {
+        final hpi = (await NoteTypeSpec.load(
+          type,
+        )).turns.where((t) => t.section == 'History of Present Illness');
+        if (measured.contains(type)) {
+          expect(hpi.single.instruction, contains(scoped), reason: type.name);
+        } else {
+          for (final t in hpi) {
+            expect(t.instruction, isNot(contains(scoped)), reason: type.name);
+          }
         }
       }
-    }
-  });
+    },
+  );
 
   test('a note type with no file is reported, not guessed at', () async {
     // consultSpecialty was the example until 2026-10-06, when it gained a
