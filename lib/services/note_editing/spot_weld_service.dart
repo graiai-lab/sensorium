@@ -54,9 +54,21 @@ class SpotWeldEditResult {
 /// production, bind to `LlmService.generate`. In tests, pass a fake
 /// that returns a canned edited note.
 class SpotWeldService {
-  const SpotWeldService({required this.generator});
+  /// One call: [generator] answers the whole spot-weld prompt
+  /// (ClinicalPrompts.spotWeld). The shipped path.
+  SpotWeldService({required Future<String> Function(String prompt) generator})
+    : _edit = ((prior, dictation) => generator(
+        ClinicalPrompts.spotWeld(priorNote: prior, dictation: dictation),
+      ));
 
-  final Future<String> Function(String prompt) generator;
+  /// Any other way of producing the edited note from (prior, dictation),
+  /// such as the note type's turns asked as edits (spot_weld_sections.dart).
+  /// The diff, the scanners and the review are the same either way.
+  SpotWeldService.editor({
+    required Future<String> Function(String priorNote, String dictation) edit,
+  }) : _edit = edit;
+
+  final Future<String> Function(String priorNote, String dictation) _edit;
 
   /// Produce an edit result from a prior note + dictation. Never throws
   /// on an empty or trivial edit; those land as a [SpotWeldEditResult]
@@ -66,11 +78,7 @@ class SpotWeldService {
     required String dictation,
   }) async {
     final normalizedPrior = priorNote.trim();
-    final prompt = ClinicalPrompts.spotWeld(
-      priorNote: normalizedPrior,
-      dictation: dictation,
-    );
-    final raw = await generator(prompt);
+    final raw = await _edit(normalizedPrior, dictation);
     final edited = _stripWrapping(raw);
     final hunks = computeDiffHunks(normalizedPrior, edited);
     final findings = scanSpotWeldEdit(

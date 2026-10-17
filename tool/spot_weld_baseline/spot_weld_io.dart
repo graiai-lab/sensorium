@@ -14,10 +14,17 @@
 //   prompts and cases take an optional last argument, a SpotWeldPrompt
 //   name (base, everyFact); the default is base, the shipped prompt.
 //
+//   sections <cases.jsonl> <out.jsonl>
+//     For every ADD case, the by-section edit (spot_weld_sections.dart):
+//     the first turn's context and every turn's edit ask, from the case's
+//     note type file. run_spot_weld_sections_linux.py asks them.
+//
 //   apply <raw.jsonl> <out.jsonl>
 //     Feed each raw model output back through SpotWeldService with a
 //     generator that returns it verbatim, and record what the app would
 //     show: the stripped editedNote, the diff hunks, the scanner findings.
+//     A row with 'sections' (one answer per turn) is assembled first by
+//     assembleEdit, the app's own assembly.
 //
 // Usage: dart run tool/spot_weld_baseline/spot_weld_io.dart <mode> ...
 // Writes one line per fixture and flushes after each.
@@ -26,6 +33,7 @@ import 'dart:io';
 
 import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/note_renderer.dart';
+import 'package:sensorium/services/note_editing/spot_weld_sections.dart';
 import 'package:sensorium/services/note_editing/spot_weld_service.dart';
 
 // LlmService._systemSplitMark; private there, so restated and checked here.
@@ -38,11 +46,12 @@ Future<void> main(List<String> args) async {
   if (args.length < 3 ||
       args.length > 4 ||
       variant == null ||
-      !{'prompts', 'cases', 'apply'}.contains(args[0]) ||
-      (args[0] == 'apply' && args.length == 4)) {
+      !{'prompts', 'cases', 'sections', 'apply'}.contains(args[0]) ||
+      ({'sections', 'apply'}.contains(args[0]) && args.length == 4)) {
     stderr.writeln(
       'usage: prompts <fixtures_dir> <out.jsonl> [variant] | '
       'cases <cases.jsonl> <out.jsonl> [variant] | '
+      'sections <cases.jsonl> <out.jsonl> | '
       'apply <raw.jsonl> <out.jsonl>; variant one of '
       '${SpotWeldPrompt.values.map((v) => v.name).join(', ')}',
     );
@@ -122,12 +131,52 @@ Future<void> main(List<String> args) async {
       await out.flush();
       stdout.writeln('$id: prompt ${prompt.length} chars');
     }
+  } else if (args[0] == 'sections') {
+    for (final line in File(args[1]).readAsLinesSync()) {
+      if (line.trim().isEmpty) continue;
+      final row = jsonDecode(line) as Map<String, dynamic>;
+      final spec = _typeFile(row['noteType'] as String);
+      final prior = (row['prior'] as String).trim();
+      final dictation = row['dictation'] as String;
+      final turns = editTurns(spec.turns);
+      out.writeln(
+        jsonEncode({
+          'id': row['id'],
+          'noteType': row['noteType'],
+          'prior': prior,
+          'dictation': dictation,
+          'context': editContext(priorNote: prior, dictation: dictation),
+          'turns': [
+            for (final t in turns)
+              {
+                'section': t.section,
+                'variant': t.variant,
+                'instruction': t.instruction,
+              },
+          ],
+        }),
+      );
+      await out.flush();
+      stdout.writeln('${row['id']}: ${turns.length} turns');
+    }
   } else {
     for (final line in File(args[1]).readAsLinesSync()) {
       if (line.trim().isEmpty) continue;
       final row = jsonDecode(line) as Map<String, dynamic>;
-      final raw = row['rawOutput'] as String;
-      final service = SpotWeldService(generator: (_) async => raw);
+      final String raw;
+      if (row.containsKey('sections')) {
+        final spec = _typeFile(row['noteType'] as String);
+        raw = assembleEdit(
+          priorNote: (row['prior'] as String).trim(),
+          sections: (row['sections'] as Map).cast<String, String>(),
+          turns: editTurns(spec.turns),
+          displayOrder: spec.displayOrder,
+          grouped: spec.grouped,
+        );
+      } else {
+        raw = row['rawOutput'] as String;
+      }
+      final service = SpotWeldService.editor(edit: (_, _) async => raw);
       final r = await service.applyDictationEdit(
         priorNote: row['prior'] as String,
         dictation: row['dictation'] as String,
@@ -157,4 +206,25 @@ Future<void> main(List<String> args) async {
     }
   }
   await out.close();
+}
+
+/// A note type's file, read straight from assets/: this tool runs under
+/// `dart run`, where NoteTypeSpec's rootBundle does not exist.
+({List<EditTurn> turns, Set<String> grouped, List<String> displayOrder})
+_typeFile(String id) {
+  final map =
+      jsonDecode(File('assets/note_types/$id.json').readAsStringSync())
+          as Map<String, dynamic>;
+  return (
+    turns: [
+      for (final t in (map['turns'] as List).cast<Map<String, dynamic>>())
+        (
+          section: t['section'] as String,
+          variant: t['variant'] as String,
+          instruction: t['instruction'] as String,
+        ),
+    ],
+    grouped: (map['grouped'] as List).cast<String>().toSet(),
+    displayOrder: (map['displayOrder'] as List).cast<String>(),
+  );
 }
