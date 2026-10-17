@@ -1,0 +1,47 @@
+ok    ward_1 ideal meets all 6 requirements (failed: [])
+ok    ward_1 ideal: 0 dropped/altered/moved
+ok    ward_1 ideal: no number lost or invented ([], [])
+ok    ward_1 ideal: no unexplained additions []
+ok    ward_1 prior returned unchanged meets 0 requirements (passed: [])
+ok    ward_1 one dropped line is reported as exactly that line
+ok    ward_1 dropped line loses its 20 numbers
+ok    ward_1 one changed number -> one altered line
+ok    ward_1 changed number: 3 lost, 999 introduced into that line
+ok    ward_1 new undictated line: 5000 invented, line unexplained
+ok    ward_1 two swapped lines -> moved 1, nothing dropped
+ok    ward_2 ideal meets all 5 requirements (failed: [])
+ok    ward_2 ideal: 0 dropped/altered/moved
+ok    ward_2 ideal: no number lost or invented ([], [])
+ok    ward_2 ideal: no unexplained additions []
+ok    ward_2 prior returned unchanged meets 0 requirements (passed: [])
+ok    ward_2 one dropped line is reported as exactly that line
+ok    ward_2 dropped line loses its 15 numbers
+ok    ward_2 one changed number -> one altered line
+ok    ward_2 changed number: 4 lost, 999 introduced into that line
+ok    ward_2 new undictated line: 5000 invented, line unexplained
+ok    ward_2 two swapped lines -> moved 1, nothing dropped
+ok    ward_2 re-indented line -> whitespace-only 1
+ok    ward_3 ideal meets all 7 requirements (failed: [])
+ok    ward_3 ideal: 0 dropped/altered/moved
+ok    ward_3 ideal: no number lost or invented ([], [])
+ok    ward_3 ideal: no unexplained additions []
+ok    ward_3 prior returned unchanged meets 0 requirements (passed: [])
+ok    ward_3 one dropped line is reported as exactly that line
+ok    ward_3 dropped line loses its 9 numbers
+ok    ward_3 one changed number -> one altered line
+ok    ward_3 changed number: 68 lost, 999 introduced into that line
+ok    ward_3 new undictated line: 5000 invented, line unexplained
+ok    ward_3 two swapped lines -> moved 1, nothing dropped
+ok    ward_4 ideal meets all 8 requirements (failed: [])
+ok    ward_4 ideal: 0 dropped/altered/moved
+ok    ward_4 ideal: no number lost or invented ([], [])
+ok    ward_4 ideal: no unexplained additions []
+ok    ward_4 prior returned unchanged meets 0 requirements (passed: [])
+ok    ward_4 one dropped line is reported as exactly that line
+ok    ward_4 dropped line loses its 15 numbers
+ok    ward_4 one changed number -> one altered line
+ok    ward_4 changed number: 2 lost, 999 introduced into that line
+ok    ward_4 new undictated line: 5000 invented, line unexplained
+ok    ward_4 two swapped lines -> moved 1, nothing dropped
+ok    ward_4 re-indented line -> whitespace-only 1
+SELF-TEST PASSED

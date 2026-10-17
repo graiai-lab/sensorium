@@ -1,0 +1,7 @@
+starting LiteRT-LM server on 38197, log results/spot_weld_baseline/raw_everyfact_2026-10-17.server.log
+model loaded in 1s  {"backend": "cpu", "maxTokens": 8192}
+[1/4] ward_1_v1: 3597c (prior 3580c) in 197s
+[2/4] ward_2_v2: 3226c (prior 3066c) in 176s
+[3/4] ward_3_v3: 2927c (prior 2832c) in 176s
+[4/4] ward_4_v3: 2786c (prior 2536c) in 157s
+DONE -> results/spot_weld_baseline/raw_everyfact_2026-10-17.jsonl

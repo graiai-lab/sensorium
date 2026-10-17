@@ -137,6 +137,8 @@ def main() -> None:
                 fh.write(json.dumps({
                     'id': r['id'], 'prior': r['prior'],
                     'dictation': r['dictation'], 'rawOutput': out,
+                    # Prompt files built before 2026-10-17 carry no variant.
+                    'variant': r.get('variant', 'unrecorded'),
                     'priorChars': len(r['prior']), 'outputChars': len(out),
                     'promptChars': len(r['prompt']), 'streamedResponses': tokens,
                     'loopGuardSilencedAt': silenced_at, 'wallClockMs': ms,

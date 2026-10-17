@@ -454,6 +454,9 @@ def main() -> None:
                 'id': cid, 'input': ward, 'wallClockMs': r['wallClockMs'],
                 'loopGuardSilencedAt': r['loopGuardSilencedAt'], 'error': r['error'],
                 'rawOutputChars': r['outputChars'], 'runtime': r['runtime'],
+                # Raw rows from runners started before 2026-10-17 carry no
+                # variant; the run's file name says which arm it was.
+                'variant': r.get('variant', 'unrecorded'),
                 'strippedByService': r['rawOutput'].strip() != a['editedNote'],
                 'diffHunks': len(a['hunks']), 'isNoop': a['isNoop'],
                 'scannerFindings': [f"{f['type']}/{f['severity']}" for f in a['findings']],
@@ -464,7 +467,8 @@ def main() -> None:
 
     out = []
     w = out.append
-    w('Spot-weld baseline: production prompt, int4 gemma-4-E4B-it.litertlm, greedy')
+    w('Spot-weld run: int4 gemma-4-E4B-it.litertlm, greedy')
+    w(f'prompt variant of every row: {sorted({s["variant"] for s in rows})}')
     w(f'runtime of every row: {sorted({s["runtime"] for s in rows})}')
     w(f'raw: {", ".join(p.name for p in args.raw)}')
     w(f'rows: {len(rows)}, distinct (prior, dictation) inputs: '

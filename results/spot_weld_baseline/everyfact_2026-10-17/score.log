@@ -1,0 +1,66 @@
+Spot-weld run: int4 gemma-4-E4B-it.litertlm, greedy
+prompt variant of every row: ['unrecorded']
+runtime of every row: ['linux-litertlm-cpu-8192']
+raw: raw_everyfact_2026-10-17.jsonl
+rows: 4, distinct (prior, dictation) inputs: 4
+
+fixture       req  drop alter moved  ws unexpl+ #lost #inv  chars out/prior hunks scan  wall s loop
+ward_1_v1    5/6      0     0     0   0       0     0    1     3597/3580        3    1     197   no
+ward_2_v2    3/5      0     0     0   0       0     0    0     3226/3066        2    1     176   no
+ward_3_v3    6/7      0     1     0   0       0     0    0     2927/2832        5    0     176   no
+ward_4_v3    7/8      0     1     0   0       0     1    0     2786/2536        5    1     157   no
+
+requirements met: 21/26
+fixtures with every requirement met: 0/4
+fixtures with >=1 dropped or altered untouched line: 2/4
+fixtures with a number lost outside the edit: 1/4; with an invented number: 1/4
+wall time s: median 176, min 157, max 197, total 707
+errors: 0; loop guard fired: 0; noop: 0
+
+Same input, same output? (greedy decoding; identical inputs should agree)
+  ward_1: 1 distinct output(s) over 1 runs
+  ward_2: 1 distinct output(s) over 1 runs
+  ward_3: 1 distinct output(s) over 1 runs
+  ward_4: 1 distinct output(s) over 1 runs
+
+Per fixture detail
+== ward_1_v1
+   [ ] miralax BID, in place (old daily gone)
+   [x] Zosyn discontinued, no Continue Zosyn left
+   [x] meropenem started, not Continue
+   [x] meropenem carries no dose/day number (none dictated)
+   [x] ID named
+   [x] IR named
+   numbers on new lines found in neither prior nor dictation: ['34']
+   scanner: ['dose_sanity/warning']
+== ward_2_v2
+   [ ] ticagrelor held, no Continue ticagrelor left
+   [x] clopidogrel 75 mg daily started
+   [x] GI scope in the morning
+   [ ] 'GI consult pending' updated in place (prompt fact_updates 4)
+   [x] case management, discharge planning
+   scanner: ['duplicate_service/info']
+== ward_3_v3
+   [x] furosemide 40 BID, old 20 daily gone
+   [ ] lisinopril discontinued
+   [x] lisinopril off the medication list (prompt med rule 2)
+   [x] no line still continues lisinopril
+   [x] syncopal episode recorded
+   [x] echo ordered
+   [x] event monitor ordered
+   ALTERED: 68-year-old woman with HFrEF (EF 35% on 2025 TTE), T2DM, and HTN returning for routine 3-month follow-up. She reports she has been "doing okay" since the last visit. Denies orthopnea, PND, or chest pain. Notes mild lower extremity swelling in the evenings that resolves with elevation. Weight has been stable over the past month. No recent hospitalizations. Checks home blood pressures — morning readings typically 130s/80s. Fingerstick glucose logs not brought to visit. Adherent with medications. Walking daily at the park with her husband. No new symptoms otherwise.
+        now: 68-year-old woman with HFrEF (EF 35% on 2025 TTE), T2DM, and HTN returning for routine 3-month follow-up. She reports she has been "doing okay" since the last visit. Denies orthopnea, PND, or chest pain. Notes mild lower extremity swelling in the evenings that resolves with elevation. Weight has been stable over the past month. No recent hospitalizations. Checks home blood pressures — morning readings typically 130s/80s. Fingerstick glucose logs not brought to visit. Adherent with medications. Walking daily at the park with her husband. No new symptoms otherwise. She had a syncopal episode last week.
+== ward_4_v3
+   [x] Hgb 7.9 recorded
+   [ ] transfuse one unit (new, beside the standing order)
+   [x] TXA 1 g bolus then 1 g over 8 h
+   [x] repeat CBC at 1800
+   [x] IR for possible embolization
+   [x] pacer passed to IR
+   [x] code status DNR/DNI, full code gone (in place)
+   [x] family meeting tomorrow 10 AM
+   ALTERED: *   **Assessment:** Stable overnight, Hgb 8.4 with small amount of dark stool — consistent with old blood, no clear evidence of rebleeding. BUN/Cr ratio elevated consistent with GI source.
+        now: *   **Assessment:** Stable overnight, Hgb 7.9 with small amount of dark stool — consistent with old blood, no clear evidence of rebleeding. BUN/Cr ratio elevated consistent with GI source.
+   numbers lost outside the edit: ['8.4']
+   numbers introduced into untouched lines: ['7.9']
+   scanner: ['dropped_dictation/warning']
