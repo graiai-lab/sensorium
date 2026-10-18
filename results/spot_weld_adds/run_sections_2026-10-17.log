@@ -1,0 +1,15 @@
+sampler: topk1-topp1.0-t0.1
+starting LiteRT-LM server on 53743, log results/spot_weld_adds/raw_sections_2026-10-17.server.log
+model loaded in 2s  {"backend": "cpu", "maxTokens": 8192}
+[1/170] va_C737: 8 turns, 2916c (prior 2841c) in 133s
+[2/170] va_D305: 8 turns, 3282c (prior 3083c) in 116s
+[3/170] va_D783: 8 turns, 3110c (prior 3081c) in 101s
+[4/170] va_E485: 8 turns, 2975c (prior 2607c) in 102s
+[5/170] va_F017: 8 turns, 5950c (prior 5097c) in 206s
+[6/170] va_F377: 8 turns, 2995c (prior 2831c) in 101s
+[7/170] va_G433: 8 turns, 2931c (prior 2634c) in 101s
+[8/170] va_H017: 8 turns, 4737c (prior 4012c) in 164s
+[9/170] va_H500: 8 turns, 3786c (prior 3372c) in 133s
+[10/170] va_H817: 8 turns, 3475c (prior 2470c) in 141s
+[11/170] va_I653: 8 turns, 3197c (prior 2842c) in 133s
+[12/170] va_I984: 8 turns, 3901c (prior 3484c) in 175s
