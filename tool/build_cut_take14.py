@@ -62,42 +62,48 @@ class Segment(NamedTuple):
 
 
 SEGMENTS: List[Segment] = [
-    Segment('open_and_first_lines', 26.0, 62.0, 1.0, True),
+    # Cut in 1.2 s before Rec: the hook plays over the tap and the visit's
+    # first words land at ~7 s (the playback file opens with ~4.8 s of quiet).
+    Segment('open_and_first_lines', 33.5, 62.0, 1.0, True),
     Segment('fast_forward', 62.0, 912.0, 32.0, False),
-    Segment('visit_end_and_generation', 912.0, 1068.0, 1.0, True),
+    # Real time while narration runs over the streaming note.
+    Segment('visit_end_and_generation', 912.0, 1010.0, 1.0, True),
+    # No narration recorded for 1010-1050 yet; sped up rather than silent.
+    Segment('generation_fast', 1010.0, 1050.0, 8.0, False),
+    Segment('note_done_and_save', 1050.0, 1064.0, 1.0, False),
 ]
 
 # Clip.at is VIDEO time; it is mapped through SEGMENTS to output time.
 # In/out points are the measured speech blocks in narration/speech_check/
 # (the same picks build_roughcut.py uses where the line is the same).
 EDL: List[Clip] = [
-    Clip('hook', VO_DIR / 'privacy_60s.wav', 257.60, 262.20, 26.5),
-    # Coloured transcript lines are on screen from ~50 s.
-    Clip('colors', VO_DIR / 'privacy_3min_additions.wav', 507.60, 519.20, 49.0),
-    # Over the fast-forward (video times inside 62-912 map at 1/32).
-    Clip('ondevice', VO_DIR / 'privacy_60s.wav', 204.00, 209.20, 160.0),
-    Clip('airplane', VO_DIR / 'privacy_60s.wav', 209.80, 211.95, 400.0),
-    # Generation window, 934.2 -> 1052.6: the note streams in section by section.
-    Clip('stakes', VO_DIR / 'privacy_3min_additions.wav', 160.80, 181.90, 937.0),
-    Clip('howitworks', VO_DIR / 'privacy_3min_additions.wav', 320.60, 339.60, 960.0),
-    Clip('nothing_leaves', VO_DIR / 'privacy_3min_additions.wav', 346.30, 351.80, 980.5),
-    Clip('dozen_models', VO_DIR / 'privacy_3min_additions.wav', 302.30, 312.45, 988.0),
-    Clip('every_number', VO_DIR / 'privacy_60s.wav', 220.55, 222.70, 1001.0),
-    Clip('closer', VO_DIR / 'privacy_60s.wav', 237.80, 241.20, 1062.0),
+    Clip('hook', VO_DIR / 'privacy_60s.wav', 257.60, 262.20, 33.5),
+    # Over the fast-forward (62-912 maps at 1/32): the transcript scrolls.
+    Clip('colors', VO_DIR / 'privacy_3min_additions.wav', 507.60, 519.20, 78.0),
+    Clip('ondevice', VO_DIR / 'privacy_60s.wav', 204.00, 209.20, 478.0),
+    Clip('airplane', VO_DIR / 'privacy_60s.wav', 209.80, 211.95, 670.0),
+    # From the visit's last words (920.3) through Stop (927.8), Generate
+    # (934.2) and the note streaming in section by section.
+    Clip('stakes', VO_DIR / 'privacy_3min_additions.wav', 160.80, 181.90, 921.0),
+    Clip('howitworks', VO_DIR / 'privacy_3min_additions.wav', 320.60, 339.60, 943.0),
+    Clip('nothing_leaves', VO_DIR / 'privacy_3min_additions.wav', 346.30, 351.80, 963.0),
+    Clip('vendor', VO_DIR / 'privacy_90s_additions.wav', 127.30, 152.95, 969.5),
+    Clip('dozen_models', VO_DIR / 'privacy_3min_additions.wav', 302.30, 312.45, 996.0),
+    Clip('every_number', VO_DIR / 'privacy_60s.wav', 220.55, 222.70, 1007.0),
+    Clip('closer', VO_DIR / 'privacy_60s.wav', 237.80, 241.20, 1054.0),
 ]
 
 # Lines Grey has not recorded yet; their slots stay silent in this build.
 NEW_LINES = [
-    (1004.0, "This one's an admission. It takes longer than a clinic note, "
-             'about two minutes, because it writes the note one section at a time.'),
-    (1053.0, "There it is: a complete admission history and physical, "
+    (1052.6, "There it is: a complete admission history and physical, "
              "from history to plan, and the vitals and troponins are the ones "
              'that were said.'),
 ]
 
 CAPTIONS = [  # (video start, video end, text)
-    (26.0, 62.0, 'Scripted visit, played to the phone'),
+    (33.5, 62.0, 'Scripted visit, played to the phone'),
     (62.0, 912.0, 'Visit fast-forwarded 32x'),
+    (1010.0, 1050.0, 'Generation sped up 8x'),
 ]
 
 NARRATION_LUFS = -16.0
