@@ -194,7 +194,10 @@ def main() -> int:
         f'[bed][2:a]sidechaincompress=threshold={DUCK_THRESHOLD}:'
         f'ratio={DUCK_RATIO}:attack=20:release=400[ducked];'
         f'[ducked][2:a]amix=inputs=2:normalize=0:dropout_transition=0,'
-        f'alimiter=limit=0.8[aout]'  # ~-1.9 dBFS; AAC decode overshoots ~0.5 dB
+        # level=disabled: alimiter's auto level (on by default) scales the
+        # output back up to 0 dBFS, so the 0.8 limit never held and the AAC
+        # decode clipped (85 full-scale samples in the take-14 cut, 2026-10-17).
+        f'alimiter=limit=0.8:level=disabled[aout]'  # ~-1.9 dBFS
     )
     run([
         'ffmpeg', '-y',
