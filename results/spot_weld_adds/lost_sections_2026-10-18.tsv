@@ -1,0 +1,238 @@
+va_D783	gone	Follow-up on clotting risk and treatment.
+va_D783	gone	Need refills for dalteparin medication.
+va_F377	gone	Chest pain has been occurring about a few times a month for a long time.
+va_G433	gone	**Musculoskeletal:** Reports left shoulder pain in the rotator cuff area, worse when resting.
+va_G433	gone	Left shoulder pain (rotator cuff area) for two years, worsening in frequency.
+va_G433	gone	Patient reports a left shoulder pain, specifically in the rotator cuff area, that is worse when resting and has been present for two years but has become more frequent in the last few weeks.
+va_I653	gone	Concerns about medication side effects.
+va_I653	gone	Neurological: Reports daytime fatigue and sleepiness.
+va_I653	gone	Patient reports a past episode of passing out six months after open-heart surgery, which resolved after stopping a specific medication.
+va_I653	gone	Sleepiness and fatigue.
+va_K791	gone	Joint pain in hands.
+va_K791	gone	Patient reports joint pain, specifically in the hands, which is worse in the thumb.
+va_L144	gone	Patient reports having received one flu shot but not the other.
+va_M834	gone	**Labs:** Blood tests were planned but not completed during the visit.
+va_N184	extended	Fungus under toes
+va_N184	gone	Patient is concerned about hepatitis status and pending labs.
+va_N184	gone	Patient reports having eaten coffee and two peanut butter crackers today.
+va_N184	gone	Patient reports nasal spray has been working.
+va_N184	gone	Smokes (reports using nicotine patches)
+va_N685	gone	**Dental:** Patient requires a consult for tooth extraction.
+va_N685	gone	Patient reports she has a loose tooth that she needs to have extracted.
+va_O005	gone	Back and arm pain.
+va_O005	gone	Substance use concerns.
+va_P276	gone	Patient has been noticing an elevated pulse rate for the last two weeks, with readings in the 100s.
+va_P441	gone	Patient reports using cocaine about once or twice a week.
+va_P829	gone	Patient reports that the medication for diabetes was causing side effects.
+va_Q755	gone	Patient denies any other current medical problems besides leg issues.
+va_Q755	gone	Patient reports no prior medical history or regular doctor visits until recent surgeries.
+va_Q755	gone	Patient reports taking prescribed medications, including blood pressure medications, vitamins, and iron supplements.
+va_S125	gone	Medication review and management.
+va_S125	gone	Requesting lab work.
+va_S463	gone	Throat: Tongue appears not red.
+va_X848	gone	Discussing colonoscopy concerns.
+adm_anthropic_distemist_test_1028_en	gone	Anemia is noted, and the plan is to continue Epoetin shots and check iron levels.
+adm_anthropic_distemist_test_1028_en	gone	Cardiology consultation is ordered to evaluate pericardial effusion noted on recent ultrasound.
+adm_anthropic_distemist_test_1028_en	gone	Discussion initiated regarding evaluation for heart and kidney transplant.
+adm_anthropic_distemist_test_1028_en	gone	Orders placed for leg compression sleeves to prevent blood clots.
+adm_anthropic_distemist_test_1028_en	gone	Patient consents to full code (CPR and mechanical ventilation) in case of cardiac or respiratory arrest.
+adm_anthropic_distemist_test_1028_en	gone	Plan includes daily dialysis for aggressive fluid removal, holding lisinopril on dialysis days, and monitoring electrolytes.
+adm_anthropic_distemist_test_1473_en	gone	Aggressive IV fluids and blood/platelet transfusions are being administered, with potential need for dialysis.
+adm_anthropic_distemist_test_1473_en	gone	Patient's code status is set to "Full Code."
+adm_anthropic_distemist_test_1473_en	gone	Treatment plan initiated includes admission to the ICU, IV quinine and clindamycin, and preparation for an exchange transfusion.
+adm_anthropic_distemist_test_1475_en	gone	Lab work showed a slightly elevated troponin level, which the doctor attributed to cardiac stress from the slow rhythm rather than an acute myocardial infarction.
+adm_anthropic_distemist_test_1475_en	gone	Lives at home with his wife.
+adm_anthropic_distemist_test_1475_en	gone	Patient is currently experiencing mild lightheadedness.
+adm_anthropic_distemist_test_1475_en	gone	Patient's blood pressure was 150/53 mmHg.
+adm_anthropic_distemist_test_1475_en	gone	Physical exam revealed clear lung sounds, a faint murmur, and a slow, steady heart rate of 32 beats per minute.
+adm_anthropic_distemist_test_1714_en	gone	Has two cats at home.
+adm_anthropic_distemist_test_1949_en	gone	Patient will remain hospitalized for monitoring of fever resolution and liver function tests.
+adm_anthropic_distemist_test_1949_en	gone	Persistent high fever for two weeks.
+adm_anthropic_distemist_test_2205_en	gone	Evaluation of a recently found ovarian mass.
+adm_anthropic_distemist_test_2205_en	gone	Expected hospital stay is two to three days.
+adm_anthropic_distemist_test_2205_en	gone	Patient has a history of ovarian cancer.
+adm_anthropic_distemist_test_2205_en	gone	Patient will receive compression devices and potential anticoagulation post-procedure.
+adm_anthropic_distemist_test_2205_en	gone	Patient will require NPO status after midnight prior to the procedure.
+adm_anthropic_distemist_test_2205_en	gone	Plan includes consultation with gynecologic oncology, tumor marker blood tests (CA-125, CEA, AFP, beta-hCG), and a biopsy.
+adm_anthropic_distemist_test_2205_en	gone	Psychiatric medications will be continued during the procedure.
+adm_anthropic_distemist_test_2336_en	gone	Abdominal examination showed a soft abdomen with an enlarged liver (two fingerbreadths below the rib cage).
+adm_anthropic_distemist_test_2336_en	gone	CT scan also demonstrated extensive bilateral pulmonary emboli.
+adm_anthropic_distemist_test_2336_en	gone	Echocardiogram and CT scan revealed Type A aortic dissection involving the ascending aorta (dilated to 7 cm).
+adm_anthropic_distemist_test_2336_en	gone	Ejection fraction is severely reduced at 27%, indicating severe heart failure.
+adm_anthropic_distemist_test_2336_en	gone	Lower extremity pulses were difficult to palpate due to significant pitting edema.
+adm_anthropic_distemist_test_2336_en	gone	Patient is currently being managed in the Coronary Care Unit with fluid restriction and holding of anticoagulants pending surgical consultation.
+adm_anthropic_distemist_test_2336_en	gone	Patient reports several episodes of mid-back pain between the shoulder blades over the past week.
+adm_anthropic_distemist_test_2336_en	gone	Patient's laboratory results showed mild hyponatremia (130 mEq/L) and elevated bilirubin/liver markers.
+adm_anthropic_distemist_test_2336_en	gone	Physical examination revealed an irregular heart rate (88 bpm), loud diastolic murmur at the aortic valve area, and a loud holosystolic murmur at the mitral valve radiating to the armpit.
+adm_anthropic_distemist_test_2336_en	gone	Pulmonary examination revealed crackles at the bases of both lungs.
+adm_anthropic_distemist_test_2336_en	gone	Severe regurgitation of both the aortic and mitral valves was noted.
+adm_anthropic_distemist_test_2336_en	gone	Suspected gallbladder infection.
+adm_anthropic_distemist_test_2354_en	gone	Patient expressed understanding of the plan and confirmed full code status.
+adm_anthropic_distemist_test_2354_en	gone	Plan includes CT scan of the chest and consultation with pulmonology for potential bronchoscopy.
+adm_anthropic_distemist_test_2519_en	gone	Patient presents with progressive shortness of breath (dyspnea) over the past nine months, initially noticed with exertion.
+adm_anthropic_distemist_test_2519_en	gone	Severe shortness of breath when lying down.
+adm_anthropic_mtsamples_4121	gone	**Skin:** Healthy; no rashes or bruising.
+adm_anthropic_ob-gyn_discharge_6	gone	Proceeding with planned delivery.
+adm_anthropic_psychiatric_discharge_5	gone	**Sleep:** Reports being tired all the time.
+adm_anthropic_psychiatric_discharge_5	gone	Patient is being managed for Crohn's disease and potential malignancy with Protonix, Pepcid, and Reglan.
+adm_anthropic_psychiatric_discharge_5	gone	Patient is being treated for anemia with iron supplementation.
+adm_anthropic_psychiatric_discharge_5	gone	Patient is being treated for psychosis with Risperdal and Cogentin.
+adm_google_distemist_test_2629_en	gone	**Hematologic:** Denies bleeding from gums, nose, or stool, and denies easy bruising.
+adm_google_distemist_test_2629_en	gone	Cardiac monitoring showed a heart rate of approximately 120 beats per minute with muffled beats.
+adm_google_distemist_test_2629_en	gone	Laboratory results indicated signs of infection and renal strain secondary to hypotension.
+adm_google_distemist_test_2629_en	gone	Lives at home with his wife.
+adm_google_distemist_test_2629_en	gone	Patient is currently NPO pending evaluation of esophageal integrity.
+adm_google_distemist_test_2629_en	gone	Physical exam revealed crackles in the lower lungs, faint heart sounds, and jugular venous distention (full neck veins).
+adm_google_distemist_test_52_en	gone	Patient denies headaches, dizziness, vertigo, or weakness in the arms or legs.
+adm_google_mtsamples_2211	gone	Patient has consented to full resuscitation efforts (Code status: Full).
+adm_google_mtsamples_2211	gone	The fall resulted in acute pain in the left hip, preventing the patient from rising.
+adm_google_mtsamples_2937	gone	Approximately one to two weeks prior to admission, symptoms dramatically worsened, including getting lost in her own home.
+adm_google_mtsamples_2937	gone	No reported weakness in arms or legs (though exam showed subtle deficits).
+adm_google_mtsamples_2937	gone	Patient is currently listed as full code.
+adm_google_mtsamples_3966	gone	Patient is NPO as per pre-operative instructions.
+adm_google_mtsamples_3966	gone	Symptoms have significantly impacted daily life and ability to participate in sports.
+adm_google_ob-gyn_discharge	gone	Abdominal palpation confirmed the uterus is at the expected height for 38.5 weeks gestation.
+adm_google_ob-gyn_discharge	gone	Cervical exam revealed 4 cm dilation and 70% effacement.
+adm_google_ob-gyn_discharge	gone	Contractions were noted to be firm and regular.
+adm_google_ob-gyn_discharge	gone	Fetal heart rate monitoring showed minimal variability.
+adm_google_ob-gyn_discharge	gone	Physical exam revealed a blood pressure of 124/76 mmHg.
+adm_google_ob-gyn_discharge	gone	Plan includes admission for active labor management, IV fluids, GBS antibiotics, and initiation of Pitocin for labor augmentation.
+adm_openai_distemist_test_2687_en	gone	Cardiology team will evaluate the patient for tafamidis, a medication to slow amyloidosis progression.
+adm_openai_distemist_test_2687_en	gone	Patient presents with worsening shortness of breath over the past week, even with sitting up.
+adm_openai_distemist_test_2687_en	gone	Worsening shortness of breath.
+adm_openai_distemist_test_2901_en	gone	Patient denies new symptoms such as cough, bone pain, or neurological issues.
+adm_openai_distemist_test_2901_en	gone	Patient denies smoking or alcohol use.
+adm_openai_distemist_test_2901_en	gone	Patient is currently listed as full code status.
+adm_openai_distemist_test_2901_en	gone	Patient reports a history of a maternal stroke and paternal heart attack.
+adm_openai_distemist_test_2901_en	gone	Patient's current symptoms are consistent with peritoneal carcinomatosis.
+adm_openai_distemist_test_2901_en	gone	Physical exam confirmed active bowel sounds and no rebound tenderness.
+adm_openai_distemist_test_2901_en	gone	Physical exam revealed abdominal swelling with palpable firm nodules in the lower abdomen.
+adm_openai_distemist_test_2901_en	gone	Physical exam showed no leg swelling.
+adm_openai_distemist_test_332_en	extended	**Skin:** Scratched-up areas with skin thickening and darker patches noted on the tops of both forearms; no signs of infection (oozing or redness).
+adm_openai_distemist_test_332_en	gone	Blood work, including CBC, renal/liver function, and electrolytes, is within normal limits.
+adm_openai_distemist_test_675_en	gone	Patient is currently stable but requires hospitalization for steroid administration (dexamethasone) and monitoring.
+adm_openai_mtsamples_2834	gone	Currently unemployed.
+adm_openai_mtsamples_3429	gone	Patient and wife consented to full code resuscitation.
+adm_openai_mtsamples_3429	gone	Plan includes overnight observation, continuous heart monitoring, neurological evaluation (potential EEG), repeat labs, and orthostatic blood pressure checks.
+adm_openai_mtsamples_3889	gone	Plan includes admission for IV antibiotics (starting with ceftriaxone), Foley catheter irrigation, and monitoring of renal function.
+adm_openai_mtsamples_3931	gone	**Gastrointestinal:** No vomiting or diarrhea.
+adm_openai_mtsamples_4588	gone	Physical exam revealed a heart rate of 54 beats per minute with no murmurs, clear lung sounds, and no peripheral edema.
+adm_openai_mtsamples_4588	gone	The patient expressed a desire for full resuscitation measures (full code) if necessary.
+adm_openai_mtsamples_4588	gone	The patient reported intermittent chest discomfort over the last few days, including episodes at night while lying down.
+adm_openai_mtsamples_4588	gone	The patient was diagnosed with unstable angina secondary to significant coronary artery blockages.
+adm_openai_mtsamples_4588	gone	The patient was recommended for a PCI procedure tomorrow to place stents in the affected arteries.
+adm_openai_mtsamples_4674	gone	Chest X-ray and EKG confirmed normal heart size and clear lungs, but showed the pacemaker was not reliably pacing the heart.
+adm_openai_mtsamples_4674	gone	Laboratory tests, including blood counts, electrolytes, and cardiac enzymes, were within normal limits.
+adm_openai_mtsamples_4674	gone	Physical exam revealed a regular but slow heart rate in the 50s, no murmurs, and strong peripheral pulses.
+adm_openai_mtsamples_4674	gone	The pacemaker lead was identified as a recalled model known to cause "oversensing," leading to inappropriate defibrillator shocks (false alarms).
+adm_openai_mtsamples_4674	gone	The patient is currently being monitored in the PICU pending a procedure to revise the pacemaker and replace the faulty lead.
+er_anthropic_distemist_test_100_en	gone	Initial labs showed normal testicular tumor markers.
+er_anthropic_distemist_test_100_en	gone	Plan is for outpatient follow-up with urology to schedule surgical removal of the mass.
+er_anthropic_distemist_test_100_en	gone	Ultrasound confirmed the mass is extratesticular, and the testicles appear healthy.
+er_anthropic_distemist_test_2280_en	gone	Admitted to pediatric floor for specialized care.
+er_anthropic_distemist_test_2280_en	gone	Continue workup and treatment initiation.
+er_anthropic_distemist_test_2280_en	gone	Goal is return to regular activities.
+er_anthropic_distemist_test_2280_en	gone	Monitor pain and joint function closely.
+er_anthropic_distemist_test_2280_en	gone	Symptoms present for approximately six months.
+er_anthropic_distemist_test_2505_en	gone	Blood work showed leukocytosis (WBC 18.2).
+er_anthropic_distemist_test_2505_en	gone	Chest X-ray and CT scan revealed metastatic cancer progression in the lungs and new areas of concern in the left lung.
+er_anthropic_distemist_test_2505_en	gone	Patient was started on IV antibiotics (levofloxacin and clindamycin) and admitted for further evaluation.
+er_anthropic_distemist_test_2505_en	gone	Physical exam noted bilateral lower leg swelling and an enlarged liver.
+er_anthropic_distemist_test_2505_en	gone	Physical exam revealed a fever of 101.7°F, tachycardia (102 bpm), and tachypnea.
+er_anthropic_distemist_test_2505_en	gone	Physical exam showed localized cellulitis on the right foot and ankle with spreading redness and warmth.
+er_anthropic_distemist_test_44_en	gone	Abdominal exam noted four homogeneous erythematous macules on the left side of the abdomen.
+er_anthropic_distemist_test_44_en	gone	Genital exam showed a violaceous plaque on the dorsal aspect of the penis and an erosion with slight bleeding in the scrotal area.
+er_anthropic_distemist_test_44_en	gone	Oral exam showed erosions with crusting and white plaques on the hard palate.
+er_anthropic_distemist_test_44_en	gone	Physical exam revealed a necrotic crusted lesion on the right upper eyelid.
+er_anthropic_distemist_test_44_en	gone	Skin exam revealed well-defined violaceous macules with a target-like appearance on the left forearm, right lower back, and both armpits.
+er_anthropic_distemist_test_44_en	gone	Vital signs: Temp 98.4°F, BP 132/78, HR 82, RR 16, O2 98% on room air.
+er_anthropic_distemist_test_460_en	gone	Patient is stable with normal vital signs and no evidence of acute cardiac or renal compromise.
+er_anthropic_distemist_test_460_en	gone	Patient was advised to monitor for signs of respiratory distress, chest pain, or worsening swelling.
+er_anthropic_distemist_test_460_en	gone	Symptoms began approximately one week ago following a bite from a large, dark-colored, blood-sucking bug ("Jutzul").
+er_anthropic_distemist_test_460_en	gone	Treatment with benznidazole is planned, to be administered at home by an epidemiologist within 24 hours.
+er_anthropic_distemist_test_703_en	gone	Patient is being admitted to the hospital for monitoring of blood counts and fever management.
+er_anthropic_mtsamples_1903	gone	Blood work showed an elevated white blood cell count (13.7) and an elevated CRP (4.3).
+er_anthropic_mtsamples_1903	gone	Chest X-ray confirmed consolidation in the right lower lobe, consistent with pneumonia.
+er_anthropic_mtsamples_1903	gone	Initial vital signs upon arrival included a temperature of 101.3°F, heart rate of 152, respiratory rate of 32, and oxygen saturation of 89% on room air.
+er_anthropic_mtsamples_1903	gone	Patient requires supplemental oxygen and IV antibiotics (cefuroxime) and is being admitted to the hospital.
+er_anthropic_mtsamples_1903	gone	Physical exam revealed decreased air entry in the right lower lobe and mild intercostal retractions.
+er_anthropic_mtsamples_2965	gone	Admit to hospital for further testing.
+er_anthropic_ob-gyn_discharge_2	gone	Continue IV access and maintain NPO status.
+er_anthropic_ob-gyn_discharge_2	gone	Continuous fetal monitoring is initiated, showing a reassuring heart rate of approximately 140s.
+er_anthropic_ob-gyn_discharge_2	gone	Fetal presentation is vertex, and the station is -3.
+er_anthropic_ob-gyn_discharge_2	gone	Patient is NPO and has an IV started for labs and access.
+er_anthropic_ob-gyn_discharge_2	gone	Patient is admitted to Labor and Delivery for monitoring and prophylactic antibiotics due to lack of Group B strep status.
+er_anthropic_ob-gyn_discharge_2	gone	Patient was instructed to remain NPO.
+er_anthropic_ob-gyn_discharge_2	gone	Pelvic exam shows the cervix is 3 cm dilated and 70% effaced.
+er_anthropic_ob-gyn_discharge_2	gone	Physical exam reveals a uterus consistent with 36 weeks gestation.
+er_google_distemist_test_1384_en	gone	Seeking evaluation for new lump.
+er_google_distemist_test_1433_en	gone	Parents will be kept updated.
+er_google_distemist_test_1433_en	gone	Patient presenting with worsening paranoia and hallucinations.
+er_google_mtsamples_3436	gone	The patient was admitted to the hospital under the surgical team.
+er_google_mtsamples_3933	gone	Patient is currently being managed with broad-spectrum antibiotics (Vancomycin and Levofloxacin), BiPAP, and dopamine infusion for blood pressure support.
+er_openai_distemist_test_1730_en	gone	Chest X-ray showed inflammation in both lungs, more prominent on the right side, without fluid.
+er_openai_distemist_test_1730_en	gone	Diagnosis is suspected immune-related pneumonitis secondary to immunotherapy, though infection remains a differential.
+er_openai_distemist_test_1730_en	gone	Physical exam revealed coarse crackles and diminished breath sounds at the right lung base.
+er_openai_distemist_test_1730_en	gone	Plan includes admission to the Oncology ward, high-dose IV steroids (methylprednisolone), and IV antibiotics (cefepime and trimethoprim-sulfamethoxazole).
+er_openai_distemist_test_1730_en	gone	Urine tests for pneumonia bacteria were negative.
+er_openai_distemist_test_1730_en	gone	Viral swabs for flu and RSV were negative.
+er_openai_distemist_test_1730_en	gone	Vitals on arrival: Temp 38.2°C, HR 108, BP 132/74, RR 22, O2 saturation 86% on room air.
+er_openai_distemist_test_2144_en	gone	Metformin use will be held pending normalization of kidney function.
+er_openai_distemist_test_2513_en	gone	Patient is being admitted to the Coronary Care Unit for close monitoring and further evaluation by cardiology and allergy specialists.
+er_openai_distemist_test_653_en	gone	Patient is being admitted to the medicine floor under the oncology team for further evaluation and surgical planning.
+er_openai_distemist_test_653_en	gone	Reports mild fatigue over the past week.
+er_openai_mtsamples_2838	gone	A soft murmur is heard at the lower left side of the sternum.
+er_openai_mtsamples_2838	gone	Carotid arteries are audible without bruits.
+er_openai_mtsamples_2838	gone	Diminished sensation noted on the side of the left foot corresponding to the rash.
+er_openai_mtsamples_2838	gone	Fundoscopic exam was normal, though disc margins were difficult to visualize.
+er_openai_mtsamples_2838	gone	Lacy, purplish rash noted on the side of the left foot.
+er_openai_mtsamples_2838	gone	Physical exam revealed blood pressure of 147/74, heart rate of 103, and normal temperature/oxygen saturation.
+er_openai_mtsamples_2838	gone	Splinter hemorrhages are visible under the fingernails.
+er_openai_mtsamples_2838	extended	Strength, gait, reflexes, and coordination are all intact.
+er_openai_mtsamples_2838	extended	Temporal area at the biopsy site is tender but without redness or swelling.
+er_openai_mtsamples_2838	gone	Third toes on both feet are bluish at the tips.
+er_openai_mtsamples_2838	gone	Visual acuity is 20/20 in the right eye and 20/25 in the left eye.
+ip_anthropic_distemist_test_2607_en	gone	Patient has been in the ICU for four days.
+ip_openai_distemist_test_2497_en	gone	Plan to follow up with an outpatient hematologist after receiving records from Madrid.
+ip_openai_mtsamples_4431	gone	Blood pressure is 157/86.
+oi_anthropic_aci_bench_corpus_aci_135	gone	**Knee Examination:** Tenderness noted over the patellofemoral area bilaterally.
+oi_anthropic_aci_bench_corpus_aci_D2N197	gone	Physical exam was otherwise unremarkable, with no neck tenderness or swollen glands noted.
+oi_anthropic_aci_bench_corpus_virtscribe_60	gone	Establish care as a new patient.
+oi_anthropic_aci_bench_corpus_virtscribe_60	gone	Plan includes switching from Wixela to Alvesco monotherapy, keeping albuterol as needed, and following up in four months.
+oi_anthropic_aci_bench_corpus_virtscribe_D2N032	gone	MRI arthrogram showed bone swelling and a cyst in the right hip.
+oi_anthropic_aci_bench_corpus_virtscribe_D2N032	gone	Pain is aggravated by movement.
+oi_anthropic_aci_bench_corpus_virtscribe_D2N032	gone	Patient has a family history significant for hypertension, diabetes, thyroid problems, kidney disease, and gastric ulcers.
+oi_anthropic_mtsamples_1353	gone	Blood pressure is 142/88, pulse 76, temperature normal, and oxygen saturation 97%.
+oi_anthropic_mtsamples_1353	gone	Patient instructed to monitor weight and swelling for CHF and maintain diligent skin care for lymphedema.
+oi_anthropic_mtsamples_1353	gone	Physical exam reveals clear lung sounds, regular heart rate without murmurs, soft non-tender abdomen, and chronic swelling in legs without signs of infection.
+oi_anthropic_mtsamples_1353	gone	Plan includes baseline labs (CBC, chemistry panel, INR), coordination with oncology for surveillance, immunizations review (flu shot received this fall, shingles pending), and bone health assessment.
+oi_anthropic_mtsamples_4455	gone	Vitals: Weight 170 lbs, Height 5'4", BMI 29.2 (overweight).
+oi_google_mtsamples_1769	gone	Patient presents for initial evaluation to establish primary care.
+oi_google_mtsamples_1769	gone	Physical exam is unremarkable with vital signs within normal limits.
+oi_google_mtsamples_1769	gone	Plan includes continuing current Modafinil dosing, considering atomoxetine or viloxazine for ADHD, and adjusting Effexor dose.
+oi_google_mtsamples_1769	gone	Recommendations include implementing sleep hygiene, increasing physical activity to 30 minutes, 3-5 times per week, and baseline labs (CBC, metabolic panel, cholesterol, thyroid, A1c).
+oi_google_mtsamples_1769	gone	Referral for Cognitive Behavioral Therapy (CBT) for organizational and focus strategies.
+oi_google_mtsamples_1769	gone	Scheduled follow-up in four weeks to review labs and medication efficacy.
+oi_google_mtsamples_2279	gone	Physical exam revealed tenderness in the posterior neck, pain with right shoulder rotation and extension, and diminished grip strength and slight weakness on the right upper extremity.
+oi_google_mtsamples_2279	gone	Reflexes (biceps and wrist) are brisk, and sensation is diminished in the right thumb.
+oi_openai_aci_bench_corpus_virtassist_D2N170	gone	**COPD and Heart Failure:** Currently stable; plan to continue current medications (Toprol, Lisinopril, Lasix) and low-sodium diet.
+oi_openai_aci_bench_corpus_virtassist_D2N170	gone	Patient reports adherence to a low-sodium diet.
+oi_openai_aci_bench_corpus_virtscribe_12	gone	Abdominal exam was soft, non-tender, with no masses or organomegaly.
+oi_openai_aci_bench_corpus_virtscribe_12	gone	Auscultation of lungs revealed mild wheezing after exertion.
+oi_openai_aci_bench_corpus_virtscribe_12	gone	Physical exam revealed pale conjunctiva.
+oi_openai_aci_bench_corpus_virtscribe_12	gone	Vital signs were stable: HR 72, BP 128/82, RR 16, Temp 98.6°F, O2 Sat 98%.
+oi_openai_distemist_test_103_en	gone	Pain is achy at the back of heels.
+oi_openai_mtsamples_1920	gone	Patient was advised to call immediately for any fever $\ge$ 100.4°F or concerning symptoms.
+oi_openai_mtsamples_1920	gone	Plan includes stopping G-CSF due to normalized counts and scheduling a restaging CT scan before the next chemo cycle on December 27th-29th.
+oi_openai_mtsamples_2868	gone	Reports a family history of diabetes, high blood pressure, and stroke.
+oi_openai_mtsamples_3381	gone	DEXA scan and chest X-ray are ordered for bone density and routine surveillance.
+oi_openai_mtsamples_3381	gone	Labs to be ordered include complete blood count, metabolic panel, urinalysis, thyroid level, and cholesterol.
+oi_openai_mtsamples_3381	gone	Patient demonstrated steady balance when eyes were closed.
+oi_openai_mtsamples_3381	gone	Patient is currently on HCTZ, and labs will be ordered to evaluate kidney function and medication efficacy.
+oi_openai_mtsamples_3381	gone	Patient received a pneumonia vaccine last year but has not yet received this season's flu shot.
+oi_openai_mtsamples_3381	gone	Patient's last colon screening was a sigmoidoscopy in 2001.
+oi_openai_mtsamples_3381	gone	Physical exam revealed clear lungs, regular heart sounds, soft and nontender abdomen, and no thyroid enlargement.
+oi_openai_mtsamples_3381	gone	Plan includes continued home blood pressure monitoring, salt reduction, increased walking, and reassessment in 3-6 months.
+oi_openai_mtsamples_3381	gone	Vitals recorded today: BP 168/70, Pulse 88, Temp 97.5, Weight 129 lbs, BMI 20.1.
+oi_openai_mtsamples_4462	gone	Patient is pregnant and has a history of gestational diabetes mellitus (GDM) from a previous pregnancy.
+oi_openai_mtsamples_4462	gone	Physical exam is unremarkable, with clear lung sounds, regular heart rhythm, and no abdominal tenderness or ankle swelling.
