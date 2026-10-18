@@ -1,0 +1,33 @@
+va_F017	gone	**Cough/Runny Nose:** Suspected to be related to postnasal drip or side effects of lisinopril; plan to start Flonase nasal inhaler and perform a chest x-ray.
+va_K791	gone	Patient reports joint pain, specifically in the hands, which is worse in the thumb.
+va_P276	gone	Atenolol (currently taking 25 mg, being increased to 37.5 mg)
+va_S463	gone	Throat: Tongue appears not red.
+va_Y484	gone	Patient reports ongoing bruising on the arm following surgery, which the surgeon stated was due to a minor error.
+va_Y905	gone	Patient reports doing a lot of walking and standing.
+adm_anthropic_distemist_test_1473_en	gone	Code status is set to "Full Code."
+adm_anthropic_distemist_test_1475_en	gone	Lives at home with his wife.
+adm_anthropic_distemist_test_1949_en	gone	Currently taking acetaminophen and ibuprofen for fever management.
+adm_anthropic_distemist_test_1949_en	gone	Will be started on enoxaparin injections for anticoagulation.
+adm_google_distemist_test_2629_en	gone	Lives at home with his wife.
+adm_google_distemist_test_2794_en	extended	**HEENT:** Significant swelling noted over the right side of the jaw; area is firm and warm to the touch.
+adm_google_distemist_test_2794_en	extended	**Oral:** Severely limited mouth opening (trismus); visible pus noted at the lower right wisdom tooth extraction site.
+adm_google_distemist_test_42_en	gone	**Respiratory:** Reports history of shortness of breath; currently reports breathing is much better.
+adm_google_mtsamples_1570	extended	**Neurological (Motor):** Right leg strength 4/5; right foot dorsiflexion 2/5. Left leg strength 2/5.
+adm_openai_distemist_test_332_en	extended	**Skin:** Scratched-up areas with skin thickening and darker patches noted on the tops of both forearms; no signs of infection (oozing or redness).
+adm_openai_mtsamples_2834	extended	**Eyes:** Pupils react normally; no nystagmus noted; no swelling or bleeding in the posterior eyes.
+adm_openai_mtsamples_3429	extended	**Cardiovascular:** Regular rhythm with strong sounds; no murmurs noted.
+adm_openai_mtsamples_3889	extended	**Plan for Discharge:** Discharge home with oral antibiotics once fever resolves and infection improves.
+er_anthropic_distemist_test_703_en	gone	Ciprofloxacin (discontinued)
+er_openai_distemist_test_1730_en	gone	Levofloxacin (discontinued)
+ip_anthropic_distemist_test_2607_en	gone	Patient has been in the ICU for four days.
+ip_anthropic_mtsamples_4142	gone	Continue Invega 6mg daily and gemfibrozil as prescribed.
+ip_google_distemist_test_1648_en	gone	Following the procedure, the patient will be transferred to a regular telemetry floor.
+oi_anthropic_aci_bench_corpus_aci_135	gone	**Knee Examination:** Tenderness noted over the patellofemoral area bilaterally.
+oi_anthropic_aci_bench_corpus_virtscribe_60	extended	Alvesco
+oi_anthropic_aci_bench_corpus_virtscribe_60	extended	Wixela Inhaler (powder inhaler)
+oi_anthropic_aci_bench_corpus_virtscribe_D2N032	gone	MRI arthrogram showed bone swelling and a cyst in the right hip.
+oi_anthropic_aci_bench_corpus_virtscribe_D2N032	gone	MRI arthrogram showed high-grade chondromalacia in the front and upper part of the right acetabulum.
+oi_openai_aci_bench_corpus_virtassist_D2N170	gone	Patient reports adherence to a low-sodium diet.
+oi_openai_distemist_test_103_en	gone	**Extremities:** No swelling or redness noted around the heels.
+oi_openai_mtsamples_1920	gone	G-CSF 50 micrograms daily (currently being discontinued).
+oi_openai_mtsamples_3381	gone	Balance is steady when eyes are closed.
