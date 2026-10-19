@@ -23,7 +23,8 @@ LENS_PARITY_FIXTURE=<out.json>, and the same two variables for the Dart test.
 
 Reads the notes from test/fixtures/tokenizer_parity.json so both fixtures
 describe the same text. Writes test/fixtures/mdm_parity.json, one case at a
-time, flushed as it goes.
+time, flushed as it goes, then the Go server's expected spans for its test note
+(server/internal/model/testdata/note_expected.json).
 """
 import json
 import os
@@ -48,6 +49,22 @@ MODELS = Path(os.environ.get('LENS_MODEL_DIR', LENS / 'server' / 'models'))
 HERE = Path(__file__).resolve().parent.parent
 FIXTURE_IN = HERE / 'test' / 'fixtures' / 'tokenizer_parity.json'
 FIXTURE_OUT = Path(os.environ.get('LENS_PARITY_FIXTURE', HERE / 'test' / 'fixtures' / 'mdm_parity.json'))
+
+
+def reference_entities(text_in: str, sess, tok, trans, start, end) -> tuple[list, int, int]:
+    """[[span text on the note as written, label], ...], token count, markdown characters removed."""
+    text, origin = strip_markdown(text_in)
+    enc = tok.encode(text)
+    ids = np.array([enc.ids], dtype=np.int64)
+    emissions = sess.run(None, {'input_ids': ids, 'attention_mask': np.ones_like(ids)})[0][0]
+    # [SEP] is excluded: training masked it out (crf_mask = labels != -100).
+    keep = len(enc.ids) - 1
+    path = viterbi(emissions[:keep], trans, start, end)
+    labels = [ID2LABEL[p] for p in path]
+    spans = char_spans_iob2(labels, enc.offsets[:keep], text)
+    # char_spans_iob2 yields None where a span trims to nothing.
+    placed = [(*span_to_original(origin, s, e), t) for span in spans if span for s, e, t in [span]]
+    return sorted([[text_in[s:e], t] for s, e, t in placed]), keep, len(text_in) - len(text)
 
 
 def main() -> int:
@@ -79,29 +96,25 @@ def main() -> int:
         'cases': [],
     }
     for case in cases_in:
-        text, origin = strip_markdown(case['text'])
-        enc = tok.encode(text)
-        ids = np.array([enc.ids], dtype=np.int64)
-        emissions = sess.run(None, {'input_ids': ids,
-                                    'attention_mask': np.ones_like(ids)})[0][0]
-        # [SEP] is excluded: training masked it out (crf_mask = labels != -100).
-        keep = len(enc.ids) - 1
-        path = viterbi(emissions[:keep], trans, start, end)
-        labels = [ID2LABEL[p] for p in path]
-        spans = char_spans_iob2(labels, enc.offsets[:keep], text)
-        # char_spans_iob2 yields None where a span trims to nothing.
-        placed = [(*span_to_original(origin, s, e), t) for span in spans if span for s, e, t in [span]]
+        entities, keep, removed = reference_entities(case['text'], sess, tok, trans, start, end)
         out['cases'].append({
             'name': case['name'],
             'text': case['text'],
             'tokens': keep,
-            'markdown_removed': len(case['text']) - len(text),
-            'entities': sorted([[case['text'][s:e], t] for s, e, t in placed]),
+            'markdown_removed': removed,
+            'entities': entities,
         })
         FIXTURE_OUT.write_text(json.dumps(out, indent=1))
         print(f'{case["name"]}: {keep} tokens, {len(out["cases"][-1]["entities"])} entities',
               flush=True)
     print(f'wrote {FIXTURE_OUT}', flush=True)
+    # the Go server's end-to-end test note (server/internal/model/decode_e2e_test.go)
+    go_note = LENS / 'server' / 'internal' / 'model' / 'testdata' / 'note.txt'
+    entities, keep, removed = reference_entities(go_note.read_text(encoding='utf-8'), sess, tok, trans, start, end)
+    go_out = go_note.with_name('note_expected.json')
+    go_out.write_text(json.dumps({'source': 'lens/dart/tool/mdm_parity_fixture.py', 'tokens': keep,
+                                  'markdown_removed': removed, 'entities': entities}, indent=1))
+    print(f'wrote {go_out}: {len(entities)} entities', flush=True)
     return 0
 
 
