@@ -10,7 +10,8 @@ Timeline sources:
   video  demo_recordings/take14_20261017_231609.mp4  (scrcpy, 1272x2772)
   visit  demo_recordings/take08_playback.wav         (the clean file the
          phone heard through the Fosi; t=0 is the paplay start)
-  vo     demo_recordings/narration/*.wav             (take-6 era passes)
+  vo     demo_recordings/narration/admission_vo_2026-10-18.wav  (Grey's
+         read of review/demo_script_take14.txt, written for this take)
 
 Beats in VIDEO time. Rec and Stop/Generate were read off frames (Rec button
 green at 34.5, red at 35.0); the rest come from take14_steps.log wall times
@@ -18,10 +19,9 @@ with video t = wall - 23:16:13.46 (fixed by the Rec frame):
   34.7 Rec | 35.7 playback starts | 920.3 playback ends | 927.8 Stop |
   934.2 Generate | 1052.6 note done | 1060.0 Save
 
-Only narration lines true of THIS take are used: no "follow-up note", no
-"real conversation" (this visit is scripted and played to the phone; a
-caption says so), no billing line (MDM was not run). The reveal line for an
-admission note does not exist yet; its slot is NEW_LINES below.
+The script holds only lines true of THIS take: no "real conversation" (the
+visit is scripted and played to the phone; a caption says so), no billing
+line (MDM was not run).
 
 Writes a step log to disk incrementally. Usage:
     python3 tool/build_cut_take14.py [--dry-run]
@@ -40,6 +40,7 @@ from build_roughcut import run  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 REC_DIR = REPO / 'demo_recordings'
 VO_DIR = REC_DIR / 'narration'
+VO = VO_DIR / 'admission_vo_2026-10-18.wav'
 WORK = REC_DIR / 'cut_take14_work'
 
 VIDEO = REC_DIR / 'take14_20261017_231609.mp4'
@@ -72,10 +73,10 @@ SEGMENTS: List[Segment] = [
     # (the playback file opens with ~4.8 s of quiet).
     Segment('open_and_first_lines', 33.5, 62.0, 1.0, True),
     Segment('fast_forward', 62.0, 912.0, 32.0, False),
-    # Real time while narration runs over the streaming note.
-    Segment('visit_end_and_generation', 912.0, 1010.0, 1.0, True),
-    # No narration recorded for 1010-1050 yet; sped up rather than silent.
-    Segment('generation_fast', 1010.0, 1050.0, 8.0, False),
+    # Real time while narration runs over the streaming note, through the
+    # end of line 7 (980.7); the rest of the generation is sped up.
+    Segment('visit_end_and_generation', 912.0, 982.0, 1.0, True),
+    Segment('generation_fast', 982.0, 1050.0, 8.0, False),
     Segment('note_done_and_save', 1050.0, 1064.0, 1.0, False),
 ]
 
@@ -83,37 +84,28 @@ SEGMENTS: List[Segment] = [
 # In/out points are the measured speech blocks in narration/speech_check/
 # (the same picks build_roughcut.py uses where the line is the same).
 EDL: List[Clip] = [
-    Clip('hook', VO_DIR / 'privacy_60s.wav', 257.60, 262.20, 6.8),
+    # Grey's 2026-10-18 read of review/demo_script_take14.txt, the LAST take
+    # of each line (he redid 3, 5 and 6). In/out points are measured speech
+    # blocks (speech_check --threshold -45 --merge-gap 0.35); which block is
+    # which line comes from the word transcript.
+    Clip('hook', VO, 25.00, 31.50, 6.8),
+    Clip('intro', VO, 38.00, 52.25, 13.6),
     # Over the fast-forward (62-912 maps at 1/32): the transcript scrolls.
-    Clip('colors', VO_DIR / 'privacy_3min_additions.wav', 507.60, 519.20, 78.0),
-    Clip('ondevice', VO_DIR / 'privacy_60s.wav', 204.00, 209.20, 478.0),
-    Clip('airplane', VO_DIR / 'privacy_60s.wav', 209.80, 211.95, 670.0),
+    Clip('colors', VO, 81.25, 91.75, 78.0),
     # From the visit's last words (920.3) through Stop (927.8), Generate
     # (934.2) and the note streaming in section by section.
-    Clip('stakes', VO_DIR / 'privacy_3min_additions.wav', 160.80, 181.90, 921.0),
-    Clip('howitworks', VO_DIR / 'privacy_3min_additions.wav', 320.60, 339.60, 943.0),
-    Clip('nothing_leaves', VO_DIR / 'privacy_3min_additions.wav', 346.30, 351.80, 963.0),
-    Clip('vendor', VO_DIR / 'privacy_90s_additions.wav', 127.30, 152.95, 969.5),
-    Clip('dozen_models', VO_DIR / 'privacy_3min_additions.wav', 302.30, 312.45, 996.0),
-    Clip('every_number', VO_DIR / 'privacy_60s.wav', 220.55, 222.70, 1007.0),
-    Clip('closer', VO_DIR / 'privacy_60s.wav', 237.80, 241.20, 1054.0),
-]
-
-# Lines Grey has not recorded yet; their slots stay silent in this build.
-NEW_LINES = [
-    (11.8, 'This is Sensorium, on an ordinary Android phone. It writes a note '
-          'from a recorded visit, from dictation, or from changes you dictate '
-          'to a note you already have. It also gives feedback after a '
-          'simulated code.'),
-    (1052.6, "There it is: a complete admission history and physical, "
-             "from history to plan, and the vitals and troponins are the ones "
-             'that were said.'),
+    Clip('stakes', VO, 97.75, 109.75, 921.0),
+    Clip('howitworks', VO, 130.50, 147.25, 935.0),
+    Clip('no_vendor', VO, 255.50, 274.50, 952.5),
+    Clip('why_this_model', VO, 283.75, 292.75, 972.2),
+    Clip('reveal', VO, 298.75, 305.25, 1052.6),
+    Clip('closer', VO, 313.50, 317.25, 1059.5),
 ]
 
 CAPTIONS = [  # (video start, video end, text)
     (33.5, 62.0, 'Scripted visit, played to the phone'),
     (62.0, 912.0, 'Visit fast-forwarded 32x'),
-    (1010.0, 1050.0, 'Generation sped up 8x'),
+    (982.0, 1050.0, 'Generation sped up 8x'),
 ]
 
 NARRATION_LUFS = -16.0
@@ -155,10 +147,6 @@ def main() -> int:
     log_fh.write(f'take14 cut, {duration:.2f} s\n')
     log_fh.flush()
     print(f'cut length {duration:.1f} s', flush=True)
-    for at, text in NEW_LINES:
-        msg = f'  UNRECORDED slot @ video {at:.1f} (cut {out_time(at):.1f}): {text}'
-        log_fh.write(msg + '\n')
-        print(msg, flush=True)
 
     # 1. Narration clips, loudness-normalised individually.
     clip_paths = []
