@@ -1,6 +1,6 @@
-// Spot-weld baseline (PLAN 9.7): the Dart half.
+// Spot-weld (PLAN 9.7): the app's half of the thalamus/harness spot_weld suite.
 //
-// Two modes, both calling the PRODUCTION code so nothing is re-implemented:
+// Four modes, all calling the PRODUCTION code so nothing is re-implemented:
 //
 //   prompts <fixtures_dir> <out.jsonl>
 //     For every ward_N_vN fixture, build the exact prompt
@@ -9,7 +9,7 @@
 //     into a system turn (it splits on the literal 'Transcript:').
 //
 //   cases <cases.jsonl> <out.jsonl> [variant]
-//     The same for the ADD cases (build_adds_cases.py).
+//     The same for the ADD cases (thalamus/harness/spot_weld/build_adds.py).
 //
 //   prompts and cases take an optional last argument, a SpotWeldPrompt
 //   name (base, everyFact); the default is base, the shipped prompt.
@@ -17,7 +17,7 @@
 //   sections <cases.jsonl> <out.jsonl>
 //     For every ADD case, the by-section edit (spot_weld_sections.dart):
 //     the first turn's context and every turn's edit ask, from the case's
-//     note type file. run_spot_weld_sections_linux.py asks them.
+//     note type file. thalamus/harness/spot_weld/run.py asks them.
 //
 //   apply <raw.jsonl> <out.jsonl>
 //     Feed each raw model output back through SpotWeldService with a
@@ -59,7 +59,7 @@ Future<void> main(List<String> args) async {
   }
   final out = File(args[2]).openWrite();
   if (args[0] == 'cases') {
-    // The ADD cases (build_adds_cases.py): one JSON line per case carrying
+    // The ADD cases (spot_weld/build_adds.py): one JSON line per case carrying
     // its own prior and dictation. Same prompt construction as 'prompts'.
     for (final line in File(args[1]).readAsLinesSync()) {
       if (line.trim().isEmpty) continue;

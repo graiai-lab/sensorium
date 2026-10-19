@@ -89,7 +89,14 @@ Bring the thalamus spot-weld experiment into sensorium as an optional edit layer
   correct; untouched lines kept verbatim except 1 altered in ward_4; ward_4
   dropped 3 of 8 items (transfusion, TXA, CBC at 1800). Too small to rank a
   multipass rewrite: about 40 distinct pairs are needed first.
-  `results/spot_weld_baseline/summary.txt`, `tool/spot_weld_baseline/`.
+  `results/spot_weld_baseline/summary.txt`.
+  2026-10-16/18: 170 ADD cases, three prompts (one call, everyFact, section by
+  section); section by section placed 338/546 but made 25 hand-read errors
+  (`results/spot_weld_adds/lost_verdicts_sections_2026-10-18.md`).
+  2026-10-18: spot-weld testing moved to thalamus/harness as the `spot_weld`
+  suite (`thalamus/harness/SPOT_WELD.md`): every approach an arm, any model,
+  every corpus. `tool/spot_weld_baseline/spot_weld_io.dart` stays here: it is
+  the app's own prompt building and apply, which the suite calls.
 - [x] **9.8** `ClinicalPrompts.editSoap` deleted 2026-10-06. It was referenced
   nowhere in `lib/`, only by its own test; both are gone.
 
