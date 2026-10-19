@@ -8,18 +8,25 @@ crf_transitions.json, IOB2 spans trimmed to characters. Its numpy Viterbi
 matched pytorch-crf on 499/500 notes (the one diff was float32 accumulation),
 and ONNX matched PyTorch to 3.5e-5 at real note length.
 
+Both arms read the note with the training text's markdown removed (training/note_text.py,
+lib/src/note_text.dart) and give spans on the note as written: a span trimmed to characters on
+the stripped text, then mapped back.
+
 Only the tokenizer differs between the arms, and that is covered separately by
 tokenizer_parity_test.dart, so a difference here is the Dart inference or
 decode drifting from the reference.
 
 Run from lens/dart:
     ../venv/bin/python tool/mdm_parity_fixture.py
+For another export: LENS_MODEL_DIR=<dir with mdm-ner.onnx, crf_transitions.json, tokenizer.json>
+LENS_PARITY_FIXTURE=<out.json>, and the same two variables for the Dart test.
 
 Reads the notes from test/fixtures/tokenizer_parity.json so both fixtures
 describe the same text. Writes test/fixtures/mdm_parity.json, one case at a
 time, flushed as it goes.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -34,11 +41,13 @@ import logging                                                   # noqa: E402
 logging.disable(logging.INFO)
 from clinical_mdm_crf import ID2LABEL                            # noqa: E402
 from endtoend_compare import char_spans_iob2, viterbi            # noqa: E402
+from note_text import span_to_original, strip_markdown           # noqa: E402
 
-MODELS = LENS / 'server' / 'models'
+# LENS_MODEL_DIR / LENS_PARITY_FIXTURE: check a new export without touching the committed fixture
+MODELS = Path(os.environ.get('LENS_MODEL_DIR', LENS / 'server' / 'models'))
 HERE = Path(__file__).resolve().parent.parent
 FIXTURE_IN = HERE / 'test' / 'fixtures' / 'tokenizer_parity.json'
-FIXTURE_OUT = HERE / 'test' / 'fixtures' / 'mdm_parity.json'
+FIXTURE_OUT = Path(os.environ.get('LENS_PARITY_FIXTURE', HERE / 'test' / 'fixtures' / 'mdm_parity.json'))
 
 
 def main() -> int:
@@ -70,7 +79,8 @@ def main() -> int:
         'cases': [],
     }
     for case in cases_in:
-        enc = tok.encode(case['text'])
+        text, origin = strip_markdown(case['text'])
+        enc = tok.encode(text)
         ids = np.array([enc.ids], dtype=np.int64)
         emissions = sess.run(None, {'input_ids': ids,
                                     'attention_mask': np.ones_like(ids)})[0][0]
@@ -78,13 +88,15 @@ def main() -> int:
         keep = len(enc.ids) - 1
         path = viterbi(emissions[:keep], trans, start, end)
         labels = [ID2LABEL[p] for p in path]
-        spans = char_spans_iob2(labels, enc.offsets[:keep], case['text'])
+        spans = char_spans_iob2(labels, enc.offsets[:keep], text)
+        # char_spans_iob2 yields None where a span trims to nothing.
+        placed = [(*span_to_original(origin, s, e), t) for span in spans if span for s, e, t in [span]]
         out['cases'].append({
             'name': case['name'],
             'text': case['text'],
             'tokens': keep,
-            # char_spans_iob2 yields None where a span trims to nothing.
-            'entities': sorted([[case['text'][s:e], t] for span in spans if span for s, e, t in [span]]),
+            'markdown_removed': len(case['text']) - len(text),
+            'entities': sorted([[case['text'][s:e], t] for s, e, t in placed]),
         })
         FIXTURE_OUT.write_text(json.dumps(out, indent=1))
         print(f'{case["name"]}: {keep} tokens, {len(out["cases"][-1]["entities"])} entities',

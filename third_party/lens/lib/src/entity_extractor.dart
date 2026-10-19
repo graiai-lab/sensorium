@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:lens/src/bio_decoder.dart';
+import 'package:lens/src/note_text.dart';
 import 'package:lens/src/ort_bridge.dart';
 import 'package:lens/src/tokenizer.dart';
 import 'package:path/path.dart' as p;
@@ -106,10 +107,13 @@ class LensEntityExtractor implements EntityExtractor {
     );
   }
 
+  /// Entities in [text], with offsets into [text] as written. The model
+  /// reads it with the training text's markdown removed ([stripMarkdown]).
   @override
   List<AnnotatedEntity> extract(String text) {
+    final note = stripMarkdown(text);
     // Tokenize
-    final encoded = _tokenizer.encode(text);
+    final encoded = _tokenizer.encode(note.text);
 
     // Run inference
     final logits = _ort.run(
@@ -120,13 +124,16 @@ class LensEntityExtractor implements EntityExtractor {
     );
 
     // Decode BIO tags to entities
-    return _decoder.decode(
-      logits: logits,
-      seqLen: encoded.inputIds.length,
-      numLabels: 21,
-      tokenOffsets: encoded.offsets,
-      originalText: text,
-    );
+    return _decoder
+        .decode(
+          logits: logits,
+          seqLen: encoded.inputIds.length,
+          numLabels: 21,
+          tokenOffsets: encoded.offsets,
+          originalText: note.text,
+        )
+        .map(note.entityToOriginal)
+        .toList();
   }
 
   @override

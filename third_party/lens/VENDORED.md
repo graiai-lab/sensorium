@@ -1,7 +1,7 @@
 # lens, vendored
 
-Copied from `graiai-lab/lens`, path `dart/`, commit `43894ae66fd`, on
-2026-10-06. The 27 files git tracks there, 748 KB. Nothing else: the 87 MB in
+Copied from `graiai-lab/lens`, path `dart/`, commit `c1cb4172888`, on
+2026-10-18. The 31 files git tracks there, 1076 KB. Nothing else: the 87 MB in
 that directory is gitignored build output, mostly three Dart test-runner
 snapshots of about 24 MB each, one per SDK version.
 

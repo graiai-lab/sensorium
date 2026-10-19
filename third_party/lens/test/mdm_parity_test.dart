@@ -28,8 +28,11 @@ import 'package:test/test.dart';
 /// Run with:  dart test --tags integration test/mdm_parity_test.dart
 /// Regenerate the fixture:  ../venv/bin/python tool/mdm_parity_fixture.py
 const _root = '/home/grey/dev/graiai/lens';
-const _modelPath = '$_root/server/models/mdm-ner.onnx';
-const _tokenizerPath = '$_root/server/models/tokenizer.json';
+// LENS_MODEL_DIR / LENS_PARITY_FIXTURE check another export (tool/mdm_parity_fixture.py).
+final String _modelDir =
+    Platform.environment['LENS_MODEL_DIR'] ?? '$_root/server/models';
+final _modelPath = '$_modelDir/mdm-ner.onnx';
+final _tokenizerPath = '$_modelDir/tokenizer.json';
 const _ortLibPath = '/usr/local/lib/libonnxruntime.so';
 
 void main() {
@@ -38,7 +41,8 @@ void main() {
 
   setUpAll(() async {
     final fixture = File(
-      '${Directory.current.path}/test/fixtures/mdm_parity.json',
+      Platform.environment['LENS_PARITY_FIXTURE'] ??
+          '${Directory.current.path}/test/fixtures/mdm_parity.json',
     );
     if (!fixture.existsSync()) {
       throw StateError('fixture missing: run tool/mdm_parity_fixture.py');

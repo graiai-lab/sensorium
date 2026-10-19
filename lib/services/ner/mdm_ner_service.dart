@@ -76,6 +76,11 @@ class MdmNerService extends ChangeNotifier {
   }
 
   /// Analyze a clinical note and return MDM billing level feedback.
+  ///
+  /// The model reads the note without the markdown its training text never
+  /// had (lens `stripMarkdown`: every `**`, `### ` and `## `; with it left
+  /// in, strict F1 fell 0.656 -> 0.629 on 600 test notes). Entity offsets
+  /// and text are on [noteText] as written.
   Future<MdmResult?> analyzeNote(String noteText) async {
     if (!_isInitialized ||
         _ort == null ||
@@ -93,7 +98,8 @@ class MdmNerService extends ChangeNotifier {
       // belongs to the per-utterance conversation NER (not in the production
       // pipeline); using it here silently truncates real notes and drops
       // Assessment/Plan entities, corrupting the billing level.
-      final encoded = _tokenizer!.encode(noteText, maxLength: _mdmMaxTokens);
+      final note = stripMarkdown(noteText);
+      final encoded = _tokenizer!.encode(note.text, maxLength: _mdmMaxTokens);
 
       // Run inference
       final logits = _ort!.run(
@@ -104,13 +110,15 @@ class MdmNerService extends ChangeNotifier {
       );
 
       // Decode BIO tags to MDM entities
-      final annotated = _decoder!.decode(
-        logits: logits,
-        seqLen: encoded.inputIds.length,
-        numLabels: _numLabels,
-        tokenOffsets: encoded.offsets,
-        originalText: noteText,
-      );
+      final annotated = _decoder!
+          .decode(
+            logits: logits,
+            seqLen: encoded.inputIds.length,
+            numLabels: _numLabels,
+            tokenOffsets: encoded.offsets,
+            originalText: note.text,
+          )
+          .map(note.entityToOriginal);
 
       // Convert to MdmEntity list and compute billing level
       final mdmEntities = annotated
