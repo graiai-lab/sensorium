@@ -64,8 +64,10 @@ class Segment(NamedTuple):
 SEGMENTS: List[Segment] = [
     # The opener (Grey, 2026-10-18: say what the app is before recording):
     # hook and intro over the home screen's four mode tiles, through the tap
-    # into Conversation at 22.1. The idle Conversation screen 23-33.5 is cut.
-    Segment('home_intro', 3.0, 23.0, 1.0, False),
+    # into Conversation at 22.1. The idle Conversation screen 22.6-33.5 is
+    # cut, so Rec lands at 17.0 s (Grey: intro ends, a few seconds of quiet,
+    # then the visit).
+    Segment('home_intro', 6.8, 22.6, 1.0, False),
     # Cut back in 1.2 s before Rec; the visit's first words land ~7 s later
     # (the playback file opens with ~4.8 s of quiet).
     Segment('open_and_first_lines', 33.5, 62.0, 1.0, True),
@@ -81,7 +83,7 @@ SEGMENTS: List[Segment] = [
 # In/out points are the measured speech blocks in narration/speech_check/
 # (the same picks build_roughcut.py uses where the line is the same).
 EDL: List[Clip] = [
-    Clip('hook', VO_DIR / 'privacy_60s.wav', 257.60, 262.20, 3.0),
+    Clip('hook', VO_DIR / 'privacy_60s.wav', 257.60, 262.20, 6.8),
     # Over the fast-forward (62-912 maps at 1/32): the transcript scrolls.
     Clip('colors', VO_DIR / 'privacy_3min_additions.wav', 507.60, 519.20, 78.0),
     Clip('ondevice', VO_DIR / 'privacy_60s.wav', 204.00, 209.20, 478.0),
@@ -99,7 +101,7 @@ EDL: List[Clip] = [
 
 # Lines Grey has not recorded yet; their slots stay silent in this build.
 NEW_LINES = [
-    (8.0, 'This is Sensorium, on an ordinary Android phone. It writes a note '
+    (11.8, 'This is Sensorium, on an ordinary Android phone. It writes a note '
           'from a recorded visit, from dictation, or from changes you dictate '
           'to a note you already have. It also gives feedback after a '
           'simulated code.'),
