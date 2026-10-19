@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble the admission H&P cut from take-14 footage + reusable narration.
 
-Shape (Grey, 2026-10-17): a short opener, Rec and the first transcript lines
+Shape (Grey, 2026-10-17): a short opener that says what the app is, Rec and the first transcript lines
 in real time, the rest of the visit fast-forwarded, the last seconds of the
 visit in real time, then Stop, Generate and the whole generation in real
 time with the bulk of the narration over it.
@@ -62,8 +62,12 @@ class Segment(NamedTuple):
 
 
 SEGMENTS: List[Segment] = [
-    # Cut in 1.2 s before Rec: the hook plays over the tap and the visit's
-    # first words land at ~7 s (the playback file opens with ~4.8 s of quiet).
+    # The opener (Grey, 2026-10-18: say what the app is before recording):
+    # hook and intro over the home screen's four mode tiles, through the tap
+    # into Conversation at 22.1. The idle Conversation screen 23-33.5 is cut.
+    Segment('home_intro', 3.0, 23.0, 1.0, False),
+    # Cut back in 1.2 s before Rec; the visit's first words land ~7 s later
+    # (the playback file opens with ~4.8 s of quiet).
     Segment('open_and_first_lines', 33.5, 62.0, 1.0, True),
     Segment('fast_forward', 62.0, 912.0, 32.0, False),
     # Real time while narration runs over the streaming note.
@@ -77,7 +81,7 @@ SEGMENTS: List[Segment] = [
 # In/out points are the measured speech blocks in narration/speech_check/
 # (the same picks build_roughcut.py uses where the line is the same).
 EDL: List[Clip] = [
-    Clip('hook', VO_DIR / 'privacy_60s.wav', 257.60, 262.20, 33.5),
+    Clip('hook', VO_DIR / 'privacy_60s.wav', 257.60, 262.20, 3.0),
     # Over the fast-forward (62-912 maps at 1/32): the transcript scrolls.
     Clip('colors', VO_DIR / 'privacy_3min_additions.wav', 507.60, 519.20, 78.0),
     Clip('ondevice', VO_DIR / 'privacy_60s.wav', 204.00, 209.20, 478.0),
@@ -95,6 +99,10 @@ EDL: List[Clip] = [
 
 # Lines Grey has not recorded yet; their slots stay silent in this build.
 NEW_LINES = [
+    (8.0, 'This is Sensorium, on an ordinary Android phone. It writes a note '
+          'from a recorded visit, from dictation, or from changes you dictate '
+          'to a note you already have. It also gives feedback after a '
+          'simulated code.'),
     (1052.6, "There it is: a complete admission history and physical, "
              "from history to plan, and the vitals and troponins are the ones "
              'that were said.'),
