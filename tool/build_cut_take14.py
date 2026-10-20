@@ -28,6 +28,8 @@ Writes a step log to disk incrementally. Usage:
 """
 
 import argparse
+import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import List
@@ -109,7 +111,7 @@ CAPTIONS = [  # (video start, video end, text)
 ]
 
 NARRATION_LUFS = -16.0
-VISIT_LUFS = -23.0
+VISIT_CEILING = 0.79  # -2 dBFS
 DUCK_THRESHOLD = 0.05
 DUCK_RATIO = 8
 
@@ -127,6 +129,15 @@ def out_time(video_t: float) -> float:
 def total_length() -> float:
     """Length of the cut in seconds."""
     return sum((s.end - s.start) / s.speed for s in SEGMENTS)
+
+def lufs(path: Path, start: float = 0.0, length: float = 0.0) -> float:
+    """Integrated loudness (EBU R128) of a file, or of one window of it."""
+    window = ['-ss', f'{start:.3f}', '-t', f'{length:.3f}'] if length else []
+    proc = subprocess.run(['ffmpeg', '-hide_banner', *window, '-i', str(path),
+                           '-af', 'ebur128', '-f', 'null', '-'],
+                          capture_output=True, text=True, check=True)
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', proc.stderr)[-1])
+
 
 
 def main() -> int:
@@ -165,9 +176,17 @@ def main() -> int:
         print(f'  clip {clip.name}: {clip.end - clip.start:.1f}s @ cut {at:.1f}s',
               flush=True)
 
-    # 2. Visit audio for the real-time segments only, each normalised on its
-    #    own window. Delays go in the final mix (adelay before atrim+asetpts
-    #    loses the lead silence; see build_roughcut.py).
+    # 2. Visit audio for the real-time segments only, matched to the
+    #    narration's measured loudness (Grey 2026-10-19: equally loud).
+    #    loudnorm cannot get there: the visit's peaks sit 20 dB above its
+    #    loudness, so its true-peak ceiling stalled it at -21 LUFS against
+    #    the narration's -17. Gain to the target, then a limiter at -2 dBFS;
+    #    the limiter costs loudness, so one measured correction pass.
+    #    Delays go in the final mix (adelay before atrim+asetpts loses the
+    #    lead silence; see build_roughcut.py).
+    target = (sum(lufs(p) for _, p in clip_paths) / len(clip_paths)
+              if not args.dry_run else NARRATION_LUFS)
+    print(f'  visit target {target:.1f} LUFS (narration mean)', flush=True)
     visit_parts = []
     for seg in SEGMENTS:
         if not seg.visit_audio:
@@ -178,17 +197,27 @@ def main() -> int:
             continue
         dest = WORK / f'visit_{seg.name}.wav'
         length = v_out - v_in
-        run([
-            'ffmpeg', '-y', '-ss', f'{v_in - PLAYBACK_AT:.3f}', '-t', f'{length:.3f}',
-            '-i', str(VISIT),
-            '-af', f'loudnorm=I={VISIT_LUFS}:TP=-2.0:LRA=11,'
-                   f'afade=t=in:st=0:d=0.4,'
-                   f'afade=t=out:st={length - 0.6:.3f}:d=0.6',
-            '-ar', '48000', '-ac', '2', str(dest),
-        ], log_fh, args.dry_run)
+        gain = target - (lufs(VISIT, v_in - PLAYBACK_AT, length)
+                         if not args.dry_run else target)
+        for _ in range(2):
+            run([
+                'ffmpeg', '-y', '-ss', f'{v_in - PLAYBACK_AT:.3f}', '-t', f'{length:.3f}',
+                '-i', str(VISIT),
+                '-af', f'volume={gain:.2f}dB,'
+                       f'alimiter=limit={VISIT_CEILING}:attack=5:release=50:level=disabled,'
+                       f'afade=t=in:st=0:d=0.4,'
+                       f'afade=t=out:st={length - 0.6:.3f}:d=0.6',
+                '-ar', '48000', '-ac', '2', str(dest),
+            ], log_fh, args.dry_run)
+            if args.dry_run:
+                break
+            gain += target - lufs(dest)
+        got = lufs(dest) if not args.dry_run else target
         visit_parts.append((out_time(v_in), dest))
-        print(f'  visit {seg.name}: {length:.1f}s @ cut {out_time(v_in):.1f}s',
-              flush=True)
+        msg = f'  visit {seg.name}: {length:.1f}s @ cut {out_time(v_in):.1f}s, {got:.1f} LUFS'
+        log_fh.write(msg + '\n')
+        log_fh.flush()
+        print(msg, flush=True)
 
     # 3. Video: each segment rendered to its own file, retimed at a fixed
     #    frame rate. One graph that trims [0:v] three ways buffers every
