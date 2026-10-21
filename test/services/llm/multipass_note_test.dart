@@ -450,7 +450,8 @@ void _admissionTurns() {
     );
 
     test(
-      'the asks differ only by name, and by the two measured HPI sentences',
+      'the asks differ only by name, the two measured HPI sentences and '
+      'the code-status sentence',
       () async {
         // The History of Present Illness ask adds two sentences. The age
         // one: with the H&P name and without it, the model invented ages
@@ -466,11 +467,17 @@ void _admissionTurns() {
             "before. Today's examination, today's test results, the "
             'diagnosis, the plan and code status have their own sections, '
             'asked for later; leave them out of this one. ';
+        // Assessment and Plan adds one: the note wrote the patient's words,
+        // 'Code status is "Do everything."', in takes 14 and 15 (2026-10-21).
+        const codeStatusSentence =
+            'If code status was discussed, write it in standard clinical '
+            "terms, not in the patient's words. ";
         String body(SectionProbe p) => p.instruction
             .replaceAll(p.section, 'X')
             .replaceAll(RegExp(r'\s+'), ' ')
             .replaceAll(ageSentence, '')
-            .replaceAll(scopeSentences, '');
+            .replaceAll(scopeSentences, '')
+            .replaceAll(codeStatusSentence, '');
         final fu = await multipassProbesFor(NoteType.outpatientFollowup);
         final adm = await multipassProbesFor(NoteType.admissionHp);
         for (var i = 0; i < adm.length; i++) {
