@@ -1,10 +1,16 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_gemma/core/extensions.dart' show ModelThinkingFilter;
-import 'package:flutter_gemma/flutter_gemma.dart';
-import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart'
+import 'package:flutter_edge_ai/flutter_edge_ai.dart';
+import 'package:flutter_edge_ai_litertlm/flutter_edge_ai_litertlm.dart'
     show FfiInferenceModelSession;
 import 'package:sensorium/services/llm/model_manager.dart';
+
+// flutter_edge_ai 2.2+ takes any sampling value left unset from the model
+// file (Gemma's: temperature 1.0, topK 64, topP 0.95), so greedy decoding
+// must be asked for. These are flutter_gemma 1.x's defaults, which every
+// note measured before the 2026-10-21 migration was generated with.
+const int _topK = 1;
+const int _randomSeed = 1;
 
 /// What one turn of an [LlmConversation] produced.
 class TurnResult {
@@ -227,7 +233,7 @@ class LlmService extends ChangeNotifier {
       // accumulation. Null keeps the model's own setting, so CPU runs and
       // every existing caller are untouched. It costs prefill time and more
       // GPU memory, and it is UNMEASURED on our corpus.
-      _model = await FlutterGemma.getActiveModel(
+      _model = await FlutterEdgeAi.getActiveModel(
         maxTokens: 8192,
         preferredBackend: backend,
         activationDataType: activationDataType,
@@ -369,7 +375,11 @@ class LlmService extends ChangeNotifier {
       // keeps its history in Dart and the vendored flutter_gemma_litertlm
       // rebuilds the conversation from it; the same history is what
       // seedHistory sets to resume a killed note. See third_party/README.md.
-      final session = await _model!.openSession(temperature: 0.1);
+      final session = await _model!.openSession(
+        temperature: 0.1,
+        topK: _topK,
+        randomSeed: _randomSeed,
+      );
       _activeSession = session;
       _debugInfo = 'Conversation opened';
       notifyListeners();
@@ -506,6 +516,8 @@ class LlmService extends ChangeNotifier {
 
       chat = await _model!.createChat(
         temperature: 0.1,
+        topK: _topK,
+        randomSeed: _randomSeed,
         modelType: ModelType.gemmaIt,
         systemInstruction: systemInstruction,
       );

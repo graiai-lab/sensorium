@@ -50,10 +50,12 @@ const int _appSegmentCapSamples = 20 * 16000;
 
 Future<Float32List> _loadFixture(String assetPath) async {
   final data = await rootBundle.load(assetPath);
-  return WavReader.read16kMonoPcm(data.buffer.asUint8List(
-    data.offsetInBytes,
-    data.lengthInBytes,
-  ));
+  return WavReader.read16kMonoPcm(
+    data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    ),
+  );
 }
 
 int _wordCount(String text) =>
@@ -62,8 +64,9 @@ int _wordCount(String text) =>
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('quiet OSCE segments decode on device; healthy audio intact',
-      (tester) async {
+  testWidgets('quiet OSCE segments decode on device; healthy audio intact', (
+    tester,
+  ) async {
     final appDir = await getApplicationDocumentsDirectory();
     final results = File('${appDir.path}/parakeet_collapse_results.tsv');
     await results.writeAsString('arm\tparakeet_words\tparakeet_text\n');
@@ -84,8 +87,11 @@ void main() {
     final quietTexts = <String>[];
     for (final path in _quietFixtures) {
       final audio = await _loadFixture(path);
-      expect(audio.length, _appSegmentCapSamples,
-          reason: '$path must be exactly 20s');
+      expect(
+        audio.length,
+        _appSegmentCapSamples,
+        reason: '$path must be exactly 20s',
+      );
       final seg = await asr.processSegment(
         audio,
         Duration.zero,
@@ -94,8 +100,11 @@ void main() {
       final parakeet = seg.rawHypotheses['parakeet'] ?? '';
       quietTexts.add(parakeet);
       await record(path.split('/').last, _wordCount(parakeet), parakeet);
-      expect(_wordCount(parakeet), greaterThanOrEqualTo(25),
-          reason: 'quiet window still collapsing on device: "$parakeet"');
+      expect(
+        _wordCount(parakeet),
+        greaterThanOrEqualTo(25),
+        reason: 'quiet window still collapsing on device: "$parakeet"',
+      );
     }
 
     // Arm 3: determinism — same audio, identical transcript.
@@ -106,8 +115,11 @@ void main() {
     );
     final repeatText = repeat.rawHypotheses['parakeet'] ?? '';
     await record('determinism_repeat', _wordCount(repeatText), repeatText);
-    expect(repeatText, quietTexts[0],
-        reason: 'seeded dither must be deterministic on device');
+    expect(
+      repeatText,
+      quietTexts[0],
+      reason: 'seeded dither must be deterministic on device',
+    );
 
     // Arm 4: healthy/loud audio no-regression (first 20s, app cap).
     // Opening is "GOOD MORNING SIR, HOW CAN I HELP YOU THIS MORNING" +
@@ -126,10 +138,16 @@ void main() {
     );
     final parakeet = seg.rawHypotheses['parakeet'] ?? '';
     await record('healthy_primock_20s', _wordCount(parakeet), parakeet);
-    expect(_wordCount(parakeet), greaterThanOrEqualTo(30),
-        reason: 'healthy audio regressed: "$parakeet"');
-    expect(parakeet.toLowerCase(), contains('morning'),
-        reason: 'healthy decode lost the opening greeting: "$parakeet"');
+    expect(
+      _wordCount(parakeet),
+      greaterThanOrEqualTo(30),
+      reason: 'healthy audio regressed: "$parakeet"',
+    );
+    expect(
+      parakeet.toLowerCase(),
+      contains('morning'),
+      reason: 'healthy decode lost the opening greeting: "$parakeet"',
+    );
 
     asr.dispose();
   });
