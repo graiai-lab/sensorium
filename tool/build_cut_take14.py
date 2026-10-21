@@ -43,6 +43,7 @@ REPO = Path(__file__).resolve().parent.parent
 REC_DIR = REPO / 'demo_recordings'
 VO_DIR = REC_DIR / 'narration'
 VO = VO_DIR / 'admission_vo_2026-10-21.wav'
+VO_B = VO_DIR / 'admission_vo_2026-10-21b.wav'  # lines 2, 4, 5 re-read
 WORK = REC_DIR / 'cut_take14_work'
 
 VIDEO = REC_DIR / 'take14_20261017_231609.mp4'
@@ -68,9 +69,9 @@ SEGMENTS: List[Segment] = [
     # The opener (Grey, 2026-10-18: say what the app is before recording):
     # hook and intro over the home screen's four mode tiles, through the tap
     # into Conversation at 22.1. The idle Conversation screen 22.6-33.5 is
-    # cut. Rec lands at 20.7 s, after the 16 s intro read 2026-10-21 (Grey:
+    # cut. Rec lands at 19.7 s, after the 14.5 s intro read 2026-10-21 (Grey:
     # intro ends, a few seconds of quiet, then the visit).
-    Segment('home_intro', 3.1, 22.6, 1.0, False),
+    Segment('home_intro', 4.1, 22.6, 1.0, False),
     # Cut back in 1.2 s before Rec; the visit's first words land ~7 s later
     # (the playback file opens with ~4.8 s of quiet).
     Segment('open_and_first_lines', 33.5, 62.0, 1.0, True),
@@ -87,10 +88,10 @@ SEGMENTS: List[Segment] = [
     Segment('stop_and_generate', 916.0, 934.2, 1.5, False),
     # Real time while narration runs over the streaming note, through the
     # end of line 7; the rest of the generation is sped up.
-    Segment('generation', 934.2, 982.0, 1.0, False),
+    Segment('generation', 934.2, 985.5, 1.0, False),
     # 32x (Grey 2026-10-21: 12 s of silence between line 7 and the reveal
     # at 8x was too long; now ~4 s).
-    Segment('generation_fast', 982.0, 1051.5, 32.0, False),
+    Segment('generation_fast', 985.5, 1051.5, 32.0, False),
     Segment('note_done_and_save', 1051.5, 1067.5, 1.0, False),
 ]
 
@@ -99,19 +100,21 @@ SEGMENTS: List[Segment] = [
 # (the same picks build_roughcut.py uses where the line is the same).
 EDL: List[Clip] = [
     # Grey's 2026-10-21 re-read of review/demo_script_take14.txt, the LAST
-    # take of each line (he read line 4 twice). In/out points are measured
+    # take of each line (he read line 4 twice); lines 2, 4 and 5 from his
+    # second session that day (VO_B). In/out points are measured
     # speech blocks (speech_check --threshold -45 --merge-gap 0.35); which
     # block is which line comes from per-window word transcripts.
-    Clip('hook', VO, 98.00, 105.00, 3.1),
-    Clip('intro', VO, 110.50, 127.25, 10.4),
+    Clip('hook', VO, 98.00, 105.00, 4.1),
+    Clip('intro', VO_B, 54.50, 69.50, 11.4),
     # Over the fast-forward (62-900.55 maps at 1/52): the transcript scrolls.
     Clip('colors', VO, 138.50, 152.75, 78.0),
     # From the visit's last speech through Stop (927.8), Generate (934.2)
     # and the note streaming in section by section.
-    Clip('stakes', VO, 185.75, 198.00, 916.2),
-    Clip('howitworks', VO, 202.75, 220.00, 935.5),
-    Clip('no_vendor', VO, 230.00, 246.50, 954.0),
-    Clip('why_this_model', VO, 255.25, 265.00, 971.5),
+    # ~2.4 s of quiet after the visit's last words (Grey 2026-10-21).
+    Clip('stakes', VO_B, 90.00, 102.50, 917.0),
+    Clip('howitworks', VO_B, 115.70, 135.50, 936.3),
+    Clip('no_vendor', VO, 230.00, 246.50, 957.2),
+    Clip('why_this_model', VO, 255.25, 265.00, 974.8),
     Clip('reveal', VO, 271.25, 279.50, 1052.6),
     Clip('closer', VO, 284.50, 289.00, 1061.6),
 ]
@@ -121,7 +124,7 @@ CAPTIONS = [  # (video start, video end, text)
     (62.0, 900.55, 'Visit fast-forwarded 52x'),
     (900.55, 914.6, 'Back to the visit, real time'),
     (916.0, 934.2, 'Sped up 1.5x'),
-    (982.0, 1051.5, 'Generation sped up 32x'),
+    (985.5, 1051.5, 'Generation sped up 32x'),
 ]
 
 NARRATION_LUFS = -16.0
