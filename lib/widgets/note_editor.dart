@@ -43,6 +43,25 @@ class NoteEditor extends StatefulWidget {
   State<NoteEditor> createState() => NoteEditorState();
 }
 
+/// Section headings a step above the text, not Quill's 34/30/24 pt
+/// document titles: in take 15 one heading filled a third of the screen.
+DefaultStyles _noteStyles(BuildContext context) {
+  final base = DefaultTextStyle.of(context).style;
+  DefaultTextBlockStyle heading(double size) => DefaultTextBlockStyle(
+    base.copyWith(
+      fontSize: size,
+      fontWeight: FontWeight.bold,
+      height: 1.3,
+      decoration: TextDecoration.none,
+    ),
+    HorizontalSpacing.zero,
+    const VerticalSpacing(12, 4),
+    VerticalSpacing.zero,
+    null,
+  );
+  return DefaultStyles(h1: heading(19), h2: heading(17), h3: heading(16));
+}
+
 class NoteEditorState extends State<NoteEditor> {
   late QuillController _controller;
   final FocusNode _focus = FocusNode();
@@ -101,14 +120,14 @@ class NoteEditorState extends State<NoteEditor> {
   /// Insert [text] as plain text: it must not take on the bold of a
   /// label it follows, nor the tentative underline it replaces.
   void _insertPlain(int at, int len, String text) {
-    _controller.replaceText(
+    _replace(
       at,
       len,
       text,
       TextSelection.collapsed(offset: at + text.length),
     );
     for (final a in [Attribute.bold, Attribute.italic, Attribute.underline]) {
-      _controller.formatText(at, text.length, Attribute.clone(a, null));
+      _format(at, text.length, Attribute.clone(a, null));
     }
   }
 
@@ -122,7 +141,7 @@ class NoteEditorState extends State<NoteEditor> {
     _silently(() {
       final at = _stripTentative();
       _insertPlain(at, 0, text);
-      _controller.formatText(at, text.length, Attribute.underline);
+      _format(at, text.length, Attribute.underline);
       _tentativeStart = at;
       _tentativeEnd = at + text.length;
     });
@@ -143,10 +162,7 @@ class NoteEditorState extends State<NoteEditor> {
     if (!_hasTentative) return;
     _silently(() {
       final at = _stripTentative();
-      _controller.updateSelection(
-        TextSelection.collapsed(offset: at),
-        ChangeSource.local,
-      );
+      _select(TextSelection.collapsed(offset: at));
     });
   }
 
@@ -158,7 +174,7 @@ class NoteEditorState extends State<NoteEditor> {
     _tentativeStart = null;
     _tentativeEnd = null;
     if (start != null && end != null && start <= end && end <= _end) {
-      _controller.replaceText(
+      _replace(
         start,
         end - start,
         '',
@@ -220,6 +236,7 @@ class NoteEditorState extends State<NoteEditor> {
     return out;
   }
 
+  /// A change made in code that is not note content: no `onChanged`.
   void _silently(VoidCallback edit) {
     _silent = true;
     try {
@@ -229,9 +246,39 @@ class NoteEditorState extends State<NoteEditor> {
     }
   }
 
+  // Every change made in code goes through these three, each telling Quill
+  // not to take focus. On a phone Quill asks for focus, and the keyboard,
+  // on every change the controller reports unless `ignoreFocusOnTextChange`
+  // is set, and `replaceText` clears that flag after each call, so it is
+  // set per call. Focus then stopped the editor taking the parent's text:
+  // take 15 (2026-10-21) opened the keyboard and froze the streaming note
+  // on its first heading.
+  void _replace(int at, int len, String text, TextSelection selection) =>
+      _controller.replaceText(at, len, text, selection, ignoreFocus: true);
+
+  void _format(int at, int len, Attribute<dynamic> attribute) {
+    _controller.ignoreFocusOnTextChange = true;
+    try {
+      _controller.formatText(at, len, attribute);
+    } finally {
+      _controller.ignoreFocusOnTextChange = false;
+    }
+  }
+
+  void _select(TextSelection selection) {
+    _controller.ignoreFocusOnTextChange = true;
+    try {
+      _controller.updateSelection(selection, ChangeSource.local);
+    } finally {
+      _controller.ignoreFocusOnTextChange = false;
+    }
+  }
+
   void _load(String markdown) {
     _silently(() {
+      _controller.ignoreFocusOnTextChange = true;
       _controller.document = Document.fromDelta(markdownToDelta(markdown));
+      _controller.ignoreFocusOnTextChange = false;
       _markdown = markdown;
     });
   }
@@ -350,6 +397,7 @@ class NoteEditorState extends State<NoteEditor> {
           expands: !widget.shrinkWrap,
           padding: const EdgeInsets.all(10),
           placeholder: 'Note will appear here...',
+          customStyles: _noteStyles(context),
         ),
       ),
     );

@@ -209,6 +209,62 @@ void main() {
       );
     });
 
+    // On a phone, Quill asks for focus (and the keyboard) on every change
+    // the controller reports unless `ignoreFocusOnTextChange` is set, and
+    // focus stops the editor taking the parent's text: take 15 opened the
+    // keyboard and froze on the note's first heading. flutter_test treats
+    // the keyboard as already shown, so the request itself never happens in
+    // a test; what can be checked is the flag on every such change.
+    List<bool> flagsDuring(NoteEditorState s, void Function() act) {
+      final flags = <bool>[];
+      void listen() => flags.add(s.controller.ignoreFocusOnTextChange);
+      s.controller.addListener(listen);
+      act();
+      s.controller.removeListener(listen);
+      return flags;
+    }
+
+    testWidgets('a streaming note never asks for focus', (tester) async {
+      final key = GlobalKey<NoteEditorState>();
+      var text = '';
+      Widget build() => wrapInApp(
+        NoteEditor(key: key, initialText: text, onChanged: (_) {}),
+      );
+      await tester.pumpWidget(build());
+      final flags = <bool>[];
+      void listen() =>
+          flags.add(key.currentState!.controller.ignoreFocusOnTextChange);
+      key.currentState!.controller.addListener(listen);
+      for (final next in [
+        '## History of Present Illness\n*',
+        '## History of Present Illness\n* Jaw pain.',
+        '## Reason for Admission\n* Jaw pain.',
+      ]) {
+        text = next;
+        await tester.pumpWidget(build());
+        expect(key.currentState!.markdown, next);
+      }
+      key.currentState!.controller.removeListener(listen);
+      expect(flags, isNotEmpty);
+      expect(flags, everyElement(isTrue));
+    });
+
+    testWidgets('dictation inserts never ask for focus either', (
+      tester,
+    ) async {
+      final (state, _, _) = await pumpEditor(tester, initial: 'note');
+      final flags = flagsDuring(state, () {
+        state
+          ..setTentative(' preview')
+          ..commitTentative(' final')
+          ..insertAtCursor(' more')
+          ..setTentative(' again')
+          ..clearTentative();
+      });
+      expect(flags, isNotEmpty);
+      expect(flags, everyElement(isTrue));
+    });
+
     testWidgets('a new note from the parent replaces the shown note', (
       tester,
     ) async {
