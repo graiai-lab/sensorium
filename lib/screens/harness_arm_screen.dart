@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter_edge_ai/flutter_edge_ai.dart';
+import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/screens/dev_log.dart';
 import 'package:sensorium/screens/long_dev_run.dart';

@@ -17,7 +17,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_edge_ai/flutter_edge_ai.dart';
+import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -34,7 +34,7 @@ void main() {
   testWidgets('CPU note-generation latency vs transcript length', (
     tester,
   ) async {
-    await FlutterEdgeAi.initialize();
+    await FlutterGemma.initialize();
 
     // Reuse the already-pushed model (install-from-file is idempotent).
     final appDir = await getApplicationDocumentsDirectory();
@@ -44,7 +44,7 @@ void main() {
         .where((f) => f.path.endsWith('.litertlm'))
         .toList();
     expect(localModels, isNotEmpty, reason: 'No .litertlm in ${appDir.path}');
-    await FlutterEdgeAi.installModel(
+    await FlutterGemma.installModel(
       modelType: ModelType.gemmaIt,
     ).fromFile(localModels.first.path).install();
 

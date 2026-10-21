@@ -3,7 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  flutter_edge_ai
+  flutter_gemma
   record_linux
   url_launcher_linux
 )

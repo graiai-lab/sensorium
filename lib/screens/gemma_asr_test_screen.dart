@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter_edge_ai/flutter_edge_ai.dart';
+import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 
@@ -95,7 +95,7 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
       _status = 'Checking for installed model…';
     });
     try {
-      if (!FlutterEdgeAi.hasActiveModel()) {
+      if (!FlutterGemma.hasActiveModel()) {
         setState(() {
           _status = 'No active model — installing via ModelManager…';
         });
@@ -113,7 +113,7 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
       setState(() {
         _status = 'Loading Gemma with supportAudio: true…';
       });
-      final m = await FlutterEdgeAi.getActiveModel(
+      final m = await FlutterGemma.getActiveModel(
         maxTokens: 4096,
         preferredBackend: PreferredBackend.gpu,
         supportAudio: true,
@@ -146,10 +146,6 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
 
     final chat = await _model!.createChat(
       temperature: 0,
-      // flutter_edge_ai 2.2+ takes unset sampling from the model file;
-      // these are flutter_gemma 1.x's defaults, which every number here used.
-      topK: 1,
-      randomSeed: 1,
       supportAudio: true,
       modelType: ModelType.gemmaIt,
     );

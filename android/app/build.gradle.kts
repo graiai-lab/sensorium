@@ -37,9 +37,7 @@ android {
         // whisper libs are built for ANDROID_PLATFORM=android-28, and the
         // app's model footprint (3.65GB Gemma) already excludes the device
         // class that Android 7-8 represents.
-        // 30 since 2026-10-21: flutter_edge_ai's LiteRT-backed engine
-        // requires minSdk 30 (and arm64-v8a).
-        minSdk = 30
+        minSdk = 28
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

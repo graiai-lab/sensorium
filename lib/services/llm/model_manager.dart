@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_edge_ai/flutter_edge_ai.dart';
+import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sensorium/services/app_paths.dart';
 
@@ -140,9 +140,9 @@ class ModelManager extends ChangeNotifier {
     // Best-effort uninstall of the previous model; the plugin throws a
     // StateError (not Exception) when uninitialized (tests, cold start).
     try {
-      final ids = await FlutterEdgeAi.listInstalledModels();
+      final ids = await FlutterGemma.listInstalledModels();
       for (final id in ids) {
-        await FlutterEdgeAi.uninstallModel(id);
+        await FlutterGemma.uninstallModel(id);
       }
     } on Object catch (_) {}
     _status = ModelStatus.notDownloaded;
@@ -168,7 +168,7 @@ class ModelManager extends ChangeNotifier {
 
   Future<void> checkModelExists() async {
     try {
-      final ids = await FlutterEdgeAi.listInstalledModels();
+      final ids = await FlutterGemma.listInstalledModels();
       debugPrint('Installed Gemma models: $ids');
       if (ids.isNotEmpty) {
         _status = ModelStatus.downloaded;
@@ -226,7 +226,7 @@ class ModelManager extends ChangeNotifier {
           'Installing from local file: $localPath '
           '(type: $selectedModelType)',
         );
-        await FlutterEdgeAi.installModel(
+        await FlutterGemma.installModel(
           modelType: selectedModelType,
           // fileType picks the ENGINE and is NOT inferred from the filename.
           // Defaulting to .task routed our .litertlm model to MediaPipe, whose
@@ -241,7 +241,7 @@ class ModelManager extends ChangeNotifier {
       } else {
         const hfToken = String.fromEnvironment('HF_TOKEN');
         debugPrint('Downloading from: $defaultModelUrl');
-        await FlutterEdgeAi.installModel(
+        await FlutterGemma.installModel(
               modelType: selectedModelType,
               fileType: ModelFileType.litertlm,
             )
@@ -273,9 +273,9 @@ class ModelManager extends ChangeNotifier {
 
   Future<void> deleteModel() async {
     try {
-      final ids = await FlutterEdgeAi.listInstalledModels();
+      final ids = await FlutterGemma.listInstalledModels();
       for (final id in ids) {
-        await FlutterEdgeAi.uninstallModel(id);
+        await FlutterGemma.uninstallModel(id);
       }
     } on Exception catch (_) {}
     _status = ModelStatus.notDownloaded;
