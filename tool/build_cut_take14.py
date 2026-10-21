@@ -43,7 +43,8 @@ REPO = Path(__file__).resolve().parent.parent
 REC_DIR = REPO / 'demo_recordings'
 VO_DIR = REC_DIR / 'narration'
 VO = VO_DIR / 'admission_vo_2026-10-21.wav'
-VO_B = VO_DIR / 'admission_vo_2026-10-21b.wav'  # lines 2, 4, 5 re-read
+VO_B = VO_DIR / 'admission_vo_2026-10-21b.wav'  # lines 2, 4 re-read
+VO_C = VO_DIR / 'admission_vo_2026-10-21c.wav'  # line 5, shortened wording
 WORK = REC_DIR / 'cut_take14_work'
 
 VIDEO = REC_DIR / 'take14_20261017_231609.mp4'
@@ -88,10 +89,10 @@ SEGMENTS: List[Segment] = [
     Segment('stop_and_generate', 916.0, 934.2, 1.5, False),
     # Real time while narration runs over the streaming note, through the
     # end of line 7; the rest of the generation is sped up.
-    Segment('generation', 934.2, 985.5, 1.0, False),
+    Segment('generation', 934.2, 976.5, 1.0, False),
     # 32x (Grey 2026-10-21: 12 s of silence between line 7 and the reveal
     # at 8x was too long; now ~4 s).
-    Segment('generation_fast', 985.5, 1051.5, 32.0, False),
+    Segment('generation_fast', 976.5, 1051.5, 32.0, False),
     Segment('note_done_and_save', 1051.5, 1067.5, 1.0, False),
 ]
 
@@ -100,8 +101,8 @@ SEGMENTS: List[Segment] = [
 # (the same picks build_roughcut.py uses where the line is the same).
 EDL: List[Clip] = [
     # Grey's 2026-10-21 re-read of review/demo_script_take14.txt, the LAST
-    # take of each line (he read line 4 twice); lines 2, 4 and 5 from his
-    # second session that day (VO_B). In/out points are measured
+    # take of each line (he read line 4 twice); lines 2 and 4 from his
+    # second session that day (VO_B), line 5 reworded from his third (VO_C). In/out points are measured
     # speech blocks (speech_check --threshold -45 --merge-gap 0.35); which
     # block is which line comes from per-window word transcripts.
     Clip('hook', VO, 98.00, 105.00, 4.1),
@@ -112,9 +113,9 @@ EDL: List[Clip] = [
     # and the note streaming in section by section.
     # ~2.4 s of quiet after the visit's last words (Grey 2026-10-21).
     Clip('stakes', VO_B, 90.00, 102.50, 917.0),
-    Clip('howitworks', VO_B, 115.70, 135.50, 936.3),
-    Clip('no_vendor', VO, 230.00, 246.50, 957.2),
-    Clip('why_this_model', VO, 255.25, 265.00, 974.8),
+    Clip('howitworks', VO_C, 366.25, 376.75, 936.3),
+    Clip('no_vendor', VO, 230.00, 246.50, 948.0),
+    Clip('why_this_model', VO, 255.25, 265.00, 965.7),
     Clip('reveal', VO, 271.25, 279.50, 1052.6),
     Clip('closer', VO, 284.50, 289.00, 1061.6),
 ]
@@ -124,7 +125,7 @@ CAPTIONS = [  # (video start, video end, text)
     (62.0, 900.55, 'Visit fast-forwarded 52x'),
     (900.55, 914.6, 'Back to the visit, real time'),
     (916.0, 934.2, 'Sped up 1.5x'),
-    (985.5, 1051.5, 'Generation sped up 32x'),
+    (976.5, 1051.5, 'Generation sped up 32x'),
 ]
 
 NARRATION_LUFS = -16.0
