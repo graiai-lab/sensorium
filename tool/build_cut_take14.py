@@ -74,12 +74,21 @@ SEGMENTS: List[Segment] = [
     # Cut back in 1.2 s before Rec; the visit's first words land ~7 s later
     # (the playback file opens with ~4.8 s of quiet).
     Segment('open_and_first_lines', 33.5, 62.0, 1.0, True),
-    Segment('fast_forward', 62.0, 912.0, 32.0, False),
+    # 52x (Grey 2026-10-21: 12 s of silence after line 3 at 32x was too long;
+    # 52x ends the fast-forward ~1.5 s after the line).
+    Segment('fast_forward', 62.0, 912.0, 52.0, False),
+    # The visit's last speech ends at ~914.7 (video); after it, quiet until
+    # Stop (927.8) and Generate (934.2). That stretch plays at 1.5x so line
+    # 4 (12.2 s) covers both taps with no dead air (Grey 2026-10-21).
+    Segment('visit_end', 912.0, 916.0, 1.0, True),
+    Segment('stop_and_generate', 916.0, 934.2, 1.5, False),
     # Real time while narration runs over the streaming note, through the
-    # end of line 7 (981.0); the rest of the generation is sped up.
-    Segment('visit_end_and_generation', 912.0, 982.0, 1.0, True),
-    Segment('generation_fast', 982.0, 1050.0, 8.0, False),
-    Segment('note_done_and_save', 1050.0, 1067.5, 1.0, False),
+    # end of line 7; the rest of the generation is sped up.
+    Segment('generation', 934.2, 982.0, 1.0, False),
+    # 32x (Grey 2026-10-21: 12 s of silence between line 7 and the reveal
+    # at 8x was too long; now ~4 s).
+    Segment('generation_fast', 982.0, 1051.5, 32.0, False),
+    Segment('note_done_and_save', 1051.5, 1067.5, 1.0, False),
 ]
 
 # Clip.at is VIDEO time; it is mapped through SEGMENTS to output time.
@@ -92,22 +101,23 @@ EDL: List[Clip] = [
     # block is which line comes from per-window word transcripts.
     Clip('hook', VO, 98.00, 105.00, 3.1),
     Clip('intro', VO, 110.50, 127.25, 10.4),
-    # Over the fast-forward (62-912 maps at 1/32): the transcript scrolls.
+    # Over the fast-forward (62-912 maps at 1/52): the transcript scrolls.
     Clip('colors', VO, 138.50, 152.75, 78.0),
-    # From the visit's last words (920.3) through Stop (927.8), Generate
-    # (934.2) and the note streaming in section by section.
-    Clip('stakes', VO, 185.75, 198.00, 921.0),
-    Clip('howitworks', VO, 202.75, 220.00, 935.0),
-    Clip('no_vendor', VO, 230.00, 246.50, 953.5),
-    Clip('why_this_model', VO, 255.25, 265.00, 971.2),
+    # From the visit's last speech through Stop (927.8), Generate (934.2)
+    # and the note streaming in section by section.
+    Clip('stakes', VO, 185.75, 198.00, 916.2),
+    Clip('howitworks', VO, 202.75, 220.00, 935.5),
+    Clip('no_vendor', VO, 230.00, 246.50, 954.0),
+    Clip('why_this_model', VO, 255.25, 265.00, 971.5),
     Clip('reveal', VO, 271.25, 279.50, 1052.6),
     Clip('closer', VO, 284.50, 289.00, 1061.6),
 ]
 
 CAPTIONS = [  # (video start, video end, text)
     (33.5, 62.0, 'Scripted visit, played to the phone'),
-    (62.0, 912.0, 'Visit fast-forwarded 32x'),
-    (982.0, 1050.0, 'Generation sped up 8x'),
+    (62.0, 912.0, 'Visit fast-forwarded 52x'),
+    (916.0, 934.2, 'Sped up 1.5x'),
+    (982.0, 1051.5, 'Generation sped up 32x'),
 ]
 
 NARRATION_LUFS = -16.0
