@@ -23,6 +23,7 @@ dependencies:
   # conversation is rebuilt from its history after a mid-flight cancel.
   flutter_gemma_litertlm:
     path: third_party/flutter_gemma_litertlm
+  flutter_quill: ^11.6.0
   http: ^1.2.0
   lens:
     path: third_party/lens
