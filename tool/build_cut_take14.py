@@ -10,7 +10,7 @@ Timeline sources:
   video  demo_recordings/take14_20261017_231609.mp4  (scrcpy, 1272x2772)
   visit  demo_recordings/take08_playback.wav         (the clean file the
          phone heard through the Fosi; t=0 is the paplay start)
-  vo     demo_recordings/narration/admission_vo_2026-10-18.wav  (Grey's
+  vo     demo_recordings/narration/admission_vo_2026-10-21.wav  (Grey's
          read of review/demo_script_take14.txt, written for this take)
 
 Beats in VIDEO time. Rec and Stop/Generate were read off frames (Rec button
@@ -42,7 +42,7 @@ from build_roughcut import run  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 REC_DIR = REPO / 'demo_recordings'
 VO_DIR = REC_DIR / 'narration'
-VO = VO_DIR / 'admission_vo_2026-10-18.wav'
+VO = VO_DIR / 'admission_vo_2026-10-21.wav'
 WORK = REC_DIR / 'cut_take14_work'
 
 VIDEO = REC_DIR / 'take14_20261017_231609.mp4'
@@ -68,40 +68,40 @@ SEGMENTS: List[Segment] = [
     # The opener (Grey, 2026-10-18: say what the app is before recording):
     # hook and intro over the home screen's four mode tiles, through the tap
     # into Conversation at 22.1. The idle Conversation screen 22.6-33.5 is
-    # cut, so Rec lands at 17.0 s (Grey: intro ends, a few seconds of quiet,
-    # then the visit).
-    Segment('home_intro', 6.8, 22.6, 1.0, False),
+    # cut. Rec lands at 20.7 s, after the 16 s intro read 2026-10-21 (Grey:
+    # intro ends, a few seconds of quiet, then the visit).
+    Segment('home_intro', 3.1, 22.6, 1.0, False),
     # Cut back in 1.2 s before Rec; the visit's first words land ~7 s later
     # (the playback file opens with ~4.8 s of quiet).
     Segment('open_and_first_lines', 33.5, 62.0, 1.0, True),
     Segment('fast_forward', 62.0, 912.0, 32.0, False),
     # Real time while narration runs over the streaming note, through the
-    # end of line 7 (980.7); the rest of the generation is sped up.
+    # end of line 7 (981.0); the rest of the generation is sped up.
     Segment('visit_end_and_generation', 912.0, 982.0, 1.0, True),
     Segment('generation_fast', 982.0, 1050.0, 8.0, False),
-    Segment('note_done_and_save', 1050.0, 1064.0, 1.0, False),
+    Segment('note_done_and_save', 1050.0, 1067.5, 1.0, False),
 ]
 
 # Clip.at is VIDEO time; it is mapped through SEGMENTS to output time.
 # In/out points are the measured speech blocks in narration/speech_check/
 # (the same picks build_roughcut.py uses where the line is the same).
 EDL: List[Clip] = [
-    # Grey's 2026-10-18 read of review/demo_script_take14.txt, the LAST take
-    # of each line (he redid 3, 5 and 6). In/out points are measured speech
-    # blocks (speech_check --threshold -45 --merge-gap 0.35); which block is
-    # which line comes from the word transcript.
-    Clip('hook', VO, 25.00, 31.50, 6.8),
-    Clip('intro', VO, 38.00, 52.25, 13.6),
+    # Grey's 2026-10-21 re-read of review/demo_script_take14.txt, the LAST
+    # take of each line (he read line 4 twice). In/out points are measured
+    # speech blocks (speech_check --threshold -45 --merge-gap 0.35); which
+    # block is which line comes from per-window word transcripts.
+    Clip('hook', VO, 98.00, 105.00, 3.1),
+    Clip('intro', VO, 110.50, 127.25, 10.4),
     # Over the fast-forward (62-912 maps at 1/32): the transcript scrolls.
-    Clip('colors', VO, 81.25, 91.75, 78.0),
+    Clip('colors', VO, 138.50, 152.75, 78.0),
     # From the visit's last words (920.3) through Stop (927.8), Generate
     # (934.2) and the note streaming in section by section.
-    Clip('stakes', VO, 97.75, 109.75, 921.0),
-    Clip('howitworks', VO, 130.50, 147.25, 935.0),
-    Clip('no_vendor', VO, 255.50, 274.50, 952.5),
-    Clip('why_this_model', VO, 283.75, 292.75, 972.2),
-    Clip('reveal', VO, 298.75, 305.25, 1052.6),
-    Clip('closer', VO, 313.50, 317.25, 1059.5),
+    Clip('stakes', VO, 185.75, 198.00, 921.0),
+    Clip('howitworks', VO, 202.75, 220.00, 935.0),
+    Clip('no_vendor', VO, 230.00, 246.50, 953.5),
+    Clip('why_this_model', VO, 255.25, 265.00, 971.2),
+    Clip('reveal', VO, 271.25, 279.50, 1052.6),
+    Clip('closer', VO, 284.50, 289.00, 1061.6),
 ]
 
 CAPTIONS = [  # (video start, video end, text)
