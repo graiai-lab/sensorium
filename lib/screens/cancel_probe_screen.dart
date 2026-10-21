@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/screens/dev_log.dart';
 import 'package:sensorium/screens/long_dev_run.dart';
@@ -79,11 +79,11 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
     // inside the helper however the run ends.
     await LongDevRun.holdScreenOn(() async {
       try {
-        FlutterGemma.logLevel = GemmaLogLevel.info;
+        FlutterEdgeAi.logLevel = EdgeAiLogLevel.info;
         _say('arm=$_arm chat=$_chatKind case=$_caseId stopAt=$_stopAt');
         await _modelManager.loadSelection();
         await _modelManager.downloadModel();
-        final model = await FlutterGemma.getActiveModel(
+        final model = await FlutterEdgeAi.getActiveModel(
           maxTokens: 8192,
           preferredBackend: PreferredBackend.cpu,
         );
@@ -104,10 +104,18 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
         final chat = _chatKind == 'open'
             ? await model.openChat(
                 temperature: 0.1,
+                // Explicit: unset sampling now comes from the model file.
+                // flutter_gemma 1.x's defaults.
+                topK: 1,
+                randomSeed: 1,
                 modelType: ModelType.gemmaIt,
               )
             : await model.createChat(
                 temperature: 0.1,
+                // Explicit: unset sampling now comes from the model file.
+                // flutter_gemma 1.x's defaults.
+                topK: 1,
+                randomSeed: 1,
                 modelType: ModelType.gemmaIt,
               );
 
