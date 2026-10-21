@@ -52,7 +52,7 @@
     {
       "section": "Assessment and Plan",
       "variant": "m3",
-      "instruction": "Now write the \"## Assessment and Plan\" section of the same note. One fact per bullet point. If code status was discussed, write it in standard clinical terms, not in the patient's words. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+      "instruction": "Now write the \"## Assessment and Plan\" section of the same note. One fact per bullet point. If code status was discussed, write the code status alone in standard clinical terms, with no explanation or qualifier, not in the patient's words. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
     },
     {
       "section": "Reason for Admission",

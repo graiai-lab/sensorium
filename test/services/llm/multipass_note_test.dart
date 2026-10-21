@@ -468,10 +468,13 @@ void _admissionTurns() {
             'diagnosis, the plan and code status have their own sections, '
             'asked for later; leave them out of this one. ';
         // Assessment and Plan adds one: the note wrote the patient's words,
-        // 'Code status is "Do everything."', in takes 14 and 15 (2026-10-21).
+        // 'Code status is "Do everything."', in takes 14 and 15 (2026-10-21),
+        // then 'Full code (DNR/DNI not specified, ...)' until told to write
+        // the status alone.
         const codeStatusSentence =
-            'If code status was discussed, write it in standard clinical '
-            "terms, not in the patient's words. ";
+            'If code status was discussed, write the code status alone in '
+            'standard clinical terms, with no explanation or qualifier, not '
+            "in the patient's words. ";
         String body(SectionProbe p) => p.instruction
             .replaceAll(p.section, 'X')
             .replaceAll(RegExp(r'\s+'), ' ')
