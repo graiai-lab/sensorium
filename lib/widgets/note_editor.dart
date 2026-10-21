@@ -47,6 +47,7 @@ class NoteEditorState extends State<NoteEditor> {
   late QuillController _controller;
   final FocusNode _focus = FocusNode();
   final ScrollController _scroll = ScrollController();
+  final GlobalKey<QuillEditorState> _quillKey = GlobalKey();
   bool _userEditing = false;
 
   /// The markdown last loaded from the parent or reported to it. A change
@@ -168,6 +169,57 @@ class NoteEditorState extends State<NoteEditor> {
     return _cursor;
   }
 
+  /// Scroll every enclosing scrollable so the end of the section headed
+  /// [heading] is on screen: during generation the view follows the
+  /// section being written, wherever display order puts it. No-op when
+  /// the heading is not in the note or the editor is not laid out.
+  void revealSection(String heading) {
+    final lines = _lines();
+    final i = lines.indexWhere((l) => l.header && l.text == heading);
+    if (i < 0) return;
+    final next = lines.indexWhere((l) => l.header, i + 1);
+    _reveal(next < 0 ? _end : lines[next].start - 1);
+  }
+
+  /// Scroll so the start of the note is on screen.
+  void revealTop() => _reveal(0);
+
+  void _reveal(int offset) {
+    final editor =
+        _quillKey.currentState?.editableTextKey.currentState?.renderEditor;
+    if (editor == null || !editor.attached || !editor.hasSize) return;
+    final caret = editor.getLocalRectForCaret(TextPosition(offset: offset));
+    editor.showOnScreen(rect: caret.inflate(24));
+  }
+
+  /// The document's lines with their start offsets, and which are headings.
+  List<({int start, String text, bool header})> _lines() {
+    final out = <({int start, String text, bool header})>[];
+    final buf = StringBuffer();
+    var offset = 0;
+    var start = 0;
+    for (final op in _controller.document.toDelta().toList()) {
+      final data = op.data;
+      if (data is! String) {
+        offset += 1;
+        continue;
+      }
+      final parts = data.split('\n');
+      for (var i = 0; i < parts.length; i++) {
+        buf.write(parts[i]);
+        offset += parts[i].length;
+        if (i < parts.length - 1) {
+          final header = op.attributes?['header'] != null;
+          out.add((start: start, text: buf.toString(), header: header));
+          buf.clear();
+          offset += 1;
+          start = offset;
+        }
+      }
+    }
+    return out;
+  }
+
   void _silently(VoidCallback edit) {
     _silent = true;
     try {
@@ -286,6 +338,7 @@ class NoteEditorState extends State<NoteEditor> {
           ? const BoxConstraints(minHeight: 6 * 13 * 1.5 + 20)
           : null,
       child: QuillEditor(
+        key: _quillKey,
         controller: _controller,
         focusNode: _focus,
         scrollController: _scroll,

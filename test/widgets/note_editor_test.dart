@@ -231,6 +231,88 @@ void main() {
     });
   });
 
+  group('NoteEditor reveals a section inside the page scroll', () {
+    // The admission note in display order; each section long enough that
+    // the note is several screens tall.
+    final sections = ['Reason for Admission', 'Assessment and Plan', 'Data'];
+    final note = [
+      for (final h in sections)
+        '## $h\n${List.generate(30, (i) => '* $h line $i').join('\n')}',
+    ].join('\n\n');
+
+    Future<(NoteEditorState, ScrollController)> pumpInPage(
+      WidgetTester tester,
+    ) async {
+      final key = GlobalKey<NoteEditorState>();
+      final scroll = ScrollController();
+      await tester.pumpWidget(
+        wrapInApp(
+          ListView(
+            controller: scroll,
+            children: [
+              // The transcript above the note (short enough that the lazy
+              // list builds the note, as it has by the time one streams).
+              const SizedBox(height: 300),
+              NoteEditor(
+                key: key,
+                shrinkWrap: true,
+                initialText: note,
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      );
+      return (key.currentState!, scroll);
+    }
+
+    bool onScreen(WidgetTester tester, String text) {
+      final view = tester.view.physicalSize / tester.view.devicePixelRatio;
+      // Quill paints each line as a RichText; find.text does not see it.
+      final r = tester.getRect(
+        find
+            .byWidgetPredicate(
+              (w) => w is RichText && w.text.toPlainText().contains(text),
+            )
+            .first,
+      );
+      return r.top >= 0 && r.bottom <= view.height;
+    }
+
+    testWidgets('the end of the section being written is brought on screen', (
+      tester,
+    ) async {
+      final (state, _) = await pumpInPage(tester);
+      expect(onScreen(tester, 'Data line 29'), isFalse);
+      state.revealSection('Data');
+      await tester.pumpAndSettle();
+      expect(onScreen(tester, 'Data line 29'), isTrue);
+
+      state.revealSection('Reason for Admission');
+      await tester.pumpAndSettle();
+      expect(onScreen(tester, 'Reason for Admission line 29'), isTrue);
+    });
+
+    testWidgets('revealTop brings the first section on screen', (
+      tester,
+    ) async {
+      final (state, scroll) = await pumpInPage(tester);
+      scroll.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pump();
+      expect(onScreen(tester, 'Reason for Admission line 0'), isFalse);
+      state.revealTop();
+      await tester.pumpAndSettle();
+      expect(onScreen(tester, 'Reason for Admission'), isTrue);
+    });
+
+    testWidgets('an unknown section is a no-op', (tester) async {
+      final (state, scroll) = await pumpInPage(tester);
+      state.revealSection('Plan of Care');
+      await tester.pumpAndSettle();
+      expect(scroll.offset, 0);
+    });
+  });
+
   group('NoteEditor shrinkWrap (conversation layout)', () {
     testWidgets(
       'shrinkWrap editor grows with content inside a ListView '

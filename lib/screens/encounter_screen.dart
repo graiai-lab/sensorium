@@ -37,6 +37,10 @@ import 'package:sensorium/widgets/status_bar.dart';
 import 'package:sensorium/widgets/transcript_panel.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+/// A markdown heading line; the last one in a streaming note is the
+/// section being written.
+final _lastHeading = RegExp(r'^#{1,6} (.+)$', multiLine: true);
+
 /// Main workflow screen — vertically stacked for mobile.
 class EncounterScreen extends StatefulWidget {
   final EncounterMode mode;
@@ -148,6 +152,12 @@ class _EncounterScreenState extends State<EncounterScreen> {
   final Stopwatch _durationTimer = Stopwatch();
   Timer? _durationTick;
   final GlobalKey<NoteEditorState> _noteEditorKey = GlobalKey();
+  // The conversation layout's note, which a generation streams into.
+  final GlobalKey<NoteEditorState> _conversationNoteKey = GlobalKey();
+
+  // While a note generates, the view follows the section being written,
+  // until the clinician scrolls by hand; then it is left where they put it.
+  bool _followNote = false;
 
   // Partial-hypothesis preview stream subscription (dictation only).
   StreamSubscription<String>? _partialSub;
@@ -503,6 +513,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _scrollConversationToBottom();
     });
+    _followNote = true;
 
     // Auto-load model if downloaded but not yet loaded
     if (_modelManager.status == ModelStatus.downloaded) {
@@ -538,6 +549,15 @@ class _EncounterScreenState extends State<EncounterScreen> {
     // NoteGenerationService runs every note type through the multipass
     // conversation, then LLM-merges with previousNote if given.
     // Intermediate stages run silently; we stream only the FINAL stage.
+    //
+    // The model writes the sections in its own order (an admission note's
+    // Reason for Admission is the last turn). Each paint shows the partial
+    // note in display order, so every section streams into the place it
+    // will keep, and the view follows the one being written. Painting it in
+    // generation order put Reason for Admission at the bottom, then the
+    // final reorder left the view on Physical Exam and Data (Grey,
+    // 2026-10-21, take 14).
+    final order = (await NoteTypeSpec.load(noteType)).displayOrder;
     final buffer = StringBuffer();
     var lastPaint = DateTime.now();
     await _noteGenService
@@ -553,20 +573,17 @@ class _EncounterScreenState extends State<EncounterScreen> {
           final now = DateTime.now();
           if (now.difference(lastPaint) >= _streamPaintInterval) {
             lastPaint = now;
-            // Capture stick-to-bottom intent BEFORE the rebuild grows the
-            // list, same as _onAsrUpdate.
-            final stickToBottom = _conversationAtBottom();
-            _noteService.replaceNote(buffer.toString());
+            final partial = buffer.toString();
+            _noteService.replaceNote(renderNote(partial, order: order));
             if (mounted) setState(() {});
-            // The note editor lays out BELOW the whole transcript in this
-            // single scroll view, so a streaming note writes itself
-            // off-screen unless we follow it: the ASR auto-scroll has
-            // stopped firing by now (recording ended). Without this the
-            // clinician stares at a static transcript for the entire
-            // generation while the note builds out of sight.
-            if (stickToBottom) {
+            final writing = _lastHeading.allMatches(partial).lastOrNull;
+            if (_followNote && writing != null) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) _scrollConversationToBottom();
+                if (mounted && _followNote) {
+                  _conversationNoteKey.currentState?.revealSection(
+                    writing.group(1)!.trim(),
+                  );
+                }
               });
             }
           }
@@ -599,10 +616,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
     // takes it to 100% and removes empty labels, placeholder-only lines and
     // duplicate lines. It only ever DELETES contentless text or moves whole
     // sections -- clinical sentences are never reworded.
-    final rendered = renderNote(
-      finalNote,
-      order: (await NoteTypeSpec.load(noteType)).displayOrder,
-    );
+    final rendered = renderNote(finalNote, order: order);
     if (rendered != finalNote) {
       unawaited(
         _captureLog.log('note_render', {
@@ -614,6 +628,13 @@ class _EncounterScreenState extends State<EncounterScreen> {
     }
 
     _noteService.replaceNote(finalNote);
+    // The note is done: show it from its first section.
+    if (_followNote) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _conversationNoteKey.currentState?.revealTop();
+      });
+    }
+    _followNote = false;
 
     // Post-generation safety check: flag any numbers that look like the
     // GPU digit-duplication corruption (e.g. a dose stated as 10x/100x).
@@ -1349,6 +1370,17 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
   /// Conversation layout: single scrollable area with transcript + note.
   Widget _buildConversationLayout() {
+    // A drag during generation hands the view back to the clinician.
+    return NotificationListener<UserScrollNotification>(
+      onNotification: (_) {
+        if (_encounter.isGeneratingNote) _followNote = false;
+        return false;
+      },
+      child: _conversationList(),
+    );
+  }
+
+  Widget _conversationList() {
     return ListView(
       controller: _conversationScroll,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -1384,6 +1416,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
           ListenableBuilder(
             listenable: _noteService,
             builder: (context, _) => NoteEditor(
+              key: _conversationNoteKey,
               shrinkWrap: true,
               initialText: _noteService.currentNote,
               isGenerating: _encounter.isGeneratingNote,
