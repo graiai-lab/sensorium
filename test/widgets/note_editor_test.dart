@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sensorium/widgets/note_editor.dart';
 
 void main() {
   Widget wrapInApp(Widget child) {
-    return MaterialApp(home: Scaffold(body: child));
+    return MaterialApp(
+      localizationsDelegates: const [FlutterQuillLocalizations.delegate],
+      home: Scaffold(body: child),
+    );
+  }
+
+  /// The editor's visible text (Quill ends every document with a newline).
+  String shown(NoteEditorState s) {
+    final t = s.controller.document.toPlainText();
+    return t.substring(0, t.length - 1);
   }
 
   /// Pumps a NoteEditor and returns the state handle + a mutable record
@@ -29,22 +39,18 @@ void main() {
   }
 
   group('NoteEditor tentative/commit/clear', () {
-    testWidgets('setTentative inserts text with composing range '
+    testWidgets('setTentative inserts text marked as tentative '
         'and does not fire onChanged', (tester) async {
       final (state, lastChanged, _) = await pumpEditor(tester);
 
       state.setTentative('hello');
       await tester.pump();
 
-      // The controller text holds the tentative content.
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.controller!.text, 'hello');
-      expect(
-        textField.controller!.value.composing,
-        const TextRange(start: 0, end: 5),
-      );
+      expect(shown(state), 'hello');
+      expect(state.tentativeRange, const TextRange(start: 0, end: 5));
       // Tentative should NOT be considered committed content.
       expect(lastChanged.value, isNull);
+      expect(state.markdown, '');
     });
 
     testWidgets('consecutive setTentative calls replace prior tentative', (
@@ -57,16 +63,12 @@ void main() {
       state.setTentative('second longer preview');
       await tester.pump();
 
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.controller!.text, 'second longer preview');
-      expect(
-        textField.controller!.value.composing,
-        const TextRange(start: 0, end: 21),
-      );
+      expect(shown(state), 'second longer preview');
+      expect(state.tentativeRange, const TextRange(start: 0, end: 21));
     });
 
     testWidgets('commitTentative replaces tentative with final text, '
-        'clears composing, and fires onChanged', (tester) async {
+        'clears the mark, and fires onChanged', (tester) async {
       final (state, lastChanged, _) = await pumpEditor(tester);
 
       state.setTentative('chest pain');
@@ -74,9 +76,8 @@ void main() {
       state.commitTentative('chest pain radiating to left arm');
       await tester.pump();
 
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.controller!.text, 'chest pain radiating to left arm');
-      expect(textField.controller!.value.composing, TextRange.empty);
+      expect(shown(state), 'chest pain radiating to left arm');
+      expect(state.tentativeRange, isNull);
       expect(lastChanged.value, 'chest pain radiating to left arm');
     });
 
@@ -87,9 +88,8 @@ void main() {
       state.commitTentative('first committed text');
       await tester.pump();
 
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.controller!.text, 'first committed text');
-      expect(textField.controller!.value.composing, TextRange.empty);
+      expect(shown(state), 'first committed text');
+      expect(state.tentativeRange, isNull);
       expect(lastChanged.value, 'first committed text');
     });
 
@@ -106,9 +106,8 @@ void main() {
         state.clearTentative();
         await tester.pump();
 
-        final textField = tester.widget<TextField>(find.byType(TextField));
-        expect(textField.controller!.text, 'note');
-        expect(textField.controller!.value.composing, TextRange.empty);
+        expect(shown(state), 'note');
+        expect(state.tentativeRange, isNull);
         // onChanged must not fire — tentative was never committed content.
         expect(lastChanged.value, isNull);
       },
@@ -122,8 +121,7 @@ void main() {
       state.clearTentative();
       await tester.pump();
 
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.controller!.text, 'note');
+      expect(shown(state), 'note');
       expect(lastChanged.value, isNull);
     });
 
@@ -137,8 +135,7 @@ void main() {
       state.commitTentative(' second.');
       await tester.pump();
 
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.controller!.text, 'first. second.');
+      expect(shown(state), 'first. second.');
       expect(lastChanged.value, 'first. second.');
     });
 
@@ -152,12 +149,8 @@ void main() {
         state.setTentative(' preview');
         await tester.pump();
 
-        final textField = tester.widget<TextField>(find.byType(TextField));
-        expect(textField.controller!.text, 'committed. preview');
-        expect(
-          textField.controller!.value.composing,
-          const TextRange(start: 10, end: 18),
-        );
+        expect(shown(state), 'committed. preview');
+        expect(state.tentativeRange, const TextRange(start: 10, end: 18));
       },
     );
 
@@ -166,27 +159,76 @@ void main() {
       (tester) async {
         final key = GlobalKey<NoteEditorState>();
         var parentText = 'base';
-        Widget build() => MaterialApp(
-          home: Scaffold(
-            body: NoteEditor(
-              key: key,
-              initialText: parentText,
-              onChanged: (s) => parentText = s,
-            ),
+        Widget build() => wrapInApp(
+          NoteEditor(
+            key: key,
+            initialText: parentText,
+            onChanged: (s) => parentText = s,
           ),
         );
 
         await tester.pumpWidget(build());
+        // Cursor at the end, as dictation leaves it.
+        key.currentState!.controller.updateSelection(
+          const TextSelection.collapsed(offset: 4),
+          ChangeSource.local,
+        );
         key.currentState!.setTentative(' preview');
         await tester.pump();
 
         // Parent rebuilds with same initialText ('base'); didUpdateWidget
-        // should NOT strip the tentative preview from the controller.
+        // should NOT strip the tentative preview from the document.
         await tester.pumpWidget(build());
-        final textField = tester.widget<TextField>(find.byType(TextField));
-        expect(textField.controller!.text, 'base preview');
+        expect(shown(key.currentState!), 'base preview');
       },
     );
+  });
+
+  group('NoteEditor shows the note formatted, hands back markdown', () {
+    const note = '## Plan\n* **Assessment:** chest pain\n    * Admit.';
+
+    testWidgets('no markdown markers are shown', (tester) async {
+      final (state, _, _) = await pumpEditor(tester, initial: note);
+      expect(shown(state), 'Plan\nAssessment: chest pain\nAdmit.');
+      expect(state.markdown, note);
+    });
+
+    testWidgets('dictated text after a bold label is plain, and onChanged '
+        'carries the whole note as markdown', (tester) async {
+      final (state, lastChanged, _) = await pumpEditor(tester, initial: note);
+      // After "Assessment:" (Plan\n = 5, "Assessment:" = 11).
+      state.controller.updateSelection(
+        const TextSelection.collapsed(offset: 16),
+        ChangeSource.local,
+      );
+      state.insertAtCursor(' worse');
+      await tester.pump();
+      expect(
+        lastChanged.value,
+        '## Plan\n* **Assessment:** worse chest pain\n    * Admit.',
+      );
+    });
+
+    testWidgets('a new note from the parent replaces the shown note', (
+      tester,
+    ) async {
+      final key = GlobalKey<NoteEditorState>();
+      var text = '## A\n* one';
+      String? changed;
+      Widget build() => wrapInApp(
+        NoteEditor(
+          key: key,
+          initialText: text,
+          onChanged: (s) => changed = s,
+        ),
+      );
+      await tester.pumpWidget(build());
+      text = '## A\n* one\n* two';
+      await tester.pumpWidget(build());
+      expect(shown(key.currentState!), 'A\none\ntwo');
+      // Loading the parent's text is not an edit.
+      expect(changed, isNull);
+    });
   });
 
   group('NoteEditor shrinkWrap (conversation layout)', () {
@@ -212,11 +254,11 @@ void main() {
           ),
         );
 
-        // The TextField must NOT be in expands mode (that requires a
-        // bounded height and scrolls internally — the nested-scroll trap).
-        final textField = tester.widget<TextField>(find.byType(TextField));
-        expect(textField.expands, isFalse);
-        expect(textField.maxLines, isNull);
+        // Not scrollable itself (that requires a bounded height and
+        // scrolls internally — the nested-scroll trap).
+        final editor = tester.widget<QuillEditor>(find.byType(QuillEditor));
+        expect(editor.config.scrollable, isFalse);
+        expect(editor.config.expands, isFalse);
 
         // The editor lays out at content height: far taller than the old
         // fixed 400px box, extending beyond the viewport for the outer
@@ -242,8 +284,9 @@ void main() {
           ),
         ),
       );
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.expands, isTrue);
+      final editor = tester.widget<QuillEditor>(find.byType(QuillEditor));
+      expect(editor.config.expands, isTrue);
+      expect(editor.config.scrollable, isTrue);
     });
   });
 }

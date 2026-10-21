@@ -215,7 +215,7 @@ end `renderNote` reorders to `displayOrder` but the scroll offset stays,
 now over the last two display sections. A new demo take follows this phase.
 
 - [x] **17a** `lib/services/note/note_markdown.dart`: markdown <-> Quill Delta for the shapes generated notes use (census of 360: headings, `* ` bullets at indent 0/4/8, plain and blank lines, `**bold**`, `*italic*`); anything else kept as text. markdown_quill failed 360/360 (`*`->`-`, `\.` escapes), so it is not used. `test/widgets/note_markdown_roundtrip_test.dart`: all 360 notes (`tool/build_note_fixtures.py`, five types; consultSpecialty has no saved run) byte-identical through Quill's own Document; seen failing (italic as `_x_`: 10 of 360).
-- [ ] **17b** `NoteEditor` on flutter_quill 11.6.0, same public API (onChanged gives markdown; insertAtCursor; setTentative/commitTentative/clearTentative; undo; shrinkWrap). Port `note_editor_test.dart` to it.
+- [x] **17b** `NoteEditor` on flutter_quill 11.6.0, same public API (onChanged gives markdown; insertAtCursor; setTentative/commitTentative/clearTentative, preview shown underlined; undo; shrinkWrap). Dictated text is inserted plain (seen failing without it: text typed after `**Assessment:**` joined the bold). `note_editor_test.dart` ported, 14 tests; 569 total. NOT yet seen on a screen: no phone attached and no Xvfb on this machine; 17d checks the look.
 - [ ] **17c** Stream in display order: each paint renders the partial note with `renderNote(order: displayOrder)`; the view follows the section being written, and scrolls to the note's top when generation ends. Widget test.
 - [ ] **17d** Phone: one admission generation filmed; then the demo re-take.
 

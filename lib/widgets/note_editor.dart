@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart';
+import 'package:sensorium/services/note/note_markdown.dart';
 
 /// Editable clinical note widget.
+///
+/// The note is shown formatted (headings, bullets, bold) in a flutter_quill
+/// editor, so a reader never sees markdown asterisks (Grey, 2026-10-21).
+/// Markdown stays the stored form: [initialText] is markdown and
+/// [onChanged] is called with markdown (note_markdown.dart, proved
+/// byte-identical on 360 generated notes).
 class NoteEditor extends StatefulWidget {
   final String initialText;
   final bool isGenerating;
@@ -36,12 +44,22 @@ class NoteEditor extends StatefulWidget {
 }
 
 class NoteEditorState extends State<NoteEditor> {
-  late TextEditingController _controller;
+  late QuillController _controller;
+  final FocusNode _focus = FocusNode();
+  final ScrollController _scroll = ScrollController();
   bool _userEditing = false;
 
-  // Range occupied by tentative (preview) text. Null when no preview
-  // is present. The range is a half-open [start, end) interval into
-  // `_controller.text`.
+  /// The markdown last loaded from the parent or reported to it. A change
+  /// that leaves the markdown equal to this (a selection move) is not an
+  /// edit.
+  String _markdown = '';
+
+  /// Edits made by this widget itself that must not reach `onChanged`
+  /// (loading the parent's text, tentative preview text).
+  bool _silent = false;
+
+  // Range occupied by tentative (preview) text, in document offsets, or
+  // null when no preview is present. Half-open [start, end).
   int? _tentativeStart;
   int? _tentativeEnd;
 
@@ -50,169 +68,167 @@ class NoteEditorState extends State<NoteEditor> {
   /// Whether the user is currently focused on the editor (actively editing).
   bool get isUserEditing => _userEditing;
 
+  /// The editor's document, for tests.
+  @visibleForTesting
+  QuillController get controller => _controller;
+
+  /// The tentative preview range in document offsets, for tests.
+  @visibleForTesting
+  TextRange? get tentativeRange => _hasTentative
+      ? TextRange(start: _tentativeStart!, end: _tentativeEnd!)
+      : null;
+
+  /// The note as markdown, tentative preview text excluded.
+  String get markdown => _markdown;
+
+  int get _end => _controller.document.length - 1;
+
+  int get _cursor {
+    final s = _controller.selection;
+    return s.isValid && s.start >= 0 && s.start <= _end ? s.start : _end;
+  }
+
   /// Insert text at the current cursor position (or replace
   /// the current selection). If no cursor is active, appends.
   void insertAtCursor(String text) {
-    final selection = _controller.selection;
-    final current = _controller.text;
-    if (selection.isValid && selection.start >= 0) {
-      final before = current.substring(0, selection.start);
-      final after = current.substring(selection.end);
-      final newText = '$before$text$after';
-      _controller
-        ..removeListener(_onTextChanged)
-        ..text = newText
-        ..selection = TextSelection.collapsed(
-          offset: selection.start + text.length,
-        )
-        ..addListener(_onTextChanged);
-      widget.onChanged(newText);
-    } else {
-      final newText = '$current$text';
-      _controller
-        ..removeListener(_onTextChanged)
-        ..text = newText
-        ..selection = TextSelection.collapsed(
-          offset: newText.length,
-        )
-        ..addListener(_onTextChanged);
-      widget.onChanged(newText);
+    final s = _controller.selection;
+    final valid = s.isValid && s.start >= 0 && s.end <= _end;
+    final at = valid ? s.start : _end;
+    _insertPlain(at, valid ? s.end - s.start : 0, text);
+  }
+
+  /// Insert [text] as plain text: it must not take on the bold of a
+  /// label it follows, nor the tentative underline it replaces.
+  void _insertPlain(int at, int len, String text) {
+    _controller.replaceText(
+      at,
+      len,
+      text,
+      TextSelection.collapsed(offset: at + text.length),
+    );
+    for (final a in [Attribute.bold, Attribute.italic, Attribute.underline]) {
+      _controller.formatText(at, text.length, Attribute.clone(a, null));
     }
   }
 
   /// Place tentative (preview) text at the current cursor position.
-  /// Rendered as a composing range (underline) to signal it's not yet
-  /// committed. Subsequent calls replace the previous tentative text.
+  /// Rendered underlined to signal it's not yet committed. Subsequent
+  /// calls replace the previous tentative text.
   /// No-op while the user is focused on the editor.
   /// Does NOT fire onChanged — tentative is not note content.
   void setTentative(String text) {
     if (_userEditing) return;
-
-    final stripped = _stripTentativeText();
-    final baseText = stripped.text;
-    final insertAt = stripped.position;
-
-    final newText =
-        baseText.substring(0, insertAt) + text + baseText.substring(insertAt);
-    final newStart = insertAt;
-    final newEnd = insertAt + text.length;
-
-    _controller
-      ..removeListener(_onTextChanged)
-      ..value = TextEditingValue(
-        text: newText,
-        selection: TextSelection.collapsed(offset: newEnd),
-        composing: TextRange(start: newStart, end: newEnd),
-      )
-      ..addListener(_onTextChanged);
-
-    _tentativeStart = newStart;
-    _tentativeEnd = newEnd;
+    _silently(() {
+      final at = _stripTentative();
+      _insertPlain(at, 0, text);
+      _controller.formatText(at, text.length, Attribute.underline);
+      _tentativeStart = at;
+      _tentativeEnd = at + text.length;
+    });
   }
 
-  /// Replace the current tentative range (if any) with finalized [text],
-  /// clearing the composing state. Fires onChanged. If no tentative is
-  /// active, inserts [text] at the current cursor (fallback to insert).
+  /// Replace the current tentative range (if any) with finalized [text].
+  /// Fires onChanged. If no tentative is active, inserts [text] at the
+  /// current cursor (fallback to insert).
   void commitTentative(String text) {
-    final stripped = _stripTentativeText();
-    final baseText = stripped.text;
-    final insertAt = stripped.position;
-
-    final newText =
-        baseText.substring(0, insertAt) + text + baseText.substring(insertAt);
-    final cursorAt = insertAt + text.length;
-
-    _controller
-      ..removeListener(_onTextChanged)
-      ..value = TextEditingValue(
-        text: newText,
-        selection: TextSelection.collapsed(offset: cursorAt),
-      )
-      ..addListener(_onTextChanged);
-
-    _tentativeStart = null;
-    _tentativeEnd = null;
-    widget.onChanged(newText);
+    late int at;
+    _silently(() => at = _stripTentative());
+    _insertPlain(at, 0, text);
   }
 
-  /// Remove any tentative text from the editor and clear composing.
+  /// Remove any tentative text from the editor.
   /// Does not fire onChanged (tentative was never committed content).
   void clearTentative() {
     if (!_hasTentative) return;
-
-    final stripped = _stripTentativeText();
-    final baseText = stripped.text;
-    final cursorAt = stripped.position;
-
-    _controller
-      ..removeListener(_onTextChanged)
-      ..value = TextEditingValue(
-        text: baseText,
-        selection: TextSelection.collapsed(offset: cursorAt),
-      )
-      ..addListener(_onTextChanged);
-
-    _tentativeStart = null;
-    _tentativeEnd = null;
+    _silently(() {
+      final at = _stripTentative();
+      _controller.updateSelection(
+        TextSelection.collapsed(offset: at),
+        ChangeSource.local,
+      );
+    });
   }
 
-  /// If a valid tentative range exists, returns the text with the
-  /// tentative substring removed and the position where it was.
-  /// Otherwise returns the current text and the cursor position
-  /// (or end-of-text if no valid cursor). Used by set/commit/clear
-  /// so each operates on a clean base regardless of prior state.
-  _StrippedText _stripTentativeText() {
-    final current = _controller.text;
+  /// Delete the tentative text if there is any; returns where it was, or
+  /// the cursor when there was none.
+  int _stripTentative() {
     final start = _tentativeStart;
     final end = _tentativeEnd;
-    if (start != null &&
-        end != null &&
-        start >= 0 &&
-        end <= current.length &&
-        start <= end) {
-      final before = current.substring(0, start);
-      final after = current.substring(end);
-      return _StrippedText('$before$after', start);
+    _tentativeStart = null;
+    _tentativeEnd = null;
+    if (start != null && end != null && start <= end && end <= _end) {
+      _controller.replaceText(
+        start,
+        end - start,
+        '',
+        TextSelection.collapsed(offset: start),
+      );
+      return start;
     }
-    final selection = _controller.selection;
-    final cursorAt = (selection.isValid && selection.start >= 0)
-        ? selection.start
-        : current.length;
-    return _StrippedText(current, cursorAt);
+    return _cursor;
+  }
+
+  void _silently(VoidCallback edit) {
+    _silent = true;
+    try {
+      edit();
+    } finally {
+      _silent = false;
+    }
+  }
+
+  void _load(String markdown) {
+    _silently(() {
+      _controller.document = Document.fromDelta(markdownToDelta(markdown));
+      _markdown = markdown;
+    });
+  }
+
+  void _onControllerChanged() {
+    if (_silent || _hasTentative) return;
+    final md = documentToMarkdown(_controller.document);
+    if (md == _markdown) return;
+    _markdown = md;
+    widget.onChanged(md);
   }
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.initialText);
-    _controller.addListener(_onTextChanged);
+    _controller = QuillController(
+      document: Document.fromDelta(markdownToDelta(widget.initialText)),
+      selection: const TextSelection.collapsed(offset: 0),
+    )..addListener(_onControllerChanged);
+    _markdown = widget.initialText;
+    _focus.addListener(_onFocusChange);
   }
 
   @override
   void didUpdateWidget(NoteEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Skip sync while the user is editing or while tentative text is
-    // in the controller (the base text matches initialText but the
-    // controller also holds the preview substring).
-    if (!_userEditing &&
-        !_hasTentative &&
-        widget.initialText != _controller.text) {
-      _controller
-        ..removeListener(_onTextChanged)
-        ..text = widget.initialText
-        ..addListener(_onTextChanged);
+    // Skip sync while the user is editing or while tentative text is in
+    // the document (the parent's text does not hold the preview).
+    if (!_userEditing && !_hasTentative && widget.initialText != _markdown) {
+      _load(widget.initialText);
     }
   }
 
-  void _onTextChanged() {
-    widget.onChanged(_controller.text);
+  void _onFocusChange() {
+    final focused = _focus.hasFocus;
+    setState(() => _userEditing = focused);
+    if (focused && _hasTentative) clearTentative();
+    widget.onFocusChanged?.call(focused);
   }
 
   @override
   void dispose() {
     _controller
-      ..removeListener(_onTextChanged)
+      ..removeListener(_onControllerChanged)
       ..dispose();
+    _focus
+      ..removeListener(_onFocusChange)
+      ..dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -256,53 +272,33 @@ class NoteEditorState extends State<NoteEditor> {
   }
 
   Widget _buildField() {
+    final theme = Theme.of(context);
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
           color: widget.isGenerating
-              ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).colorScheme.outlineVariant,
+              ? theme.colorScheme.primary
+              : theme.colorScheme.outlineVariant,
         ),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Focus(
-        onFocusChange: (focused) {
-          setState(() => _userEditing = focused);
-          if (focused && _hasTentative) {
-            clearTentative();
-          }
-          widget.onFocusChanged?.call(focused);
-        },
-        child: TextField(
-          controller: _controller,
-          maxLines: null,
+      constraints: widget.shrinkWrap
+          ? const BoxConstraints(minHeight: 6 * 13 * 1.5 + 20)
+          : null,
+      child: QuillEditor(
+        controller: _controller,
+        focusNode: _focus,
+        scrollController: _scroll,
+        config: QuillEditorConfig(
           // shrinkWrap: grow with content so the OUTER scrollable owns
           // all scrolling. Default: fill the bounded parent and scroll
           // internally (dictation layout).
+          scrollable: !widget.shrinkWrap,
           expands: !widget.shrinkWrap,
-          minLines: widget.shrinkWrap ? 6 : null,
-          textAlignVertical: TextAlignVertical.top,
-          style: const TextStyle(
-            fontSize: 13,
-            height: 1.5,
-            fontFamily: 'monospace',
-          ),
-          decoration: InputDecoration(
-            contentPadding: const EdgeInsets.all(10),
-            border: InputBorder.none,
-            hintText: 'Note will appear here...',
-            hintStyle: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
+          padding: const EdgeInsets.all(10),
+          placeholder: 'Note will appear here...',
         ),
       ),
     );
   }
-}
-
-class _StrippedText {
-  final String text;
-  final int position;
-  const _StrippedText(this.text, this.position);
 }

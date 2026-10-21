@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:sensorium/screens/cancel_probe_screen.dart';
 import 'package:sensorium/screens/gemma_asr_test_screen.dart';
 import 'package:sensorium/screens/gen_bench_screen.dart';
@@ -42,6 +43,8 @@ class SensoriumApp extends StatelessWidget {
       // pulling the encounter to check the note against its own
       // transcript; the DEBUG ribbon was in every frame of take12.
       debugShowCheckedModeBanner: false,
+      // The note editor (flutter_quill) reads its strings from here.
+      localizationsDelegates: const [FlutterQuillLocalizations.delegate],
       theme: sensoriumTheme(Brightness.light),
       darkTheme: sensoriumTheme(Brightness.dark),
       // Normally '/'. A dev build can open straight into a dev screen:
