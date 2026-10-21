@@ -7,8 +7,9 @@ zeros at full byte rate. Three takes were lost that way (2026-07-23,
 2026-07-24, 2026-10-21, the last 6:14 of Grey reading). So:
 
   1. The source must be listed, at 85% gain, unmuted.
-  2. Mic check: the reader says "test one two" within CHECK_S seconds. If no
-     window rises above SPEECH_DBFS, the recording is stopped and deleted
+  2. Mic check: the reader says "test one two" within CHECK_S seconds. If
+     fewer than CHECK_WINDOWS windows rise CHECK_OVER_FLOOR_DB above the
+     room (and above SPEECH_DBFS), the recording is stopped and deleted
      and the script exits 3. Nobody reads a script into a dead mic.
   3. Every STATUS_S seconds a status line (loudest window since the last
      line) goes to <out>.status, flushed, so a monitor sees a mic that dies
@@ -36,6 +37,10 @@ GAIN = '85%'  # the level every narration pass since 2026-07 used
 RATE = 48000
 WINDOW_SAMPLES = RATE // 4
 SPEECH_DBFS = -45.0  # speech_check.py's threshold for narration
+# The mic check needs real speech, not a noisy room: 2026-10-21 the room
+# floor was -47 dBFS and one -40 window passed the check before Grey spoke.
+CHECK_OVER_FLOOR_DB = 15.0  # above the median window so far
+CHECK_WINDOWS = 3  # 0.75 s of speech
 CHECK_S = 15.0
 STATUS_S = 10.0
 RMS = re.compile(r'RMS_level=(-?[\d.]+|-inf)')
@@ -98,9 +103,12 @@ def main() -> int:
     while not stop['now'] and ff.poll() is None:
         time.sleep(0.5)
         lv = levels(level_log)
-        if not checked and any(x > SPEECH_DBFS for x in lv):
+        floor = sorted(lv)[len(lv) // 2] if lv else -200.0
+        bar = max(SPEECH_DBFS, floor + CHECK_OVER_FLOOR_DB)
+        if not checked and sum(x > bar for x in lv) >= CHECK_WINDOWS:
             checked = True
-            msg = f'MIC CHECK PASSED at {time.time() - start:.1f}s (loudest {max(lv):.1f} dBFS)'
+            msg = (f'MIC CHECK PASSED at {time.time() - start:.1f}s (loudest {max(lv):.1f} dBFS, '
+                   f'room {floor:.1f}, bar {bar:.1f})')
             print(msg, flush=True)
             fh.write(msg + '\n')
             fh.flush()

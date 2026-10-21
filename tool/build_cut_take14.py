@@ -76,11 +76,14 @@ SEGMENTS: List[Segment] = [
     Segment('open_and_first_lines', 33.5, 62.0, 1.0, True),
     # 52x (Grey 2026-10-21: 12 s of silence after line 3 at 32x was too long;
     # 52x ends the fast-forward ~1.5 s after the line).
-    Segment('fast_forward', 62.0, 912.0, 52.0, False),
-    # The visit's last speech ends at ~914.7 (video); after it, quiet until
-    # Stop (927.8) and Generate (934.2). That stretch plays at 1.5x so line
-    # 4 (12.2 s) covers both taps with no dead air (Grey 2026-10-21).
-    Segment('visit_end', 912.0, 916.0, 1.0, True),
+    Segment('fast_forward', 62.0, 900.55, 52.0, False),
+    # The visit's last 14 s in real time, from "Try to get some rest
+    # tonight" (playback 864.85) through "...get through this together"
+    # (878.76, video 914.46), captioned: cutting in at "You're welcome"
+    # did not read as the conversation (Grey 2026-10-21). After it, quiet
+    # until Stop (927.8) and Generate (934.2); that stretch plays at 1.5x
+    # so line 4 covers both taps with no dead air.
+    Segment('visit_end', 900.55, 916.0, 1.0, True),
     Segment('stop_and_generate', 916.0, 934.2, 1.5, False),
     # Real time while narration runs over the streaming note, through the
     # end of line 7; the rest of the generation is sped up.
@@ -101,7 +104,7 @@ EDL: List[Clip] = [
     # block is which line comes from per-window word transcripts.
     Clip('hook', VO, 98.00, 105.00, 3.1),
     Clip('intro', VO, 110.50, 127.25, 10.4),
-    # Over the fast-forward (62-912 maps at 1/52): the transcript scrolls.
+    # Over the fast-forward (62-900.55 maps at 1/52): the transcript scrolls.
     Clip('colors', VO, 138.50, 152.75, 78.0),
     # From the visit's last speech through Stop (927.8), Generate (934.2)
     # and the note streaming in section by section.
@@ -115,7 +118,8 @@ EDL: List[Clip] = [
 
 CAPTIONS = [  # (video start, video end, text)
     (33.5, 62.0, 'Scripted visit, played to the phone'),
-    (62.0, 912.0, 'Visit fast-forwarded 52x'),
+    (62.0, 900.55, 'Visit fast-forwarded 52x'),
+    (900.55, 914.6, 'Back to the visit, real time'),
     (916.0, 934.2, 'Sped up 1.5x'),
     (982.0, 1051.5, 'Generation sped up 32x'),
 ]
