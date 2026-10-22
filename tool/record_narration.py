@@ -41,7 +41,11 @@ SPEECH_DBFS = -45.0  # speech_check.py's threshold for narration
 # floor was -47 dBFS and one -40 window passed the check before Grey spoke.
 CHECK_OVER_FLOOR_DB = 15.0  # above the median window so far
 CHECK_WINDOWS = 3  # 0.75 s of speech
-CHECK_S = 15.0
+# The reader learns the recorder is running from a chat message, so the
+# window has to outlast reading it: at 15 s it closed before Grey spoke and
+# his whole read was lost (2026-10-21, line 6). A dead headset still
+# fails here, just later.
+CHECK_S = 300.0
 STATUS_S = 10.0
 RMS = re.compile(r'RMS_level=(-?[\d.]+|-inf)')
 
