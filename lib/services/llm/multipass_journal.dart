@@ -19,8 +19,12 @@ typedef JournaledTurn = ({int chunk, String section, String text, String? raw});
 /// missing (PLAN.md 16.5).
 ///
 /// One file per [key] under `<root>/<key>.jsonl`, one JSON object per line,
-/// flushed on every append. The key is a hash of everything that shapes the
-/// note, so a journal can never resume a different transcript's note.
+/// flushed on every append. The key is a hash of the inputs the note is
+/// made from, the asks included, so a journal can never resume a different
+/// transcript's note, nor turns written under different asks: before the asks
+/// were in it, a harness run after a prompt change replayed five old turns
+/// (take_t14, 2026-10-21). The engine is not in it; runs that compare engines
+/// keep their journals apart by folder (harness_arm_screen).
 class MultipassJournal {
   MultipassJournal({required this.root, required this.key});
 
@@ -34,12 +38,14 @@ class MultipassJournal {
     required String noteType,
     required String transcript,
     required String? previousNote,
+    required List<String> asks,
   }) {
     final bytes = utf8.encode(
       jsonEncode({
         'noteType': noteType,
         'transcript': transcript,
         'previousNote': previousNote,
+        'asks': asks,
       }),
     );
     return sha256.convert(bytes).toString();

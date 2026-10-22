@@ -6,6 +6,7 @@ import 'package:sensorium/models/mdm_result.dart';
 import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/llm/multipass_journal.dart';
+import 'package:sensorium/services/llm/multipass_note.dart';
 
 /// Manages note state, merging, and persistence.
 class NoteService extends ChangeNotifier {
@@ -93,6 +94,22 @@ class NoteService extends ChangeNotifier {
   }
 
   /// Load encounter list (metadata only).
+  /// Each note type's asks, read once: the journal key carries them. Null
+  /// for a type with no asks file, which cannot have journaled a note.
+  final Map<NoteType, List<String>?> _asks = {};
+
+  Future<List<String>?> _asksFor(NoteType noteType) async {
+    if (_asks.containsKey(noteType)) return _asks[noteType];
+    List<String>? asks;
+    try {
+      asks = await multipassAsksFor(noteType);
+    } on Object {
+      // NoteTypeSpec.load throws a StateError for a type with no file.
+      asks = null;
+    }
+    return _asks[noteType] = asks;
+  }
+
   Future<List<Map<String, dynamic>>> listEncounters() async {
     final encounterDir = await AppPaths.encounters(_documentsDirProvider);
     if (!encounterDir.existsSync()) return [];
@@ -115,10 +132,13 @@ class NoteService extends ChangeNotifier {
           String? interrupted;
           if (!hasNote && transcript.isNotEmpty) {
             for (final noteType in NoteType.values) {
+              final asks = await _asksFor(noteType);
+              if (asks == null) continue;
               final key = MultipassJournal.keyFor(
                 noteType: noteType.name,
                 transcript: transcript,
                 previousNote: null,
+                asks: asks,
               );
               final f = File('${journalDir.path}/$key.jsonl');
               if (f.existsSync()) {

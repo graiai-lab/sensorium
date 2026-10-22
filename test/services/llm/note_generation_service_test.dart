@@ -139,6 +139,7 @@ void main() {
         noteType: 'outpatientFollowup',
         transcript: 'DOCTOR hi\n\nPATIENT hello',
         previousNote: null,
+        asks: await multipassAsksFor(NoteType.outpatientFollowup),
       );
       final turns = await MultipassJournal(root: dir, key: key).load();
       expect(turns, hasLength(8));
@@ -153,6 +154,7 @@ void main() {
           noteType: 'outpatientFollowup',
           transcript: transcript,
           previousNote: null,
+          asks: await multipassAsksFor(NoteType.outpatientFollowup),
         );
         final j = MultipassJournal(root: dir, key: key);
         await j.append(chunk: 0, section: 'Interval History', text: '* before');
@@ -179,6 +181,44 @@ void main() {
         // Resumed runs do not stream turn by turn: the note arrives whole.
         expect(streamed.toString(), svc.finalNote);
         expect(await j.load(), hasLength(8));
+      },
+    );
+
+    test(
+      'turns journaled under different asks are not resumed',
+      () async {
+        // take_t14 2026-10-21: after the A&P ask changed, a run replayed
+        // five turns journaled under the old asks, by another engine.
+        const transcript = 'DOCTOR hi\n\nPATIENT hello';
+        final asks = await multipassAsksFor(NoteType.outpatientFollowup);
+        final oldKey = MultipassJournal.keyFor(
+          noteType: 'outpatientFollowup',
+          transcript: transcript,
+          previousNote: null,
+          asks: [...asks.take(asks.length - 1), '${asks.last} Changed.'],
+        );
+        final old = MultipassJournal(root: dir, key: oldKey);
+        await old.append(chunk: 0, section: 'Interval History', text: '* x');
+        await old.append(chunk: 0, section: 'Histories', text: '* y');
+        final fake = FakeLlmService()..turnReply = (i, a) => '* fresh';
+        final svc = NoteGenerationService(
+          fake,
+          journalDirProvider: () async => dir,
+          holdForeground: () async {},
+          releaseForeground: () async {},
+        );
+        await svc
+            .generateFromTranscript(
+              transcript,
+              noteType: NoteType.outpatientFollowup,
+            )
+            .drain<void>();
+        expect(
+          svc.lastCapture!.multipassTurns.where((t) => t.resumed),
+          isEmpty,
+        );
+        expect(fake.conversationAsks, hasLength(8));
+        expect(svc.finalNote, isNot(contains('* x')));
       },
     );
 

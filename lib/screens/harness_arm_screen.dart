@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -6,6 +7,7 @@ import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/screens/dev_log.dart';
 import 'package:sensorium/screens/long_dev_run.dart';
+import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/capture/jsonl_sink.dart';
 import 'package:sensorium/services/harness_cases.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
@@ -53,8 +55,15 @@ class HarnessArmScreen extends StatefulWidget {
 class _HarnessArmScreenState extends State<HarnessArmScreen> {
   final ModelManager _modelManager = ModelManager();
   late final LlmService _llmService = LlmService(_modelManager);
+  // Each arm journals in its own folder: arms that differ in something the
+  // journal key does not carry (the engine, the backend) must never resume
+  // each other's turns (take_t14 replayed a killed run's, 2026-10-21).
   late final NoteGenerationService _noteGen = NoteGenerationService(
     _llmService,
+    journalDirProvider: () async => Directory(
+      '${(await AppPaths.generationJournal()).path}/harness_'
+      '${_armLabel.isEmpty ? 'unlabelled' : _armLabel}',
+    ),
   );
 
   bool _running = false;

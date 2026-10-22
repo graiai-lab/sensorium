@@ -12,17 +12,19 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  test('the key depends on note type, transcript and previous note', () {
+  test('the key depends on note type, transcript, previous note and asks', () {
     final a = MultipassJournal.keyFor(
       noteType: 'outpatientFollowup',
       transcript: 'D: hello',
       previousNote: null,
+      asks: const ['a'],
     );
     expect(
       MultipassJournal.keyFor(
         noteType: 'outpatientFollowup',
         transcript: 'D: hello',
         previousNote: null,
+        asks: const ['a'],
       ),
       a,
     );
@@ -31,6 +33,7 @@ void main() {
         noteType: 'outpatientInitial',
         transcript: 'D: hello',
         previousNote: null,
+        asks: const ['a'],
       ),
       isNot(a),
     );
@@ -39,6 +42,7 @@ void main() {
         noteType: 'outpatientFollowup',
         transcript: 'D: hello!',
         previousNote: null,
+        asks: const ['a'],
       ),
       isNot(a),
     );
@@ -47,6 +51,16 @@ void main() {
         noteType: 'outpatientFollowup',
         transcript: 'D: hello',
         previousNote: 'old note',
+        asks: const ['a'],
+      ),
+      isNot(a),
+    );
+    expect(
+      MultipassJournal.keyFor(
+        noteType: 'outpatientFollowup',
+        transcript: 'D: hello',
+        previousNote: null,
+        asks: const ['a, reworded'],
       ),
       isNot(a),
     );

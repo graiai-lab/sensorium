@@ -9,6 +9,7 @@ import 'package:sensorium/services/llm/clinical_prompts.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/multipass_journal.dart';
 import 'package:sensorium/services/llm/multipass_note.dart';
+import 'package:sensorium/services/llm/section_probes.dart';
 import 'package:sensorium/services/platform/generation_foreground_service.dart';
 
 // NoteType moved to models/note_type.dart so ClinicalPrompts can consume it
@@ -174,12 +175,14 @@ class NoteGenerationService extends ChangeNotifier {
         // turn: a run with the same inputs picks up at the first missing
         // turn. A resumed run does not stream turn by turn (the resumed
         // sections never pass through the stream); the note arrives whole.
+        final probes = await multipassProbesFor(noteType);
         final journal = MultipassJournal(
           root: await _journalDir(),
           key: MultipassJournal.keyFor(
             noteType: noteType.name,
             transcript: transcript,
             previousNote: previousNote,
+            asks: [for (final p in probes) p.instruction],
           ),
         );
         _journal = journal;
@@ -194,7 +197,7 @@ class NoteGenerationService extends ChangeNotifier {
           transcript,
           capture,
           live: live,
-          noteType: noteType,
+          probes: probes,
           journal: journal,
         );
         final result = _lastMultipass!;
@@ -268,12 +271,12 @@ class NoteGenerationService extends ChangeNotifier {
     String transcript,
     NoteGenerationCapture capture, {
     required bool live,
-    required NoteType noteType,
+    required List<SectionProbe> probes,
     MultipassJournal? journal,
   }) async* {
     final runner = MultipassRunner(
       open: llmService.openConversation,
-      probes: await multipassProbesFor(noteType),
+      probes: probes,
     );
     final controller = StreamController<String>();
     var first = true;

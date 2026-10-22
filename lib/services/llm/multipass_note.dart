@@ -54,6 +54,12 @@ Future<List<SectionProbe>> multipassProbesFor(NoteType noteType) async {
   ];
 }
 
+/// The text of every ask for [noteType], in turn order: part of the
+/// generation journal's key (MultipassJournal.keyFor).
+Future<List<String>> multipassAsksFor(NoteType noteType) async => [
+  for (final p in await multipassProbesFor(noteType)) p.instruction,
+];
+
 /// What one transcript produced: every chunk's own sections, the summed
 /// sections, and the rendered note.
 class MultipassResult {

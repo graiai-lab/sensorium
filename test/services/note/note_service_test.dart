@@ -4,12 +4,15 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/models/mdm_result.dart';
+import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/models/pipeline_capture.dart';
 import 'package:sensorium/models/transcription_segment.dart';
 import 'package:sensorium/services/llm/multipass_journal.dart';
+import 'package:sensorium/services/llm/multipass_note.dart';
 import 'package:sensorium/services/note/note_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late Directory tempDir;
   late NoteService service;
 
@@ -228,6 +231,7 @@ void main() {
           noteType: 'outpatientFollowup',
           transcript: encounter.transcriptText,
           previousNote: null,
+          asks: await multipassAsksFor(NoteType.outpatientFollowup),
         );
         final journal = MultipassJournal(
           root: Directory('${tempDir.path}/generation_journal'),
