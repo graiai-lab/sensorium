@@ -22,7 +22,7 @@ Timeline sources:
 Beats in VIDEO time, every one read off frames at 10 fps (the step log's
 wall times are written after uiautomator dumps and drift by up to 10 s, so
 they place nothing):
-  28.1 Conversation screen | 35.15 Rec (button green 35.1, red 35.2) |
+  22.1 Conversation screen | 35.15 Rec (button green 35.1, red 35.2) |
   930.4 Stop (button back to Rec) | 936.6 Generate (spinner replaces the
   sparkle) | 1043.6 note done (sparkle back) | 1058.88 end of video
 Playback starts 1.0 s after the Rec frame, as in take 14: tool/av_sync.py
@@ -80,11 +80,12 @@ class Segment(NamedTuple):
 SEGMENTS: List[Segment] = [
     # The opener (Grey, 2026-10-18: say what the app is before recording):
     # hook and intro over the home screen's four mode tiles, through the tap
-    # into Conversation (screen changes at 28.1). The idle Conversation
-    # screen 28.6-33.95 is cut. Rec lands at 19.7 s, after the 14.5 s intro
-    # read 2026-10-21 (Grey: intro ends, a few seconds of quiet, then the
-    # visit).
-    Segment('home_intro', 10.1, 28.6, 1.0, False),
+    # into Conversation (screen changes at 22.1). The idle Conversation
+    # screen 27.0-33.95 is cut: a personal text's banner covers the top of
+    # the screen from 27.5 to 28.5 (Grey 2026-10-21: cut it). Rec lands at
+    # 18.1 s, during the 14.5 s intro read; the visit's first words come
+    # ~2.4 s after the intro ends.
+    Segment('home_intro', 10.1, 27.0, 1.0, False),
     # Cut back in 1.2 s before Rec; the visit's first words land ~7 s later
     # (the playback file opens with ~4.8 s of quiet).
     Segment('open_and_first_lines', 33.95, 62.45, 1.0, True),
