@@ -329,7 +329,16 @@ def main() -> int:
          '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart',
          str(small)], log_fh, args.dry_run)
 
-    log_fh.write(f'done -> {OUT}, {small}\n')
+    # Landscape 1920x1080, the phone centred: a vertical video under 3 min
+    # uploads to YouTube as a Short.
+    wide = OUT.with_name(OUT.stem + '_1080p_landscape.mp4')
+    run(['ffmpeg', '-y', '-i', str(OUT),
+         '-vf', 'scale=-2:1080,pad=1920:1080:(ow-iw)/2:0:color=0x111614',
+         '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
+         '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart',
+         str(wide)], log_fh, args.dry_run)
+
+    log_fh.write(f'done -> {OUT}, {small}, {wide}\n')
     log_fh.close()
     print(f'\nlog -> {log_path}', flush=True)
     print(f'OUTPUT -> {OUT}', flush=True)
