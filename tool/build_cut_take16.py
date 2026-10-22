@@ -91,7 +91,11 @@ SEGMENTS: List[Segment] = [
     Segment('open_and_first_lines', 33.95, 62.45, 1.0, True),
     # 52x (Grey 2026-10-21: 12 s of silence after line 3 at 32x was too long;
     # 52x ends the fast-forward ~1.5 s after the line).
-    Segment('fast_forward', 62.45, 901.0, 52.0, False),
+    # Split around 665.2-671.2: a T-Mobile billing banner showing part of
+    # Grey's account number (665.36-671.01, tool/find_banners.py). Grey
+    # 2026-10-21: cut it. Costs 0.12 s of cut time.
+    Segment('fast_forward', 62.45, 665.2, 52.0, False),
+    Segment('fast_forward_2', 671.2, 901.0, 52.0, False),
     # The visit's last 14 s in real time, from "Try to get some rest
     # tonight" (playback 864.85) through "...get through this together"
     # (878.76, video 914.91), captioned: cutting in at "You're welcome"
