@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Assemble the admission H&P cut from take-14 footage + reusable narration.
+"""Assemble the admission H&P cut from take-16 footage + reusable narration.
+
+Take 16 (2026-10-21) replaces take 14: the note editor shows the note
+formatted (Phase 17), streams sections in display order, never raises the
+keyboard, and the A&P writes code status as 'Full code'. The script was
+build_cut_take14.py; every narration line keeps the cut time it had there,
+re-anchored on take 16's own beats. Take 14's numbers are in git history.
 
 Shape (Grey, 2026-10-17): a short opener that says what the app is, Rec and the first transcript lines
 in real time, the rest of the visit fast-forwarded, the last seconds of the
@@ -7,24 +13,28 @@ visit in real time, then Stop, Generate and the whole generation in real
 time with the bulk of the narration over it.
 
 Timeline sources:
-  video  demo_recordings/take14_20261017_231609.mp4  (scrcpy, 1272x2772)
+  video  demo_recordings/take16_20261021_193407.mp4  (scrcpy, 1272x2772)
   visit  demo_recordings/take08_playback.wav         (the clean file the
          phone heard through the Fosi; t=0 is the paplay start)
-  vo     demo_recordings/narration/admission_vo_2026-10-21.wav  (Grey's
-         read of review/demo_script_take14.txt, written for this take)
+  vo     demo_recordings/narration/admission_vo_2026-10-21*.wav  (Grey's
+         reads of review/demo_script_take14.txt)
 
-Beats in VIDEO time. Rec and Stop/Generate were read off frames (Rec button
-green at 34.5, red at 35.0); the rest come from take14_steps.log wall times
-with video t = wall - 23:16:13.46 (fixed by the Rec frame):
-  34.7 Rec | 35.7 playback starts | 920.3 playback ends | 927.8 Stop |
-  934.2 Generate | 1052.6 note done | 1060.0 Save
+Beats in VIDEO time, every one read off frames at 10 fps (the step log's
+wall times are written after uiautomator dumps and drift by up to 10 s, so
+they place nothing):
+  28.1 Conversation screen | 35.15 Rec (button green 35.1, red 35.2) |
+  930.4 Stop (button back to Rec) | 936.6 Generate (spinner replaces the
+  sparkle) | 1043.6 note done (sparkle back) | 1058.88 end of video
+Playback starts 1.0 s after the Rec frame, as in take 14: tool/av_sync.py
+puts the Rec tap at the same place against the visit audio in both takes
+(4.10 s into the visit padded by 10 s, 85% and 86% overlap).
 
 The script holds only lines true of THIS take: no "real conversation" (the
 visit is scripted and played to the phone; a caption says so), no billing
 line (MDM was not run).
 
 Writes a step log to disk incrementally. Usage:
-    python3 tool/build_cut_take14.py [--dry-run]
+    python3 tool/build_cut_take16.py [--dry-run]
 """
 
 import argparse
@@ -45,13 +55,14 @@ VO_DIR = REC_DIR / 'narration'
 VO = VO_DIR / 'admission_vo_2026-10-21.wav'
 VO_B = VO_DIR / 'admission_vo_2026-10-21b.wav'  # lines 2, 4 re-read
 VO_C = VO_DIR / 'admission_vo_2026-10-21c.wav'  # line 5, shortened wording
-WORK = REC_DIR / 'cut_take14_work'
+VO_D = VO_DIR / 'admission_vo_2026-10-21d.wav'  # line 6 re-read
+WORK = REC_DIR / 'cut_take16_work'
 
-VIDEO = REC_DIR / 'take14_20261017_231609.mp4'
+VIDEO = REC_DIR / 'take16_20261021_193407.mp4'
 VISIT = REC_DIR / 'take08_playback.wav'
-OUT = REC_DIR / 'cut_take14.mp4'
+OUT = REC_DIR / 'cut_take16.mp4'
 
-PLAYBACK_AT = 35.7  # video time of VISIT t=0
+PLAYBACK_AT = 36.15  # video time of VISIT t=0
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 FPS = 30
 
@@ -69,31 +80,33 @@ class Segment(NamedTuple):
 SEGMENTS: List[Segment] = [
     # The opener (Grey, 2026-10-18: say what the app is before recording):
     # hook and intro over the home screen's four mode tiles, through the tap
-    # into Conversation at 22.1. The idle Conversation screen 22.6-33.5 is
-    # cut. Rec lands at 19.7 s, after the 14.5 s intro read 2026-10-21 (Grey:
-    # intro ends, a few seconds of quiet, then the visit).
-    Segment('home_intro', 4.1, 22.6, 1.0, False),
+    # into Conversation (screen changes at 28.1). The idle Conversation
+    # screen 28.6-33.95 is cut. Rec lands at 19.7 s, after the 14.5 s intro
+    # read 2026-10-21 (Grey: intro ends, a few seconds of quiet, then the
+    # visit).
+    Segment('home_intro', 10.1, 28.6, 1.0, False),
     # Cut back in 1.2 s before Rec; the visit's first words land ~7 s later
     # (the playback file opens with ~4.8 s of quiet).
-    Segment('open_and_first_lines', 33.5, 62.0, 1.0, True),
+    Segment('open_and_first_lines', 33.95, 62.45, 1.0, True),
     # 52x (Grey 2026-10-21: 12 s of silence after line 3 at 32x was too long;
     # 52x ends the fast-forward ~1.5 s after the line).
-    Segment('fast_forward', 62.0, 900.55, 52.0, False),
+    Segment('fast_forward', 62.45, 901.0, 52.0, False),
     # The visit's last 14 s in real time, from "Try to get some rest
     # tonight" (playback 864.85) through "...get through this together"
-    # (878.76, video 914.46), captioned: cutting in at "You're welcome"
+    # (878.76, video 914.91), captioned: cutting in at "You're welcome"
     # did not read as the conversation (Grey 2026-10-21). After it, quiet
-    # until Stop (927.8) and Generate (934.2); that stretch plays at 1.5x
-    # so line 4 covers both taps with no dead air.
-    Segment('visit_end', 900.55, 916.0, 1.0, True),
-    Segment('stop_and_generate', 916.0, 934.2, 1.5, False),
+    # until Stop (930.4) and Generate (936.6); that stretch plays at 1.5x
+    # so line 4 covers both taps with little dead air.
+    Segment('visit_end', 901.0, 916.45, 1.0, True),
+    Segment('stop_and_generate', 916.45, 936.6, 1.5, False),
     # Real time while narration runs over the streaming note, through the
     # end of line 7; the rest of the generation is sped up.
-    Segment('generation', 934.2, 976.5, 1.0, False),
+    Segment('generation', 936.6, 978.9, 1.0, False),
     # 32x (Grey 2026-10-21: 12 s of silence between line 7 and the reveal
-    # at 8x was too long; now ~4 s).
-    Segment('generation_fast', 976.5, 1051.5, 32.0, False),
-    Segment('note_done_and_save', 1051.5, 1067.5, 1.0, False),
+    # at 8x was too long).
+    Segment('generation_fast', 978.9, 1042.5, 32.0, False),
+    # To the last frame: Save's snackbar, then the video ends at 1058.88.
+    Segment('note_done_and_save', 1042.5, 1058.8, 1.0, False),
 ]
 
 # Clip.at is VIDEO time; it is mapped through SEGMENTS to output time.
@@ -102,30 +115,33 @@ SEGMENTS: List[Segment] = [
 EDL: List[Clip] = [
     # Grey's 2026-10-21 re-read of review/demo_script_take14.txt, the LAST
     # take of each line (he read line 4 twice); lines 2 and 4 from his
-    # second session that day (VO_B), line 5 reworded from his third (VO_C). In/out points are measured
+    # second session that day (VO_B), line 5 reworded from his third (VO_C),
+    # line 6 from his fourth (VO_D: one read, "With Sensorium, there's no
+    # account..." 20.96-36.90 by word times). In/out points are measured
     # speech blocks (speech_check --threshold -45 --merge-gap 0.35); which
     # block is which line comes from per-window word transcripts.
-    Clip('hook', VO, 98.00, 105.00, 4.1),
-    Clip('intro', VO_B, 54.50, 69.50, 11.4),
-    # Over the fast-forward (62-900.55 maps at 1/52): the transcript scrolls.
-    Clip('colors', VO, 138.50, 152.75, 78.0),
-    # From the visit's last speech through Stop (927.8), Generate (934.2)
+    Clip('hook', VO, 98.00, 105.00, 10.1),
+    Clip('intro', VO_B, 54.50, 69.50, 17.4),
+    # Over the fast-forward (62.45-901.0 maps at 1/52): the transcript
+    # scrolls.
+    Clip('colors', VO, 138.50, 152.75, 78.45),
+    # From the visit's last speech through Stop (930.4), Generate (936.6)
     # and the note streaming in section by section.
     # ~2.4 s of quiet after the visit's last words (Grey 2026-10-21).
-    Clip('stakes', VO_B, 90.00, 102.50, 917.0),
-    Clip('howitworks', VO_C, 366.25, 376.75, 936.3),
-    Clip('no_vendor', VO, 230.00, 246.50, 948.0),
-    Clip('why_this_model', VO, 255.25, 265.00, 965.7),
-    Clip('reveal', VO, 271.25, 279.50, 1052.6),
-    Clip('closer', VO, 284.50, 289.00, 1061.6),
+    Clip('stakes', VO_B, 90.00, 102.50, 917.45),
+    Clip('howitworks', VO_C, 366.25, 376.75, 938.7),
+    Clip('no_vendor', VO_D, 20.75, 37.25, 950.4),
+    Clip('why_this_model', VO, 255.25, 265.00, 968.1),
+    Clip('reveal', VO, 271.25, 279.50, 1043.6),
+    Clip('closer', VO, 284.50, 289.00, 1052.6),
 ]
 
 CAPTIONS = [  # (video start, video end, text)
-    (33.5, 62.0, 'Scripted visit, played to the phone'),
-    (62.0, 900.55, 'Visit fast-forwarded 52x'),
-    (900.55, 914.6, 'Back to the visit, real time'),
-    (916.0, 934.2, 'Sped up 1.5x'),
-    (976.5, 1051.5, 'Generation sped up 32x'),
+    (33.95, 62.45, 'Scripted visit, played to the phone'),
+    (62.45, 901.0, 'Visit fast-forwarded 52x'),
+    (901.0, 915.05, 'Back to the visit, real time'),
+    (916.45, 936.6, 'Sped up 1.5x'),
+    (978.9, 1042.5, 'Generation sped up 32x'),
 ]
 
 NARRATION_LUFS = -16.0
@@ -173,7 +189,7 @@ def main() -> int:
     log_path = WORK / 'build_log.txt'
     log_fh = open(log_path, 'w')
     duration = total_length()
-    log_fh.write(f'take14 cut, {duration:.2f} s\n')
+    log_fh.write(f'take16 cut, {duration:.2f} s\n')
     log_fh.flush()
     print(f'cut length {duration:.1f} s', flush=True)
 
@@ -301,7 +317,14 @@ def main() -> int:
         '-movflags', '+faststart', str(OUT),
     ], log_fh, args.dry_run)
 
-    log_fh.write(f'done -> {OUT}\n')
+    # The smaller copy for sharing, 720 wide, audio untouched.
+    small = OUT.with_name(OUT.stem + '_720.mp4')
+    run(['ffmpeg', '-y', '-i', str(OUT), '-vf', 'scale=720:-2',
+         '-c:v', 'libx264', '-preset', 'medium', '-crf', '23',
+         '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart',
+         str(small)], log_fh, args.dry_run)
+
+    log_fh.write(f'done -> {OUT}, {small}\n')
     log_fh.close()
     print(f'\nlog -> {log_path}', flush=True)
     print(f'OUTPUT -> {OUT}', flush=True)
