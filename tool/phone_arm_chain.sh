@@ -1,0 +1,75 @@
+#!/bin/bash
+# Run several phone harness arms back to back, unattended, from prebuilt APKs.
+#
+# Each arm is one line of the plan file:
+#   <apk> <ARM_LABEL> <ARM> <NOTE_TYPE> <CASE_PREFIX> <CASES> <N_CASES>
+# (the APK built by `tool/phone_multipass_arm.sh build` with the same
+# ARM_LABEL, NOTE_TYPE and CASE_PREFIX; build bakes them in).
+# For each arm: wait for the phone, install, launch, poll every 60 s until
+# N_CASES rows, relaunching when the app has died (the run resumes at the
+# first missing row), then pull and score. At the end FINAL_APK, if set, is
+# installed so the phone is left on the normal app.
+#
+# Every poll is a line in LOG, flushed. Usage:
+#   LOG=<file> FINAL_APK=<apk> tool/phone_arm_chain.sh <plan-file>
+set -u
+PLAN="${1:?plan file}"
+LOG="${LOG:?set LOG}"
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+PKG=ai.graiai.sensorium
+MAX_RELAUNCH=5
+say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
+
+wait_phone() {
+  local n=0
+  until [ "$(adb get-state 2>/dev/null)" = device ]; do
+    [ $((n % 10)) -eq 0 ] && say "waiting for the phone"
+    n=$((n + 1)); sleep 60
+  done
+}
+
+rows_now() {
+  "$HERE/tool/phone_multipass_arm.sh" status 2>/dev/null | tail -n 1 \
+    | sed -nE 's#.*: ([0-9]+)/40 rows#\1#p'
+}
+
+while read -r apk label arm note prefix cases ncases; do
+  [ -z "${apk:-}" ] && continue
+  case "$apk" in \#*) continue ;; esac
+  export ARM_LABEL="$label" ARM="$arm" NOTE_TYPE="$note" CASE_PREFIX="$prefix" CASES="$cases"
+  say "ARM $arm ($label, $note, $prefix) from $apk"
+  wait_phone
+  adb shell am force-stop $PKG
+  adb install -r "$apk" > /dev/null 2>&1 || { say "INSTALL FAILED for $arm; skipping"; continue; }
+  adb shell input keyevent KEYCODE_WAKEUP
+  adb shell am start -n "$PKG/.MainActivity" > /dev/null
+  relaunched=0; last=""
+  while true; do
+    sleep 60
+    wait_phone
+    n="$(rows_now)"; n="${n:-0}"
+    alive="$(adb shell pidof $PKG | tr -d '\r')"
+    [ "$n" != "$last" ] && say "$arm: $n/$ncases rows${alive:+ (running)}"
+    last="$n"
+    [ "$n" -ge "$ncases" ] && break
+    if [ -z "$alive" ]; then
+      if [ "$relaunched" -ge "$MAX_RELAUNCH" ]; then
+        say "$arm: app dead $relaunched times; giving up at $n rows"; break
+      fi
+      relaunched=$((relaunched + 1))
+      say "$arm: app not running at $n rows; relaunch $relaunched"
+      adb shell input keyevent KEYCODE_WAKEUP
+      adb shell am start -n "$PKG/.MainActivity" > /dev/null
+    fi
+  done
+  "$HERE/tool/phone_multipass_arm.sh" pull >> "$LOG" 2>&1 || say "$arm: PULL FAILED"
+  "$HERE/tool/phone_multipass_arm.sh" score >> "$LOG" 2>&1 || say "$arm: SCORE FAILED"
+  say "ARM $arm done"
+done < "$PLAN"
+
+if [ -n "${FINAL_APK:-}" ]; then
+  wait_phone
+  adb shell am force-stop $PKG
+  adb install -r "$FINAL_APK" > /dev/null 2>&1 && say "normal app reinstalled" || say "FINAL INSTALL FAILED"
+fi
+say "CHAIN DONE"
