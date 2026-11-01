@@ -4,8 +4,10 @@
 .dart_tool/
 .packages
 build/
-# If you're building an application, you may want to check-in your pubspec.lock
-pubspec.lock
+# pubspec.lock is committed: an app's builds must resolve the same packages
+# (a fresh worktree on 2026-11-01 drifted ~50 packages from the working lock).
+# Vendored packages are libraries; the app's lock is the one that pins them.
+third_party/*/pubspec.lock
 
 # Directory created by dartdoc
 # If you don't generate documentation locally you can remove this line.
