@@ -16,7 +16,7 @@ dependencies:
   flutter:
     sdk: flutter
   # flutter_gemma was renamed flutter_edge_ai at 1.11.4 (2026-10).
-  flutter_edge_ai: ^2.5.0
+  flutter_edge_ai: 2.5.0
   # The .litertlm engine is opt-in: FlutterEdgeAi.initialize must be given
   # it or every load throws "No inference engine can handle this model".
   # Path-vendored 1.16.0 with one patch (see third_party/README.md): an
