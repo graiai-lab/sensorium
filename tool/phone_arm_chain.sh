@@ -2,9 +2,10 @@
 # Run several phone harness arms back to back, unattended, from prebuilt APKs.
 #
 # Each arm is one line of the plan file:
-#   <apk> <ARM_LABEL> <ARM> <NOTE_TYPE> <CASE_PREFIX> <CASES> <N_CASES>
+#   <apk> <ARM_LABEL> <ARM> <NOTE_TYPE> <CASE_PREFIX> <CASES> <N_CASES> [<git ref>]
 # (the APK built by `tool/phone_multipass_arm.sh build` with the same
-# ARM_LABEL, NOTE_TYPE and CASE_PREFIX; build bakes them in).
+# ARM_LABEL, NOTE_TYPE and CASE_PREFIX; build bakes them in). The git ref is
+# what tool/build_arm_apks.sh builds the APK from; the chain ignores it.
 # For each arm: wait for the phone, install, launch, poll every 60 s until
 # N_CASES rows, relaunching when the app has died (the run resumes at the
 # first missing row), then pull and score. At the end FINAL_APK, if set, is
@@ -33,7 +34,7 @@ rows_now() {
     | sed -nE 's#.*: ([0-9]+)/40 rows#\1#p'
 }
 
-while read -r apk label arm note prefix cases ncases; do
+while read -r apk label arm note prefix cases ncases _ref; do
   [ -z "${apk:-}" ] && continue
   case "$apk" in \#*) continue ;; esac
   export ARM_LABEL="$label" ARM="$arm" NOTE_TYPE="$note" CASE_PREFIX="$prefix" CASES="$cases"
