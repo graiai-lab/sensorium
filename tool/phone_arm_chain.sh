@@ -34,7 +34,9 @@ rows_now() {
     | sed -nE 's#.*: ([0-9]+)/40 rows#\1#p'
 }
 
-while read -r apk label arm note prefix cases ncases _ref; do
+# The plan is read on fd 3: adb shell reads stdin, and on 2026-11-02 it
+# swallowed the rest of the plan after the first arm.
+while read -r -u 3 apk label arm note prefix cases ncases _ref; do
   [ -z "${apk:-}" ] && continue
   case "$apk" in \#*) continue ;; esac
   export ARM_LABEL="$label" ARM="$arm" NOTE_TYPE="$note" CASE_PREFIX="$prefix" CASES="$cases"
@@ -66,7 +68,7 @@ while read -r apk label arm note prefix cases ncases _ref; do
   "$HERE/tool/phone_multipass_arm.sh" pull >> "$LOG" 2>&1 || say "$arm: PULL FAILED"
   "$HERE/tool/phone_multipass_arm.sh" score >> "$LOG" 2>&1 || say "$arm: SCORE FAILED"
   say "ARM $arm done"
-done < "$PLAN"
+done 3< "$PLAN"
 
 if [ -n "${FINAL_APK:-}" ]; then
   wait_phone

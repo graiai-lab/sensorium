@@ -14,7 +14,7 @@ LOG="${LOG:?set LOG}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 
-while read -r apk label arm note prefix cases ncases ref; do
+while read -r -u 3 apk label arm note prefix cases ncases ref; do
   [ -z "${apk:-}" ] && continue
   case "$apk" in \#*) continue ;; esac
   [ -z "${ref:-}" ] && { say "$arm: no git ref in column 8; skipping"; continue; }
@@ -32,5 +32,5 @@ while read -r apk label arm note prefix cases ncases ref; do
   mkdir -p "$(dirname "$apk")"
   cp "$tree/build/app/outputs/flutter-apk/app-debug.apk" "$apk"
   say "$arm: $(stat -c %s "$apk") bytes -> $apk"
-done < "$PLAN"
+done 3< "$PLAN"
 say "BUILDS DONE"
