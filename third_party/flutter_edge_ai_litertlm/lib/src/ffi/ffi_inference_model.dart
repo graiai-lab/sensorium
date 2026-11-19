@@ -1,6 +1,7 @@
-// The decider SPI (OptionScoringModel) is @experimental; this model is its
-// LiteRT-LM implementation.
-// ignore_for_file: experimental_member_use
+// The decider SPI (InferenceModel.readDecisionSection, openOptionScorer) is
+// @experimental; this model is its LiteRT-LM implementation.
+// The model also keeps the deprecated singleton chat API until 3.0.
+// ignore_for_file: experimental_member_use, deprecated_member_use
 
 import 'dart:async';
 import 'dart:convert';
@@ -11,17 +12,26 @@ import 'package:flutter/foundation.dart';
 
 import '../litertlm_decision_section.dart';
 import '../option_scoring_self_check.dart';
+import 'channel_content_filter.dart';
 import 'litert_lm_client.dart';
-import 'native_turns.dart' show LiteRtLmTurnCancelledException;
+import 'open_session_backing.dart';
+import '../reported_engine_turn.dart';
+import 'native_turns.dart'
+    show LiteRtLmTurnCancelledException, LiteRtLmTurnClosedException;
+
+/// Whether the scoring self-check is skipped as in a release build:
+/// [kReleaseMode] (`dart.vm.product`, a compile-time constant), set by tests,
+/// which never run in release.
+@visibleForTesting
+bool liteRtLmScoringReleaseMode = kReleaseMode;
 
 /// FFI implementation of InferenceModel using dart:ffi → LiteRT-LM C API.
 /// Shared between desktop and mobile (iOS) for .litertlm models.
 ///
-/// Scores options for `createDecider` ([OptionScoringModel]) on the CPU
-/// backend, from the decision litetune wrote into the model file
-/// ([decisionRead], read when the model was loaded).
-base class FfiInferenceModel extends InferenceModel
-    with CloseNotifier, OptionScoringModel {
+/// Scores options for `createDecider` ([openOptionScorer]) on the CPU and
+/// GPU backends (not the NPU), from the decision litetune wrote into the
+/// model file ([decisionRead], read when the model was loaded).
+base class FfiInferenceModel extends InferenceModel with CloseNotifier {
   FfiInferenceModel({
     required this.ffiClient,
     required this.maxTokens,
@@ -35,6 +45,12 @@ base class FfiInferenceModel extends InferenceModel
     this.supportAudio = false,
     MultimodalOrder? multimodalOrder,
     this.maxConcurrentSessions,
+    this.openSessionBacking = OpenSessionBacking.virtual,
+    this.freshConversationEachTurn = false,
+    this.linearAttentionState = false,
+    this.structuredOutput = const StructuredOutputSupport.none(
+      'This LiteRT-LM model was not loaded through LiteRtLmEngine.',
+    ),
     required this.onClose,
   }) : multimodalOrder =
            multimodalOrder ?? MultimodalOrder.forModelType(modelType);
@@ -47,11 +63,12 @@ base class FfiInferenceModel extends InferenceModel
   /// built without one (tests), which then cannot read its decision.
   final LitetuneDecisionRead? decisionRead;
 
-  /// How this engine scores right after a prefill, found by the self-check
-  /// before the first decision on this model; null until then.
-  LiteRtLmScoringMode? get scoringMode => _scoringMode;
-  LiteRtLmScoringMode? _scoringMode;
-  Future<LiteRtLmScoringMode>? _scoringCheck;
+  /// Whether this engine's scoring self-check ran and passed before the first
+  /// decision on this model; false until then, and in a release build, which
+  /// skips it.
+  bool get scoringChecked => _scoringChecked;
+  bool _scoringChecked = false;
+  Future<void>? _scoringCheck;
   @override
   final ModelFileType fileType;
   @override
@@ -65,12 +82,86 @@ base class FfiInferenceModel extends InferenceModel
   final bool supportImage;
   final bool supportAudio;
 
-  /// Where a message's images and audio go around its text. Concurrent
-  /// [openSession] sessions take no media, so only [createSession] reads it.
+  /// Where a message's images and audio go around its text, in
+  /// [createSession] sessions and all [openSession] sessions, including the
+  /// full-message replay used by [OpenSessionBacking.virtual].
   final MultimodalOrder multimodalOrder;
 
   /// Cap on concurrent [openSession] sessions; null = unlimited.
   final int? maxConcurrentSessions;
+
+  /// How each [openSession] session holds its context, decided at load from
+  /// the backend and the host ([liteRtLmOpenSessionBacking]): its own native
+  /// conversation where that backend ran several live conversations
+  /// correctly, a virtual one (full-message replay) elsewhere.
+  final OpenSessionBacking openSessionBacking;
+
+  /// Every turn, in [createSession] and [openSession] sessions alike, runs in
+  /// a fresh native conversation that replays the history as full messages:
+  /// where a conversation answers its second message empty
+  /// ([liteRtLmFreshConversationEachTurn], LiteRT-LM #4256 on MediaTek).
+  final bool freshConversationEachTurn;
+
+  /// The model keeps linear attention state (a hybrid model such as LFM2.5,
+  /// `readLiteRtLmHasLinearAttentionState`): no conversation of it is ever
+  /// rewound, since a rewind restores the KV cache but not that state. Null
+  /// when the file could not be read to tell: `createSession` then rewinds
+  /// as before, and `openSession` sessions are rebuilt from full messages.
+  final bool? linearAttentionState;
+
+  /// LLGuidance qualification for the exact host and backend that loaded the
+  /// model. The engine computes it from the package's device-run allow-list.
+  final StructuredOutputSupport structuredOutput;
+
+  @override
+  StructuredOutputSupport get engineStructuredOutputSupport => structuredOutput;
+
+  @override
+  ResponseFormatUnsupportedException? engineRefusalFor(
+    JsonSchemaResponseFormat format,
+  ) => ffiClient.thinkingTokenBudget == null
+      ? null
+      : const ResponseFormatUnsupportedException(
+          'LiteRT-LM cannot combine a response format with a model loaded '
+          'with thinkingTokenBudget. Register LiteRtLmEngine without a '
+          'thinkingTokenBudget and load the model again.',
+        );
+
+  /// Why a [createSession] conversation of this model is rebuilt from history
+  /// instead of being rewound after a stopped turn or a full context, or null
+  /// when it rewinds.
+  @visibleForTesting
+  String? get noRewindReason => _noRewindReason;
+
+  String? get _noRewindReason => activeBackend == PreferredBackend.npu
+      ? 'the NPU executor rolls back one token at most'
+      : linearAttentionState == true
+      ? 'this model keeps linear attention state, which a rewind cannot '
+            'restore'
+      : null;
+
+  /// Whether LiteRT-LM may strip a completed reply's channel content (a
+  /// thought) from the KV cache, which it does by rewinding over the whole
+  /// reply ([liteRtLmFiltersChannelContent], where the trade-off is
+  /// described): only where every conversation is known to rewind, the rule
+  /// of [openSessionNoRewindReason], since the native rewind runs before Dart
+  /// could rebuild instead. The same for every conversation of this model,
+  /// native or virtual.
+  @visibleForTesting
+  bool get filterChannelContent => liteRtLmFiltersChannelContent(
+    npu: activeBackend == PreferredBackend.npu,
+    linearAttentionState: linearAttentionState,
+  );
+
+  /// The same for an [openSession] conversation: also rebuilt when whether
+  /// the model keeps linear attention state could not be read.
+  @visibleForTesting
+  String? get openSessionNoRewindReason =>
+      _noRewindReason ??
+      (linearAttentionState == null
+          ? 'whether this model keeps linear attention state could not be '
+                'read from its file'
+          : null);
   final VoidCallback onClose;
 
   FfiInferenceModelSession? _session;
@@ -83,6 +174,11 @@ base class FfiInferenceModel extends InferenceModel
   /// Sessions opened via [openSession] — detached from the legacy [_session]
   /// singleton. Each owns its own conversation handle.
   final Set<FfiInferenceModelSession> _openSessions = {};
+
+  /// [openSession] calls past the cap check whose native conversation is
+  /// still being created, so that concurrent calls cannot pass the cap
+  /// together.
+  int _openSessionsPending = 0;
 
   @override
   InferenceModelSession? get session => _session;
@@ -100,11 +196,13 @@ base class FfiInferenceModel extends InferenceModel
     return read.payload;
   }
 
-  /// The self-check, once per model; a check that failed runs again next
-  /// time (it may have failed on a model that was closing). Its runs belong
-  /// to [scorer]: closing that scorer stops them, and another scorer waiting
-  /// on the same check then runs it again for itself.
-  Future<LiteRtLmScoringMode> _scoringModeFor(
+  /// The self-check, once per model in a debug or profile build (a release
+  /// build scores without it); a check that
+  /// failed runs again next time (it may have failed on a model that was
+  /// closing). Its runs belong to [scorer]: closing that scorer stops them,
+  /// and another scorer waiting on the same check then runs it again for
+  /// itself.
+  Future<void> _scoringCheckFor(
     _LiteRtLmOptionScorer scorer,
     List<String> targets,
   ) async {
@@ -122,7 +220,7 @@ base class FfiInferenceModel extends InferenceModel
     }
   }
 
-  Future<LiteRtLmScoringMode> _runScoringCheck(
+  Future<void> _runScoringCheck(
     _LiteRtLmOptionScorer scorer,
     List<String> targets,
   ) {
@@ -136,42 +234,35 @@ base class FfiInferenceModel extends InferenceModel
             '${run.tokenScores[i].length} tokens.',
           ),
     ];
-    final check = liteRtLmScoringSelfCheck(
-      targets: targets,
-      tokenize: scorer.tokenize,
-      detokenize: scorer.detokenize,
-      scoreOneToken: (prompt, token) async => single(
-        await scorer._client.scoreTargets(prompt, [
-          token,
-        ], stops: scorer._stops),
-        [token],
-      ).single,
-      scoreInMode: (mode, prompt, tokens) async {
-        final client = scorer._client;
-        String? reprefill;
-        if (mode == LiteRtLmScoringMode.once) {
-          try {
-            reprefill = await scorer._reprefillFor(prompt);
-          } on DeciderUnsupportedException catch (e) {
-            throw DeciderUnsupportedException(
-              'The scoring self-check\'s own prompt: ${e.message}',
-            );
-          }
-        }
-        return single(
-          await client.scoreTargets(
+    // kReleaseMode is `dart.vm.product`, a compile-time constant: true in a
+    // release build only (profile builds keep the check), and the check's
+    // code is tree-shaken out of a release build.
+    final check = liteRtLmScoringChecked(
+      releaseMode: liteRtLmScoringReleaseMode,
+      selfCheck: () => liteRtLmScoringSelfCheck(
+        backend: activeBackend,
+        targets: targets,
+        tokenize: scorer.tokenize,
+        detokenize: scorer.detokenize,
+        scoreOneToken: (prompt, token) async => single(
+          await scorer._client.scoreTargets(prompt, [
+            token,
+          ], stops: scorer._stops),
+          [token],
+        ).single,
+        scoreInRun: (prompt, tokens) async => single(
+          await scorer._client.scoreTargets(
             prompt,
             tokens,
-            reprefill: reprefill,
             stops: scorer._stops,
           ),
           tokens,
-        );
-      },
+        ),
+      ),
     );
     _scoringCheck = check;
     return check.then(
-      (mode) => _scoringMode = mode,
+      (ran) => _scoringChecked = ran,
       onError: (Object e, StackTrace st) {
         if (identical(_scoringCheck, check)) _scoringCheck = null;
         Error.throwWithStackTrace(e, st);
@@ -179,22 +270,40 @@ base class FfiInferenceModel extends InferenceModel
     );
   }
 
+  /// Scores on the CPU and on the GPU. The GPU's scores are not the CPU's,
+  /// and the calibration in a bundle is fitted on CPU probabilities; in a
+  /// debug or profile build the self-check runs on either before the first
+  /// decision (a release build skips it). The NPU is refused:
+  /// its executor rolls back one token only, and a decision rewinds between
+  /// options.
   @override
   Future<OptionScorer> openOptionScorer() async {
     if (_isClosed) throw StateError('The model is closed.');
-    if (activeBackend != PreferredBackend.cpu) {
-      throw DeciderUnsupportedException(
-        'Option scoring is measured on the CPU backend only, and this model '
-        'runs on ${activeBackend?.name ?? 'an unknown backend'}. Load it with '
-        'preferredBackend: PreferredBackend.cpu to create a decider from it.',
-      );
+    switch (activeBackend) {
+      case PreferredBackend.cpu || PreferredBackend.gpu:
+        return _LiteRtLmOptionScorer(this);
+      case PreferredBackend.npu:
+        throw const DeciderUnsupportedException(
+          'Option scoring does not run on the NPU: its executor rolls back one '
+          'token only, and a decision rewinds between options. Load a bundle '
+          'built for the CPU or GPU with preferredBackend: PreferredBackend.cpu '
+          'or PreferredBackend.gpu to create a decider from it.',
+        );
+      case null:
+        throw const DeciderUnsupportedException(
+          'Option scoring runs on the CPU and GPU backends, and this model '
+          'does not report its backend. Load it with preferredBackend: '
+          'PreferredBackend.cpu or PreferredBackend.gpu to create a decider '
+          'from it.',
+        );
     }
-    return _LiteRtLmOptionScorer(this);
   }
 
   @override
-  List<InferenceModelSession> get sessions =>
-      List.unmodifiable([if (_session != null) _session!, ..._openSessions]);
+  List<InferenceModelSession> get engineSessions => [
+    ?_session,
+    ..._openSessions,
+  ];
 
   /// [explicit], completed from the bundle's own sampler, then the family's
   /// defaults, then the fallback.
@@ -262,10 +371,11 @@ base class FfiInferenceModel extends InferenceModel
       final sampling = _resolveSampling(explicit, thinking: enableThinking);
 
       // Legacy singleton lane: close the previous conversation BEFORE
-      // opening a fresh one. The engine holds at most one live
-      // conversation (upstream litert-lm #966), so closing first never
-      // leaves two alive — matching the delete-before-create order the
-      // virtual-session multiplexer already uses. It also means a
+      // opening a fresh one. createSession replaces the session it gave
+      // before, and on LiteRT-LM 0.18 the engine held at most one live
+      // conversation (upstream litert-lm #966); closing first also frees the
+      // old conversation's KV cache before the new one is allocated. It also
+      // means a
       // teardown error can't leak a handle that was created first and
       // then left unwrapped: each session owns its own conversation
       // pointer, so closing the old one can't touch the not-yet-created
@@ -286,13 +396,14 @@ base class FfiInferenceModel extends InferenceModel
             samplingExplicit: !explicit.isEmpty,
             maxOutputTokens: maxOutputTokens,
             multimodalOrder: multimodalOrder,
+            filterChannelContent: filterChannelContent,
           );
       final handle = RecoveringConversationHandle(
         await open(),
         reopen: (messagesJson) => open(messagesJson: messagesJson),
-        // The NPU executor rolls back one token at most.
-        canRewind: activeBackend != PreferredBackend.npu,
-      );
+        noRewindReason: _noRewindReason,
+        freshConversationEachTurn: freshConversationEachTurn,
+      ).._multimodalOrder = multimodalOrder;
       edgeAiLog(
         '[FfiInferenceModel/perf] createConversation (FFI): ${sessionSw.elapsedMilliseconds - beforeConv}ms',
       );
@@ -313,6 +424,7 @@ base class FfiInferenceModel extends InferenceModel
         supportImage: enableVisionModality ?? supportImage,
         supportAudio: enableAudioModality ?? supportAudio,
         enableThinking: enableThinking,
+        maxOutputTokens: maxOutputTokens,
         // Identity-guarded so a late close of a superseded session can't
         // null a newer `_session`. Does NOT touch `_createCompleter` —
         // that is owned by the `finally` below, not by session teardown.
@@ -342,19 +454,24 @@ base class FfiInferenceModel extends InferenceModel
   }
 
   @override
-  Future<InferenceModelSession> openSession({
-    double? temperature,
-    int? randomSeed,
-    int? topK,
-    double? topP,
-    String? loraPath,
-    bool? enableVisionModality,
-    bool? enableAudioModality,
-    String? systemInstruction,
-    bool enableThinking = false,
-    List<Tool> tools = const [],
-    int? maxOutputTokens,
-  }) async {
+  Future<InferenceModelSession> openEngineSession(
+    SessionRequest request,
+  ) async {
+    final SessionRequest(
+      :temperature,
+      :randomSeed,
+      :topK,
+      :topP,
+      :loraPath,
+      :enableVisionModality,
+      :enableAudioModality,
+      :systemInstruction,
+      :enableThinking,
+      :tools,
+      :maxOutputTokens,
+      :responseFormat,
+    ) = request;
+    final jsonSchema = responseFormat?.schemaJson;
     if (_isClosed) {
       throw StateError(
         'Model is closed. Create a new instance to use it again',
@@ -368,7 +485,7 @@ base class FfiInferenceModel extends InferenceModel
       );
     }
     final cap = maxConcurrentSessions;
-    if (cap != null && _openSessions.length >= cap) {
+    if (cap != null && _openSessions.length + _openSessionsPending >= cap) {
       throw StateError(
         'Max concurrent sessions ($cap) reached. Close an existing session '
         'before opening a new one.',
@@ -376,28 +493,73 @@ base class FfiInferenceModel extends InferenceModel
     }
 
     final toolsJson = _nativeToolsJson(tools);
-
-    // The LiteRT-LM engine allows only ONE live conversation at a time
-    // (upstream #966), so concurrent sessions can't each hold a real native
-    // conversation. Each session instead gets a virtual handle that keeps its
-    // history in Dart and replays it into the single shared conversation on
-    // demand (serialized by the client mutex). Logically concurrent contexts,
-    // serialized inference. openSession() itself makes no native call, so it
-    // never fails on the one-conversation limit.
     final explicit = SamplingParams(
       temperature: temperature,
       topK: topK,
       topP: topP,
       randomSeed: randomSeed,
     );
-    final handle = _VirtualConversationHandle(
-      client: ffiClient,
-      systemMessage: systemInstruction,
-      toolsJson: toolsJson,
-      sampling: _resolveSampling(explicit, thinking: enableThinking),
-      samplingExplicit: !explicit.isEmpty,
-      maxOutputTokens: maxOutputTokens,
-    );
+    final sampling = _resolveSampling(explicit, thinking: enableThinking);
+
+    final ConversationHandle handle;
+    switch (openSessionBacking) {
+      case OpenSessionBacking.native:
+        // LiteRT-LM 0.19 keeps several live conversations on one engine
+        // (upstream #966 lifted; §22 on the NPU), so each session gets its
+        // own, as createSession's: images and audio stay in it, and a stopped
+        // turn or a full context is rewound where the backend can. Every idle
+        // conversation keeps a snapshot of its KV cache, so a session costs
+        // memory while open (litertlm README, "Open sessions").
+        Future<LiteRtLmConversationHandle> open({String? messagesJson}) =>
+            ffiClient.createConversationHandle(
+              systemMessage: systemInstruction,
+              toolsJson: toolsJson,
+              messagesJson: messagesJson,
+              sampling: sampling,
+              samplingExplicit: !explicit.isEmpty,
+              maxOutputTokens: maxOutputTokens,
+              multimodalOrder: multimodalOrder,
+              jsonSchema: jsonSchema,
+              filterChannelContent: filterChannelContent,
+            );
+        _openSessionsPending++;
+        final LiteRtLmConversationHandle first;
+        try {
+          first = await open();
+        } finally {
+          _openSessionsPending--;
+        }
+        // The create suspends across an isolate round trip, so close() can
+        // have run meanwhile.
+        if (_isClosed) {
+          first.close();
+          throw StateError('Model was closed while opening a session');
+        }
+        handle = RecoveringConversationHandle(
+          first,
+          reopen: (messagesJson) => open(messagesJson: messagesJson),
+          noRewindReason: openSessionNoRewindReason,
+          freshConversationEachTurn: freshConversationEachTurn,
+        ).._multimodalOrder = multimodalOrder;
+      case OpenSessionBacking.virtual:
+        // Where several live conversations were not verified on this backend,
+        // each session keeps its history in Dart and replays it into one
+        // shared conversation on demand (serialized by the client mutex), as
+        // on LiteRT-LM 0.18. Logically concurrent contexts, serialized
+        // inference; openSession() itself makes no native call.
+        handle = _VirtualConversationHandle(
+          client: ffiClient,
+          systemMessage: systemInstruction,
+          toolsJson: toolsJson,
+          sampling: sampling,
+          samplingExplicit: !explicit.isEmpty,
+          maxOutputTokens: maxOutputTokens,
+          multimodalOrder: multimodalOrder,
+          jsonSchema: jsonSchema,
+          filterChannelContent: filterChannelContent,
+          freshConversationEachTurn: freshConversationEachTurn,
+        );
+    }
 
     late final FfiInferenceModelSession session;
     session = FfiInferenceModelSession(
@@ -407,11 +569,37 @@ base class FfiInferenceModel extends InferenceModel
       supportImage: enableVisionModality ?? supportImage,
       supportAudio: enableAudioModality ?? supportAudio,
       enableThinking: enableThinking,
+      maxOutputTokens: maxOutputTokens,
       onClose: () => _openSessions.remove(session),
     );
     _openSessions.add(session);
     return session;
   }
+
+  /// [openChat]'s unset values are this model's own, as [createChat] fills
+  /// them.
+  @override
+  ResolvedChatRequest resolveChatRequest(ChatRequest request) =>
+      ResolvedChatRequest(
+        modelType: request.modelType ?? modelType,
+        supportImage: request.supportImage ?? supportImage,
+        supportAudio: request.supportAudio ?? supportAudio,
+        supportsFunctionCalls: request.supportsFunctionCalls ?? false,
+        tools: request.tools,
+        maxFunctionBufferLength:
+            request.maxFunctionBufferLength ?? defaultMaxFunctionBufferLength,
+        temperature: request.temperature,
+        randomSeed: request.randomSeed,
+        topK: request.topK,
+        topP: request.topP,
+        tokenBuffer: request.tokenBuffer,
+        loraPath: request.loraPath,
+        enableThinking: request.enableThinking,
+        toolChoice: request.toolChoice,
+        systemInstruction: request.systemInstruction,
+        maxOutputTokens: request.maxOutputTokens,
+        responseFormat: request.responseFormat,
+      );
 
   @override
   Future<InferenceChat> createChat({
@@ -490,11 +678,14 @@ base class FfiInferenceModel extends InferenceModel
   Future<void> close() {
     final teardown = _closeFuture;
     if (teardown != null) return teardown;
-    final settled = Completer<void>();
-    _closeFuture = settled.future;
-    // The first caller gets the teardown's own outcome; every later caller
-    // gets `settled`, which completes normally once the teardown has ended.
-    return _close().whenComplete(settled.complete);
+    final attempt = _close();
+    _closeFuture = attempt;
+    unawaited(
+      attempt.onError((_, _) {
+        if (identical(_closeFuture, attempt)) _closeFuture = null;
+      }),
+    );
+    return attempt;
   }
 
   Future<void> _close() async {
@@ -532,6 +723,7 @@ class FfiInferenceModelSession extends InferenceModelSession
     required this.supportImage,
     required this.supportAudio,
     this.enableThinking = false,
+    this.maxOutputTokens,
     required this.onClose,
   });
 
@@ -541,12 +733,57 @@ class FfiInferenceModelSession extends InferenceModelSession
   final bool supportImage;
   final bool supportAudio;
   final bool enableThinking;
+
+  /// The cap on each reply, which decides what a completed turn reports.
+  final int? maxOutputTokens;
   final VoidCallback onClose;
+
+  /// [stopGeneration] was called during the current turn.
+  bool _stopAsked = false;
+
+  /// [turn] with a failure native ended `context_full` replaced by core's
+  /// public [ContextLimitException], which says what happened and preserves
+  /// native's token-count details; any other failure is passed on as it is.
+  Stream<String> _namingContextFull(Stream<String> turn) => turn.transform(
+    StreamTransformer.fromHandlers(
+      handleError: (error, stack, sink) {
+        sink.addError(
+          handle.lastTurnEnd == NativeLastTurnEnd.contextFull
+              ? ContextLimitException(
+                  'The input token count does not fit the context window space '
+                  'left; the session was restored to before this turn. Send a '
+                  'shorter message, or close the session and open a new one. '
+                  'Native token counts: $error',
+                )
+              : error,
+          stack,
+        );
+        if (error is ResponseFormatUnsupportedException) {
+          // Deliver and settle the failed turn before close changes
+          // reportedEngineTurn's end to `closed`. CreateConstraint has already
+          // pushed a ghost user message, so refuse another send immediately
+          // and delete the conversation on the next event-loop turn.
+          _closeAfterFormatRefusal();
+        }
+      },
+    ),
+  );
+
+  void _closeAfterFormatRefusal() {
+    if (_isClosed || _rejectFurtherSends) return;
+    _rejectFurtherSends = true;
+    _queryBuffer.clear();
+    _pendingImages.clear();
+    _pendingAudio = null;
+    _pendingToolResponses.clear();
+    unawaited(Future<void>.delayed(Duration.zero, close));
+  }
 
   final StringBuffer _queryBuffer = StringBuffer();
   final List<Uint8List> _pendingImages = [];
   Uint8List? _pendingAudio;
   bool _isClosed = false;
+  bool _rejectFurtherSends = false;
 
   /// Whether LiteRT-LM runs this model's tool calling natively (Gemma 4, and
   /// FunctionGemma); see [FunctionCallParser.usesSdkPassthrough].
@@ -574,20 +811,9 @@ class FfiInferenceModelSession extends InferenceModelSession
   String? get lastRawResponse => _lastRawResponse;
 
   void _assertNotClosed() {
-    if (_isClosed) {
+    if (_isClosed || _rejectFurtherSends) {
       throw StateError('Session is closed');
     }
-  }
-
-  /// SENSORIUM PATCH: seed this session with completed turns. True when the
-  /// session can (an `openSession` virtual session); false for a
-  /// `createSession` session, which owns one native conversation and has no
-  /// replayable history.
-  bool seedHistory(List<({String role, String text})> turns) {
-    final h = handle;
-    if (h is! _VirtualConversationHandle) return false;
-    h.seedHistory(turns);
-    return true;
   }
 
   @override
@@ -688,7 +914,9 @@ class FfiInferenceModelSession extends InferenceModelSession
     if (_nativeTools) {
       final rawBuffer = StringBuffer();
       final textBuffer = StringBuffer();
-      await for (final rawChunk in _rawTurn(text, images, audio, toolMessage)) {
+      await for (final rawChunk in _namingContextFull(
+        _rawTurn(text, images, audio, toolMessage),
+      )) {
         if (firstChunkMs == null) {
           firstChunkMs = genSw.elapsedMilliseconds;
           edgeAiLog(
@@ -706,11 +934,13 @@ class FfiInferenceModelSession extends InferenceModelSession
 
     _lastRawResponse = null;
     final buffer = StringBuffer();
-    await for (final chunk in handle.chat(
-      text,
-      imageBytes: images,
-      audioBytes: audio,
-      enableThinking: enableThinking,
+    await for (final chunk in _namingContextFull(
+      handle.chat(
+        text,
+        imageBytes: images,
+        audioBytes: audio,
+        enableThinking: enableThinking,
+      ),
     )) {
       if (firstChunkMs == null) {
         firstChunkMs = genSw.elapsedMilliseconds;
@@ -763,7 +993,9 @@ class FfiInferenceModelSession extends InferenceModelSession
 
     if (_nativeTools) {
       final rawBuffer = StringBuffer();
-      await for (final rawChunk in _rawTurn(text, images, audio, toolMessage)) {
+      await for (final rawChunk in _namingContextFull(
+        _rawTurn(text, images, audio, toolMessage),
+      )) {
         if (firstChunkMs == null) {
           firstChunkMs = genSw.elapsedMilliseconds;
           edgeAiLog(
@@ -780,11 +1012,13 @@ class FfiInferenceModelSession extends InferenceModelSession
     }
 
     _lastRawResponse = null;
-    await for (final chunk in handle.chat(
-      text,
-      imageBytes: images,
-      audioBytes: audio,
-      enableThinking: enableThinking,
+    await for (final chunk in _namingContextFull(
+      handle.chat(
+        text,
+        imageBytes: images,
+        audioBytes: audio,
+        enableThinking: enableThinking,
+      ),
     )) {
       if (firstChunkMs == null) {
         firstChunkMs = genSw.elapsedMilliseconds;
@@ -875,7 +1109,33 @@ class FfiInferenceModelSession extends InferenceModelSession
 
   @override
   Future<void> stopGeneration() async {
+    _stopAsked = true;
     handle.cancelGeneration();
+  }
+
+  /// How the turn ended, for core's chat: a close the consumer did not ask
+  /// for ends [getResponseAsync] with a [LiteRtLmTurnClosedException]; here
+  /// the text ends cleanly and `end` is [TurnEnd.closed], so the chat keeps
+  /// the partial reply before it raises (decision H).
+  ///
+  /// A turn's end is what native's turn-end record says
+  /// ([liteRtLmCompletedTurnEnd]). A turn native ended `context_full` (the
+  /// input did not fit what the window has left) fails its text with a
+  /// [ContextLimitException], and its end is [TurnEnd.contextLimit];
+  /// core's chat then takes the refused message back out of its history. The
+  /// handle restores the conversation before the next turn (core 2.6.0
+  /// design §6.4b).
+  @override
+  EngineTurn startTurn() {
+    _stopAsked = false;
+    return reportedEngineTurn(
+      getResponseAsync(),
+      stopped: () => _stopAsked,
+      closed: () => _isClosed,
+      isCloseError: (error) => error is LiteRtLmTurnClosedException,
+      completed: () =>
+          liteRtLmCompletedTurnEnd(handle.lastTurnEnd, maxOutputTokens),
+    );
   }
 
   @override
@@ -895,6 +1155,30 @@ class FfiInferenceModelSession extends InferenceModelSession
   }
 }
 
+/// How a native turn whose text ran to its end ended, from native's turn-end
+/// record ([NativeLastTurnEnd], §23): the end of the reply is
+/// [TurnEnd.endOfSequence], `max_output_tokens` [TurnEnd.outputLimit], a
+/// decode that filled the context window (and an input that did not fit,
+/// should one ever end without an error) [TurnEnd.contextLimit]. Without a
+/// record, or with one no completed send leaves, it is
+/// [liteRtLmPlaceholderCompletedEnd]'s guess.
+@visibleForTesting
+TurnEnd liteRtLmCompletedTurnEnd(
+  NativeLastTurnEnd? end,
+  int? maxOutputTokens,
+) => switch (end) {
+  NativeLastTurnEnd.completed => TurnEnd.endOfSequence,
+  NativeLastTurnEnd.outputLimit => TurnEnd.outputLimit,
+  NativeLastTurnEnd.contextLimit ||
+  NativeLastTurnEnd.contextFull => TurnEnd.contextLimit,
+  NativeLastTurnEnd.none ||
+  NativeLastTurnEnd.cancelled ||
+  NativeLastTurnEnd.failed ||
+  NativeLastTurnEnd.running ||
+  NativeLastTurnEnd.refused ||
+  null => liteRtLmPlaceholderCompletedEnd(maxOutputTokens),
+};
+
 /// How long a turn waits for a stopped one to wind down before going ahead —
 /// the same bound VoiceSession gives a stopped reply to drain.
 const _windDownTimeout = Duration(seconds: 5);
@@ -903,8 +1187,10 @@ const _windDownTimeout = Duration(seconds: 5);
 @visibleForTesting
 const thoughtChunkPrefix = '<|channel>thought\n';
 
-/// The single-session lane's handle: one real native conversation, made to
-/// answer again after a turn is stopped.
+/// The handle of a session's own native conversation — [createSession]'s, and
+/// each [openSession] session's where they are native
+/// ([OpenSessionBacking.native]) — made to answer again after a turn is
+/// stopped or its input did not fit.
 ///
 /// A conversation whose generation was cancelled mid-turn answers every later
 /// message with nothing — zero chunks in about a millisecond, on every turn
@@ -912,10 +1198,20 @@ const thoughtChunkPrefix = '<|channel>thought\n';
 /// stop first rewinds the conversation to before the stopped turn and puts that
 /// turn back, partial reply included ([ConversationHandle.rewindStoppedTurn]):
 /// the model keeps everything, images and audio too. Where it cannot — on the
-/// NPU, whose executor rolls back one token at most, or on a libLiteRtLm
-/// without the rewind — it replaces the conversation with a new one seeded
-/// with the history this handle records, as a `messages_json` preface, which
-/// keeps the text of earlier turns only.
+/// NPU, whose executor rolls back one token at most, on a model with linear
+/// attention state, which a rewind cannot restore, or on a libLiteRtLm without
+/// the rewind — it replaces the conversation with a new one seeded with the
+/// history this handle records, as a `messages_json` preface, including image
+/// and audio parts.
+///
+/// A turn native ended `context_full` (§23: its input did not fit what the
+/// window has left) leaves the conversation failing every later send. The
+/// next turn first rewinds it to that turn's checkpoint, without the input
+/// that did not fit, or rebuilds it where it cannot rewind. Nothing of the
+/// history is dropped (core 2.6.0 design §6.4b, as decided for a raw
+/// session): when the window has no room for any input left, every later
+/// turn ends the same way, and the app decides — `InferenceChat` rotates its
+/// session by its own token budget.
 ///
 /// A cancel that arrives after a turn has finished does not count: Dart
 /// delivers a stream's `done` by cancelling its subscription, which cancels
@@ -927,13 +1223,27 @@ class RecoveringConversationHandle implements ConversationHandle {
   RecoveringConversationHandle(
     this._live, {
     required this.reopen,
-    this.canRewind = true,
+    this.noRewindReason,
+    this.freshConversationEachTurn = false,
     this.windDownTimeout = _windDownTimeout,
   });
 
-  /// Whether a stopped turn is rewound before falling back to a rebuild. False
-  /// on the NPU, where the rewind cannot succeed.
-  final bool canRewind;
+  /// Each turn after the first runs in a fresh conversation that replays the
+  /// history ([FfiInferenceModel.freshConversationEachTurn]): the conversation
+  /// a turn was sent on is never sent a second message.
+  final bool freshConversationEachTurn;
+
+  /// A turn was sent on [_live] since it was opened.
+  bool _liveSent = false;
+
+  /// Why this conversation is never rewound and is rebuilt from history instead
+  /// (the NPU, a model with linear attention state), or null when a stopped
+  /// turn and a full context are rewound before falling back to a rebuild.
+  final String? noRewindReason;
+
+  /// Whether a stopped turn or a full context is rewound before falling back
+  /// to a rebuild.
+  bool get canRewind => noRewindReason == null;
 
   /// How long a turn waits for a stopped one to record itself. See [_turn].
   final Duration windDownTimeout;
@@ -943,6 +1253,10 @@ class RecoveringConversationHandle implements ConversationHandle {
   /// Opens a conversation with this session's config, seeded with
   /// [messagesJson] when given.
   final Future<ConversationHandle> Function(String? messagesJson) reopen;
+
+  /// Kept private so full-message recovery does not enlarge this test-facing
+  /// class's public constructor. The owning model sets its configured order.
+  MultimodalOrder _multimodalOrder = MultimodalOrder.imagesAudioText;
 
   /// Every turn so far, as the messages a rebuild replays.
   final List<Map<String, Object?>> _history = [];
@@ -973,29 +1287,35 @@ class RecoveringConversationHandle implements ConversationHandle {
   bool _stopped = false;
 
   /// The reply the stopped turn had produced, which a rewind puts back after
-  /// its message. Null when the next recovery must rebuild instead.
+  /// its message. Null when the next recovery must rebuild instead, unless
+  /// [_takeBack] is set.
   Map<String, Object?>? _stoppedReply;
 
-  /// Why a conversation that can rewind is rebuilt instead, for the warning
-  /// release builds print when that loses earlier images and audio.
+  /// The next recovery rewinds the last turn out, with nothing put back: a
+  /// turn stopped before it produced anything (Rule A), or one whose input
+  /// did not fit the window (§23). Where it cannot rewind, it rebuilds from
+  /// the history, which the turn is not in.
+  bool _takeBack = false;
+
+  /// Why a conversation that can rewind is rebuilt instead.
   String? _rebuildBecause;
 
   /// True while the conversation is being rewound or rebuilt. Nothing is
   /// generating then, and a native cancel would abort the rewind's prefill.
   bool _recovering = false;
 
-  /// Images and audio are not replayed — the preface is text — so a rebuild
-  /// after a multimodal turn says so once instead of silently forgetting.
-  bool _historyHasMedia = false;
-
   bool _closed = false;
 
   Future<void> _rebuild() async {
-    // One live conversation per engine (upstream #966): delete first.
+    final afterStop = _stopped;
+    // Deleted first: the old conversation's KV cache is freed before the new
+    // one is allocated (and on LiteRT-LM 0.18, upstream #966, the engine held
+    // one live conversation).
     _live.close();
     _live = await reopen(
       _history.isEmpty ? null : LiteRtLmFfiClient.buildHistoryJson(_history),
     );
+    _liveSent = false;
     // Only now: a reopen that throws leaves the old conversation closed and
     // this set, so the next turn tries again instead of using a dead handle.
     _stopped = false;
@@ -1004,15 +1324,20 @@ class RecoveringConversationHandle implements ConversationHandle {
       throw StateError('Conversation handle is closed');
     }
     edgeAiLog(
-      '[FfiInferenceModel] rebuilt the conversation after a stopped turn '
+      '[FfiInferenceModel] rebuilt the conversation '
+      '${afterStop ? 'after a stopped turn or a full context' : 'for a new turn'} '
       '(${_history.length} messages replayed)',
     );
-    if (_historyHasMedia) {
-      edgeAiLog(
-        '[FfiInferenceModel] images and audio from earlier turns are not '
-        'replayed after a stop — the rebuilt conversation has their text only',
-        level: EdgeAiLogLevel.info,
-      );
+  }
+
+  /// Opens the fresh conversation a turn of [freshConversationEachTurn] runs
+  /// in, replaying every turn so far.
+  Future<void> _freshen() async {
+    _recovering = true;
+    try {
+      await _rebuild();
+    } finally {
+      _recovering = false;
     }
   }
 
@@ -1025,22 +1350,25 @@ class RecoveringConversationHandle implements ConversationHandle {
   /// it can, and rebuilds it when it cannot or the rewind fails.
   Future<void> _recover() async {
     final reply = _stoppedReply;
+    final takeBack = _takeBack;
     final rebuildBecause = _rebuildBecause;
     _stoppedReply = null;
+    _takeBack = false;
     _rebuildBecause = null;
     _recovering = true;
     try {
-      if (canRewind && reply != null) {
+      if (canRewind && (reply != null || takeBack)) {
         StoppedTurnRewind? result;
         StoppedTurnRewindException? failure;
         try {
-          result = await _live.rewindStoppedTurn(reply);
+          result = await _live.rewindStoppedTurn(takeBack ? null : reply);
         } on StoppedTurnRewindException catch (e) {
           failure = e;
         } catch (_) {
           // Not a rewind failure (a closed client, a bug): the conversation is
           // as the stop left it, so the next turn tries again from the start.
           _stoppedReply = reply;
+          _takeBack = takeBack;
           _rebuildBecause = rebuildBecause;
           rethrow;
         }
@@ -1050,16 +1378,20 @@ class RecoveringConversationHandle implements ConversationHandle {
             _stopped = false;
             edgeAiLog(
               '[FfiInferenceModel] rewound the conversation after a stopped '
-              'turn',
+              'turn or a full context',
             );
             return;
-          case StoppedTurnRewind.notCancelled:
+          case StoppedTurnRewind.notCancelled when !takeBack:
             _stopped = false;
             edgeAiLog(
               '[FfiInferenceModel] the stopped turn had ended natively before '
               'the stop; the conversation is kept as it is',
             );
             return;
+          case StoppedTurnRewind.notCancelled:
+            // The turn to take out had ended natively, so native keeps it:
+            // only a rebuild leaves it out.
+            break;
           case StoppedTurnRewind.unsupported:
           case null:
             break;
@@ -1070,16 +1402,14 @@ class RecoveringConversationHandle implements ConversationHandle {
           // ignore: avoid_print
           print(
             '[flutter_edge_ai_litertlm] could not rewind the conversation '
-            'after a stopped turn ($failure); rebuilding it'
-            '${_historyHasMedia ? ', without the images and audio of earlier '
-                      'turns' : ''}',
+            'after a stopped turn or a full context ($failure); rebuilding it',
           );
         }
-      } else if (canRewind && rebuildBecause != null && _historyHasMedia) {
+      } else if (canRewind && rebuildBecause != null) {
         // ignore: avoid_print
         print(
-          '[flutter_edge_ai_litertlm] rebuilding the conversation, without '
-          'the images and audio of earlier turns: $rebuildBecause',
+          '[flutter_edge_ai_litertlm] rebuilding the conversation: '
+          '$rebuildBecause',
         );
       }
       await _rebuild();
@@ -1105,6 +1435,8 @@ class RecoveringConversationHandle implements ConversationHandle {
     // finished turn's thoughts out of the context.
     final visible = StringBuffer();
     final rawReply = StringBuffer();
+    // Any non-empty chunk, thoughts included, as core's chat counts text.
+    var streamed = false;
     var sent = false;
     var finished = false;
     var failed = false;
@@ -1118,28 +1450,37 @@ class RecoveringConversationHandle implements ConversationHandle {
         // treated as having damaged the conversation, which is rebuilt without
         // its exchange; a turn that is still generating normally is left
         // alone, and the native lock queues this one behind it.
-        await previous.timeout(
-          windDownTimeout,
-          onTimeout: () {
-            if (!_stopRequested) {
+        // Under [freshConversationEachTurn] this turn closes the conversation
+        // the previous one generates on, so it keeps waiting while that turn
+        // is healthy: it is never cut off, and its exchange is in the history
+        // the new conversation replays. A stop still gets the bound.
+        var ended = false;
+        while (!ended) {
+          ended = true;
+          await previous.timeout(
+            windDownTimeout,
+            onTimeout: () {
+              if (!_stopRequested) {
+                edgeAiLog(
+                  '[FfiInferenceModel] the previous turn is still generating '
+                  'after ${windDownTimeout.inSeconds}s; this one waits for it',
+                );
+                if (freshConversationEachTurn) ended = false;
+                return;
+              }
+              _stopped = true;
+              _stoppedReply = null;
+              _rebuildBecause =
+                  'the previous turn did not wind down within '
+                  '${windDownTimeout.inSeconds}s';
               edgeAiLog(
-                '[FfiInferenceModel] the previous turn is still generating '
-                'after ${windDownTimeout.inSeconds}s; this one waits for it',
+                '[FfiInferenceModel] a stopped turn did not wind down within '
+                '${windDownTimeout.inSeconds}s (is its stream paused?); '
+                'rebuilding without it',
               );
-              return;
-            }
-            _stopped = true;
-            _stoppedReply = null;
-            _rebuildBecause =
-                'the previous turn did not wind down within '
-                '${windDownTimeout.inSeconds}s';
-            edgeAiLog(
-              '[FfiInferenceModel] a stopped turn did not wind down within '
-              '${windDownTimeout.inSeconds}s (is its stream paused?); '
-              'rebuilding without it',
-            );
-          },
-        );
+            },
+          );
+        }
       }
       // A recovery cannot be cut short (native bounds it); one that started
       // while this turn waited is still using the conversation.
@@ -1150,8 +1491,9 @@ class RecoveringConversationHandle implements ConversationHandle {
       _current = done;
       _inFlight = true;
       _stopRequested = false;
-      if (_stopped) {
-        final recovery = _recovery = _recover();
+      _latestSent = false;
+      if (_stopped || (freshConversationEachTurn && _liveSent)) {
+        final recovery = _recovery = _stopped ? _recover() : _freshen();
         try {
           await recovery;
         } finally {
@@ -1163,10 +1505,13 @@ class RecoveringConversationHandle implements ConversationHandle {
       // there is nothing to generate and nothing to record.
       if (_stopEpoch != epoch) return;
       sent = true;
+      _latestSent = true;
+      _liveSent = true;
       await for (final chunk in send(_live)) {
         final text = raw
             ? LiteRtLmFfiClient.extractTextFromResponse(chunk)
             : chunk;
+        if (text.isNotEmpty) streamed = true;
         if (!text.startsWith(thoughtChunkPrefix)) visible.write(text);
         if (raw) rawReply.write(chunk);
         yield chunk;
@@ -1178,8 +1523,11 @@ class RecoveringConversationHandle implements ConversationHandle {
       poisoned = true;
       rethrow;
     } catch (_) {
-      // A failed turn is not a stopped one: rebuilding would replay the same
-      // context into the same failure.
+      // An error after the consumer asked to stop is the stop's: the turn
+      // ends cleanly as stopped, as core's reportedEngineTurn ends it (a stop
+      // wins over a failure).
+      if (_stopRequested) return;
+      // Any other failure is taken back (decision W): see the `finally`.
       failed = true;
       rethrow;
     } finally {
@@ -1197,35 +1545,67 @@ class RecoveringConversationHandle implements ConversationHandle {
         // Stopped by cancelGeneration, or abandoned mid-turn — which cancels
         // native the same way — leaves the conversation answering nothing.
         final stopped = _stopRequested || (!finished && !failed);
-        if (stopped && latest) _stopped = true;
         final reply = _VirtualConversationHandle._assistantTurn(
           visible.toString(),
           rawReply.toString(),
         );
-        if (stopped && latest) _stoppedReply = reply;
-        // The message reached the model either way, so it belongs in the
-        // history a rebuild replays — with whatever of the reply was produced.
-        _history
-          ..add(message)
-          ..add(reply);
+        final end = _live.lastTurnEnd;
+        if (failed) {
+          // Decision W: a failed turn is taken back on both sides, never
+          // replayed. One native ended context_full (section 23) is rewound
+          // out (native drops its input; it fails every later send until
+          // then); one native refused before it started left nothing to undo;
+          // any other (a decode error, a resource other than the window) is
+          // rebuilt without it, as native does not rewind a failed send.
+          if (latest && end != NativeLastTurnEnd.refused) {
+            _stopped = true;
+            _stoppedReply = null;
+            if (end == NativeLastTurnEnd.contextFull) {
+              _takeBack = true;
+              _rebuildBecause = 'the context window was full';
+            } else {
+              _rebuildBecause = 'the last turn failed';
+            }
+          }
+        } else if (stopped && !streamed) {
+          // Rule A: a turn stopped before it produced anything is taken back
+          // on both sides, rewound out of the conversation.
+          if (latest) {
+            _stopped = true;
+            _stoppedReply = null;
+            _takeBack = true;
+          }
+        } else {
+          if (stopped && latest) {
+            _stopped = true;
+            _stoppedReply = reply;
+          }
+          // The message reached the model, so it belongs in the history a
+          // rebuild replays — with whatever of the reply was produced.
+          _history
+            ..add(message)
+            ..add(reply);
+        }
       }
       done.complete();
     }
   }
 
-  /// The user message as a rebuild replays it: its text. Media is noted, not
-  /// kept — see [_historyHasMedia].
-  Map<String, Object?> _textOnly(
+  /// The complete user message a rebuild replays, including media.
+  Map<String, Object?> _message(
     String text,
     List<Uint8List>? imageBytes,
     Uint8List? audioBytes,
-  ) {
-    if ((imageBytes?.isNotEmpty ?? false) || audioBytes != null) {
-      _historyHasMedia = true;
-    }
-    return jsonDecode(LiteRtLmFfiClient.buildMessageJson(text))
-        as Map<String, Object?>;
-  }
+  ) =>
+      jsonDecode(
+            LiteRtLmFfiClient.buildMessageJson(
+              text,
+              imagesBytes: imageBytes,
+              audioBytes: audioBytes,
+              order: _multimodalOrder,
+            ),
+          )
+          as Map<String, Object?>;
 
   @override
   Future<int?> tokenCount(String text) => _live.tokenCount(text);
@@ -1237,7 +1617,7 @@ class RecoveringConversationHandle implements ConversationHandle {
     Uint8List? audioBytes,
     bool enableThinking = false,
   }) => _turn(
-    _textOnly(text, imageBytes, audioBytes),
+    _message(text, imageBytes, audioBytes),
     (live) => live.chat(
       text,
       imageBytes: imageBytes,
@@ -1254,7 +1634,7 @@ class RecoveringConversationHandle implements ConversationHandle {
     Uint8List? audioBytes,
     bool enableThinking = false,
   }) => _turn(
-    _textOnly(text, imageBytes, audioBytes),
+    _message(text, imageBytes, audioBytes),
     (live) => live.chatRaw(
       text,
       imageBytes: imageBytes,
@@ -1290,11 +1670,21 @@ class RecoveringConversationHandle implements ConversationHandle {
   /// Recovery after a stop is this handle's own job, done at the next turn.
   @override
   Future<StoppedTurnRewind> rewindStoppedTurn(
-    Map<String, Object?> partialReply,
+    Map<String, Object?>? partialReply,
   ) async => StoppedTurnRewind.unsupported;
 
   @override
   SessionMetrics getSessionMetrics() => _live.getSessionMetrics();
+
+  /// The latest turn reached its send, so native's record is that turn's
+  /// end; a turn that failed before it (a recovery that threw) has none.
+  bool _latestSent = false;
+
+  @override
+  NativeLastTurnEnd? get lastTurnEnd => _latestSent ? _live.lastTurnEnd : null;
+
+  @override
+  int? get lastTurnCode => _latestSent ? _live.lastTurnCode : null;
 
   @override
   void close() {
@@ -1309,18 +1699,20 @@ class RecoveringConversationHandle implements ConversationHandle {
 
 /// A [ConversationHandle] backed by the virtual-session multiplexer.
 ///
-/// The LiteRT-LM engine allows only ONE live conversation at a time
-/// (upstream #966), so concurrent [openSession] sessions can't each hold a
-/// real native conversation. Instead each virtual handle keeps its full turn
-/// history in Dart and, on every generate, asks the client to (re)materialize
-/// the single shared conversation seeded with THIS session's history via a
-/// `messages_json` preface. The client serializes turns with a mutex, so the
-/// sessions are logically concurrent (independent contexts) but inference is
-/// serialized (one generation at a time) — verified by the
+/// On LiteRT-LM 0.18 the engine allowed only ONE live conversation at a time
+/// (upstream #966); 0.19 lifts it, but only where several live conversations
+/// were verified does an [openSession] session get its own
+/// ([OpenSessionBacking.native]). Everywhere else each virtual handle keeps
+/// its full multimodal turn history in Dart and, on every generate, asks the
+/// client to (re)materialize the single shared conversation seeded with THIS
+/// session's history via a `messages_json` preface. The client serializes turns
+/// with a mutex, so the sessions are logically concurrent (independent
+/// contexts) but inference is serialized (one generation at a time) — verified by the
 /// session_switch / messages_preface smoke tests.
 ///
-/// Same-session follow-up turns reuse the live conversation (no rebuild);
-/// only switching to a different session pays the teardown+replay cost.
+/// Same-session follow-up turns reuse the live conversation (no rebuild),
+/// except under [freshConversationEachTurn]; only switching to a different
+/// session pays the teardown+replay cost.
 class _VirtualConversationHandle implements ConversationHandle {
   _VirtualConversationHandle({
     required this.client,
@@ -1328,15 +1720,27 @@ class _VirtualConversationHandle implements ConversationHandle {
     required this.toolsJson,
     required this.sampling,
     required this.samplingExplicit,
+    required this.multimodalOrder,
+    required this.filterChannelContent,
     this.maxOutputTokens,
+    this.jsonSchema,
+    this.freshConversationEachTurn = false,
   });
 
   final LiteRtLmFfiClient client;
+
+  /// Every turn, this session's follow-ups included, rebuilds the shared
+  /// conversation from the history
+  /// ([FfiInferenceModel.freshConversationEachTurn]).
+  final bool freshConversationEachTurn;
   final String? systemMessage;
   final String? toolsJson;
   final ResolvedSampling sampling;
   final bool samplingExplicit;
+  final MultimodalOrder multimodalOrder;
   final int? maxOutputTokens;
+  final String? jsonSchema;
+  final bool filterChannelContent;
 
   /// The tokenizer belongs to the engine, not to a conversation, so a virtual
   /// session answers this as accurately as a live one.
@@ -1381,6 +1785,16 @@ class _VirtualConversationHandle implements ConversationHandle {
     if (_stopRequested) {
       // Bounded for the reason given in RecoveringConversationHandle._turn.
       await _turnDone?.timeout(_windDownTimeout, onTimeout: () {});
+    } else if (freshConversationEachTurn) {
+      // The rebuild replays [_history], so the turn before this one must be in
+      // it: wait while it is healthy, and as above once it is stopped.
+      for (var waiting = true; waiting;) {
+        waiting = false;
+        await _turnDone?.timeout(
+          _windDownTimeout,
+          onTimeout: () => waiting = !_stopRequested,
+        );
+      }
     }
     final done = Completer<void>();
     _turnDone = done.future;
@@ -1393,20 +1807,18 @@ class _VirtualConversationHandle implements ConversationHandle {
     final assistantText = StringBuffer();
     final assistantRaw = StringBuffer();
     var recorded = false;
+    var failed = false;
     void record() {
       if (recorded) return;
       recorded = true;
       // Record both turns so the next switch back replays the full context.
-      // The message was already fed live into the native conversation, so it
-      // must land in history even if generation errored partway — otherwise a
-      // session switch+rebuild would replay a context that omits a turn the
-      // model actually saw, silently diverging native and Dart state.
       _history.add(message);
       _history.add(
         _assistantTurn(assistantText.toString(), assistantRaw.toString()),
       );
     }
 
+    _latestStarted = true;
     try {
       await for (final rawChunk in client.startVirtualTurn(
         conversationToken: token,
@@ -1417,17 +1829,39 @@ class _VirtualConversationHandle implements ConversationHandle {
         sampling: sampling,
         samplingExplicit: samplingExplicit,
         extraContext: extraContext,
+        thinking: enableThinking,
         maxOutputTokens: maxOutputTokens,
+        jsonSchema: jsonSchema,
+        filterChannelContent: filterChannelContent,
+        freshConversation: freshConversationEachTurn,
       )) {
         final chunkText = LiteRtLmFfiClient.extractTextFromResponse(rawChunk);
         assistantText.write(chunkText);
         assistantRaw.write(rawChunk);
         yield raw ? rawChunk : chunkText;
       }
-      record();
+      // A stop ends the stream cleanly: a stopped turn that produced nothing
+      // is not recorded (Rule A).
+      if (!_stopRequested || assistantText.isNotEmpty) record();
+    } catch (_) {
+      // Decision W: a failed turn is taken back on both sides; the shared
+      // conversation is rebuilt from this history, which it is not in.
+      failed = true;
+      rethrow;
     } finally {
-      // Also record on error/cancel so the user turn isn't lost.
-      record();
+      // A stopped or abandoned turn keeps what it produced, as core's chat
+      // does; one that produced nothing is taken back (Rule A).
+      if (!failed && assistantText.isNotEmpty) record();
+      client.finishVirtualStoppedTurn(
+        token,
+        messageJson: messageJson,
+        // Decision W takes a failed turn back even if it streamed text.
+        partialReply: failed || assistantText.isEmpty
+            ? null
+            : _assistantTurn(assistantText.toString(), assistantRaw.toString()),
+        extraContext: extraContext,
+        freshConversation: freshConversationEachTurn,
+      );
       _inFlight = false;
       done.complete();
     }
@@ -1458,20 +1892,6 @@ class _VirtualConversationHandle implements ConversationHandle {
     };
   }
 
-  // Virtual sessions replay history as a text-only `messages_json` preface, so
-  // image/audio turns can't be reconstructed on a session switch. Reject media
-  // loudly rather than silently dropping it (parity with openSession rejecting
-  // loraPath). Multimodal needs the single-session createSession path.
-  void _rejectMedia(List<Uint8List>? imageBytes, Uint8List? audioBytes) {
-    if ((imageBytes != null && imageBytes.isNotEmpty) || audioBytes != null) {
-      throw UnsupportedError(
-        'Image/audio input is not supported on concurrent (openSession) '
-        '.litertlm sessions — their history is replayed text-only on switch. '
-        'Use createSession() for multimodal, or a MediaPipe .task model.',
-      );
-    }
-  }
-
   @override
   Stream<String> chat(
     String text, {
@@ -1479,8 +1899,12 @@ class _VirtualConversationHandle implements ConversationHandle {
     Uint8List? audioBytes,
     bool enableThinking = false,
   }) {
-    _rejectMedia(imageBytes, audioBytes);
-    return _run(_userMessage(text), raw: false, enableThinking: enableThinking);
+    _latestStarted = false;
+    return _run(
+      _userMessage(text, imageBytes, audioBytes),
+      raw: false,
+      enableThinking: enableThinking,
+    );
   }
 
   @override
@@ -1490,8 +1914,12 @@ class _VirtualConversationHandle implements ConversationHandle {
     Uint8List? audioBytes,
     bool enableThinking = false,
   }) {
-    _rejectMedia(imageBytes, audioBytes);
-    return _run(_userMessage(text), raw: true, enableThinking: enableThinking);
+    _latestStarted = false;
+    return _run(
+      _userMessage(text, imageBytes, audioBytes),
+      raw: true,
+      enableThinking: enableThinking,
+    );
   }
 
   @override
@@ -1504,28 +1932,20 @@ class _VirtualConversationHandle implements ConversationHandle {
     enableThinking: enableThinking,
   );
 
-  static Map<String, Object?> _userMessage(String text) =>
-      jsonDecode(LiteRtLmFfiClient.buildMessageJson(text))
+  Map<String, Object?> _userMessage(
+    String text,
+    List<Uint8List>? imageBytes,
+    Uint8List? audioBytes,
+  ) =>
+      jsonDecode(
+            LiteRtLmFfiClient.buildMessageJson(
+              text,
+              imagesBytes: imageBytes,
+              audioBytes: audioBytes,
+              order: multimodalOrder,
+            ),
+          )
           as Map<String, Object?>;
-
-  /// SENSORIUM PATCH (third_party/README.md): replace this session's history
-  /// with completed [turns] (`role` 'user' or 'assistant'), so the next turn
-  /// rebuilds the native conversation from them as its preface, the same
-  /// way a session switch or a cancelled turn rebuilds. Lets a note that was
-  /// killed mid-way carry on at its next turn with the history an
-  /// uninterrupted run would have had.
-  void seedHistory(List<({String role, String text})> turns) {
-    if (_closed) throw StateError('Conversation handle is closed');
-    _history
-      ..clear()
-      ..addAll([
-        for (final t in turns)
-          t.role == 'user' ? _userMessage(t.text) : _assistantTurn(t.text, ''),
-      ]);
-    // Drop a live native conversation that belongs to this session: it holds
-    // the old history. If none is live this is a no-op.
-    client.releaseVirtualConversation(token);
-  }
 
   @override
   void cancelGeneration() {
@@ -1533,15 +1953,27 @@ class _VirtualConversationHandle implements ConversationHandle {
     client.cancelVirtualTurn(token);
   }
 
-  /// The multiplexer rebuilds a stopped conversation from this session's
-  /// history at its next turn; there is no media to keep.
+  /// The multiplexer rebuilds a stopped conversation from this session's full
+  /// multimodal history at its next turn.
   @override
   Future<StoppedTurnRewind> rewindStoppedTurn(
-    Map<String, Object?> partialReply,
+    Map<String, Object?>? partialReply,
   ) async => StoppedTurnRewind.unsupported;
 
   @override
-  SessionMetrics getSessionMetrics() => SessionMetrics();
+  SessionMetrics getSessionMetrics() => client.virtualSessionMetrics(token);
+
+  /// The latest turn reached native; a turn refused before it has no end of
+  /// its own to report.
+  bool _latestStarted = false;
+
+  @override
+  NativeLastTurnEnd? get lastTurnEnd =>
+      _latestStarted ? client.virtualLastTurnEnd(token) : null;
+
+  @override
+  int? get lastTurnCode =>
+      _latestStarted ? client.virtualLastTurnCode(token) : null;
 
   @override
   void close() {
@@ -1550,6 +1982,28 @@ class _VirtualConversationHandle implements ConversationHandle {
     _history.clear();
     client.releaseVirtualConversation(token);
   }
+}
+
+/// Test seam for the history a virtual session would replay on its next turn.
+@visibleForTesting
+List<Map<String, Object?>> virtualConversationHistoryForTest(
+  ConversationHandle handle,
+) {
+  if (handle is! _VirtualConversationHandle) {
+    throw ArgumentError.value(handle, 'handle', 'is not a virtual session');
+  }
+  return List.unmodifiable(handle._history);
+}
+
+/// Test seam for driving the client's side of a consumer cancellation without
+/// calling [_VirtualConversationHandle.cancelGeneration], which deliberately
+/// marks the turn as an explicit stop instead.
+@visibleForTesting
+Object virtualConversationTokenForTest(ConversationHandle handle) {
+  if (handle is! _VirtualConversationHandle) {
+    throw ArgumentError.value(handle, 'handle', 'is not a virtual session');
+  }
+  return handle.token;
 }
 
 /// [OptionScorer] over the engine an [FfiInferenceModel] loaded. Holds no
@@ -1567,7 +2021,7 @@ final class _LiteRtLmOptionScorer extends OptionScorer {
 
   /// Every call goes through here, so a scorer or model closed between calls
   /// is a stop, not a failure: a scorer waiting on this one's self-check runs
-  /// it again for itself (see `_scoringModeFor`).
+  /// it again for itself (see `_scoringCheckFor`).
   LiteRtLmFfiClient get _client {
     if (_closed) throw ScoringStoppedError('The option scorer is closed.');
     if (_model.isClosed) throw ScoringStoppedError('The model is closed.');
@@ -1586,7 +2040,7 @@ final class _LiteRtLmOptionScorer extends OptionScorer {
 
   @override
   Future<void> prepare(List<String> targets) =>
-      _model._scoringModeFor(this, targets);
+      _model._scoringCheckFor(this, targets);
 
   @override
   Future<OptionScoringRun> score(
@@ -1594,9 +2048,9 @@ final class _LiteRtLmOptionScorer extends OptionScorer {
     List<String> targets, {
     CancelToken? cancelToken,
   }) async {
-    final mode = await _model._scoringModeFor(this, targets);
-    // The session adds BOS itself, in either mode, so a prompt that starts
-    // with its text would carry two.
+    await _model._scoringCheckFor(this, targets);
+    // The session adds BOS itself, so a prompt that starts with its text
+    // would carry two.
     if (prompt.startsWith('<bos>')) {
       throw const DeciderUnsupportedException(
         'The rendered prompt starts with <bos>, which the scoring session '
@@ -1606,26 +2060,9 @@ final class _LiteRtLmOptionScorer extends OptionScorer {
     return _client.scoreTargets(
       prompt,
       targets,
-      reprefill: mode == LiteRtLmScoringMode.once
-          ? await _reprefillFor(prompt)
-          : null,
       cancelToken: cancelToken,
       stops: _stops,
     );
-  }
-
-  /// The text of [prompt]'s last token, which mode `once` prefills again.
-  Future<String> _reprefillFor(String prompt) async {
-    final ids = await tokenize(prompt);
-    final last = await detokenize([ids.last]);
-    final back = await tokenize(last);
-    if (!prompt.endsWith(last) || back.length != 1 || back.single != ids.last) {
-      throw DeciderUnsupportedException(
-        'The prompt\'s last token ${ids.last} does not round-trip as '
-        '"$last", so it cannot be prefilled again on its own.',
-      );
-    }
-    return last;
   }
 
   /// Also stops this scorer's native runs in flight — a decision's, or the

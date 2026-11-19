@@ -41,7 +41,7 @@ library;
 /// process (`IsTheApiInitialized`, litert/runtime/dispatch/litert_dispatch.cc;
 /// a failed init fixes nothing). It is per copy of LiteRT: another plugin's
 /// `libLiteRt` (flutter_litert) keeps its own.
-enum NpuVendor {
+enum NpuStack {
   /// Qualcomm Hexagon through QNN, in apps that opt in with
   /// [qualcommNpuUserDefine].
   qualcomm(
@@ -56,13 +56,20 @@ enum NpuVendor {
   /// runtime stays on the system image.
   googleTensor('Google Tensor', stampVendor: 'google', abis: {'android_arm64'}),
 
+  /// MediaTek APUs (Dimensity) through NeuroPilot, in apps that opt in with
+  /// [mediatekNpuUserDefine]. The dispatch is Google's, from its
+  /// `litert-npu-runtime-mediatek` AAR, fetched by the build hook; the
+  /// NeuroPilot runtime stays on the device (MediaTek's licence lets it reach
+  /// users only inside an app).
+  mediatek('MediaTek', stampVendor: 'mediatek', abis: {'android_arm64'}),
+
   /// Intel NPUs (Lunar Lake, Panther Lake) through OpenVINO, in every Windows
   /// x64 build. Google's `…_Intel_PTL` bundles are stamped `IntelOpenVINO` /
   /// `PTL` (read from the published 270m, 440m and 740m, revisions 9be6e8b9,
   /// e301f74d, 24d962e9); a bare `Intel` is not LiteRT's stamp.
   intel('Intel', stampVendor: 'intelopenvino', abis: {'windows_x64'});
 
-  const NpuVendor(this.label, {required this.stampVendor, required this.abis});
+  const NpuStack(this.label, {required this.stampVendor, required this.abis});
 
   /// The vendor's name in messages.
   final String label;
@@ -78,7 +85,7 @@ enum NpuVendor {
 
   /// The vendor of a bundle stamped [vendor] (any case), or null when this
   /// package has no dispatch for it.
-  static NpuVendor? forStamp(String vendor) {
+  static NpuStack? forStamp(String vendor) {
     final lower = vendor.toLowerCase();
     for (final candidate in values) {
       if (candidate.stampVendor == lower) return candidate;
@@ -87,7 +94,7 @@ enum NpuVendor {
   }
 
   /// The vendors whose NPU bundles run on [abi], in declaration order.
-  static List<NpuVendor> forAbi(String abi) => [
+  static List<NpuStack> forAbi(String abi) => [
     for (final vendor in values)
       if (vendor.abis.contains(abi)) vendor,
   ];
@@ -138,6 +145,88 @@ const googleTensorSystemRuntime = 'libedgetpu_litert.so';
 
 /// The complete app-bundled Google Tensor stack: the bridge only.
 const googleTensorNpuLibs = [googleTensorDispatchLib];
+
+/// The user_define that bundles the MediaTek NPU dispatch into an Android
+/// app. Opt-in, as for Qualcomm: Google's dispatch is fetched at build time
+/// from its `com.google.ai.edge.litert:litert-npu-runtime-mediatek` AAR, and
+/// it drives MediaTek's NeuroPilot runtime on the device, which is under
+/// MediaTek's licence.
+const mediatekNpuUserDefine = 'mediatek_npu';
+
+/// Optional Maven repository to fetch the MediaTek dispatch AAR from instead
+/// of Google Maven (a mirror). The pinned checksum is verified either way.
+const mediatekNpuMavenUrlUserDefine = 'mediatek_npu_maven_url';
+
+/// Optional path to a pre-downloaded `litert-npu-runtime-mediatek-<version>.aar`,
+/// resolved against the pubspec that declares it — for offline builds and for
+/// mirrors that need credentials.
+const mediatekNpuAarUserDefine = 'mediatek_npu_aar';
+
+/// The MediaTek dispatch LiteRT loads: our adapter
+/// (`native/litert_lm/mediatek_dispatch_compat.c`, in the native tarball since
+/// native-v0.19.1-c). LiteRT `f59b79337`, in the LiteRT pin of LiteRT-LM
+/// 0.19, loads a dispatch only through `LiteRtDispatchQueryInterface`, which
+/// Google's AAR build (2.3.0, 2.3.2) does not export; the adapter exports it
+/// and answers with the tables of [mediatekLegacyDispatchLib].
+const mediatekDispatchLib = 'LiteRtDispatch_MediaTek';
+
+/// Google's MediaTek dispatch, from the AAR (Apache 2.0, built against
+/// MediaTek's NeuroPilot SDK), which the hook fetches for
+/// [mediatekNpuUserDefine] and stores under this name, which LiteRT's
+/// dispatch scan (any file name holding `libLiteRtDispatch`) never matches:
+/// LiteRT loads [mediatekDispatchLib], which opens this one from its own
+/// directory.
+const mediatekLegacyDispatchLib = 'mtk_litert_dispatch_legacy';
+
+/// The complete app-bundled MediaTek stack: the adapter and Google's dispatch
+/// behind it. The AAR's compiler plugin is left out: only bundles compiled
+/// ahead of time for a MediaTek SoC run here, never an on-device compile.
+const mediatekNpuLibs = [mediatekDispatchLib, mediatekLegacyDispatchLib];
+
+/// The NeuroPilot adapters the MediaTek dispatch opens from the device, in the
+/// order it tries them (`neuron_adapter_api.cc` at the LiteRT pin: the mgvi
+/// adapter, then one of the three `.mtk.so` chosen by the NeuroPilot
+/// version). The device probe asks for any of them. The dispatch also tries
+/// `libneuronusdk_adapter.so` and `libneuron_adapter.so` last and keeps the
+/// last adapter that opens; those two are not declared, so an app never
+/// opens a generic adapter in place of the device's own.
+const mediatekNeuronAdapters = [
+  'libneuron_adapter_mgvi.so',
+  'libneuronusdk_adapter.10.mtk.so',
+  'libneuronusdk_adapter.9.mtk.so',
+  'libneuronusdk_adapter.mtk.so',
+];
+
+/// The device libraries the MediaTek dispatch or NeuroPilot open: the
+/// adapters, the utility library the dispatch reads the NeuroPilot version
+/// from, and the APU/MVPU set Google's AAR declares (its AndroidManifest.xml
+/// at 2.3.0). `libneuronusdk_adapter.10.mtk.so`, which the dispatch asks for
+/// on NeuroPilot 10 devices and the AAR does not declare, is among the
+/// adapters.
+const mediatekAndroidSystemLibs = [
+  ...mediatekNeuronAdapters,
+  'libneuron_sys_util.mtk.so',
+  'libapuwareutils_v2.mtk.so',
+  'libapuwareutils.mtk.so',
+  'libapuwareapusys_v2.mtk.so',
+  'libmvpuop_mtk_nn.mtk.so',
+  'libmvpuop_mtk_cv.mtk.so',
+  'libmvpu_runtime_pub.mtk.so',
+  'libmvpu_engine_pub.mtk.so',
+  'libmvpu_pattern_pub.mtk.so',
+  'libmvpuop25_mtk_nn.mtk.so',
+  'libmvpuop25_mtk_cv.mtk.so',
+  'libmvpu_runtime_25_pub.mtk.so',
+  'libmvpu_engine_25_pub.mtk.so',
+  'libmvpu_pattern_25_pub.mtk.so',
+  'libmvpu_config.mtk.so',
+  'libmvpup30_mtk_nn.mtk.so',
+  'libmvpup30_mtk_cv.mtk.so',
+  'libmvpu_runtime_30.mtk.so',
+  'libmvpu_engine_30.mtk.so',
+  'libmvpu_pattern_30.mtk.so',
+  'libmvpuop30_mtk_nn.mtk.so',
+];
 
 /// Qualcomm's QNN runtime, taken from `com.qualcomm.qti:qnn-runtime` on Maven
 /// Central at build time — never shipped in this package's own release.
@@ -222,7 +311,8 @@ const qualcommNpuLibsLinux = [
 /// 78.8 MB of the stack, allow-listed and `throw`-guarded in CI, silently not
 /// bundled, so openvino_intel_npu_plugin could not resolve its compiler and
 /// backend=npu stayed broken in the release that set out to fix it. Change
-/// one, change the other. Release TBB only: the debug variants were once
+/// one, change the other; test/npu_build_consistency_test.dart fails when
+/// they differ. Release TBB only: the debug variants were once
 /// registered into user apps — 1.8 MB of parallel debug builds beside the
 /// release set, the mis-binding hazard the workflow's allow-list exists to
 /// avoid.
@@ -232,6 +322,7 @@ const intelNpuLibs = [
   'openvino_intel_npu_plugin',
   'openvino_intel_npu_compiler',
   'openvino_intel_npu_compiler_loader',
+  'openvino_intel_npu_vm_runtime',
   'openvino_tensorflow_lite_frontend',
   'tbb12',
   'tbbbind_2_5',
@@ -244,50 +335,75 @@ const intelDispatchLib = 'LiteRtDispatch';
 
 /// The user_define that bundles [vendor]'s stack into an app, or null when
 /// every build for the vendor's ABIs carries it.
-String? npuUserDefine(NpuVendor vendor) => switch (vendor) {
-  NpuVendor.qualcomm => qualcommNpuUserDefine,
-  NpuVendor.googleTensor => googleTensorNpuUserDefine,
-  NpuVendor.intel => null,
+String? npuUserDefine(NpuStack vendor) => switch (vendor) {
+  NpuStack.qualcomm => qualcommNpuUserDefine,
+  NpuStack.googleTensor => googleTensorNpuUserDefine,
+  NpuStack.mediatek => mediatekNpuUserDefine,
+  NpuStack.intel => null,
 };
 
 /// [vendor]'s dispatch library, as a CodeAsset name: what LiteRT finds in the
-/// dispatch directory, and what every native tarball of the vendor's ABIs
-/// must carry (`verify_tarball_manifest.sh` REQUIRED).
-String npuDispatchLib(NpuVendor vendor) => switch (vendor) {
-  NpuVendor.qualcomm => qualcommDispatchLib,
-  NpuVendor.googleTensor => googleTensorDispatchLib,
-  NpuVendor.intel => intelDispatchLib,
+/// dispatch directory, and — when [npuDispatchInNativeTarball] — what every
+/// native tarball of the vendor's ABIs must carry
+/// (`verify_tarball_manifest.sh` REQUIRED).
+String npuDispatchLib(NpuStack vendor) => switch (vendor) {
+  NpuStack.qualcomm => qualcommDispatchLib,
+  NpuStack.googleTensor => googleTensorDispatchLib,
+  NpuStack.mediatek => mediatekDispatchLib,
+  NpuStack.intel => intelDispatchLib,
+};
+
+/// Whether [vendor]'s dispatch ([npuDispatchLib]) ships in this package's
+/// native tarball, rather than being fetched by the build hook from the
+/// vendor's own publication. Every one does today: Qualcomm's, Tensor's and
+/// Intel's are built from the LiteRT pin, and MediaTek's is our adapter over
+/// Google's AAR build ([mediatekLegacyDispatchLib]), which the hook fetches
+/// because building it needs MediaTek's NeuroPilot SDK, which may not be
+/// redistributed on its own.
+bool npuDispatchInNativeTarball(NpuStack vendor) => switch (vendor) {
+  NpuStack.qualcomm => true,
+  NpuStack.googleTensor => true,
+  NpuStack.mediatek => true,
+  NpuStack.intel => true,
 };
 
 /// Every library of [vendor]'s stack on [operatingSystem]
 /// (`Platform.operatingSystem` spelling), as CodeAsset names: what
 /// NativeAssetsManifest.json lists when the build carries the stack, and what
 /// Android hands LiteRT as the dispatch directory.
-List<String> npuStackLibs(NpuVendor vendor, String operatingSystem) =>
+List<String> npuStackLibs(NpuStack vendor, String operatingSystem) =>
     switch (vendor) {
-      NpuVendor.qualcomm => switch (operatingSystem) {
+      NpuStack.qualcomm => switch (operatingSystem) {
         'android' => qualcommNpuLibs,
         'linux' => qualcommNpuLibsLinux,
         _ => throw ArgumentError.value(
           operatingSystem,
           'operatingSystem',
-          'NpuVendor.qualcomm has no stack here',
+          'NpuStack.qualcomm has no stack here',
         ),
       },
-      NpuVendor.googleTensor => switch (operatingSystem) {
+      NpuStack.googleTensor => switch (operatingSystem) {
         'android' => googleTensorNpuLibs,
         _ => throw ArgumentError.value(
           operatingSystem,
           'operatingSystem',
-          'NpuVendor.googleTensor has no stack here',
+          'NpuStack.googleTensor has no stack here',
         ),
       },
-      NpuVendor.intel => switch (operatingSystem) {
+      NpuStack.mediatek => switch (operatingSystem) {
+        'android' => mediatekNpuLibs,
+        _ => throw ArgumentError.value(
+          operatingSystem,
+          'operatingSystem',
+          'NpuStack.mediatek has no stack here',
+        ),
+      },
+      NpuStack.intel => switch (operatingSystem) {
         'windows' => intelNpuLibs,
         _ => throw ArgumentError.value(
           operatingSystem,
           'operatingSystem',
-          'NpuVendor.intel has no stack here',
+          'NpuStack.intel has no stack here',
         ),
       },
     };
@@ -302,10 +418,11 @@ const qualcommAndroidFastRpcLib = 'libcdsprpc.so';
 /// app's linker namespace — the probe's, or the dispatch's at engine_create.
 /// A dispatch that opens a vendor runtime lists all of it (MediaTek's Neuron
 /// adapters, Tensor's `libedgetpu_litert.so`), not only what the probe opens.
-List<String> npuAndroidSystemLibs(NpuVendor vendor) => switch (vendor) {
-  NpuVendor.qualcomm => const [qualcommAndroidFastRpcLib],
-  NpuVendor.googleTensor => const [googleTensorSystemRuntime],
-  NpuVendor.intel => const [],
+List<String> npuAndroidSystemLibs(NpuStack vendor) => switch (vendor) {
+  NpuStack.qualcomm => const [qualcommAndroidFastRpcLib],
+  NpuStack.googleTensor => const [googleTensorSystemRuntime],
+  NpuStack.mediatek => mediatekAndroidSystemLibs,
+  NpuStack.intel => const [],
 };
 
 /// The asset id the build hook registers [name] under — the key Flutter

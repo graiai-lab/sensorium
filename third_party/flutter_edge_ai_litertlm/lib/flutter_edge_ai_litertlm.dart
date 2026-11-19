@@ -14,12 +14,6 @@ library flutter_edge_ai_litertlm;
 export 'src/litert_lm_engine_web.dart'
     if (dart.library.ffi) 'src/litert_lm_engine.dart';
 
-// SENSORIUM PATCH: the session class, so an app can seed an openSession
-// session's history (FfiInferenceModelSession.seedHistory).
-// Unconditional (no web stub carries the class): sensorium builds for
-// Android, iOS, Linux, macOS, never web.
-export 'src/ffi/ffi_inference_model.dart' show FfiInferenceModelSession;
-
 // What a `.litertlm` file says about itself — its sections, their declared
 // backends and the NPU each compiled section targets — read natively before
 // any engine exists (`readLiteRtLmBundleInfo`), and why a native load failed.
@@ -35,6 +29,11 @@ export 'src/bundle/litertlm_bundle_reader_stub.dart'
     if (dart.library.ffi) 'src/bundle/litertlm_bundle_reader.dart'
     show readLiteRtLmBundleInfo;
 export 'src/litert_lm_load_errors.dart';
+
+// The models this package runs, generated from the project's model registry:
+// `LiteRtLmModels.gemma4E2bIt.npuSm8750`, `LiteRtEmbedders…`. Plain Dart on
+// every platform; `backendsHere` answers for the runtime it runs in.
+export 'src/catalog/litert_catalog.dart' hide debugLiteRtCatalogHost;
 export 'src/litert_lm_log_level.dart';
 
 // LiteRt interpreter FFI (arbitrary `.tflite` models) — used by

@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 // The hook's helpers live in lib/src/hook/, not hook/src/: pub.dev accepts
 // only hook/build.dart under hook/ ("Hook files are experimental").
 import 'package:flutter_edge_ai_litertlm/src/hook/download.dart';
+import 'package:flutter_edge_ai_litertlm/src/hook/mediatek_runtime.dart';
 import 'package:flutter_edge_ai_litertlm/src/hook/qairt_linux.dart';
 import 'package:flutter_edge_ai_litertlm/src/hook/qnn_runtime.dart';
 import 'package:flutter_edge_ai_litertlm/src/hook/unsupported_target.dart';
@@ -165,7 +166,7 @@ class _NativeBundle {
     if (os == OS.android) {
       // Every vendor stack that runs on Android, from the table (Qualcomm's is
       // androidExtraLibs).
-      for (final vendor in NpuVendor.values) {
+      for (final vendor in NpuStack.values) {
         if (!vendor.abis.any((abi) => abi.startsWith('android_'))) continue;
         for (final name in npuStackLibs(vendor, 'android')) {
           yield _dylibFileName(os, name);
@@ -222,7 +223,7 @@ class _NativeBundle {
 /// Android: `-Wl,-z,max-page-size=16384` (Google Play 16KB).
 final _litertlmBundle = _NativeBundle(
   namespace: 'litertlm',
-  version: '0.18.0-f',
+  version: '0.19.1-c',
   releaseTagPrefix: 'native-v',
   archivePrefix: 'litertlm',
   mainLibName: 'LiteRtLm',
@@ -233,6 +234,63 @@ final _litertlmBundle = _NativeBundle(
   // in a dedicated PR (tracked: roadmap entry in CHANGELOG for 0.16.0).
   useFlatLayout: true,
   markerFileName: '.flutter_gemma_native_version',
+  // 0.19.1-c changes the Android archive and nothing else: it adds
+  // libLiteRtDispatch_MediaTek.so, our adapter (mediatek_dispatch_compat.c)
+  // that gives Google's legacy MediaTek dispatch the versioned dispatch ABI
+  // LiteRT dcb657e8 loads; the hook bundles it, beside Google's build from
+  // the AAR, only behind mediatek_npu. The other five Android files and the
+  // six other archives are byte-identical to 0.19.1-b.
+  //
+  // 0.19.1-b changes the Windows archive and nothing else: patch_c_api.sh
+  // section 27 backports LiteRT-LM 3db1cfd0ab, which aliases multi-signature
+  // NPU KV caches on OpenVINO custom tensor buffers (Intel's GlobalGraph-v3
+  // bundles failed with "Unsupported tensor buffer type for cross-platform
+  // aliasing: 100"). LiteRtLm.dll changes; LiteRtDispatch.dll and
+  // StreamProxy.dll differ in link stamps only (CI run 43348456089); the
+  // other 20 Windows files and the six other archives are byte-identical to
+  // 0.19.1-a.
+  //
+  // 0.19.1-a: LiteRT-LM v0.19.1 (7a03724c; LiteRT dcb657e8 unchanged)
+  // rebuilt on all seven targets with patch_c_api.sh section 26: with
+  // thinking on, the first decode step of a turn with tools copies the Gemma
+  // tool constraint's bitmap by its data pointer and the vocabulary size. On
+  // Windows the prebuilt provider is libc++ and LiteRtLm.dll MSVC, and reading
+  // its vector's end() threw std::length_error and aborted the process. The
+  // Windows Intel dispatch also reads OpenVINO GlobalGraph container v3
+  // (LiteRT PR #10843, patches/litert_intel_globalgraph_v3.patch), which
+  // Intel's public Gemma 4 12B for Panther Lake carries. Against 0.19.0-a only
+  // libLiteRtLm, Windows LiteRtDispatch.dll and (link stamps) StreamProxy.dll
+  // change; CI run 43188320482 built Linux and Windows.
+  //
+  // 0.19.0-a: LiteRT-LM v0.19.0 (771b06e1, LiteRT dcb657e8), C API 1.0 and
+  // patch_c_api.sh sections 17-25; StreamProxy exports stream_proxy_create_v1
+  // only. Android no longer ships the separate OpenCL accelerator and sampler,
+  // Linux and Windows no TopK WebGPU sampler (both linked or dropped, see
+  // verify_tarball_manifest.sh).
+  // 0.18.0-h changes the Windows archive and nothing else: both copies of
+  // libLiteRtWebGpuAccelerator.dll are Google's prebuilt from LiteRT-LM
+  // 5f973f57, which contains LiteRT #11120 — on an Intel GPU it turns off the
+  // dp4a int8 FC/conv path, whose output was corrupt on D3D12, so Gemma 4 12B
+  // returned no text for a prompt under 512 tokens (LiteRT-LM #4083). The
+  // accelerator imports nothing from libLiteRt.dll, and its Dawn imports
+  // resolve against the shipped webgpu_dawn.dll, byte-identical at both refs.
+  // Measured on Panther Lake (Arc B390): the 12B's prefill takes about 45%
+  // longer (7271 tokens: 21.4-22.7 s -> 31.3-32.2 s), its decode 3-4% less
+  // time; E2B and EmbeddingGemma 2 unchanged. The other 23 Windows files and
+  // the six other archives are byte-identical to 0.18.0-g.
+  // The release also carries the two macOS SwiftPM companion zips
+  // (macos/flutter_edge_ai_litertlm/Package.swift), packaged for this tag from
+  // the same macOS archive.
+  //
+  // 0.18.0-g changes the Windows archive and nothing else: the Intel NPU
+  // stack moves from OpenVINO 2026.3.1 to 2026.4.1 (LiteRT 991d15588a,
+  // patches/litert_openvino_2026_4_1.patch) — Intel's Gemma 4 12B for Panther
+  // Lake carries blob metadata 2.7, which the 2026.3 NPU plugin refuses — and
+  // openvino_intel_npu_vm_runtime.dll joins it. LiteRtDispatch.dll, LiteRtLm.dll,
+  // StreamProxy.dll, OpenVINO and TBB are CI run 39573062034's, the bytes run
+  // on Lunar Lake and Panther Lake; the other twelve Windows files and the six
+  // other archives are byte-identical to 0.18.0-f.
+  //
   // 0.18.0-f rebuilds libLiteRtLm and StreamProxy on all seven targets and
   // adds the Google Tensor dispatch to the Android archive:
   // stream_proxy_create2 takes the chunk accessors from Dart (#453, #668);
@@ -311,19 +369,19 @@ final _litertlmBundle = _NativeBundle(
   // while debugging a mismatch (#316).
   checksums: {
     'litertlm-linux_x86_64.tar.gz':
-        '3b6dbdbd8b9aaace4769c686b4f63a7d43cf65fb28fec891d24291e105627e84',
+        'fde4a418818747f740795e95e65821f31bb48a104ffe89844f6f7303f6f05799',
     'litertlm-linux_arm64.tar.gz':
-        'd437293a4a83a6502e393c99b17f8962eb66d4579361d3bab9c863d4a4724698',
+        '812b465e77cd30ce6c1ca144e48158eb364e08b5af4aca546052c42b391f4750',
     'litertlm-windows_x86_64.tar.gz':
-        'd945c2d05ebcb624af8da4ee2d71ba1069b29584e41f5105f9118f8ffb44d315',
+        'c114569468a5bbe8a68ca48ba1c5ff31a5c96d635042b71ab84cf56ed3c3a1dc',
     'litertlm-macos_arm64.tar.gz':
-        'f95b27723324217f41a5b0b7aa04a24755e237f75b64ed37d852da8c249bfb67',
+        '698c48bcc01633a49640af5c51c85a2ee850bed81789a91c24efc8926080d170',
     'litertlm-ios_arm64.tar.gz':
-        '5d673601ef4691da74adee13e09230969399f41f7983aab9e305014663faaed1',
+        'b477c3fad86dcfaab62ea87e327556fdfb2f4b61ce03351d71828b9e9f8f848f',
     'litertlm-ios_sim_arm64.tar.gz':
-        '739ca01a86b369b6542dba29c7003d6a51374c356032cce8aa2633001365e3f5',
+        'cc2c2de4195692ce89c73451924ac6617bfe7557afddb3fdd81df9022795b5a2',
     'litertlm-android_arm64.tar.gz':
-        'd7ed14f761905cfe50bc06e3693e9abf934a96584c869410a78dfaef26080e62',
+        'b96972aa2fcab97572cdcf7b76e6f4d36412886220b133c85d54a7bc99d61169',
   },
   companions: [
     'GemmaModelConstraintProvider',
@@ -331,15 +389,21 @@ final _litertlmBundle = _NativeBundle(
     // flutter_litert ships a framework under the upstream name, and an app
     // bundle holds only one (see patch_c_api.sh §10).
     'LiteRtLmMetalAccelerator',
-    'LiteRtTopKMetalSampler', // macOS + iOS device GPU sampler (Metal)
-    'LiteRtOpenClAccelerator', // Android GPU (OpenCL)
     'LiteRtWebGpuAccelerator', // Linux/Windows GPU (WebGPU → Vulkan/DX12)
-    'LiteRtTopKOpenClSampler', // Android OpenCL GPU sampler — honors seed
-    'LiteRtTopKWebGpuSampler', // Linux/Windows GPU sampler
     'LiteRt', // Linux/Windows core runtime
     'webgpu_dawn', // Linux/Windows Dawn WebGPU (split to a shared lib in v0.14.0)
   ],
   legacyFileNames: [
+    // Not shipped since native-v0.19.0-a: libLiteRtLm.so links Android's
+    // OpenCL accelerator and sampler in (patch_c_api.sh section 19).
+    'LiteRtOpenClAccelerator',
+    'LiteRtTopKOpenClSampler',
+    // Not shipped since native-v0.19.0-a: Linux and Windows build no GPU
+    // sampler (section 20, CPU sampling), and Apple links its sampler into
+    // libLiteRtLm. A stale 0.18 copy in the cache is deleted, never bundled.
+    'LiteRtTopKWebGpuSampler',
+    'libLiteRtTopKWebGpuSampler',
+    'LiteRtTopKMetalSampler',
     // Not shipped on any platform since native-v0.18.0: on Android it needs
     // Dawn, which no bundle carries.
     'LiteRtGpuAccelerator',
@@ -351,19 +415,19 @@ final _litertlmBundle = _NativeBundle(
   // bundling (#247). The companion dylibs Google ships in
   // `prebuilt/macos_arm64/` (`libGemmaModelConstraintProvider.dylib`,
   // `libLiteRtMetalAccelerator.dylib`, shipped as `libLiteRtLmMetalAccelerator`;
-  // the Metal sampler is not shipped at
-  // all) were linked without `-Wl,-headerpad_max_install_names`, leaving only
-  // 32 bytes of slack in the load-commands area. Dart Native Assets'
-  // JIT path (`dart run`, `dart build_runner`, `flutter test` on a pure
-  // Dart library) calls `install_name_tool -id <absolute_path>` with paths
-  // 80–110 chars long, which doesn't fit and aborts the whole bundling
-  // step. By dropping these from the asset list, Native Assets never
-  // touches them — instead `example/macos/Podfile` post_install copies
-  // each dylib into `App.app/Contents/Frameworks/<X>.framework/` itself
-  // and patches LiteRtLm.dylib's `LC_LOAD_DYLIB` reference to the new
-  // framework path. iOS / Linux / Windows / Android are unaffected: their
-  // Native Assets paths (Xcode build phases on iOS, no install_name_tool
-  // on Linux/Windows/Android) don't trigger the bug.
+  // the Metal sampler is not shipped at all) were linked without
+  // `-Wl,-headerpad_max_install_names`, leaving 64 and 56 bytes of slack in
+  // the load-commands area (native-v0.18.0-g). That fits the app's
+  // `@rpath/<X>.framework/<X>`, but not the absolute path `flutter test` gives
+  // every code asset, and a failed rewrite aborts the whole bundling step. So
+  // Native Assets never touches them: the app gets them as frameworks from
+  // this package's macOS Swift package (`macos/flutter_edge_ai_litertlm/
+  // Package.swift`, #689), or, with Swift Package Manager off, from the
+  // macos/Podfile block (`tool/stage_macos_companions.sh`), and
+  // [_stagePointedAtCompanionFrameworks] points LiteRtLm at them. iOS / Linux /
+  // Windows / Android are unaffected: their Native Assets paths (Xcode build
+  // phases on iOS, no install_name_tool on Linux/Windows/Android) don't
+  // trigger the bug.
   skipCompanionsOn: {OS.macOS},
   // Windows: LiteRtLm.dll references companion DLLs by their original
   // Google filenames with "lib" prefix (libLiteRt.dll etc.) via PE imports.
@@ -375,13 +439,12 @@ final _litertlmBundle = _NativeBundle(
   windowsExtraLibs: [
     'libGemmaModelConstraintProvider',
     'libLiteRt',
-    'libLiteRtTopKWebGpuSampler',
     'libLiteRtWebGpuAccelerator',
     'libwebgpu_dawn', // lib-prefixed for the accelerator's PE import (v0.14.0)
     // DXC runtime
     'dxil',
     'dxcompiler',
-    // Intel NPU stack (NpuVendor.intel), in every Windows x64 build. ONE SET
+    // Intel NPU stack (NpuStack.intel), in every Windows x64 build. ONE SET
     // WITH THE WINDOWS WORKFLOW'S `$ovWanted`: see intelNpuLibs.
     ...intelNpuLibs,
   ],
@@ -933,12 +996,26 @@ Future<void> _processBundle({
     return destUri;
   }
 
+  // macOS: the companions reach the app as frameworks (#689), from the
+  // plugin's Swift package or from the Podfile block, so LiteRtLm is pointed at
+  // them here, before Flutter copies it into the app and Xcode signs it.
+  final Uri mainStaged;
+  if (os == OS.macOS && bundle.skipCompanionsOn.contains(os)) {
+    consumed.add(mainFileUri);
+    mainStaged = _stagePointedAtCompanionFrameworks(
+      mainFileUri,
+      input.outputDirectory,
+      bundle.companions,
+    );
+  } else {
+    mainStaged = stage(mainFileUri);
+  }
   output.assets.code.add(
     CodeAsset(
       package: _packageName,
       name: 'src/native/${bundle.mainLibName}',
       linkMode: DynamicLoadingBundled(),
-      file: stage(mainFileUri),
+      file: mainStaged,
     ),
   );
 
@@ -994,7 +1071,7 @@ Future<void> _processBundle({
     }
   }
 
-  // The NPU stack of each vendor of this target (NpuVendor.abis), the same
+  // The NPU stack of each vendor of this target (NpuStack.abis), the same
   // table the runtime chooses a vendor from. The ABI string is Abi.current()'s
   // spelling, which code_assets' OS and Architecture names share.
   //
@@ -1005,7 +1082,7 @@ Future<void> _processBundle({
   // and make NativeAssetsManifest.json, which the runtime gate reads, claim a
   // stack the developer never enabled.
   final targetAbi = '${os.name}_${input.config.code.targetArchitecture.name}';
-  for (final vendor in NpuVendor.values) {
+  for (final vendor in NpuStack.values) {
     if (!vendor.abis.any((abi) => abi.startsWith('${os.name}_'))) continue;
     final define = npuUserDefine(vendor);
     if (define != null &&
@@ -1024,7 +1101,7 @@ Future<void> _processBundle({
       continue;
     }
     switch (vendor) {
-      case NpuVendor.qualcomm when os == OS.android:
+      case NpuStack.qualcomm when os == OS.android:
         if (bundle.androidExtraLibs.isEmpty) break;
         await _registerQualcommNpu(
           input: input,
@@ -1032,7 +1109,7 @@ Future<void> _processBundle({
           prebuiltDir: prebuiltDir,
           stage: stage,
         );
-      case NpuVendor.qualcomm when os == OS.linux:
+      case NpuStack.qualcomm when os == OS.linux:
         if (bundle.linuxExtraLibs.isEmpty) break;
         await _registerQualcommNpuLinux(
           input: input,
@@ -1040,19 +1117,30 @@ Future<void> _processBundle({
           prebuiltDir: prebuiltDir,
           stage: stage,
         );
-      case NpuVendor.qualcomm:
-        throw StateError('NpuVendor.qualcomm has no stack for $targetAbi');
-      case NpuVendor.googleTensor when os == OS.android:
+      case NpuStack.qualcomm:
+        throw StateError('NpuStack.qualcomm has no stack for $targetAbi');
+      case NpuStack.googleTensor when os == OS.android:
         _registerBundledNpuStack(
           vendor: vendor,
           output: output,
           prebuiltDir: prebuiltDir,
           stage: stage,
         );
-      case NpuVendor.googleTensor:
-        throw StateError('NpuVendor.googleTensor has no stack for $targetAbi');
+      case NpuStack.googleTensor:
+        throw StateError('NpuStack.googleTensor has no stack for $targetAbi');
+      // Our adapter from the native bundle, Google's dispatch from its AAR
+      // (see mediatek_runtime.dart for why).
+      case NpuStack.mediatek when os == OS.android:
+        await _registerMediatekNpu(
+          input: input,
+          output: output,
+          prebuiltDir: prebuiltDir,
+          stage: stage,
+        );
+      case NpuStack.mediatek:
+        throw StateError('NpuStack.mediatek has no stack for $targetAbi');
       // In every Windows x64 build, through windowsExtraLibs above.
-      case NpuVendor.intel:
+      case NpuStack.intel:
         break;
     }
   }
@@ -1097,11 +1185,16 @@ Future<void> _processBundle({
 /// archive. A file missing there is a native release that does not carry the
 /// stack yet: the build fails rather than ship a flag that does nothing.
 void _registerBundledNpuStack({
-  required NpuVendor vendor,
+  required NpuStack vendor,
   required BuildOutputBuilder output,
   required Uri prebuiltDir,
   required Uri Function(Uri) stage,
 }) {
+  if (!npuDispatchInNativeTarball(vendor)) {
+    throw StateError(
+      '${vendor.label}: its dispatch is not in the native bundle',
+    );
+  }
   for (final name in npuStackLibs(vendor, 'android')) {
     final fileName = _dylibFileName(OS.android, name);
     final file = prebuiltDir.resolve(fileName);
@@ -1121,6 +1214,135 @@ void _registerBundledNpuStack({
         file: stage(file),
       ),
     );
+  }
+}
+
+// ============================================================================
+// Opt-in MediaTek NPU dispatch (Android)
+// ============================================================================
+
+/// Registers the MediaTek stack, for an app that set `mediatek_npu` (checked
+/// by the caller's vendor loop, from the table): our adapter from the native
+/// archive, which LiteRT loads, and Google's dispatch behind it, from the
+/// `litert-npu-runtime-mediatek` AAR via the cache.
+Future<void> _registerMediatekNpu({
+  required BuildInput input,
+  required BuildOutputBuilder output,
+  required Uri prebuiltDir,
+  required Uri Function(Uri) stage,
+}) async {
+  final adapter = prebuiltDir.resolve(
+    _dylibFileName(OS.android, mediatekDispatchLib),
+  );
+  if (!File.fromUri(adapter).existsSync()) {
+    throw StateError(
+      '[$_packageName] $mediatekNpuUserDefine: '
+      '${_dylibFileName(OS.android, mediatekDispatchLib)} is not in this '
+      "release's Android native bundle; MediaTek needs a $_packageName "
+      'release whose native bundle carries it. Remove $mediatekNpuUserDefine '
+      'until then.',
+    );
+  }
+  final dir = await _ensureMediatekRuntime(input, output);
+  final files = {
+    mediatekDispatchLib: adapter,
+    mediatekLegacyDispatchLib: dir.uri.resolve(
+      _dylibFileName(OS.android, mediatekLegacyDispatchLib),
+    ),
+  };
+  if (files.length != mediatekNpuLibs.length ||
+      !mediatekNpuLibs.every(files.containsKey)) {
+    throw StateError(
+      'MediaTek: the hook registers ${files.keys}, the stack is '
+      '$mediatekNpuLibs',
+    );
+  }
+  for (final MapEntry(key: name, value: file) in files.entries) {
+    output.assets.code.add(
+      CodeAsset(
+        package: _packageName,
+        name: 'src/native/$name',
+        linkMode: DynamicLoadingBundled(),
+        file: stage(file),
+      ),
+    );
+  }
+  // Said once per hook run (the hook is cached, so not on every build).
+  stderr.writeln(
+    '[$_packageName] $mediatekNpuUserDefine: bundling the MediaTek NPU '
+    'dispatch from litert-npu-runtime-mediatek $mediatekRuntimeVersion '
+    '(Apache 2.0; LICENSE and THIRD_PARTY_NOTICE.txt in ${dir.path}). It runs '
+    "the device's NeuroPilot runtime, under MediaTek's licence.",
+  );
+}
+
+/// Returns the cache directory holding the MediaTek dispatch, fetching and
+/// preparing it first if needed.
+Future<Directory> _ensureMediatekRuntime(
+  BuildInput input,
+  BuildOutputBuilder output,
+) async {
+  final root = _npuCacheRoot(input, 'mediatek', 'android_arm64');
+  final entry = Directory('${root.path}/${mediatekCacheEntryName()}');
+  if (isCompleteQnnCache(entry, fileNames: mediatekLibFileNames)) return entry;
+
+  final rawAar = input.userDefines[mediatekNpuAarUserDefine];
+  if (rawAar != null && rawAar is! String) {
+    throw FormatException(
+      'hooks.user_defines.$_packageName.$mediatekNpuAarUserDefine must be a path string',
+    );
+  }
+  final localAar = input.userDefines.path(mediatekNpuAarUserDefine);
+  if (localAar != null) {
+    output.dependencies.add(localAar);
+    final aar = File.fromUri(localAar);
+    if (!aar.existsSync()) {
+      throw StateError(
+        '[$_packageName] $mediatekNpuAarUserDefine points at '
+        '${aar.path}, which does not exist.',
+      );
+    }
+    final actual = (await sha256.bind(aar.openRead()).first).toString();
+    if (actual != mediatekRuntimeSha256) {
+      throw StateError(
+        '[$_packageName] ${aar.path} is not '
+        'litert-npu-runtime-mediatek-$mediatekRuntimeVersion.aar '
+        '(sha256 $actual, expected $mediatekRuntimeSha256).',
+      );
+    }
+    return promoteMediatekCache(root, aar);
+  }
+
+  final mirror = input.userDefines[mediatekNpuMavenUrlUserDefine];
+  if (mirror != null && mirror is! String) {
+    throw FormatException(
+      'hooks.user_defines.$_packageName.$mediatekNpuMavenUrlUserDefine must '
+      'be a URL string',
+    );
+  }
+  final url = mediatekRuntimeAarUrl(
+    (mirror as String?) ?? mediatekDefaultMavenBase,
+  );
+  root.createSync(recursive: true);
+  final download = root.createTempSync(qnnDownloadTempPrefix);
+  try {
+    final aar = File(
+      '${download.path}/litert-npu-runtime-mediatek-$mediatekRuntimeVersion.aar',
+    );
+    try {
+      await downloadVerified(url, aar, mediatekRuntimeSha256);
+    } on Object catch (e) {
+      throw StateError(
+        '[$_packageName] $mediatekNpuUserDefine is set, but the MediaTek '
+        'dispatch could not be fetched: ${redactUserInfoIn('$e', url)}\n'
+        'Without network access, download ${redactUserInfo(url)} yourself and '
+        'set hooks.user_defines.$_packageName.$mediatekNpuAarUserDefine to its '
+        'path.',
+      );
+    }
+    return promoteMediatekCache(root, aar);
+  } finally {
+    download.deleteSync(recursive: true);
   }
 }
 
@@ -1180,8 +1402,14 @@ Future<Directory> _ensureQnnRuntime(
 ) async {
   final root = _qnnCacheRoot(input);
   final entry = Directory('${root.path}/${qnnCacheEntryName()}');
-  if (isCompleteQnnCache(entry)) return entry;
+  if (isCompleteQnnCache(entry, fileNames: qnnLibFileNames)) return entry;
 
+  final rawAar = input.userDefines[qualcommNpuAarUserDefine];
+  if (rawAar != null && rawAar is! String) {
+    throw FormatException(
+      'hooks.user_defines.$_packageName.$qualcommNpuAarUserDefine must be a path string',
+    );
+  }
   final localAar = input.userDefines.path(qualcommNpuAarUserDefine);
   if (localAar != null) {
     // The app points at an AAR it has (offline builds, mirrors that need
@@ -1239,9 +1467,15 @@ Future<Directory> _ensureQnnRuntime(
 /// `linux_arm64`) is cached: beside the native bundles, or — when that is not
 /// writable (a container with no HOME, a read-only home) — in the hook's
 /// shared output directory for this project.
-Directory _qnnCacheRoot(BuildInput input, [String target = 'android_arm64']) {
+Directory _qnnCacheRoot(BuildInput input, [String target = 'android_arm64']) =>
+    _npuCacheRoot(input, 'qnn', target);
+
+/// Where a vendor's prepared NPU libraries ([name]: `qnn`, `mediatek`) for
+/// [target] are cached: beside the native bundles, or — when that is not
+/// writable — in the hook's shared output directory for this project.
+Directory _npuCacheRoot(BuildInput input, String name, String target) {
   final preferred = Directory(
-    '${_cacheBaseDir().path}${Platform.pathSeparator}qnn'
+    '${_cacheBaseDir().path}${Platform.pathSeparator}$name'
     '${Platform.pathSeparator}$target',
   );
   try {
@@ -1255,7 +1489,7 @@ Directory _qnnCacheRoot(BuildInput input, [String target = 'android_arm64']) {
     return preferred;
   } on FileSystemException {
     return Directory.fromUri(
-      input.outputDirectoryShared.resolve('qnn/$target/'),
+      input.outputDirectoryShared.resolve('$name/$target/'),
     );
   }
 }
@@ -1422,12 +1656,10 @@ typedef _StagedScript = ({Uri source, Uri destination});
 
 /// Copy `tool/[_stagerFileName]` next to the dylibs it stages.
 ///
-/// The app's Xcode build phase cannot locate a file inside this package:
-/// `flutter_edge_ai_litertlm` declares no macOS plugin, so Flutter creates no
-/// `.symlinks/plugins/` entry for it, and the pub-cache path is not knowable
-/// from a Podfile. The flat native cache dir is the one location the phase
-/// already resolves — it reads the companion dylibs from there — so the script
-/// travels with them.
+/// The app's Xcode build phase reads the companion dylibs from the flat native
+/// cache dir, so the script travels with them. The phase predates this
+/// package's macOS plugin (#689), and blocks pasted into Podfiles before it
+/// look only there.
 ///
 /// Returns null when the script is absent (a consumer on an older plugin
 /// version), leaving the phase to report the missing file itself.
@@ -1467,4 +1699,64 @@ Directory _watchableAncestor(Directory dir) {
     d = parent;
   }
   return d;
+}
+
+/// Copies the macOS [src] LiteRtLm into [outDir] with its references to the
+/// [companions] pointed at their frameworks: `@rpath/lib<X>.dylib` becomes
+/// `@rpath/<X>.framework/Versions/A/<X>`, the install name the plugin's
+/// Swift package and `tool/stage_macos_companions.sh` both give them. The copy
+/// is then signed ad hoc; the app's build signs it again with its own identity.
+///
+/// libLiteRtLm is built with `-headerpad_max_install_names`, so the longer
+/// names fit. A `<name>.source-sha256` file beside the copy records which
+/// source, patched by which version of this step, it was made from, so an
+/// unchanged source is not patched again: a fresh copy on every run would
+/// change the file Flutter embeds each time.
+Uri _stagePointedAtCompanionFrameworks(
+  Uri src,
+  Uri outDir,
+  List<String> companions,
+) {
+  final source = File.fromUri(src);
+  final dest = File.fromUri(outDir.resolve(src.pathSegments.last));
+  final marker = File('${dest.path}.source-sha256');
+  final sourceSum =
+      '${sha256.convert(source.readAsBytesSync())} framework-refs-1';
+  if (dest.existsSync() &&
+      marker.existsSync() &&
+      marker.readAsStringSync() == sourceSum) {
+    return dest.uri;
+  }
+  dest.parent.createSync(recursive: true);
+  source.copySync(dest.path);
+
+  final listing = _run('otool', ['-L', dest.path]);
+  final args = <String>[];
+  for (final line in listing.split('\n').skip(1)) {
+    final ref = line.trim().split(' ').first;
+    for (final name in companions) {
+      if (ref.endsWith('/lib$name.dylib')) {
+        args.addAll([
+          '-change',
+          ref,
+          '@rpath/$name.framework/Versions/A/$name',
+        ]);
+      }
+    }
+  }
+  if (args.isNotEmpty) {
+    _run('install_name_tool', [...args, dest.path]);
+    _run('codesign', ['--force', '--sign', '-', dest.path]);
+  }
+  marker.writeAsStringSync(sourceSum);
+  return dest.uri;
+}
+
+/// Runs [executable] and returns its stdout; a non-zero exit fails the build.
+String _run(String executable, List<String> args) {
+  final r = Process.runSync(executable, args);
+  if (r.exitCode != 0) {
+    throw StateError('$executable ${args.join(' ')} failed: ${r.stderr}');
+  }
+  return r.stdout as String;
 }

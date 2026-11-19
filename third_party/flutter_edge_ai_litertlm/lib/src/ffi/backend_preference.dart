@@ -27,7 +27,7 @@ export '../litert_lm_load_errors.dart'
 /// Hosts with no vendor at all never get here ([npuNoVendorReason]).
 ///
 /// Each vendor names its probe per operating system, and an operating system
-/// it has no probe for is a programming error: [NpuVendor.abis] decides where
+/// it has no probe for is a programming error: [NpuStack.abis] decides where
 /// a vendor is asked about at all, so a host added there without a probe here
 /// fails at once instead of borrowing another platform's answer.
 ///
@@ -36,11 +36,11 @@ export '../litert_lm_load_errors.dart'
 /// sockets, not the platform — so the Android and Windows arms are otherwise
 /// unreachable from a `flutter test` run on a Mac.
 String? npuUnreachable(
-  NpuVendor vendor,
+  NpuStack vendor,
   String operatingSystem,
   NpuProbes probes,
 ) => switch (vendor) {
-  NpuVendor.qualcomm => switch (operatingSystem) {
+  NpuStack.qualcomm => switch (operatingSystem) {
     'android' => switch (probes.androidFastRpc()) {
       null => null,
       final error =>
@@ -52,16 +52,25 @@ String? npuUnreachable(
       final error => 'the bundled Qualcomm NPU stack cannot run here: $error',
     },
     _ => throw StateError(
-      'NpuVendor.qualcomm has no device probe for $operatingSystem',
+      'NpuStack.qualcomm has no device probe for $operatingSystem',
     ),
   },
-  NpuVendor.googleTensor => switch (operatingSystem) {
+  NpuStack.googleTensor => switch (operatingSystem) {
     'android' => switch (probes.androidGoogleTensorRuntime()) {
       null => null,
       final error => 'the Google Tensor NPU cannot run here: $error',
     },
     _ => throw StateError(
-      'NpuVendor.googleTensor has no device probe for $operatingSystem',
+      'NpuStack.googleTensor has no device probe for $operatingSystem',
+    ),
+  },
+  NpuStack.mediatek => switch (operatingSystem) {
+    'android' => switch (probes.androidMediaTekRuntime()) {
+      null => null,
+      final error => 'the MediaTek NPU cannot run here: $error',
+    },
+    _ => throw StateError(
+      'NpuStack.mediatek has no device probe for $operatingSystem',
     ),
   },
   // Windows has no probe yet. What a bundle compiled for the Intel NPU does on
@@ -72,16 +81,16 @@ String? npuUnreachable(
   // bundle is no longer tried on the NPU. A probe can only be verified on
   // Intel NPU silicon, and one guessed without it could switch off the NPU on
   // the machines that have one.
-  NpuVendor.intel => switch (operatingSystem) {
+  NpuStack.intel => switch (operatingSystem) {
     'windows' => null,
     _ => throw StateError(
-      'NpuVendor.intel has no device probe for $operatingSystem',
+      'NpuStack.intel has no device probe for $operatingSystem',
     ),
   },
 };
 
 /// Why no NPU is on offer on [abi]: no vendor this package dispatches to runs
-/// there ([NpuVendor.forAbi] is empty).
+/// there ([NpuStack.forAbi] is empty).
 String npuNoVendorReason(String abi) => 'no NPU dispatch stack ships for $abi';
 
 /// Each vendor's device probe: null when it passes, else why not. One member
@@ -95,6 +104,11 @@ abstract interface class NpuProbes {
   /// Whether the Pixel system's LiteRT Edge TPU runtime resolves in this
   /// Android process: null when it opens, else the dlopen error.
   String? androidGoogleTensorRuntime();
+
+  /// Whether this device can run the MediaTek NPU and one of its NeuroPilot
+  /// adapters resolves in this Android process: null when both hold, else why
+  /// not.
+  String? androidMediaTekRuntime();
 
   /// Whether this Linux machine can run the Qualcomm NPU stack: null when it
   /// can, else why not.
@@ -113,6 +127,9 @@ final class _PlatformNpuProbes implements NpuProbes {
 
   @override
   String? androidGoogleTensorRuntime() => _androidGoogleTensorRuntimeError;
+
+  @override
+  String? androidMediaTekRuntime() => _androidMediaTekRuntimeError;
 
   @override
   String? linuxQualcommNpu() => _linuxQualcommNpuError;
@@ -264,6 +281,71 @@ String? googleTensorDeviceRefusal(String? Function(String key) property) {
   return null;
 }
 
+/// The MediaTek probe's answer: null when it passed, else why not.
+(String?,)? _mediaTekProbe;
+
+/// Whether this device can run the MediaTek NPU ([mediaTekDeviceRefusal]) and
+/// one of the NeuroPilot adapters the dispatch opens
+/// ([mediatekNeuronAdapters]) resolves in this process: null when both hold.
+/// The core Android manifest declares them optional, which opens them to this
+/// app's linker namespace on a device whose vendor exposes them.
+String? get _androidMediaTekRuntimeError => (_mediaTekProbe ??= (
+  () {
+    final refusal = mediaTekDeviceRefusal(_androidProperty);
+    if (refusal != null) return refusal;
+    final errors = <String>[];
+    for (final adapter in mediatekNeuronAdapters) {
+      try {
+        DynamicLibrary.open(adapter);
+        return null;
+      } on Object catch (e) {
+        errors.add('$adapter: $e');
+      }
+    }
+    return 'none of the NeuroPilot adapters opened in this app, so the '
+        'device does not expose its NeuroPilot runtime to apps (${errors.join('; ')})';
+  }(),
+)).$1;
+
+/// Why a device whose system properties [property] reads cannot run the
+/// MediaTek NPU, or null when it can.
+///
+/// LiteRT's own check (`isMediaTekDevice` in
+/// litert/kotlin/.../AcceleratorProvider.kt at the pin): Android 12 (API 31)
+/// or later, where the SoC manufacturer is readable, and a SoC manufacturer
+/// of `Mediatek` or `MTK`. Which SoC a bundle is compiled for is not checked
+/// here: the dispatch refuses a mismatch at engine_create.
+/// [property] answers null for a property that could not be read and an
+/// empty string for one the device does not set.
+@visibleForTesting
+String? mediaTekDeviceRefusal(String? Function(String key) property) {
+  final sdkText = property('ro.build.version.sdk');
+  if (sdkText == null) {
+    return 'the Android API level (ro.build.version.sdk) could not be read';
+  }
+  final sdk = int.tryParse(sdkText.trim());
+  if (sdk == null || sdk < 31) {
+    return 'Android API ${sdk ?? '"$sdkText"'}: the MediaTek NPU needs '
+        'Android 12 (API 31) or later';
+  }
+  final manufacturerText = property('ro.soc.manufacturer');
+  if (manufacturerText == null) {
+    return 'the SoC manufacturer (ro.soc.manufacturer) could not be read';
+  }
+  final manufacturer = manufacturerText.trim();
+  if (manufacturer.isEmpty) {
+    return 'the device does not report its SoC manufacturer '
+        '(ro.soc.manufacturer is empty), and LiteRT runs the MediaTek NPU '
+        'only where it reads Mediatek or MTK';
+  }
+  final lower = manufacturer.toLowerCase();
+  if (lower != 'mediatek' && lower != 'mtk') {
+    final model = property('ro.soc.model') ?? '';
+    return 'this is not a MediaTek SoC ($manufacturer $model)';
+  }
+  return null;
+}
+
 /// An Android system property ([key]) through `getprop`, or null when it
 /// cannot be read. Synchronous and asked once per probe.
 String? _androidProperty(String key) {
@@ -276,13 +358,17 @@ String? _androidProperty(String key) {
 }
 
 /// Where [vendor]'s NPU runs, for the notice that the NPU was not tried.
-String _whereNpuRuns(NpuVendor vendor) => switch (vendor) {
-  NpuVendor.qualcomm =>
+String _whereNpuRuns(NpuStack vendor) => switch (vendor) {
+  NpuStack.qualcomm =>
     'Qualcomm Android and Qualcomm Linux arm64 (in apps built with '
         'hooks.user_defines.flutter_edge_ai_litertlm.$qualcommNpuUserDefine: '
         'true)',
-  NpuVendor.googleTensor => 'Google Tensor G5/G6 Android devices',
-  NpuVendor.intel => 'on Windows (Intel LunarLake/PantherLake)',
+  NpuStack.googleTensor => 'Google Tensor G5/G6 Android devices',
+  NpuStack.mediatek =>
+    'MediaTek Dimensity Android devices (in apps built with '
+        'hooks.user_defines.flutter_edge_ai_litertlm.$mediatekNpuUserDefine: '
+        'true)',
+  NpuStack.intel => 'on Windows (Intel LunarLake/PantherLake)',
 };
 
 /// The backends to try, in order, for a [preferredBackend] request, the NPU
@@ -390,7 +476,7 @@ Future<({T client, PreferredBackend activeBackend})> initializeFfiRuntime<T>({
     print(
       '[flutter_edge_ai] WARNING: $logTag npu was requested, but $reason — '
       'trying ${backends.map(ffiBackendWireName).join(" -> ")} instead. NPU '
-      'runs on ${npuSentenceList(NpuVendor.values.map(_whereNpuRuns))}. '
+      'runs on ${npuSentenceList(NpuStack.values.map(_whereNpuRuns))}. '
       'InferenceModel.activeBackend names what actually ran.',
     );
   }

@@ -34,6 +34,7 @@
 //   published bundle compiles an encoder for the NPU next to a generic text
 //   model; an all-NPU build compiles both.
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_edge_ai/engine.dart' show PreferredBackend;
 
 import '../litert_lm_load_errors.dart';
@@ -368,10 +369,11 @@ List<PreferredBackend> _fallbackOrder(PreferredBackend requested) =>
 /// reports `npu`. Measured 2026-10-18 on a DDP Galaxy S24 (SM8650) with the
 /// generic Gemma 3 1B: `activeBackend == npu`, "No compiler plugin found", no
 /// dispatch or QNN library mapped, the CPU's text at 28 tokens/s against 41 on
-/// an explicit CPU. A vendor whose stack ships a LiteRT compiler plugin
-/// (Google's `litert-npu-runtime-mediatek` AAR carries one) makes that path
-/// real, and this rule then has to ask the vendor table. A file that could not
-/// be read keeps every backend.
+/// an explicit CPU. A vendor whose stack ships a LiteRT compiler plugin makes
+/// that path real, and this rule then has to ask the vendor table. Google's
+/// `litert-npu-runtime-mediatek` AAR carries one; the hook takes only its
+/// dispatch (`mediatekNpuLibs`). A file that could not be read keeps every
+/// backend.
 Set<PreferredBackend> _textBackendsAllowed(LiteRtLmBundleInfo? bundle) {
   if (bundle == null) return PreferredBackend.values.toSet();
   if (bundle.isCompiledForNpu) return {PreferredBackend.npu};
@@ -380,6 +382,13 @@ Set<PreferredBackend> _textBackendsAllowed(LiteRtLmBundleInfo? bundle) {
       ? const {PreferredBackend.gpu, PreferredBackend.cpu}
       : declared.difference(const {PreferredBackend.npu});
 }
+
+/// [_textBackendsAllowed], for the catalog test that checks the generated
+/// catalog against it.
+@visibleForTesting
+Set<PreferredBackend> textBackendsAllowedForTesting(
+  LiteRtLmBundleInfo? bundle,
+) => _textBackendsAllowed(bundle);
 
 /// Why a text model is compiled for no NPU
 /// ([LiteRtLmBundleInfo.isCompiledForNpu]).
@@ -555,7 +564,7 @@ PreferredBackend _encoderDefault(LiteRtLmSection encoder) {
 }
 
 /// Refuses a [target] NPU this package has no dispatch for on [abi]
-/// ([NpuVendor.abis]). [encoder] is the kind (vision, audio) of the encoder
+/// ([NpuStack.abis]). [encoder] is the kind (vision, audio) of the encoder
 /// compiled for it, null for the text model.
 void _checkNpuVendor(
   String path,
@@ -576,7 +585,7 @@ void _checkNpuVendor(
     LiteRtLmBundleProblem.unsupportedNpu,
     vendor == null
         ? '$what is compiled for the $target NPU. flutter_edge_ai_litertlm '
-              'runs ${npuSentenceList(NpuVendor.values.map((v) => v.label))} '
+              'runs ${npuSentenceList(NpuStack.values.map((v) => v.label))} '
               'NPU bundles only; $instead the generic bundle of this model to '
               'run it on the GPU or the CPU.'
         : '$what is compiled for the $target NPU, which runs on '

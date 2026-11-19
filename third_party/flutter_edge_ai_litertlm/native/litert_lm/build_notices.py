@@ -28,26 +28,29 @@ import urllib.request
 import zipfile
 
 # LiteRT-LM tag the native bundles are built from (build_*.sh DEFAULT_REF).
-LITERTLM_REF = "b2f686e2ed4718fb84ec398a61dd59ca0f0aff27"  # v0.18.0
+LITERTLM_REF = "7a03724cece417f1724c923b3d527b4319730841"  # v0.19.1
 # Google's Android library for the same LiteRT-LM release: its
 # THIRD_PARTY_NOTICE.txt is Google's own list for the code the runtime links.
+# PR B moves the consumer pin and regenerates NOTICES from this 0.19.0 AAR.
 LITERTLM_AAR = (
     "https://dl.google.com/android/maven2/com/google/ai/edge/litertlm/"
-    "litertlm-android/0.18.0/litertlm-android-0.18.0.aar"
+    "litertlm-android/0.19.0/litertlm-android-0.19.0.aar"
 )
 # Windows bundle: DXC runtime (build-litertlm-native*.yml $dxcVer).
 DXC_ZIP = (
     "https://github.com/microsoft/DirectXShaderCompiler/releases/download/"
     "v1.9.2602/dxc_2026_02_20.zip"
 )
-# Windows bundle: OpenVINO + oneTBB, the build LiteRT pins in
-# third_party/intel_openvino/openvino_version.bzl at the LiteRT ref.
+# Windows bundle: OpenVINO + oneTBB, the build LiteRT's
+# third_party/intel_openvino/openvino_version.bzl names once
+# patches/litert_openvino_2026_4_1.patch is applied over the LiteRT ref (the
+# workflows' $ovRelease).
+OPENVINO_VERSION = "2026.4.1"
+OPENVINO_ROOT = "openvino_toolkit_windows_2026.4.1.22982.07f9c262b05_x86_64/"
 OPENVINO_ZIP = (
     "https://storage.openvinotoolkit.org/repositories/openvino/packages/"
-    "2026.3.1/windows/"
-    "openvino_toolkit_windows_2026.3.1.22476.56d9685302d_x86_64.zip"
+    f"{OPENVINO_VERSION}/windows/{OPENVINO_ROOT[:-1]}.zip"
 )
-OPENVINO_ROOT = "openvino_toolkit_windows_2026.3.1.22476.56d9685302d_x86_64/"
 # Android opt-in: what the hook fetches (lib/src/hook/qnn_runtime.dart).
 QNN_AAR = (
     "https://repo1.maven.org/maven2/com/qualcomm/qti/qnn-runtime/2.50.0/"
@@ -167,8 +170,8 @@ def main():
             "The native LiteRT-LM runtime this package bundles statically "
             "links third-party code. The notices below are the ones Google "
             "publishes for the same release (THIRD_PARTY_NOTICE.txt in "
-            "com.google.ai.edge.litertlm:litertlm-android:0.18.0, built from "
-            "LiteRT-LM v0.18.0). They may name components that a given "
+            "com.google.ai.edge.litertlm:litertlm-android:0.19.0, built from "
+            "LiteRT-LM v0.19.0). They may name components that a given "
             "platform's build does not contain.",
             _text(google["THIRD_PARTY_NOTICE.txt"]),
         ),
@@ -186,7 +189,8 @@ def main():
             ["OpenVINO"],
             "The openvino*.dll libraries in the Windows bundle (the Intel NPU "
             "path) are Redistributables of the Intel Distribution of OpenVINO "
-            "toolkit 2026.3.1, unmodified, and are licensed under the Intel "
+            f"toolkit {OPENVINO_VERSION}, unmodified, and are licensed under the "
+            "Intel "
             "OpenVINO Distribution License below. Their third-party programs "
             "follow it.",
             _section("EULA.txt", ov[lic + "EULA.txt"]),
@@ -197,7 +201,7 @@ def main():
         _entry(
             ["oneTBB"],
             "The tbb*.dll libraries in the Windows bundle come unmodified from "
-            "the same OpenVINO 2026.3.1 distribution.",
+            f"the same OpenVINO {OPENVINO_VERSION} distribution.",
             _section("TBB-LICENSE", ov[OPENVINO_ROOT + "runtime/3rdparty/tbb/TBB-LICENSE"]),
             _section("onetbb_third-party-programs.txt",
                      ov[lic + "onetbb_third-party-programs.txt"]),

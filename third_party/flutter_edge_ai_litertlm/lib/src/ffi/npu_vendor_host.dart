@@ -1,5 +1,5 @@
 // Which vendor's NPU a load runs on ([chooseNpuVendor]) and what this process
-// can tell about each vendor ([NpuVendor]): whether this build carries its
+// can tell about each vendor ([NpuStack]): whether this build carries its
 // stack, whether the device reaches it (the vendor's probe, in
 // backend_preference.dart), and the directory LiteRT loads its dispatch from.
 // The LLM engine (litert_lm_engine.dart) and the EmbeddingGemma 2 placement
@@ -8,16 +8,20 @@
 
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:isolate';
 
+import 'package:crypto/crypto.dart' show sha256;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter_edge_ai/engine.dart' show edgeAiLog;
 
 import '../bundle/litertlm_bundle_info.dart'
-    show LiteRtLmNpuTarget, npuVendorOf;
+    show LiteRtLmBundleInfo, LiteRtLmNpuTarget, npuVendorOf;
 import '../litert_lm_load_errors.dart' show NpuDispatchUnavailableException;
 import '../npu_stacks.dart';
 import 'backend_preference.dart'
     show npuNoVendorReason, npuUnreachable, platformNpuProbes;
+import 'intel_weight_banks.dart';
 import 'npu_stack_manifest.dart';
 
 /// What choosing an NPU vendor asks of the host. The real one is
@@ -33,17 +37,17 @@ abstract interface class LiteRtLmNpuHost {
   /// Whether this build carries [vendor]'s NPU stack where LiteRT will load
   /// it ([npuStackOf]): the opt-in Qualcomm stack in NativeAssetsManifest.json,
   /// Intel's dispatch beside the executable.
-  Future<NpuStackCheck> stack(NpuVendor vendor);
+  Future<NpuStackCheck> stack(NpuStack vendor);
 
   /// Why this device cannot run [vendor]'s stack, or null when it can
   /// ([npuUnreachable]: for Qualcomm on Android, FastRPC opens; on Linux, a
   /// compute DSP the user may open, and libcdsprpc.so.1; Windows has no
   /// probe). Asked only for a vendor of [abi].
-  String? unreachable(NpuVendor vendor);
+  String? unreachable(NpuStack vendor);
 
   /// The `dispatch_lib_dir` for LiteRT ([prepareNpuDispatchDir]). Throws
   /// [NpuDispatchUnavailableException] when the stack cannot be prepared.
-  Future<String> prepareDispatchDir(NpuVendor vendor);
+  Future<String> prepareDispatchDir(NpuStack vendor);
 }
 
 /// The host this process runs on.
@@ -57,14 +61,14 @@ final class LiteRtLmPlatformNpuHost implements LiteRtLmNpuHost {
   String get abi => '${Abi.current()}';
 
   @override
-  Future<NpuStackCheck> stack(NpuVendor vendor) => npuStackOf(vendor);
+  Future<NpuStackCheck> stack(NpuStack vendor) => npuStackOf(vendor);
 
   @override
-  String? unreachable(NpuVendor vendor) =>
+  String? unreachable(NpuStack vendor) =>
       npuUnreachable(vendor, operatingSystem, platformNpuProbes);
 
   @override
-  Future<String> prepareDispatchDir(NpuVendor vendor) =>
+  Future<String> prepareDispatchDir(NpuStack vendor) =>
       prepareNpuDispatchDir(vendor);
 }
 
@@ -77,7 +81,7 @@ sealed class NpuChoice {
 /// The load runs on [vendor]'s NPU.
 final class NpuChosen extends NpuChoice {
   const NpuChosen(this.vendor);
-  final NpuVendor vendor;
+  final NpuStack vendor;
 }
 
 /// No NPU this host reaches can run the load; [reason] says why, worded for
@@ -90,9 +94,9 @@ final class NpuRefused extends NpuChoice {
 /// The one rule for which vendor's NPU a load runs on, for the LLM engine and
 /// the EmbeddingGemma 2 placement alike.
 ///
-/// The candidates are the vendors of the host's ABI ([NpuVendor.forAbi]): for a
+/// The candidates are the vendors of the host's ABI ([NpuStack.forAbi]): for a
 /// bundle compiled for an NPU ([target], its `LiteRtStamp`), only that vendor;
-/// otherwise each in [NpuVendor] declaration order. The caller refuses a
+/// otherwise each in [NpuStack] declaration order. The caller refuses a
 /// stamped vendor this package or this host has no dispatch for before it
 /// asks, so that the refusal names the vendor rather than this host's stack.
 /// For each candidate the build is asked before the device: an app that did not
@@ -107,7 +111,7 @@ Future<NpuChoice> chooseNpuVendor({
 }) async {
   final compiledFor = target == null ? null : npuVendorOf(target);
   final candidates = [
-    for (final vendor in NpuVendor.forAbi(host.abi))
+    for (final vendor in NpuStack.forAbi(host.abi))
       if (target == null || vendor == compiledFor) vendor,
   ];
   if (candidates.isEmpty) {
@@ -139,17 +143,171 @@ Future<NpuChoice> chooseNpuVendor({
 }
 
 /// What an NPU attempt hands LiteRT-LM: the `dispatch_lib_dir` its vendor
-/// prepared, and whether to turn LiteRT's HW mask update path off.
-typedef NpuDispatch = ({String dir, bool disableHwMasking});
+/// prepared, what to set `use_hw_masking_for_npu` to ([npuHwMasking]; null
+/// leaves LiteRT-LM's default), and whether the load's weight banks are to be
+/// claimed ([npuStagesWeightBanks]).
+typedef NpuDispatch = ({
+  String dir,
+  bool? useHwMasking,
+  bool stagesWeightBanks,
+});
 
-/// Whether an LLM engine on [vendor]'s NPU turns `use_hw_masking_for_npu`
-/// off. Intel: with it on, LiteRT sets up the kWH HW mask method, which Intel
-/// preview NPUs (LunarLake/PantherLake) do not fully support → CFG check
-/// failure 0xc0000409 (per Matt Kreileder's Intel NPU pipeline instructions).
-bool npuDisablesHwMasking(NpuVendor vendor) => switch (vendor) {
-  NpuVendor.qualcomm => false,
-  NpuVendor.googleTensor => false,
-  NpuVendor.intel => true,
+/// What an LLM engine on [vendor]'s NPU sets `use_hw_masking_for_npu` to for
+/// the bundle at [path] ([bundle]: null when the file could not be read); null
+/// leaves LiteRT-LM's default (true on v0.19.x), which Qualcomm, Tensor and
+/// MediaTek run on.
+///
+/// Intel: off (false), because with it on LiteRT sets up the kWH HW mask
+/// method, which Intel preview NPUs (LunarLake/PantherLake) did not fully
+/// support → CFG check failure 0xc0000409 (per Matt Kreileder's Intel NPU
+/// pipeline instructions). On, explicitly, for a bundle whose `tf_lite_aux`
+/// section is one of [intelBrokenNpuMaskAux] (Intel's public Gemma 4 26B A4B
+/// for Panther Lake), whose NPU-compiled mask graphs are wrong: the masks are
+/// then computed by the runtime. Every other Intel bundle, including the
+/// Panther Lake ones whose mask graphs are compiled for the NPU and right
+/// (Intel's 12Bs, Google's E2B `_intel_PTL`), stays off.
+///
+/// Only an aux section stamped for the Panther Lake NPU, of a listed length,
+/// is hashed ([sha256OfRange], off the calling isolate by default); a hash
+/// that cannot be read is logged and counts as unlisted.
+Future<bool?> npuHwMasking(
+  NpuStack vendor,
+  LiteRtLmBundleInfo? bundle, {
+  required String path,
+  List<BrokenNpuMaskAux> broken = intelBrokenNpuMaskAux,
+  Future<String> Function(String path, int begin, int end) sha256OfRange =
+      sha256OfFileRange,
+}) async => switch (vendor) {
+  NpuStack.qualcomm => null,
+  NpuStack.googleTensor => null,
+  NpuStack.mediatek => null,
+  NpuStack.intel => await _intelBrokenNpuMasks(
+    bundle,
+    path: path,
+    broken: broken,
+    sha256OfRange: sha256OfRange,
+  ),
+};
+
+Future<bool> _intelBrokenNpuMasks(
+  LiteRtLmBundleInfo? bundle, {
+  required String path,
+  required List<BrokenNpuMaskAux> broken,
+  required Future<String> Function(String path, int begin, int end)
+  sha256OfRange,
+}) async {
+  final aux = bundle?.sectionOf('tf_lite_aux');
+  final stamp = aux?.npuTarget;
+  if (aux == null ||
+      stamp == null ||
+      !stamp.isIntel ||
+      stamp.soc.toUpperCase() != 'PTL' ||
+      !broken.any((b) => b.length == aux.length)) {
+    return false;
+  }
+  final String digest;
+  try {
+    digest = await sha256OfRange(path, aux.begin, aux.end);
+  } on FileSystemException catch (e) {
+    // Printed in release builds too: a listed bundle that goes unrecognised
+    // runs its broken masks and degrades past ~2,048 tokens.
+    // ignore: avoid_print
+    print(
+      '[flutter_edge_ai_litertlm] NPU: could not hash the tf_lite_aux '
+      'section of $path ($e); use_hw_masking_for_npu stays false',
+    );
+    return false;
+  }
+  for (final b in broken) {
+    if (b.length == aux.length && b.sha256 == digest) {
+      edgeAiLog('[LiteRtLmEngine] NPU: ${b.file}: ${b.issue}');
+      return true;
+    }
+  }
+  return false;
+}
+
+/// A `tf_lite_aux` section known to carry broken NPU-compiled attention-mask
+/// graphs, by its length and the sha256 of its bytes.
+typedef BrokenNpuMaskAux = ({
+  int length,
+  String sha256,
+  String file,
+  String issue,
+});
+
+/// The `tf_lite_aux` sections whose NPU-compiled mask graphs are wrong, so
+/// [npuHwMasking] has the runtime compute the masks for them.
+///
+/// Hugging Face `litert-community/gemma-4-26B-A4B-it-litert-lm`,
+/// `gemma4-26B-A4B-it-Intel_PTL_NPU.litertlm` (whole file sha256
+/// `fc61159b…6c93`, created 2026-10-30): its aux mask graphs
+/// (`prefill_mask_1024`, `decode_mask`) are compiled to NPU DISPATCH_OPs in
+/// FP16, which holds the sliding-window positions exactly only up to 2,048.
+/// Measured 2026-11-13 on a Panther Lake PC (native-v0.19.1-b): text identical
+/// to a build with CPU masks up to position ~2,048 and wrong after it; with
+/// `use_hw_masking_for_npu=true` the same file was exact at 4,919 tokens and
+/// engine create did not crash. The aux sections of Intel's public and
+/// private Gemma 4 12B, Intel's private 26B and Google's Gemma 4 E2B
+/// `_intel_PTL` hash otherwise and run right without it.
+const List<BrokenNpuMaskAux> intelBrokenNpuMaskAux = [
+  (
+    length: 5806310,
+    sha256: '17accf36c4da07fcdf50abdcc43bd00f6b05d9f2eaee95fa18aaf73e67ebfe28',
+    file: 'gemma4-26B-A4B-it-Intel_PTL_NPU.litertlm',
+    issue:
+        'its tf_lite_aux attention masks are compiled for the NPU in FP16 and '
+        'are wrong past ~2,048 tokens; the runtime computes them instead '
+        '(use_hw_masking_for_npu=true)',
+  ),
+];
+
+List<BrokenNpuMaskAux> _brokenNpuMaskAuxInUse = intelBrokenNpuMaskAux;
+
+/// The list the engine's loads check: [intelBrokenNpuMaskAux], unless a test
+/// replaced it ([debugIntelBrokenNpuMaskAux]).
+List<BrokenNpuMaskAux> get brokenNpuMaskAuxInUse => _brokenNpuMaskAuxInUse;
+
+/// Replaces [brokenNpuMaskAuxInUse]; null restores [intelBrokenNpuMaskAux].
+@visibleForTesting
+set debugIntelBrokenNpuMaskAux(List<BrokenNpuMaskAux>? list) =>
+    _brokenNpuMaskAuxInUse = list ?? intelBrokenNpuMaskAux;
+
+/// The sha256 of bytes `[begin, end)` of the file at [path], read and hashed
+/// on a spawned isolate (a 5.8 MB section is milliseconds, but not on the UI
+/// isolate). Throws [FileSystemException] when the file cannot be read or ends
+/// before [end].
+Future<String> sha256OfFileRange(String path, int begin, int end) =>
+    Isolate.run(() {
+      final file = File(path).openSync();
+      try {
+        file.setPositionSync(begin);
+        // readIntoSync may return fewer bytes than asked before the end of
+        // the file (network and virtual file systems), so read until the
+        // range is consumed; only an empty read is the end of the file.
+        final bytes = Uint8List(end - begin);
+        var read = 0;
+        while (read < bytes.length) {
+          final n = file.readIntoSync(bytes, read);
+          if (n == 0) {
+            throw FileSystemException('the file ends before byte $end', path);
+          }
+          read += n;
+        }
+        return sha256.convert(bytes).toString();
+      } finally {
+        file.closeSync();
+      }
+    });
+
+/// Whether a load on [vendor]'s NPU writes weight banks to the temp directory
+/// that its process must claim (intel_weight_banks.dart). Intel: the Windows
+/// dispatch copies a bundle's shared weight pool there during the create.
+bool npuStagesWeightBanks(NpuStack vendor) => switch (vendor) {
+  NpuStack.qualcomm => false,
+  NpuStack.googleTensor => false,
+  NpuStack.mediatek => false,
+  NpuStack.intel => true,
 };
 
 /// Whether this build carries [vendor]'s NPU stack where LiteRT will load it:
@@ -157,49 +315,61 @@ bool npuDisablesHwMasking(NpuVendor vendor) => switch (vendor) {
 /// ([checkNpuStackInManifest]); for Intel, whether its dispatch is beside the
 /// executable ([checkIntelNpuStack]) — the directory LiteRT is pointed at, and
 /// a stack that answers [NpuStackCheck.unknown] there would go unchecked:
-/// Intel's [prepareNpuDispatchDir] checks nothing.
-Future<NpuStackCheck> npuStackOf(NpuVendor vendor) async => switch (vendor) {
-  NpuVendor.qualcomm => await checkNpuStackInManifest(vendor),
-  NpuVendor.googleTensor => await checkNpuStackInManifest(vendor),
-  NpuVendor.intel => checkIntelNpuStack(windowsNpuDispatchDir),
+/// Intel's [prepareNpuDispatchDir] checks nothing (it only sweeps stale weight
+/// banks).
+Future<NpuStackCheck> npuStackOf(NpuStack vendor) async => switch (vendor) {
+  NpuStack.qualcomm => await checkNpuStackInManifest(vendor),
+  NpuStack.googleTensor => await checkNpuStackInManifest(vendor),
+  NpuStack.mediatek => await checkNpuStackInManifest(vendor),
+  NpuStack.intel => checkIntelNpuStack(windowsNpuDispatchDir),
 };
 
 /// The `dispatch_lib_dir` to hand LiteRT for [vendor] on this host: the
 /// prepared Qualcomm libraries on Android ([prepareAndroidNpuDispatchDir]) and
-/// on Linux ([prepareLinuxNpuDispatchDir]), [windowsNpuDispatchDir] for Intel.
+/// on Linux ([prepareLinuxNpuDispatchDir]), [windowsNpuDispatchDir] for Intel,
+/// after deleting the weight banks of Intel loads whose process is gone.
 /// Throws [NpuDispatchUnavailableException] when the stack cannot be prepared.
 ///
 /// [operatingSystem] is `Platform.operatingSystem` unless a test names one:
 /// that getter has no override seam, so the Windows arm is otherwise
 /// unreachable from a test run on another host.
 Future<String> prepareNpuDispatchDir(
-  NpuVendor vendor, {
+  NpuStack vendor, {
   String? operatingSystem,
 }) async => switch (vendor) {
-  NpuVendor.qualcomm => switch (operatingSystem ?? Platform.operatingSystem) {
+  NpuStack.qualcomm => switch (operatingSystem ?? Platform.operatingSystem) {
     'android' => await prepareAndroidNpuDispatchDir(
       npuStackLibs(vendor, 'android'),
       vendor,
     ),
     'linux' => prepareLinuxNpuDispatchDir(),
     final os => throw StateError(
-      'NpuVendor.qualcomm has no dispatch directory on $os',
+      'NpuStack.qualcomm has no dispatch directory on $os',
     ),
   },
-  NpuVendor.googleTensor => switch (operatingSystem ??
+  NpuStack.googleTensor => switch (operatingSystem ??
       Platform.operatingSystem) {
     'android' => await prepareAndroidNpuDispatchDir(
       npuStackLibs(vendor, 'android'),
       vendor,
     ),
     final os => throw StateError(
-      'NpuVendor.googleTensor has no dispatch directory on $os',
+      'NpuStack.googleTensor has no dispatch directory on $os',
     ),
   },
-  NpuVendor.intel => switch (operatingSystem ?? Platform.operatingSystem) {
-    'windows' => windowsNpuDispatchDir,
+  NpuStack.mediatek => switch (operatingSystem ?? Platform.operatingSystem) {
+    'android' => await prepareAndroidNpuDispatchDir(
+      npuStackLibs(vendor, 'android'),
+      vendor,
+    ),
     final os => throw StateError(
-      'NpuVendor.intel has no dispatch directory on $os',
+      'NpuStack.mediatek has no dispatch directory on $os',
+    ),
+  },
+  NpuStack.intel => switch (operatingSystem ?? Platform.operatingSystem) {
+    'windows' => await _prepareIntelDispatchDir(),
+    final os => throw StateError(
+      'NpuStack.intel has no dispatch directory on $os',
     ),
   },
 };
@@ -224,7 +394,7 @@ Future<String> prepareNpuDispatchDir(
 /// from here because the build decides it.
 Future<String> prepareAndroidNpuDispatchDir(
   List<String> libs,
-  NpuVendor vendor,
+  NpuStack vendor,
 ) async {
   const bundledChannel = MethodChannel('flutter_gemma_bundled');
   final String? dir;
@@ -301,6 +471,21 @@ String prepareLinuxNpuDispatchDir() {
     }
   }
   return libDir;
+}
+
+/// [windowsNpuDispatchDir], after deleting the weight banks earlier processes
+/// left behind ([sweepStaleIntelWeightBanks]): before this load stages its
+/// own, so on a disk the last ones filled, the next one fits. On another
+/// isolate: it lists the temp directory and can delete gigabytes.
+Future<String> _prepareIntelDispatchDir() async {
+  if (Platform.isWindows) {
+    await Isolate.run(
+      () => sweepStaleIntelWeightBanks(
+        keep: Platform.environment['LITERT_OV_WEIGHTS_PATH'],
+      ),
+    );
+  }
+  return windowsNpuDispatchDir;
 }
 
 /// The directory of the running executable: where Native Assets puts a

@@ -1,3 +1,54 @@
+## 1.20.2
+- MediaTek NPU runs again on LiteRT-LM 0.19 (#848).
+
+## 1.20.1
+- Fix tool calls and thinking on NPU failing with a multi-token rollback error.
+- Fix a Windows crash on thinking turns with tools (native-v0.19.1-b, LiteRT-LM v0.19.1).
+- Load Intel's public Gemma 4 12B NPU bundle for Panther Lake on Windows.
+- Gemma 4 on the GPU defaults to FP32 activations above a 2,048-token context (LiteRT-LM #4001).
+- GPU-artisan `-gpu.litertlm` builds fail natively with a clear error; the catalog withholds them.
+- Fix Intel's public Gemma 4 26B for Panther Lake losing track past 2,048 tokens (runtime masks).
+- Require `flutter_edge_ai` >=2.6.0 <2.7.0.
+
+## 1.20.0
+- Enforce response formats with native LiteRT-LM constrained decoding.
+- Sessions open through core's `openEngineSession`; `openChat` takes the model's own type and media.
+- Native: a turn cut short by closing its session or model ends with a `StateError`.
+- `openSession` sessions are native conversations where verified: media, stop rewind, full-context recovery.
+- LiteRT-LM 0.19 / `native-v0.19.0-a` uses the status-returning C API 1.0.
+- Require `flutter_edge_ai` ^2.6.0.
+
+## 1.19.2
+- Android GPU: the #364 prefill flush is set on Adreno only; other GPUs use the engine default (#763).
+- Require `flutter_edge_ai` >=2.5.5 <2.6.0.
+
+## 1.19.1
+- The native library loads and engine settings are made off the calling isolate (#756).
+- Model catalog: `LiteRtLmModels` and `LiteRtEmbedders`, every LiteRT build pinned to its commit (#734).
+- `LiteRtBindings` binds the opaque-options calls the speech-to-text GPU options use (#747).
+- The option-scoring self-check runs in debug and profile builds only.
+- `InferenceModel.createDecider` scores on the GPU too; the NPU stays refused.
+- Require `flutter_edge_ai` ^2.5.5.
+
+## 1.19.0
+- EmbeddingGemma 2 text on the GPU on Linux x64; image and audio towers stay on CPU.
+- Windows: Gemma 4 12B on an Intel GPU answers prompts under 512 tokens (`native-v0.18.0-h`, LiteRT-LM#4083).
+- macOS: apps with Swift Package Manager on need no Podfile block; requires macOS 14 (#689).
+- Require `flutter_edge_ai` ^2.5.4.
+
+## 1.18.0
+- `LiteRtLmEngine(thinkingTokenBudget:)` caps the thinking of each generation with thinking on (native).
+- Another package's libLiteRtLm in the app is refused at load with the cause and the fix (#722).
+
+## 1.17.0
+- MediaTek NPU on Android, opt-in with `mediatek_npu: true`; run on a Dimensity 9300+ (MT6989).
+- Windows Intel NPU on OpenVINO 2026.4.1 (`native-v0.18.0-g`): Intel's 12B loads; stale `%TEMP%` banks are deleted.
+- Windows: LiteRT-LM's native log follows a redirected stderr (`app.exe 2> err.log`).
+- A macOS app that cannot load LiteRT-LM is told why and how to fix it (#689).
+- macOS and Linux debug builds: `print` output stays in `flutter run` after a model loads.
+- Docs: which Gemma 3 bundles lose prefill chunks on the NPU (LiteRT-LM#3508).
+- Require `flutter_edge_ai` ^2.5.1.
+
 ## 1.16.0
 - `InferenceModel.createDecider` on CPU, natively, from a `.litertlm`'s `litetune.decision` section.
 - Several open models at once (`FlutterEdgeAi.openModel`).
