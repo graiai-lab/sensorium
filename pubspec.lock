@@ -239,17 +239,17 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_edge_ai
-      sha256: "97081efbd468be50d089a6f065b6b3f9910744274365efdf4e47f99db1e38e70"
+      sha256: "6718574603a0f9afbc14603fa17335a814756079bd4c3220fbbc96277161cdd6"
       url: "https://pub.dev"
     source: hosted
-    version: "2.5.0"
+    version: "2.6.0"
   flutter_edge_ai_litertlm:
     dependency: "direct main"
     description:
       path: "third_party/flutter_edge_ai_litertlm"
       relative: true
     source: path
-    version: "1.16.0"
+    version: "1.20.2"
   flutter_keyboard_visibility_linux:
     dependency: transitive
     description:

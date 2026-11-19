@@ -144,7 +144,7 @@ class _GemmaAsrTestScreenState extends State<GemmaAsrTestScreen> {
     if (_model == null) return;
     final wav = await _loadWavFromAsset(clip.assetPath);
 
-    final chat = await _model!.createChat(
+    final chat = await _model!.openChat(
       temperature: 0,
       // flutter_edge_ai 2.2+ takes unset sampling from the model file;
       // these are flutter_gemma 1.x's defaults, which every number here used.

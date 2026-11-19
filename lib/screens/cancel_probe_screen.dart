@@ -110,6 +110,10 @@ class _CancelProbeScreenState extends State<CancelProbeScreen> {
                 randomSeed: 1,
                 modelType: ModelType.gemmaIt,
               )
+            // The probe's other arm is createChat on purpose: it measures
+            // the single-native-conversation path, deprecated in
+            // flutter_edge_ai 2.6.0 and removed in 3.0.0.
+            // ignore: deprecated_member_use
             : await model.createChat(
                 temperature: 0.1,
                 // Explicit: unset sampling now comes from the model file.

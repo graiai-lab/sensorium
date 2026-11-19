@@ -16,10 +16,10 @@ dependencies:
   flutter:
     sdk: flutter
   # flutter_gemma was renamed flutter_edge_ai at 1.11.4 (2026-10).
-  flutter_edge_ai: 2.5.0
+  flutter_edge_ai: 2.6.0
   # The .litertlm engine is opt-in: FlutterEdgeAi.initialize must be given
   # it or every load throws "No inference engine can handle this model".
-  # Path-vendored 1.16.0 with one patch (see third_party/README.md): an
+  # Path-vendored 1.20.2 with one patch (see third_party/README.md): an
   # openSession session can be seeded with completed turns, for resuming a
   # killed note. The cancel patch 1.6.1 carried is gone: upstream fixed the
   # stopped chat in 1.8.1 and rewinds a stopped turn since 1.15.0.

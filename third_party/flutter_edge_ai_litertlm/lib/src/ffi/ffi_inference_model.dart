@@ -816,6 +816,23 @@ class FfiInferenceModelSession extends InferenceModelSession
     }
   }
 
+  /// SENSORIUM PATCH: seed this session with completed turns. True when the
+  /// session can: an `openSession` session, native
+  /// ([RecoveringConversationHandle]) or virtual. False for any other handle.
+  bool seedHistory(List<({String role, String text})> turns) {
+    _assertNotClosed();
+    final h = handle;
+    if (h is RecoveringConversationHandle) {
+      h.seedHistory(turns);
+      return true;
+    }
+    if (h is _VirtualConversationHandle) {
+      h.seedHistory(turns);
+      return true;
+    }
+    return false;
+  }
+
   @override
   Future<void> addQueryChunk(Message message) async {
     _assertNotClosed();
@@ -1607,6 +1624,29 @@ class RecoveringConversationHandle implements ConversationHandle {
           )
           as Map<String, Object?>;
 
+  /// SENSORIUM PATCH (third_party/README.md): replace this session's history
+  /// with completed [turns] (`role` 'user' or 'assistant'). The next turn
+  /// rebuilds the native conversation from them as a `messages_json`
+  /// preface, through the same [_recover] path a stopped turn takes, with
+  /// nothing to rewind. Lets a note killed mid-way carry on at its next turn
+  /// with the history an uninterrupted run would have had.
+  void seedHistory(List<({String role, String text})> turns) {
+    if (_closed) throw StateError('Conversation handle is closed');
+    if (_inFlight) throw StateError('seedHistory during a turn');
+    _history
+      ..clear()
+      ..addAll([
+        for (final t in turns)
+          t.role == 'user'
+              ? _message(t.text, null, null)
+              : _VirtualConversationHandle._assistantTurn(t.text, ''),
+      ]);
+    _stopped = true;
+    _stoppedReply = null;
+    _takeBack = false;
+    _rebuildBecause = 'sensorium seeded the history';
+  }
+
   @override
   Future<int?> tokenCount(String text) => _live.tokenCount(text);
 
@@ -1946,6 +1986,25 @@ class _VirtualConversationHandle implements ConversationHandle {
             ),
           )
           as Map<String, Object?>;
+
+  /// SENSORIUM PATCH (third_party/README.md): replace this session's history
+  /// with completed [turns] (`role` 'user' or 'assistant'), so the next turn
+  /// rebuilds the native conversation from them as its preface, the same
+  /// way a session switch or a cancelled turn rebuilds.
+  void seedHistory(List<({String role, String text})> turns) {
+    if (_closed) throw StateError('Conversation handle is closed');
+    _history
+      ..clear()
+      ..addAll([
+        for (final t in turns)
+          t.role == 'user'
+              ? _userMessage(t.text, null, null)
+              : _assistantTurn(t.text, ''),
+      ]);
+    // Drop a live native conversation that belongs to this session: it holds
+    // the old history. If none is live this is a no-op.
+    client.releaseVirtualConversation(token);
+  }
 
   @override
   void cancelGeneration() {

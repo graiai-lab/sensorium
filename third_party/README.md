@@ -77,10 +77,13 @@ One process, ONE ONNX Runtime: the copy vendored by sherpa_onnx_android
 
 ## flutter_edge_ai_litertlm (one patch: seed a session's history)
 
-A byte copy of pub.dev `flutter_edge_ai_litertlm` 1.16.0 (2026-10-20; the
-package was `flutter_gemma_litertlm` until 1.8.6) plus ONE patch, marked
-`SENSORIUM PATCH` in `lib/flutter_edge_ai_litertlm.dart` and
-`lib/src/ffi/ffi_inference_model.dart`.
+A byte copy of pub.dev `flutter_edge_ai_litertlm` 1.20.2 (2026-11-17; archive
+sha256 46a1882bb0ee3f6d8c581f2811b7a27c9568602f543ed4e89bd0dfa031c2556f;
+LiteRT-LM 0.19, native-v0.19.1-c; the package was `flutter_gemma_litertlm`
+until 1.8.6) plus ONE patch, marked `SENSORIUM PATCH` in
+`lib/flutter_edge_ai_litertlm.dart` and `lib/src/ffi/ffi_inference_model.dart`.
+The byte copy is its own commit, so `git diff <that commit> -- third_party/`
+shows the patch alone.
 
 ### The patch
 
@@ -89,22 +92,29 @@ session's history with completed turns (user and assistant text), so the
 next turn rebuilds the native conversation from them. It is how a note
 killed mid-way carries on at its next turn with the history an
 uninterrupted run would have had (PLAN.md 16.5b). The library export of
-`FfiInferenceModelSession` lets the app reach it. 1.16.0 keeps history as
-whole messages, so user turns go in through the library's own
-`_userMessage` and assistant turns through `_assistantTurn`.
+`FfiInferenceModelSession` lets the app reach it.
+
+Since 1.20.0 an `openSession` session is backed either natively
+(`RecoveringConversationHandle`, one native conversation per session, where
+LiteRT-LM 0.19 is verified) or virtually (`_VirtualConversationHandle`, history
+in Dart, as on 0.18). The patch covers both. Native: the seeded turns replace
+the handle's history and mark it for recovery, so its next turn goes through
+the library's own `_recover` -> `_rebuild`, which reopens the conversation with
+the history as a `messages_json` preface. Virtual: as before, history replaced
+and the live shared conversation released. Tested over fake conversations in
+`test/third_party/seed_history_test.dart` (fails with the patch's recovery
+mark removed).
 
 ### The cancel patch is gone
 
 1.6.1 carried a second patch: after `stopGeneration()` mid-turn, every
 later send on that conversation returned nothing (measured 2026-09-17 on the
-OnePlus with `/cancel-probe`; in a multipass note it silently dropped every
-section after a loop-guard stop). Upstream fixed it: 1.8.1 "A chat stopped
-mid-reply answered every later message with nothing (#325)", and 1.15.0
-rewinds a stopped turn in place. NOT YET re-measured on the phone with
-`/cancel-probe` on 1.16.0; that is the check that this was safe to drop.
+OnePlus with `/cancel-probe`). Upstream fixed it (1.8.1, #325), rewinds a
+stopped turn in place since 1.15.0, and since 1.20.0 recovers native
+`openSession` sessions the same way. NOT YET re-measured on the phone with
+`/cancel-probe` on 1.20.2.
 
 ### Upstream
 
-No history-seeding API in 1.16.0 (`_history` is private to the session
+No history-seeding API in 1.20.2 (`_history` is private to the session
 handles). When one appears, use it and delete this copy.
-

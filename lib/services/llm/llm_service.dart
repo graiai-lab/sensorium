@@ -514,7 +514,7 @@ class LlmService extends ChangeNotifier {
           : null;
       final userTurn = splitAt > 0 ? prompt.substring(splitAt) : prompt;
 
-      chat = await _model!.createChat(
+      chat = await _model!.openChat(
         temperature: 0.1,
         topK: _topK,
         randomSeed: _randomSeed,

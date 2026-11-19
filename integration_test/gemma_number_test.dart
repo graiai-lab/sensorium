@@ -72,7 +72,7 @@ void main() {
       );
 
       // Mirror llm_service.dart generateStream(): temp 0.1, gemmaIt (greedy).
-      final chat = await model.createChat(
+      final chat = await model.openChat(
         temperature: 0.1,
         // flutter_edge_ai 2.2+ takes unset sampling from the model file;
         // these are flutter_gemma 1.x's defaults, which every number here used.
