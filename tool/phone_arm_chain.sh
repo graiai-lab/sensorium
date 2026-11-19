@@ -19,18 +19,24 @@ LOG="${LOG:?set LOG}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 PKG=ai.graiai.sensorium
 MAX_RELAUNCH=5
+# Every adb call targets the phone by serial. A bare `adb` fails with "more
+# than one device" as soon as anything else attaches: on 2026-11-19 an
+# emulator another session started at 17:01 made get-state fail, and the
+# chain sat "waiting for the phone" while the phone was still connected.
+SERIAL="${SERIAL:-3C15B1003EJ00000}"
+export ANDROID_SERIAL="$SERIAL"
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 
 wait_phone() {
   local n=0
   until [ "$(adb get-state 2>/dev/null)" = device ]; do
-    [ $((n % 10)) -eq 0 ] && say "waiting for the phone"
+    [ $((n % 10)) -eq 0 ] && say "waiting for the phone $SERIAL: $(adb get-state 2>&1 | tr -d '\r')"
     n=$((n + 1)); sleep 60
   done
 }
 
 rows_now() {
-  "$HERE/tool/phone_multipass_arm.sh" status 2>/dev/null | tail -n 1 \
+  "$HERE/tool/phone_multipass_arm.sh" status "$SERIAL" 2>/dev/null | tail -n 1 \
     | sed -nE 's#.*: ([0-9]+)/40 rows#\1#p'
 }
 
@@ -65,8 +71,8 @@ while read -r -u 3 apk label arm note prefix cases ncases _ref; do
       adb shell am start -n "$PKG/.MainActivity" > /dev/null
     fi
   done
-  "$HERE/tool/phone_multipass_arm.sh" pull >> "$LOG" 2>&1 || say "$arm: PULL FAILED"
-  "$HERE/tool/phone_multipass_arm.sh" score >> "$LOG" 2>&1 || say "$arm: SCORE FAILED"
+  "$HERE/tool/phone_multipass_arm.sh" pull "$SERIAL" >> "$LOG" 2>&1 || say "$arm: PULL FAILED"
+  "$HERE/tool/phone_multipass_arm.sh" score "$SERIAL" >> "$LOG" 2>&1 || say "$arm: SCORE FAILED"
   say "ARM $arm done"
 done 3< "$PLAN"
 
