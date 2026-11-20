@@ -111,8 +111,18 @@ mark removed).
 later send on that conversation returned nothing (measured 2026-09-17 on the
 OnePlus with `/cancel-probe`). Upstream fixed it (1.8.1, #325), rewinds a
 stopped turn in place since 1.15.0, and since 1.20.0 recovers native
-`openSession` sessions the same way. NOT YET re-measured on the phone with
-`/cancel-probe` on 1.20.2.
+`openSession` sessions the same way. Re-measured on the OnePlus with
+`/cancel-probe` on 1.20.2 (2026-11-19, va_L538, stop at token 30 of turn 1,
+`tool/cancel_probe_arms.sh`):
+
+| arm | turn 1 | turn 2 | turn 3 |
+|---|---|---|---|
+| openChat, no stop | 164 tok, 42.6 s | 88 tok, 9.6 s | 28 tok, 4.2 s |
+| openChat, stop | 31 tok, 32.2 s | 134 tok, 13.5 s | 28 tok, 4.2 s |
+| createChat, stop | 31 tok, 30.1 s | 134 tok, 15.4 s | 28 tok, 4.2 s |
+
+No errors. A stopped turn no longer kills the conversation on either path
+(on 1.6.1 unpatched, turns 2 and 3 returned 0 tokens).
 
 ### Upstream
 
