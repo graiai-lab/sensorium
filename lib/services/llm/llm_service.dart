@@ -264,8 +264,12 @@ class LlmService extends ChangeNotifier {
   /// Shortest looped unit the guard looks for, in characters.
   static const int repetitionMinPeriod = 10;
 
-  /// Longest looped unit the guard looks for, in characters.
-  static const int repetitionMaxPeriod = 200;
+  /// Longest looped unit the guard looks for, in characters. Was 200 until
+  /// va_N685 (phone, flutter_edge_ai 2.5.0 and 2.6.0, 2026-11-19) looped on
+  /// a 769-character unit until the context filled. At 1000 the guard trips
+  /// on 4 of 14,784 stored multipass sections, all true loops (thalamus
+  /// `harness/guard_max_period_census.py`); 500 misses N685.
+  static const int repetitionMaxPeriod = 1000;
 
   /// Contiguous exact copies of a unit that make a loop.
   static const int repetitionCopies = 3;
@@ -287,7 +291,7 @@ class LlmService extends ChangeNotifier {
   }
 
   /// True when [output] ends in three contiguous EXACT copies of one unit
-  /// of 10-200 characters: the signature of a degenerate loop.
+  /// of 10-1000 characters: the signature of a degenerate loop.
   ///
   /// All five true loops held in full (13K-28K chars; thalamus
   /// `reports/guard_periodic_validation.log`) are exactly periodic, period
