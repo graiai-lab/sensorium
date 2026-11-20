@@ -10,7 +10,12 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 L="$HERE/fusion_debug/cancel_probe"
 mkdir -p "$L"
 F="$L/logcat_${LABEL}_$(date +%H%M%S).txt"
-adb -s "$SERIAL" logcat -v time flutter:V '*:S' > "$F" 2>&1 &
+# Only this run's lines: without -T, logcat replays its buffer, and an earlier
+# run's DONE line ends the watch at once (2026-11-19, open:stop arm). SINCE
+# (phone clock, "MM-DD HH:MM:SS.mmm") lets a caller start before the launch.
+SINCE="${SINCE:-$(adb -s "$SERIAL" shell "date '+%m-%d %H:%M:%S.000'" | tr -d '\r')}"
+adb -s "$SERIAL" logcat -v time -T "$SINCE" \
+  flutter:V '*:S' > "$F" 2>&1 &
 LOGCAT=$!
 trap 'kill $LOGCAT 2>/dev/null' EXIT
 # Structural patterns (our own log tags), case-sensitive on purpose.
