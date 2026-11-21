@@ -94,6 +94,11 @@ class _SessionConversation implements LlmConversation {
       );
     }
     _service._status('Turn: sending ${text.length} chars...');
+    // This turn's own tokens. `_currentOutput` runs across the whole
+    // conversation, so a failed turn that returned it put every earlier
+    // section into its own (va_N685, flutter_edge_ai 2.6.0, 2026-11-19).
+    final turnText = StringBuffer();
+    var turnTokens = 0;
     try {
       await _session.addQueryChunk(Message.text(text: text, isUser: true));
       final tokens = LlmService.filterTurn(_session.getResponseAsync());
@@ -102,6 +107,8 @@ class _SessionConversation implements LlmConversation {
         stop: _session.stopGeneration,
         stopRequested: () => _service._stopRequested,
         onToken: (t) {
+          turnText.write(t);
+          turnTokens++;
           _service._currentOutput += t;
           onToken?.call(t);
         },
@@ -116,10 +123,10 @@ class _SessionConversation implements LlmConversation {
     } on Exception catch (e) {
       _service._status('Turn error: $e');
       return TurnResult(
-        text: _service._currentOutput,
+        text: turnText.toString(),
         looped: false,
         cancelled: false,
-        tokens: 0,
+        tokens: turnTokens,
         elapsedMs: 0,
         error: e.toString(),
       );
@@ -158,6 +165,14 @@ class LlmService extends ChangeNotifier {
   bool _repetitionDetected = false;
 
   LlmService(this.modelManager);
+
+  /// A conversation over [session] exactly as [openConversation] builds it,
+  /// so a test can drive [LlmConversation.ask] over a fake session.
+  @visibleForTesting
+  static LlmConversation conversationOverSession(
+    LlmService service,
+    InferenceModelSession session,
+  ) => _SessionConversation(service, session);
 
   bool get isGenerating => _isGenerating;
   String get currentOutput => _currentOutput;
