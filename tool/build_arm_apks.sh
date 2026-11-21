@@ -6,12 +6,16 @@
 # (../sensorium-build-<ref>) so ../lens and ../thalamus resolve as they do
 # here. The APK goes to the plan's first column; keep it out of /tmp, which a
 # reboot clears (the 2026-10-21 chain lost all four APKs that way).
+# BACKEND and ACTIVATION default to gpu / float32, the shipped setting; a
+# CPU plan builds with BACKEND=cpu ACTIVATION= (empty: the model's own).
 # Every step is a line in LOG. Usage:
-#   LOG=<file> tool/build_arm_apks.sh <plan-file>
+#   LOG=<file> [BACKEND=cpu ACTIVATION=] tool/build_arm_apks.sh <plan-file>
 set -u
 PLAN="${1:?plan file}"
 LOG="${LOG:?set LOG}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
+BACKEND="${BACKEND-gpu}"
+ACTIVATION="${ACTIVATION-float32}"
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 
 while read -r -u 3 apk label arm note prefix cases ncases ref; do
@@ -23,9 +27,9 @@ while read -r -u 3 apk label arm note prefix cases ncases ref; do
     git -C "$HERE" worktree add --detach "$tree" "$ref" >> "$LOG" 2>&1 \
       || { say "$arm: worktree for $ref FAILED"; continue; }
   fi
-  say "BUILD $arm ($label, $note, $prefix) from $ref"
+  say "BUILD $arm ($label, $note, $prefix) from $ref, backend ${BACKEND:-cpu} activation ${ACTIVATION:-default}"
   (cd "$tree" && flutter pub get >> "$LOG" 2>&1 \
-    && BACKEND=gpu ACTIVATION=float32 ARM_LABEL="$label" ARM="$arm" \
+    && BACKEND="$BACKEND" ACTIVATION="$ACTIVATION" ARM_LABEL="$label" ARM="$arm" \
        NOTE_TYPE="$note" CASE_PREFIX="$prefix" CASES="$cases" \
        tool/phone_multipass_arm.sh build >> "$LOG" 2>&1) \
     || { say "$arm: BUILD FAILED"; continue; }
