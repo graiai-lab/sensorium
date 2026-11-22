@@ -21,7 +21,8 @@ real transcripts where stated. Counts are unique case IDs in `results/`
 2,538 drug names the app uses to check drug words in transcripts. Built from
 UMLS 2025AB terms, kept when a token also appears in the ClinCalc Top 300
 generic list, RxNorm brand names, or open protocol texts (WVEMS Protocols 2026,
-CC BY-SA 4.0; the ProtocolBook, CC BY-SA 4.0). 279 of the terms come only from
+CC BY-SA 4.0; the ProtocolBook, CC BY-SA 4.0; the WHO Pocket Book of Hospital
+Care for Children 2013, read locally, its text not included). 279 of the terms come only from
 UMLS sources with extra restrictions; the UMLS licence allows its content as an
 integral part of an application.
 
