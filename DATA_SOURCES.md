@@ -16,6 +16,17 @@ real transcripts where stated. Counts are unique case IDs in `results/`
 | MTExamples | 4 (psychiatric and OB-GYN discharge; source match confirmed for none of the four by text) | Copyright mtexamples.com; for informational and educational purposes | Sample reports from [www.mtexamples.com](https://www.mtexamples.com) |
 | Ward cases (`ward_1` to `ward_4`, versions) | 15 | Ours | Written for this project as test cases (4 prior notes and 4 dictations, thalamus commit b39f53de1, 2026-04-21); no published source |
 
+## Test audio (`assets/test_audio/`)
+
+Six clips cut from public benchmark recordings, used by tests and the in-app
+test screens. All are simulated or enacted encounters.
+
+| Clips | Source | Licence | Credit |
+|---|---|---|---|
+| `figshare_osce_30s.wav`, `figshare_osce_60s.wav`, `osce_quiet_collapse_res0023_130s.wav`, `osce_quiet_collapse_res0189_100s.wav` | OSCE respiratory interviews | CC0 1.0 (figshare article 16550013) | Fareez F, Parikh T, Wavell C, et al. Sci Data. 2022;9:313. doi:10.1038/s41597-022-01423-1 |
+| `primock57_30s.wav` | PriMock57 | CC BY 4.0 | Papadopoulos Korfiatis A, Moramarco F, Sarac R, Savkov A. ACL 2022. doi:10.18653/v1/2022.acl-short.65 |
+| `nazmulkazi_30s.wav` | Kazi et al. psychiatric dataset | CC BY 4.0 | Kazi N, Kuntz M, Kanewala U, Kahanda I. Zenodo. 2020. doi:10.5281/zenodo.4279041 |
+
 ## Drug vocabulary (`assets/vocab/drug-vocabulary.tsv`)
 
 2,538 drug names the app uses to check drug words in transcripts. Built from

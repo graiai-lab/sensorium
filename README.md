@@ -57,9 +57,9 @@ Hugging Face (`litert-community/gemma-4-E4B-it-litert-lm`) and the
 sherpa-onnx speech models from their Hugging Face pages on first use; see
 `lib/services/model_download_service.dart` and
 `lib/services/llm/model_manager.dart`. MedASR is gated on Hugging Face under
-Google's Health AI Developer Foundations terms, which you accept there. The Whisper large-v3 q8_0 file has no
-public host; build it with the fork's `whisper-quantize`. Without the MDM
-model, MDM marking is unavailable and everything else works.
+Google's Health AI Developer Foundations terms, which you accept there. The
+Whisper large-v3 q8_0 file has no public host; build it with the fork's
+`whisper-quantize`. MDM marking needs the MDM model, which is not public.
 
 ## Licence
 
