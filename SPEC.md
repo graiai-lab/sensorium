@@ -24,7 +24,7 @@ management, the Gemma runtime, MDM NER, and debug capture:
 1. **Audio capture**: Microphone → VAD segments speech into utterances. Pre-roll buffer (500ms) captures utterance starts. Force-flushes at 20 seconds.
 2. **Multi-pass ASR**: Each VAD segment is decoded by Parakeet-TDT-0.6b-v2 (primary) plus the MedASR and paraformer-en correctors, concurrently on their own worker isolates.
 3. **Targeted fusion (v4)**: The corrector outputs refine the Parakeet transcript only in error regions and targeted categories (drug terms via MedASR, negation/numerics via paraformer-en) — not blanket word voting. Result: a single fused transcript.
-4. **Note generation (NoteGenerationService)**: Transcript → Gemma 4 E4B via flutter_gemma → clinical note. Routes by transcript length:
+4. **Note generation (NoteGenerationService)**: Transcript → Gemma 4 E4B via flutter_edge_ai → clinical note. Routes by transcript length:
    - **≤ 17KB** (≈ 5000 tokens): single-pass note-type prompt, tokens stream directly into the note editor.
    - **> 17KB**: map-reduce. TranscriptChunker splits the transcript at speaker-turn boundaries into ~15KB chunks; each chunk is summarized into a partial note (silently); all partials are consolidated by a merge prompt (final merge streams into the editor).
    - **With previousNote** (follow-up, daily SOAP, multi-day inpatient): after today's note is generated, a prior-note-merge prompt combines it with the previous note using section-aware precedence (today wins on conflict; prior persists when today is silent). Final stream is the merged current-state note.
@@ -292,9 +292,9 @@ LlmService.generateStream(prompt) → Stream<String> (token by token)
 
 ### Model
 - Gemma 4 E4B (base model, NOT fine-tuned — fine-tuning made it worse)
-- Via flutter_gemma 0.13.0 (Google AI Edge SDK, LiteRT format)
+- Via flutter_edge_ai 2.6.0 (LiteRT-LM 0.19, LiteRT format; flutter_gemma until 2026-11-21)
 - Pre-exported from `litert-community/gemma-4-E4B-it-litert-lm` (3.65GB)
-- 8192 context window, GPU backend
+- 8192 context window, CPU backend (GPU float32 2026-10-06 to 2026-11-21; on flutter_edge_ai 2.6.0 the GPU path invented more, thalamus `reports/engine_ab_edgeai26_cpu_verdicts_2026-11-21.md`)
 - Generation params: temperature 0.7, topK 40, topP 0.95
 
 ### SOAP Sections
@@ -483,7 +483,7 @@ Ported verbatim from `thalamus/prompt_iteration/spot_weld_scanner.py` (validated
 
 ### Model & Prompt
 
-Same Gemma 4 E4B via flutter_gemma as Stage 3. Prompt is `ClinicalPrompts.spotWeld(priorNote, dictation)`, ported unchanged from `thalamus/prompt_iteration/spot_weld.py` `SPOT_WELD_PROMPT_V4`. Includes rule blocks for medication changes, fact updates, problem linkage, and hardened preservation.
+Same Gemma 4 E4B via flutter_edge_ai as Stage 3. Prompt is `ClinicalPrompts.spotWeld(priorNote, dictation)`, ported unchanged from `thalamus/prompt_iteration/spot_weld.py` `SPOT_WELD_PROMPT_V4`. Includes rule blocks for medication changes, fact updates, problem linkage, and hardened preservation.
 
 ### Behaviors
 
@@ -625,7 +625,7 @@ Output: streamed markdown with EXACTLY six sections:
 
 ### Model & Prompt
 
-Gemma 4 E4B via flutter_gemma (same LlmService as Stage 3; CPU backend — the GPU
+Gemma 4 E4B via flutter_edge_ai (same LlmService as Stage 3; CPU backend — the GPU
 digit-corruption issue is disqualifying for a report full of doses and timestamps).
 Prompt ported from the calyx bakeoff (`calyx/experiments/audio_direct_review/scripts/`,
 text-feedback SYSTEM string), with the attribution caveat adapted: the on-device
@@ -685,7 +685,7 @@ And no MDM analysis is offered
 
 ## Architecture Constraints
 
-- **All inference on-device**: No cloud API calls. ONNX Runtime for NER, flutter_gemma for LLM, sherpa-onnx for conversation/dictation ASR, whisper.cpp fork for sim ASR.
+- **All inference on-device**: No cloud API calls. ONNX Runtime for NER, flutter_edge_ai for LLM, sherpa-onnx for conversation/dictation ASR, whisper.cpp fork for sim ASR.
 - **lens/dart package**: Shared between conversation NER and MDM NER. Provides OrtBridge (FFI), BpeTokenizer, BioDecoder, LensEntityExtractor.
 - **Native libraries**: `liblens_ort.so` (C wrapper around ONNX Runtime C API; reuses sherpa-onnx's bundled `libonnxruntime.so`); `libwhisper.so` + ggml trio + `libsensorium_whisper_shim.so` (whisper.cpp fork, arm64-v8a, Stage 8).
 - **Model sizes**: ~600MB per NER model, ~3.4GB for Gemma Q4, 1.65GB whisper large-v3 q8 (sim mode, download-on-demand). Total ~6.3GB with sim mode installed.
@@ -697,7 +697,7 @@ And no MDM analysis is offered
 ### Always do
 - Run `flutter test` before committing
 - Keep test scopes tight: one behavior per test
-- Use the actual inference path (lens/dart, flutter_gemma) — never mock the model
+- Use the actual inference path (lens/dart, flutter_edge_ai) — never mock the model
 
 ### Ask first
 - Changes to model file paths or loading logic

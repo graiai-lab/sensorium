@@ -1,10 +1,16 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_gemma/core/extensions.dart' show ModelThinkingFilter;
-import 'package:flutter_gemma/flutter_gemma.dart';
-import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart'
+import 'package:flutter_edge_ai/flutter_edge_ai.dart';
+import 'package:flutter_edge_ai_litertlm/flutter_edge_ai_litertlm.dart'
     show FfiInferenceModelSession;
 import 'package:sensorium/services/llm/model_manager.dart';
+
+// flutter_edge_ai 2.2+ takes any sampling value left unset from the model
+// file (Gemma's: temperature 1.0, topK 64, topP 0.95), so greedy decoding
+// must be asked for. These are flutter_gemma 1.x's defaults, which every
+// note measured before the 2026-10-21 migration was generated with.
+const int _topK = 1;
+const int _randomSeed = 1;
 
 /// What one turn of an [LlmConversation] produced.
 class TurnResult {
@@ -187,37 +193,36 @@ class LlmService extends ChangeNotifier {
   /// (DenisovAV/flutter_gemma#520 review).
   PreferredBackend? get activeBackend => _model?.activeBackend;
 
-  /// True while [loadModelWithFallback] asks for the GPU at float32 first.
+  /// The backend [loadDefaultModel] asks for.
   ///
-  /// A flag a unit test can read: a test has no engine, so it cannot observe
-  /// which backend a real load chose.
-  static const bool gpuFloat32IsDefault = true;
+  /// A constant a unit test can read: a test has no engine, so it cannot
+  /// observe which backend a real load chose.
+  ///
+  /// CPU SINCE 2026-11-21, on flutter_edge_ai 2.6.0. MEASURED on this phone,
+  /// one run each, the same 40 VA follow-up and 40 admission cases:
+  ///   VA follow-up  CPU recall 0.848, GPU float32 0.842; wrong or invented
+  ///                 lines CPU 2, GPU about 10 (one reversed symptom)
+  ///   Admission     CPU 0.882, GPU 0.888; invented denials CPU 6 lines,
+  ///                 GPU 9 (flutter_gemma 1.11.4 on GPU: 3)
+  ///   about 150 s a note on CPU against about 95 s on GPU
+  /// (thalamus reports/engine_ab_edgeai26_cpu_verdicts_2026-11-21.md). The
+  /// GPU path on 2.6.0 invents more; why is being measured. The GPU float32
+  /// load stays available through [loadModel] for harness arms.
+  static const PreferredBackend defaultBackend = PreferredBackend.cpu;
 
-  /// Loads the model on the GPU at float32 activations, falling back to CPU.
-  ///
-  /// The fallback is not the SDK's silent one: this checks [activeBackend]
-  /// after the load and RELOADS on CPU when the GPU engine did not come up,
-  /// so a device that cannot give us a float32 GPU engine still works.
-  Future<bool> loadModelWithFallback() async {
-    final gpu = await loadModel(
-      backend: PreferredBackend.gpu,
-      activationDataType: ActivationDataType.float32,
-    );
-    if (gpu && activeBackend == PreferredBackend.gpu) return true;
-    debugPrint('[llm] GPU float32 unavailable (got $activeBackend); CPU');
-    return loadModel();
-  }
+  /// Loads the model on [defaultBackend], at the model's own activations.
+  Future<bool> loadDefaultModel() => loadModel();
 
   Future<bool> loadModel({
-    PreferredBackend backend = PreferredBackend.cpu,
+    PreferredBackend backend = defaultBackend,
     ActivationDataType? activationDataType,
   }) async {
     modelManager.setStatus(ModelStatus.loading);
 
     try {
-      // GPU WITH FLOAT32 ACTIVATIONS IS THE DEFAULT since 2026-10-06, through
-      // loadModelWithFallback. The bare default here stays CPU so a caller
-      // that asks for nothing gets the safe path.
+      // The app loads on CPU (loadDefaultModel, measured 2026-11-21). From
+      // 2026-10-06 to 2026-11-21, on flutter_gemma, the default was GPU at
+      // float32; the history of that choice follows.
       //
       // The GPU backend used to corrupt numbers: a dose of 600 written 60000,
       // a BP of 152/94 written 1520/94. Measured 2026-09-03 over 40
@@ -242,7 +247,7 @@ class LlmService extends ChangeNotifier {
       // accumulation. Null keeps the model's own setting, so CPU runs and
       // every existing caller are untouched. It costs prefill time and more
       // GPU memory, and it is UNMEASURED on our corpus.
-      _model = await FlutterGemma.getActiveModel(
+      _model = await FlutterEdgeAi.getActiveModel(
         maxTokens: 8192,
         preferredBackend: backend,
         activationDataType: activationDataType,
@@ -388,7 +393,11 @@ class LlmService extends ChangeNotifier {
       // keeps its history in Dart and the vendored flutter_gemma_litertlm
       // rebuilds the conversation from it; the same history is what
       // seedHistory sets to resume a killed note. See third_party/README.md.
-      final session = await _model!.openSession(temperature: 0.1);
+      final session = await _model!.openSession(
+        temperature: 0.1,
+        topK: _topK,
+        randomSeed: _randomSeed,
+      );
       _activeSession = session;
       _debugInfo = 'Conversation opened';
       notifyListeners();
@@ -523,8 +532,10 @@ class LlmService extends ChangeNotifier {
           : null;
       final userTurn = splitAt > 0 ? prompt.substring(splitAt) : prompt;
 
-      chat = await _model!.createChat(
+      chat = await _model!.openChat(
         temperature: 0.1,
+        topK: _topK,
+        randomSeed: _randomSeed,
         modelType: ModelType.gemmaIt,
         systemInstruction: systemInstruction,
       );

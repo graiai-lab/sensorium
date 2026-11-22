@@ -14,7 +14,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -37,12 +37,13 @@ void main() {
   const backend = backendName == 'gpu'
       ? PreferredBackend.gpu
       : backendName == 'npu'
-          ? PreferredBackend.npu
-          : PreferredBackend.cpu;
+      ? PreferredBackend.npu
+      : PreferredBackend.cpu;
 
-  testWidgets('number fidelity across cases on $backendName backend',
-      (tester) async {
-    await FlutterGemma.initialize();
+  testWidgets('number fidelity across cases on $backendName backend', (
+    tester,
+  ) async {
+    await FlutterEdgeAi.initialize();
 
     final appDir = await getApplicationDocumentsDirectory();
     final localModels = appDir
@@ -51,13 +52,13 @@ void main() {
         .where((f) => f.path.endsWith('.litertlm'))
         .toList();
     expect(localModels, isNotEmpty, reason: 'No .litertlm in ${appDir.path}');
-    await FlutterGemma.installModel(modelType: ModelType.gemmaIt)
-        .fromFile(localModels.first.path)
-        .install();
+    await FlutterEdgeAi.installModel(
+      modelType: ModelType.gemmaIt,
+    ).fromFile(localModels.first.path).install();
 
     InferenceModel model;
     try {
-      model = await FlutterGemma.getActiveModel(
+      model = await FlutterEdgeAi.getActiveModel(
         maxTokens: 8192,
         preferredBackend: backend,
       );
@@ -66,8 +67,10 @@ void main() {
       debugPrint('MODEL_LOAD_FAILED backend=$backendName error=$e');
       rethrow;
     }
-    debugPrint('MODEL_LOADED backend=$backendName cases='
-        '${kNumberFidelityCases.length}');
+    debugPrint(
+      'MODEL_LOADED backend=$backendName cases='
+      '${kNumberFidelityCases.length}',
+    );
 
     InferenceChat? active;
     var totalCorrect = 0;
@@ -88,10 +91,15 @@ void main() {
       // restates the transcript's numbers, so it uses the first
       // multipass ask, which is what the app now sends first.
       final spec = await NoteTypeSpec.load(NoteType.outpatientFollowup);
-      final prompt = '${spec.turns.first.instruction}\n\n'
+      final prompt =
+          '${spec.turns.first.instruction}\n\n'
           '<transcript>\n${c.transcript}\n</transcript>';
-      final chat = await model.createChat(
+      final chat = await model.openChat(
         temperature: 0.1,
+        // flutter_edge_ai 2.2+ takes unset sampling from the model file;
+        // these are flutter_gemma 1.x's defaults, which every number here used.
+        topK: 1,
+        randomSeed: 1,
         modelType: ModelType.gemmaIt,
       );
       active = chat;
@@ -145,15 +153,19 @@ void main() {
       totalCorrupt += corrupt.length;
       totalMissing += missing.length;
 
-      debugPrint('RESULT backend=$backendName id=${c.id} '
-          'correct=${correct.length} corrupt=${corrupt.length} '
-          'missing=${missing.length} '
-          'CORRUPT=${corrupt.join("|")} MISSING=${missing.join("|")}');
+      debugPrint(
+        'RESULT backend=$backendName id=${c.id} '
+        'correct=${correct.length} corrupt=${corrupt.length} '
+        'missing=${missing.length} '
+        'CORRUPT=${corrupt.join("|")} MISSING=${missing.join("|")}',
+      );
       debugPrint('NOTENUMS id=${c.id} ${noteNums.join(" ")}');
       debugPrint('NOTE_BEGIN id=${c.id}\n$note\nNOTE_END id=${c.id}');
     }
 
-    debugPrint('SUMMARY backend=$backendName correct=$totalCorrect '
-        'corrupt=$totalCorrupt missing=$totalMissing');
+    debugPrint(
+      'SUMMARY backend=$backendName correct=$totalCorrect '
+      'corrupt=$totalCorrupt missing=$totalMissing',
+    );
   }, timeout: const Timeout(Duration(minutes: 30)));
 }

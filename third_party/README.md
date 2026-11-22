@@ -13,7 +13,7 @@ its upstream licence:
 | `sherpa_onnx_android/` prebuilt `libonnxruntime.so` | ONNX Runtime 1.24.3, MIT | `LICENSE-onnxruntime`, `ThirdPartyNotices-onnxruntime.txt` |
 | `whisper_android/`, `whisper_native/` (ggml, whisper headers and libraries) | Dokotela/whisper.cpp fork of ggml-org/whisper.cpp, MIT | `LICENSE`, `LICENSE-whisper.cpp` |
 | `whisper_native/include/ort/`, `lens/src/onnxruntime_*.h` | ONNX Runtime headers, MIT | `LICENSE-onnxruntime` |
-| `flutter_gemma_litertlm/` | flutter_gemma (Sasha Denisov), MIT | `LICENSE` |
+| `flutter_edge_ai_litertlm/` | flutter_edge_ai_litertlm 1.20.2 (Sasha Denisov; formerly flutter_gemma_litertlm), MIT | `LICENSE` |
 
 `lens/` and the `sensorium_*_shim` sources are ours (AGPL-3.0).
 
@@ -90,51 +90,56 @@ One process, ONE ONNX Runtime: the copy vendored by sherpa_onnx_android
   vendor it like sherpa instead of adding pickFirst rules.
 - Whisper (sim ASR) is ggml — zero ORT surface, immune to all of the above.
 
-## flutter_gemma_litertlm (one patch: rebuild a conversation after a mid-flight cancel)
+## flutter_edge_ai_litertlm (one patch: seed a session's history)
 
-A byte copy of pub.dev `flutter_gemma_litertlm` 1.6.1 plus ONE patch in
-`lib/src/ffi/litert_lm_client.dart`, marked `SENSORIUM PATCH`.
-
-### The bug
-
-Measured on the OnePlus (Android, CPU, Gemma 4 E4B), 2026-09-17, with
-`/cancel-probe` (`lib/screens/cancel_probe_screen.dart`), va_L538, stop at
-token 30 of turn 1:
-
-| arm | turn 2 | turn 3 |
-|---|---|---|
-| `createChat`, no stop | 89 tokens, 11.1 s | 28 tokens, 5.0 s |
-| `createChat`, stop | 0 tokens, 12 ms, no error | 0 tokens, 2 ms, no error |
-| `openChat`, stop, unpatched | 0 tokens, 9 ms, no error | 0 tokens, 1 ms, no error |
-| `openChat`, stop, **patched** | 145 tokens, 52.0 s | 28 tokens, 5.0 s |
-
-After `stopGeneration()` lands mid-generation, every later send on the same
-native conversation ends at once with no tokens and no error. In the
-multipass note that silently dropped every section after a loop-guard stop
-(phone run 2026-09-13/17: va_P829 kept 1 section of 8, va_Y484 lost Data,
-Assessment and Plan and Reason for Visit).
+A byte copy of pub.dev `flutter_edge_ai_litertlm` 1.20.2 (2026-11-17; archive
+sha256 46a1882bb0ee3f6d8c581f2811b7a27c9568602f543ed4e89bd0dfa031c2556f;
+LiteRT-LM 0.19, native-v0.19.1-c; the package was `flutter_gemma_litertlm`
+until 1.8.6) plus ONE patch, marked `SENSORIUM PATCH` in
+`lib/flutter_edge_ai_litertlm.dart` and `lib/src/ffi/ffi_inference_model.dart`.
+The byte copy is its own commit, so `git diff <that commit> -- third_party/`
+shows the patch alone.
 
 ### The patch
 
-`openChat`/`openSession` sessions keep their history in Dart with user and
-assistant roles and replay it whenever the shared native conversation is
-rebuilt. The patch marks a virtual turn that was cancelled while in flight,
-and at that turn's cleanup deletes the native conversation, so the next turn
-rebuilds from history. The rebuild re-prefills the transcript (the 52 s
-above against 11 s). An idle cancel, which the library issues after every
-finished turn, is not counted.
+`FfiInferenceModelSession.seedHistory(turns)` replaces an `openSession`
+session's history with completed turns (user and assistant text), so the
+next turn rebuilds the native conversation from them. It is how a note
+killed mid-way carries on at its next turn with the history an
+uninterrupted run would have had (PLAN.md 16.5b). The library export of
+`FfiInferenceModelSession` lets the app reach it.
 
-`createChat` holds one native conversation and no Dart-side history, so it
-cannot be repaired this way; multipass must use `openChat`.
+Since 1.20.0 an `openSession` session is backed either natively
+(`RecoveringConversationHandle`, one native conversation per session, where
+LiteRT-LM 0.19 is verified) or virtually (`_VirtualConversationHandle`, history
+in Dart, as on 0.18). The patch covers both. Native: the seeded turns replace
+the handle's history and mark it for recovery, so its next turn goes through
+the library's own `_recover` -> `_rebuild`, which reopens the conversation with
+the history as a `messages_json` preface. Virtual: as before, history replaced
+and the live shared conversation released. Tested over fake conversations in
+`test/third_party/seed_history_test.dart` (fails with the patch's recovery
+mark removed).
+
+### The cancel patch is gone
+
+1.6.1 carried a second patch: after `stopGeneration()` mid-turn, every
+later send on that conversation returned nothing (measured 2026-09-17 on the
+OnePlus with `/cancel-probe`). Upstream fixed it (1.8.1, #325), rewinds a
+stopped turn in place since 1.15.0, and since 1.20.0 recovers native
+`openSession` sessions the same way. Re-measured on the OnePlus with
+`/cancel-probe` on 1.20.2 (2026-11-19, va_L538, stop at token 30 of turn 1,
+`tool/cancel_probe_arms.sh`):
+
+| arm | turn 1 | turn 2 | turn 3 |
+|---|---|---|---|
+| openChat, no stop | 164 tok, 42.6 s | 88 tok, 9.6 s | 28 tok, 4.2 s |
+| openChat, stop | 31 tok, 32.2 s | 134 tok, 13.5 s | 28 tok, 4.2 s |
+| createChat, stop | 31 tok, 30.1 s | 134 tok, 15.4 s | 28 tok, 4.2 s |
+
+No errors. A stopped turn no longer kills the conversation on either path
+(on 1.6.1 unpatched, turns 2 and 3 returned 0 tokens).
 
 ### Upstream
 
-Not fixed as of 1.6.4 (`litert_lm_client.dart` and `ffi_inference_model.dart`
-are byte-identical to 1.6.1). Adjacent report: google-ai-edge/LiteRT-LM#2422,
-"Mid-stream `CancelProcess()` wedges the single-session slot". NOT YET
-REPORTED to DenisovAV/flutter_gemma.
-
-### When to delete
-
-When a published flutter_gemma_litertlm passes the `openChat` stop arm of
-`/cancel-probe` unpatched. Logs: `fusion_debug/cancel_probe/` (gitignored).
+No history-seeding API in 1.20.2 (`_history` is private to the session
+handles). When one appears, use it and delete this copy.

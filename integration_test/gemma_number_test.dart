@@ -21,7 +21,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -35,14 +35,14 @@ void main() {
   const backend = backendName == 'gpu'
       ? PreferredBackend.gpu
       : backendName == 'npu'
-          ? PreferredBackend.npu
-          : PreferredBackend.cpu;
+      ? PreferredBackend.npu
+      : PreferredBackend.cpu;
 
   testWidgets(
     'note generation preserves lab numbers on $backendName backend',
     (tester) async {
       // Mirror main.dart: flutter_gemma must be initialized before use.
-      await FlutterGemma.initialize();
+      await FlutterEdgeAi.initialize();
 
       // Mirror ModelManager.downloadModel(): locate the local model file
       // (adb-pushed into the app documents dir) and install-from-file. This is
@@ -61,19 +61,23 @@ void main() {
         reason: 'No .litertlm model file in ${appDir.path}; push one first.',
       );
       debugPrint('MODEL_FILE=${localModels.first.path}');
-      await FlutterGemma.installModel(modelType: ModelType.gemmaIt)
-          .fromFile(localModels.first.path)
-          .install();
+      await FlutterEdgeAi.installModel(
+        modelType: ModelType.gemmaIt,
+      ).fromFile(localModels.first.path).install();
 
       // Mirror llm_service.dart loadModel(): 8192 ctx, parameterized backend.
-      final model = await FlutterGemma.getActiveModel(
+      final model = await FlutterEdgeAi.getActiveModel(
         maxTokens: 8192,
         preferredBackend: backend,
       );
 
       // Mirror llm_service.dart generateStream(): temp 0.1, gemmaIt (greedy).
-      final chat = await model.createChat(
+      final chat = await model.openChat(
         temperature: 0.1,
+        // flutter_edge_ai 2.2+ takes unset sampling from the model file;
+        // these are flutter_gemma 1.x's defaults, which every number here used.
+        topK: 1,
+        randomSeed: 1,
         modelType: ModelType.gemmaIt,
       );
       await chat.addQueryChunk(Message.text(text: livePrompt, isUser: true));
@@ -94,9 +98,11 @@ void main() {
       final secs = sw.elapsedMilliseconds / 1000.0;
       final tps = (tokens / secs).toStringAsFixed(1);
       // debugPrint (not stdout) is relayed by flutter test from device to host.
-      debugPrint('GENTIME backend=$backendName '
-          'secs=${secs.toStringAsFixed(1)} tokens=$tokens tok_per_s=$tps '
-          'note_bytes=${note.length}');
+      debugPrint(
+        'GENTIME backend=$backendName '
+        'secs=${secs.toStringAsFixed(1)} tokens=$tokens tok_per_s=$tps '
+        'note_bytes=${note.length}',
+      );
 
       // Keep an app-local copy of the note (pull via adb before teardown).
       final dir = await getApplicationDocumentsDirectory();
@@ -109,8 +115,10 @@ void main() {
       final has142 = RegExp(r'(?<!\d)142(?!\d)').hasMatch(note);
       final hasCorrupt1520 = note.contains('1520');
       final hasCorrupt1422 = note.contains('1422');
-      debugPrint('CHECK backend=$backendName has152=$has152 has142=$has142 '
-          'corrupt1520=$hasCorrupt1520 corrupt1422=$hasCorrupt1422');
+      debugPrint(
+        'CHECK backend=$backendName has152=$has152 has142=$has142 '
+        'corrupt1520=$hasCorrupt1520 corrupt1422=$hasCorrupt1422',
+      );
 
       expect(hasCorrupt1520, isFalse, reason: 'BP 152/94 corrupted to 1520/9x');
       expect(hasCorrupt1422, isFalse, reason: 'LDL 142 corrupted to 142x');

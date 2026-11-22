@@ -6,16 +6,17 @@
 # (../sensorium-build-<ref>) so ../lens and ../thalamus resolve as they do
 # here. The APK goes to the plan's first column; keep it out of /tmp, which a
 # reboot clears (the 2026-10-21 chain lost all four APKs that way).
-# BACKEND and ACTIVATION default to gpu / float32, the shipped setting; a
-# CPU plan builds with BACKEND=cpu ACTIVATION= (empty: the model's own).
+# BACKEND and ACTIVATION default to cpu / empty (the model's own
+# activations), the app's setting since 2026-11-21; a GPU plan builds with
+# BACKEND=gpu ACTIVATION=float32.
 # Every step is a line in LOG. Usage:
-#   LOG=<file> [BACKEND=cpu ACTIVATION=] tool/build_arm_apks.sh <plan-file>
+#   LOG=<file> [BACKEND=gpu ACTIVATION=float32] tool/build_arm_apks.sh <plan-file>
 set -u
 PLAN="${1:?plan file}"
 LOG="${LOG:?set LOG}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-BACKEND="${BACKEND-gpu}"
-ACTIVATION="${ACTIVATION-float32}"
+BACKEND="${BACKEND-cpu}"
+ACTIVATION="${ACTIVATION-}"
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 
 while read -r -u 3 apk label arm note prefix cases ncases ref; do

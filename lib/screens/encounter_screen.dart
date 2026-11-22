@@ -522,7 +522,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
       } on Exception catch (e) {
         debugPrint('Model activate: $e');
       }
-      final loaded = await _llmService.loadModelWithFallback();
+      final loaded = await _llmService.loadDefaultModel();
       if (!loaded && mounted) {
         setState(() => _encounter.isGeneratingNote = false);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1041,7 +1041,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
       } on Exception catch (e) {
         debugPrint('Model activate: $e');
       }
-      final loaded = await _llmService.loadModelWithFallback();
+      final loaded = await _llmService.loadDefaultModel();
       if (!loaded) {
         if (mounted) {
           setState(() => _isGeneratingSimFeedback = false);
@@ -1161,7 +1161,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
         } on Exception catch (e) {
           debugPrint('Model activate: $e');
         }
-        if (!await _llmService.loadModelWithFallback()) {
+        if (!await _llmService.loadDefaultModel()) {
           if (mounted) {
             setState(() => _isSpotWelding = false);
             ScaffoldMessenger.of(context).showSnackBar(

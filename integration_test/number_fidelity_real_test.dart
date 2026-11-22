@@ -19,7 +19,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -46,7 +46,7 @@ void main() {
   testWidgets('real-world number fidelity via pipeline on $backendName', (
     tester,
   ) async {
-    await FlutterGemma.initialize();
+    await FlutterEdgeAi.initialize();
 
     final appDir = await getApplicationDocumentsDirectory();
     final localModels = appDir
@@ -55,7 +55,7 @@ void main() {
         .where((f) => f.path.endsWith('.litertlm'))
         .toList();
     expect(localModels, isNotEmpty, reason: 'No .litertlm in ${appDir.path}');
-    await FlutterGemma.installModel(
+    await FlutterEdgeAi.installModel(
       modelType: ModelType.gemmaIt,
     ).fromFile(localModels.first.path).install();
 

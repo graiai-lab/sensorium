@@ -15,14 +15,16 @@ dependencies:
   file_picker: ^8.1.0
   flutter:
     sdk: flutter
-  flutter_gemma: ^1.11.3
-  # flutter_gemma 1.x split the engines out: .litertlm support is
-  # this package, and FlutterGemma.initialize must be given it or
-  # every load throws "No inference engine can handle this model".
-  # Path-vendored 1.6.1 with one patch (see third_party/README.md): a
-  # conversation is rebuilt from its history after a mid-flight cancel.
-  flutter_gemma_litertlm:
-    path: third_party/flutter_gemma_litertlm
+  # flutter_gemma was renamed flutter_edge_ai at 1.11.4 (2026-10).
+  flutter_edge_ai: 2.6.0
+  # The .litertlm engine is opt-in: FlutterEdgeAi.initialize must be given
+  # it or every load throws "No inference engine can handle this model".
+  # Path-vendored 1.20.2 with one patch (see third_party/README.md): an
+  # openSession session can be seeded with completed turns, for resuming a
+  # killed note. The cancel patch 1.6.1 carried is gone: upstream fixed the
+  # stopped chat in 1.8.1 and rewinds a stopped turn since 1.15.0.
+  flutter_edge_ai_litertlm:
+    path: third_party/flutter_edge_ai_litertlm
   flutter_quill: ^11.6.0
   http: ^1.2.0
   lens:

@@ -11,7 +11,7 @@ On-device Flutter app for clinical audio — one platform, four modes (SPEC.md "
 3. **Note update (spot-weld)** → prior note + short dictation → clinician-reviewed diff
 4. **Code/Sim** → record/import a resuscitation sim → whisper.cpp fork batch transcript → Gemma E4B debrief feedback (Phases 10–14, in progress)
 
-All inference runs locally via sherpa-onnx + whisper.cpp fork (ASR), flutter_gemma (LLM), and ONNX Runtime (MDM NER only).
+All inference runs locally via sherpa-onnx + whisper.cpp fork (ASR), flutter_edge_ai (LLM, on CPU), and ONNX Runtime (MDM NER only).
 
 **CRITICAL: NO conversation NER in the pipeline. Transcript goes DIRECTLY to Gemma. Entity extraction was tested and rejected (2026-03-26).**
 
@@ -57,7 +57,7 @@ test/              # Tests mirror lib/ structure
 
 ## Dependencies
 - `sherpa_onnx` — conversation/dictation ASR (path-vendored in `third_party/`, see its README)
-- `flutter_gemma` — On-device Gemma LLM
+- `flutter_edge_ai` 2.6.0 — On-device Gemma LLM, loaded on CPU (`LlmService.defaultBackend`); engine vendored as `third_party/flutter_edge_ai_litertlm/` (replaced the discontinued flutter_gemma 2026-11-21)
 - `lens` — Local dart package (`../lens/dart/`) for NER via ONNX Runtime FFI
 - whisper.cpp fork — sim-mode ASR (Dokotela/whisper.cpp branch `dtw-seek`; vendored prebuilts in `third_party/whisper_android/` + C shim in `third_party/whisper_native/`, built by `third_party/build_whisper.sh` — rerun it after any fork change)
 
@@ -71,7 +71,7 @@ test/              # Tests mirror lib/ structure
 ## Model Files
 - Conversation NER: `lens/ner_v2_model/` (152 labels, 512 max tokens)
 - MDM NER: `lens/server/models/` (21 labels, 4096 max tokens)
-- Gemma: Downloaded at runtime via flutter_gemma
+- Gemma: Downloaded at runtime via flutter_edge_ai
 
 ## Boundaries
 - **Always**: Run tests before committing. Use actual inference path.

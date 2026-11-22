@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/screens/encounter_screen.dart';
@@ -34,7 +34,7 @@ class _RecordingLlmService extends LlmService {
   int loads = 0;
 
   @override
-  Future<bool> loadModelWithFallback() async {
+  Future<bool> loadDefaultModel() async {
     loads++;
     return true;
   }

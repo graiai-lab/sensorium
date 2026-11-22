@@ -1,19 +1,21 @@
+import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 
 void main() {
-  group('loadModelWithFallback', () {
-    test('its default is GPU at float32, and CPU is the fallback', () {
+  group('loadDefaultModel', () {
+    test('loads on the CPU', () {
       // Asserted on the SOURCE, not by loading a model: a unit test has no
-      // engine. What matters is that the two constants in the default path
-      // are gpu and float32, and that the fallback re-loads rather than
-      // trusting the SDK's silent one.
+      // engine. What matters is the backend the app's load path asks for.
       //
-      // MEASURED on CPH2749, same 40 cases, 2026-10-06:
-      //   GPU float32  97.3s median/note, 0 wrong numbers of 388
-      //   CPU         197.2s median/note, 0 wrong numbers of 348
-      // Against 2026-09-03, where fp16 GPU put a wrong number in 15 of 40.
-      expect(LlmService.gpuFloat32IsDefault, isTrue);
+      // MEASURED on CPH2749, flutter_edge_ai 2.6.0, 2026-11-21, one run each:
+      //   VA follow-up 40:  CPU recall 0.848, GPU float32 0.842; invented or
+      //                     wrong lines CPU 2, GPU about 10
+      //   Admission 40:     CPU 0.882, GPU 0.888; invented denials CPU 6,
+      //                     GPU 9 (flutter_gemma on GPU: 3)
+      //   about 150 s a note on CPU, about 95 s on GPU
+      // thalamus reports/engine_ab_edgeai26_cpu_verdicts_2026-11-21.md.
+      expect(LlmService.defaultBackend, PreferredBackend.cpu);
     });
   });
 }

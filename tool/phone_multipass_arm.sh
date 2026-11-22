@@ -28,9 +28,11 @@
 # follow-up without a word (audit 2026-10-15).
 #   ARM_LABEL    names the file ON THE PHONE, so two arms over the same
 #                cases never resume each other's rows
-#   BACKEND / ACTIVATION  gpu / float32 to mirror the shipped default
+#   BACKEND / ACTIVATION  empty = CPU at the model's own activations, the
+#                         app's default since 2026-11-21; gpu / float32 for
+#                         a GPU arm
 #
-# Admission H&P on the GPU, the shipped default since 2026-10-06:
+# Admission H&P on the GPU (the app's default 2026-10-06 to 2026-11-21):
 #   BACKEND=gpu ACTIVATION=float32 NOTE_TYPE=admissionHp CASE_PREFIX=adm_ \
 #     ARM_LABEL=admgpu ARM=admission40_gpu_a511ea8 \
 #     CASES=harness/cases_admission40.jsonl tool/phone_multipass_arm.sh build
@@ -87,7 +89,7 @@ case "$STEP" in
   build)
     cd "$HERE"
     # BACKEND and ACTIVATION pass through to the arm screen, which ABORTS if
-    # it asks for the GPU and gets CPU. Default empty = CPU, as shipped.
+    # it asks for the GPU and gets CPU. Default empty = CPU, the app's default.
     #   BACKEND=gpu ACTIVATION=float32 tool/phone_multipass_arm.sh build
     flutter build apk --debug \
       --dart-define=START_ROUTE=/harness-arm --dart-define=AUTORUN=1 \
