@@ -23,7 +23,7 @@ MAX_RELAUNCH=5
 # than one device" as soon as anything else attaches: on 2026-11-19 an
 # emulator another session started at 17:01 made get-state fail, and the
 # chain sat "waiting for the phone" while the phone was still connected.
-SERIAL="${SERIAL:-3C15B1003EJ00000}"
+SERIAL="${SERIAL:-${ANDROID_SERIAL:?pass the device serial or set ANDROID_SERIAL}}"
 export ANDROID_SERIAL="$SERIAL"
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 

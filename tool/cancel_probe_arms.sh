@@ -6,12 +6,12 @@
 #
 # Usage: tool/cancel_probe_arms.sh <label-prefix> <chat:arm> [<chat:arm> ...]
 #   chat = create|open, arm = stop|nostop
-#   env SERIAL (default the OnePlus), FINAL_APK (optional)
+#   env SERIAL (else ANDROID_SERIAL; one is required), FINAL_APK (optional)
 # Example: tool/cancel_probe_arms.sh edgeai26 open:nostop open:stop
 set -u
 PREFIX="${1:?label prefix}"; shift
 [ $# -gt 0 ] || { echo "need at least one chat:arm"; exit 2; }
-SERIAL="${SERIAL:-3C15B1003EJ00000}"
+SERIAL="${SERIAL:-${ANDROID_SERIAL:?pass the device serial or set ANDROID_SERIAL}}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 PKG=ai.graiai.sensorium
 APK="$HERE/build/app/outputs/flutter-apk/app-debug.apk"

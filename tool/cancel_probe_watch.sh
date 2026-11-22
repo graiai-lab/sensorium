@@ -5,7 +5,7 @@
 # dying, or after 14 minutes. Usage: tool/cancel_probe_watch.sh <label> [serial]
 set -u
 LABEL="${1:?label for the log file}"
-SERIAL="${2:-3C15B1003EJ00000}"
+SERIAL="${2:-${ANDROID_SERIAL:?pass the device serial or set ANDROID_SERIAL}}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 L="$HERE/fusion_debug/cancel_probe"
 mkdir -p "$L"

@@ -16,7 +16,7 @@
 
 set -euo pipefail
 
-SERIAL="${1:-3C15B1003EJ00000}"
+SERIAL="${1:-${ANDROID_SERIAL:?pass the device serial or set ANDROID_SERIAL}}"
 ADB=(adb -s "$SERIAL")
 PACKAGE="ai.graiai.sensorium"
 APP_DIR="/data/user/0/${PACKAGE}/app_flutter"

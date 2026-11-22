@@ -13,7 +13,7 @@
 set -u
 # One watcher at a time: on 2026-09-18 two copies ran and killed the first two
 # cases twice each. The lock lives beside the schedule.
-SERIAL="${1:-3C15B1003EJ00000}"
+SERIAL="${1:-${ANDROID_SERIAL:?pass the device serial or set ANDROID_SERIAL}}"
 A=(adb -s "$SERIAL")
 PKG=ai.graiai.sensorium
 HERE="$(cd "$(dirname "$0")/.." && pwd)"

@@ -12,7 +12,7 @@
 #                                            # (run DURING generation; a
 #                                            # healthy run shows iow ~0)
 set -u
-SERIAL="${1:-3C15B1003EJ00000}"
+SERIAL="${1:-${ANDROID_SERIAL:?pass the device serial or set ANDROID_SERIAL}}"
 ADB=(adb -s "$SERIAL")
 
 "${ADB[@]}" get-state >/dev/null 2>&1 || { echo "ERROR: $SERIAL not connected"; exit 1; }

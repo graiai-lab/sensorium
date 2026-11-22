@@ -40,7 +40,7 @@
 set -euo pipefail
 
 STEP="${1:?step: build|install|launch|status|why|pull|score}"
-SERIAL="${2:-3C15B1003EJ00000}"
+SERIAL="${2:-${ANDROID_SERIAL:?pass the device serial or set ANDROID_SERIAL}}"
 ADB=(adb -s "$SERIAL")
 PKG=ai.graiai.sensorium
 HERE="$(cd "$(dirname "$0")/.." && pwd)"

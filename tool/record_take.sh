@@ -15,7 +15,7 @@
 set -euo pipefail
 
 NAME="${1:-take$(date +%y%m%d_%H%M%S)}"
-SERIAL="${2:-3C15B1003EJ00000}"
+SERIAL="${2:-${ANDROID_SERIAL:?pass the device serial or set ANDROID_SERIAL}}"
 
 DIR=/home/grey/dev/graiai/sensorium/demo_recordings
 STAMP=$(date +%Y%m%d_%H%M%S)
