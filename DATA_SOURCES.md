@@ -27,6 +27,9 @@ test screens. All are simulated or enacted encounters.
 | `primock57_30s.wav` | PriMock57 | CC BY 4.0 | Papadopoulos Korfiatis A, Moramarco F, Sarac R, Savkov A. ACL 2022. doi:10.18653/v1/2022.acl-short.65 |
 | `nazmulkazi_30s.wav` | Kazi et al. psychiatric dataset | CC BY 4.0 | Kazi N, Kuntz M, Kanewala U, Kahanda I. Zenodo. 2020. doi:10.5281/zenodo.4279041 |
 
+`test/fixtures/sim_vad/osce_gaps_*` are speech probabilities and segments from
+three of the OSCE clips joined by silences (`tool/make_vad_gap_clip.py`).
+
 ## Drug vocabulary (`assets/vocab/drug-vocabulary.tsv`)
 
 2,538 drug names the app uses to check drug words in transcripts. Built from
