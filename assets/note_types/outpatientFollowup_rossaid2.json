@@ -1,0 +1,63 @@
+{
+  "name": "Outpatient follow-up, review of systems as asked (2)",
+  "noteType": "outpatientFollowup_rossaid2",
+  "note": "ARM 2026-11-22: outpatientFollowup_rossaid with one change, the ROS test sentence. m8said wrote 6/40 VA ROS sections as question-answer pairs; this replaces \"if you cannot point to the question or remark it answers, leave the line out\" with a definitional test and a line-form instruction (thalamus reports/ros_said_arm_verdicts_2026-11-22.md).",
+  "grouped": [
+    "Histories"
+  ],
+  "notMentioned": "[NOT MENTIONED]",
+  "displayOrder": [
+    "Reason for Visit",
+    "Assessment and Plan",
+    "Interval History",
+    "Past Medical History",
+    "Medications",
+    "Social History",
+    "Family History",
+    "Review of Systems",
+    "Physical Exam",
+    "Data"
+  ],
+  "turns": [
+    {
+      "section": "Interval History",
+      "variant": "h1",
+      "instruction": "Write the \"## Interval History\" section of a clinical note for this visit. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Histories",
+      "variant": "g1",
+      "instruction": "Now write these three sections of the same note, in this order: \"## Past Medical History\", \"## Social History\", then \"## Family History\". One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned for a section just return [NOT MENTIONED] under its heading. Output nothing else."
+    },
+    {
+      "section": "Medications",
+      "variant": "m5",
+      "instruction": "Now write the \"## Medications\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Review of Systems",
+      "variant": "m8said2",
+      "instruction": "Now write the \"## Review of Systems\" section of the same note. One fact per bullet point. Write each symptom someone in the conversation asked about or brought up, with the patient's answer, including a no the patient gave. Do not write a symptom nobody asked about or brought up, and do not write an examination finding here: a symptom the conversation never mentions has no answer to record. Write each line as a note entry, the symptom and the answer, not as the question. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Physical Exam",
+      "variant": "m9",
+      "instruction": "Now write the \"## Physical Exam\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Data",
+      "variant": "m10",
+      "instruction": "Now write the \"## Data\" section of the same note, meaning results that came back from a test. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Assessment and Plan",
+      "variant": "m3",
+      "instruction": "Now write the \"## Assessment and Plan\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Reason for Visit",
+      "variant": "m1c",
+      "instruction": "Now write the \"## Reason for Visit\" section of the same note. One fact per bullet point, at most four bullet points, each at most eight words. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    }
+  ]
+}
