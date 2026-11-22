@@ -2,6 +2,21 @@
 
 Vendored upstream dependencies. **Delete as soon as pub.dev catches up.**
 
+## Licences
+
+The repository's own code is AGPL-3.0 (`../LICENSE`). Code vendored here keeps
+its upstream licence:
+
+| Directory | Upstream | Licence file |
+|---|---|---|
+| `sherpa_onnx/`, `sherpa_onnx_android/` | k2-fsa/sherpa-onnx v1.12.38, Apache-2.0 | `LICENSE` |
+| `sherpa_onnx_android/` prebuilt `libonnxruntime.so` | ONNX Runtime 1.24.3, MIT | `LICENSE-onnxruntime`, `ThirdPartyNotices-onnxruntime.txt` |
+| `whisper_android/`, `whisper_native/` (ggml, whisper headers and libraries) | Dokotela/whisper.cpp fork of ggml-org/whisper.cpp, MIT | `LICENSE`, `LICENSE-whisper.cpp` |
+| `whisper_native/include/ort/`, `lens/src/onnxruntime_*.h` | ONNX Runtime headers, MIT | `LICENSE-onnxruntime` |
+| `flutter_gemma_litertlm/` | flutter_gemma (Sasha Denisov), MIT | `LICENSE` |
+
+`lens/` and the `sensorium_*_shim` sources are ours (AGPL-3.0).
+
 ## sherpa_onnx / sherpa_onnx_android
 
 **Pinned to upstream tag v1.12.38** to get ONNX Runtime 1.24.3, which fixes a
