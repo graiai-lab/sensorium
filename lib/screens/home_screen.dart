@@ -10,6 +10,10 @@ import 'package:sensorium/services/note/note_service.dart';
 import 'package:sensorium/services/settings_service.dart';
 import 'package:sensorium/theme.dart';
 
+/// Width (logical pixels) from which the four mode cards sit in one row.
+/// Material's compact window class ends at 600.
+const double _wideCardsMinWidth = 600;
+
 /// Home screen: encounter list and new encounter button.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -243,6 +247,61 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// The four new-encounter cards: a 2x2 grid when narrow, one row of four
+  /// when the screen is wide enough (landscape), so the encounter list
+  /// stays in view.
+  Widget _modeCards() {
+    final cards = <Widget>[
+      _NewEncounterCard(
+        icon: Icons.people,
+        title: 'Conversation',
+        subtitle: 'Record doctor-patient conversation',
+        onTap: () => _startNewEncounter(EncounterMode.conversation),
+      ),
+      _NewEncounterCard(
+        icon: Icons.mic,
+        title: 'Dictation',
+        subtitle: 'Dictate notes directly',
+        onTap: () => _startNewEncounter(EncounterMode.dictation),
+      ),
+      _NewEncounterCard(
+        icon: Icons.edit_note,
+        title: 'Update Note',
+        subtitle: 'Dictate changes to an existing note',
+        onTap: _startNoteUpdate,
+      ),
+      _NewEncounterCard(
+        icon: Icons.monitor_heart,
+        title: 'Code/Sim',
+        subtitle: 'Record a sim, get debrief feedback',
+        onTap: () => _startNewEncounter(EncounterMode.sim),
+      ),
+    ];
+    Widget row(List<Widget> items) => IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(width: 12),
+            Expanded(child: items[i]),
+          ],
+        ],
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= _wideCardsMinWidth) return row(cards);
+        return Column(
+          children: [
+            row(cards.sublist(0, 2)),
+            const SizedBox(height: 12),
+            row(cards.sublist(2)),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -292,122 +351,79 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // New encounter buttons — 2x2 grid, one card per mode.
-          Padding(
+      // One scroll view for the whole body: in landscape the four mode
+      // cards alone are taller than the screen, so a fixed Column
+      // overflowed.
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
             padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _NewEncounterCard(
-                        icon: Icons.people,
-                        title: 'Conversation',
-                        subtitle: 'Record doctor-patient conversation',
-                        onTap: () =>
-                            _startNewEncounter(EncounterMode.conversation),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _NewEncounterCard(
-                        icon: Icons.mic,
-                        title: 'Dictation',
-                        subtitle: 'Dictate notes directly',
-                        onTap: () =>
-                            _startNewEncounter(EncounterMode.dictation),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _NewEncounterCard(
-                        icon: Icons.edit_note,
-                        title: 'Update Note',
-                        subtitle: 'Dictate changes to an existing note',
-                        onTap: _startNoteUpdate,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _NewEncounterCard(
-                        icon: Icons.monitor_heart,
-                        title: 'Code/Sim',
-                        subtitle: 'Record a sim, get debrief feedback',
-                        onTap: () => _startNewEncounter(EncounterMode.sim),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            sliver: SliverToBoxAdapter(child: _modeCards()),
           ),
-
-          // Encounter history
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Text(
-                  'Recent Encounters',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const Spacer(),
-                Text(
-                  '${_encounters.length} total',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          const Divider(),
-
-          Expanded(
-            child: _encounters.isEmpty
-                ? const Center(
-                    child: Text('No encounters yet. Start a new one above.'),
-                  )
-                : ListView.builder(
-                    itemCount: _encounters.length,
-                    itemBuilder: (context, index) {
-                      final encounter = _encounters[index];
-                      final mode = encounter['mode'] as String?;
-                      final (modeIcon, modeTitle) = switch (mode) {
-                        'conversation' => (Icons.people, 'Conversation'),
-                        'sim' => (Icons.monitor_heart, 'Code/Sim'),
-                        _ => (Icons.mic, 'Dictation'),
-                      };
-                      final interrupted = encounter['noteInterrupted'] == true;
-                      return ListTile(
-                        leading: Icon(
-                          interrupted ? Icons.restart_alt : modeIcon,
-                        ),
-                        title: Text(modeTitle),
-                        subtitle: Text(
-                          interrupted
-                              ? 'Note interrupted. Tap to resume.'
-                              : (encounter['startTime'] as String?) ?? '',
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => unawaited(
-                          interrupted
-                              ? _resumeInterruptedNote(encounter)
-                              : mode == 'sim'
-                              ? _openSimEncounter(encounter['id'] as String)
-                              : _openEncounterViewer(
-                                  encounter['id'] as String,
-                                  modeTitle,
-                                ),
-                        ),
-                      );
-                    },
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Recent Encounters',
+                      style: Theme.of(context).textTheme.titleMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
+                  Text(
+                    '${_encounters.length} total',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
           ),
+          const SliverToBoxAdapter(child: Divider()),
+          if (_encounters.isEmpty)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Text('No encounters yet. Start a new one above.'),
+              ),
+            )
+          else
+            SliverList.builder(
+              itemCount: _encounters.length,
+              itemBuilder: (context, index) {
+                final encounter = _encounters[index];
+                final mode = encounter['mode'] as String?;
+                final (modeIcon, modeTitle) = switch (mode) {
+                  'conversation' => (Icons.people, 'Conversation'),
+                  'sim' => (Icons.monitor_heart, 'Code/Sim'),
+                  _ => (Icons.mic, 'Dictation'),
+                };
+                final interrupted = encounter['noteInterrupted'] == true;
+                return ListTile(
+                  leading: Icon(
+                    interrupted ? Icons.restart_alt : modeIcon,
+                  ),
+                  title: Text(modeTitle),
+                  subtitle: Text(
+                    interrupted
+                        ? 'Note interrupted. Tap to resume.'
+                        : (encounter['startTime'] as String?) ?? '',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => unawaited(
+                    interrupted
+                        ? _resumeInterruptedNote(encounter)
+                        : mode == 'sim'
+                        ? _openSimEncounter(encounter['id'] as String)
+                        : _openEncounterViewer(
+                            encounter['id'] as String,
+                            modeTitle,
+                          ),
+                  ),
+                );
+              },
+            ),
         ],
       ),
     );
