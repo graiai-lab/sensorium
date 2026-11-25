@@ -1,0 +1,63 @@
+{
+  "name": "Outpatient follow-up, review of systems defined",
+  "noteType": "outpatientFollowup_rosdef",
+  "note": "ARM 2026-11-25: the base ROS ask (m8) with one sentence added after the first: a definition of a review of systems, from the CMS 1997 Documentation Guidelines for E/M Services p.7 (\"an inventory of body systems obtained through a series of questions\"; document \"positive responses and pertinent negatives\"). No ROS ask since September said what a ROS is.",
+  "grouped": [
+    "Histories"
+  ],
+  "notMentioned": "[NOT MENTIONED]",
+  "displayOrder": [
+    "Reason for Visit",
+    "Assessment and Plan",
+    "Interval History",
+    "Past Medical History",
+    "Medications",
+    "Social History",
+    "Family History",
+    "Review of Systems",
+    "Physical Exam",
+    "Data"
+  ],
+  "turns": [
+    {
+      "section": "Interval History",
+      "variant": "h1",
+      "instruction": "Write the \"## Interval History\" section of a clinical note for this visit. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Histories",
+      "variant": "g1",
+      "instruction": "Now write these three sections of the same note, in this order: \"## Past Medical History\", \"## Social History\", then \"## Family History\". One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned for a section just return [NOT MENTIONED] under its heading. Output nothing else."
+    },
+    {
+      "section": "Medications",
+      "variant": "m5",
+      "instruction": "Now write the \"## Medications\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Review of Systems",
+      "variant": "m8def",
+      "instruction": "Now write the \"## Review of Systems\" section of the same note. A review of systems is the symptoms the clinician asked the patient about, by body system, with the patient's answer to each: the positive responses and the pertinent negatives. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Physical Exam",
+      "variant": "m9",
+      "instruction": "Now write the \"## Physical Exam\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Data",
+      "variant": "m10",
+      "instruction": "Now write the \"## Data\" section of the same note, meaning results that came back from a test. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Assessment and Plan",
+      "variant": "m3",
+      "instruction": "Now write the \"## Assessment and Plan\" section of the same note. One fact per bullet point. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    },
+    {
+      "section": "Reason for Visit",
+      "variant": "m1c",
+      "instruction": "Now write the \"## Reason for Visit\" section of the same note. One fact per bullet point, at most four bullet points, each at most eight words. Anything said in the conversation may go in the note. Anything else may not. If nothing is mentioned just return [NOT MENTIONED]. Output nothing else."
+    }
+  ]
+}
