@@ -26,6 +26,11 @@ MAX_RELAUNCH=5
 SERIAL="${SERIAL:-${ANDROID_SERIAL:?pass the device serial or set ANDROID_SERIAL}}"
 export ANDROID_SERIAL="$SERIAL"
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
+# The chain's own pid, for stopping it: `$!` after `cmd && nohup chain &` is
+# the pid of the backgrounded list, not of this script, and killing that one
+# left the loop running for 7 h on 2026-11-25 (it relaunched the app twice).
+echo $$ > "$LOG.pid"
+say "chain pid $$ (also in $LOG.pid; stop with kill $$)"
 
 wait_phone() {
   local n=0
