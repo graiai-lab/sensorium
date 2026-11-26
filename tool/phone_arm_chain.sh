@@ -12,7 +12,9 @@
 # installed so the phone is left on the normal app.
 #
 # Every poll is a line in LOG, flushed. Usage:
-#   LOG=<file> FINAL_APK=<apk> tool/phone_arm_chain.sh <plan-file>
+#   LOG=<file> FINAL_APK=<apk> [PAUSE_AT="5 15 30"] tool/phone_arm_chain.sh <plan-file>
+# With PAUSE_AT the run stops at each of those row counts, every arm,
+# until $LOG.go is created.
 set -u
 PLAN="${1:?plan file}"
 LOG="${LOG:?set LOG}"
@@ -31,6 +33,15 @@ say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 # left the loop running for 7 h on 2026-11-25 (it relaunched the app twice).
 echo $$ > "$LOG.pid"
 say "chain pid $$ (also in $LOG.pid; stop with kill $$)"
+
+# The first row count in PAUSE_AT (space-separated, e.g. "5 15 30")
+# above $1, or nothing.
+pause_after() {
+  local p
+  for p in ${PAUSE_AT:-}; do
+    [ "$p" -gt "${1:-0}" ] && { echo "$p"; return; }
+  done
+}
 
 wait_phone() {
   local n=0
@@ -57,7 +68,7 @@ while read -r -u 3 apk label arm note prefix cases ncases _ref; do
   adb install -r "$apk" > /dev/null 2>&1 || { say "INSTALL FAILED for $arm; skipping"; continue; }
   adb shell input keyevent KEYCODE_WAKEUP
   adb shell am start -n "$PKG/.MainActivity" > /dev/null
-  relaunched=0; last=""
+  relaunched=0; last=""; next_pause="$(pause_after "$(rows_now)")"
   while true; do
     sleep 60
     wait_phone
@@ -66,6 +77,21 @@ while read -r -u 3 apk label arm note prefix cases ncases _ref; do
     [ "$n" != "$last" ] && say "$arm: $n/$ncases rows${alive:+ (running)}"
     last="$n"
     [ "$n" -ge "$ncases" ] && break
+    # A checkpoint the run cannot pass unchecked: at each row count in
+    # PAUSE_AT the app is stopped until $LOG.go exists (the checker creates
+    # it after reading the rows). On 2026-11-25 an arm meant to be checked
+    # every 10 rows ran all 80 because nothing made it wait.
+    if [ -n "$next_pause" ] && [ "$n" -ge "$next_pause" ]; then
+      adb shell am force-stop $PKG
+      say "$arm: PAUSED at $n rows for the checkpoint; touch $LOG.go to continue"
+      until [ -e "$LOG.go" ]; do sleep 30; done
+      rm -f "$LOG.go"
+      next_pause="$(pause_after "$n")"
+      say "$arm: checkpoint passed at $n rows; next pause ${next_pause:-none}"
+      adb shell input keyevent KEYCODE_WAKEUP
+      adb shell am start -n "$PKG/.MainActivity" > /dev/null
+      continue
+    fi
     if [ -z "$alive" ]; then
       if [ "$relaunched" -ge "$MAX_RELAUNCH" ]; then
         say "$arm: app dead $relaunched times; giving up at $n rows"; break
