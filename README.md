@@ -36,7 +36,7 @@ changes to the note.
 
 ## Status
 
-Measured on a OnePlus 13 (Snapdragon 8 Elite) and on Linux. Not on an app
+Measured on a OnePlus 15 (CPH2749, Android 16) and on Linux. Not on an app
 store. The benchmark behind the speech-recognition choice is in
 [graiai-lab/stapes](https://github.com/graiai-lab/stapes); the benchmarking
 app is [graiai-lab/ossicles](https://github.com/graiai-lab/ossicles).
