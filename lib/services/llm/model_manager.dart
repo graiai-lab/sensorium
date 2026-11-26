@@ -42,9 +42,13 @@ class ModelManager extends ChangeNotifier {
     ),
   };
 
-  /// Default model URL for HuggingFace download.
+  /// Default model URL for HuggingFace download, pinned to a revision whose
+  /// file is the one every measurement used (SHA-256 starts 0b2a8980ce; the
+  /// file at resolve/main was the same on 2026-11-25, but main can move).
   static const String defaultModelUrl =
-      'https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm';
+      'https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/'
+      'resolve/f254b5ba6e36f7d89cc7892e268e9877bc20f0a0/'
+      'gemma-4-E4B-it.litertlm';
 
   /// Default model filename (used for local file detection and deploy script).
   static const String defaultModelFilename = 'gemma-4-E4B-it.litertlm';

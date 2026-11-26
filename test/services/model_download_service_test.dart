@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sensorium/services/llm/model_manager.dart';
 import 'package:sensorium/services/model_download_service.dart';
 
 /// Serves [body] at any path from a local server for one test.
@@ -63,6 +64,10 @@ void main() {
     test('every downloadable model is in the registry', () {
       final ids = ModelDownloadService.models.map((m) => m.id).toSet();
       expect(ids.containsAll(downloadable), isTrue);
+    });
+
+    test('Gemma downloads from a pinned revision', () {
+      expect(ModelManager.defaultModelUrl, matches(pinned));
     });
 
     for (final id in downloadable) {
