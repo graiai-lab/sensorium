@@ -57,11 +57,37 @@ android {
         // which keeps x86_64 emulator builds working.
     }
 
+    // Release key: read from ~/.config/graiai/sensorium-release.properties
+    // (storeFile, storePassword, keyAlias, keyPassword), which lives outside
+    // every repository. Without that file a release build is signed with the
+    // debug key, so `flutter run --release` still works on any machine; such
+    // an APK must not be published.
+    val releaseProps = java.util.Properties()
+    val releasePropsFile = file(
+        System.getProperty("user.home") + "/.config/graiai/sensorium-release.properties"
+    )
+    if (releasePropsFile.exists()) {
+        releasePropsFile.inputStream().use { releaseProps.load(it) }
+    }
+
+    signingConfigs {
+        if (releasePropsFile.exists()) {
+            create("release") {
+                storeFile = file(releaseProps.getProperty("storeFile"))
+                storePassword = releaseProps.getProperty("storePassword")
+                keyAlias = releaseProps.getProperty("keyAlias")
+                keyPassword = releaseProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (releasePropsFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
