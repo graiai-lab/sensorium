@@ -66,6 +66,13 @@ void main() {
       expect(ids.containsAll(downloadable), isTrue);
     });
 
+    test('a release build may use the network (main manifest)', () {
+      final manifest = File(
+        'android/app/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
+      expect(manifest, contains('android.permission.INTERNET'));
+    });
+
     test('Gemma downloads from a pinned revision', () {
       expect(ModelManager.defaultModelUrl, matches(pinned));
     });
