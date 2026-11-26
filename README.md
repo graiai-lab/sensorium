@@ -52,14 +52,15 @@ flutter test             # unit tests
 ./tool/check.sh          # the full gate CI runs: format, analyze, tests
 ```
 
-Models are not in this repository. The app downloads Gemma 4 E4B from
-Hugging Face (`litert-community/gemma-4-E4B-it-litert-lm`) and the
-sherpa-onnx speech models from their Hugging Face pages on first use; see
-`lib/services/model_download_service.dart` and
-`lib/services/llm/model_manager.dart`. MedASR is gated on Hugging Face under
-Google's Health AI Developer Foundations terms, which you accept there. The
-Whisper large-v3 q8_0 file has no public host; build it with the fork's
-`whisper-quantize`. MDM marking needs the MDM model, which is not public.
+Models are not in this repository. On first use the app downloads Gemma 4 E4B
+from Hugging Face (`litert-community/gemma-4-E4B-it-litert-lm`) and the
+speech models (Parakeet-TDT 0.6B v2, MedASR, Paraformer-EN) from the
+sherpa-onnx conversions on Hugging Face, each pinned to one revision and
+checked against its SHA-256 (`lib/services/model_download_service.dart`,
+`lib/services/llm/model_manager.dart`). MedASR is under Google's Health AI
+Developer Foundations terms. The Whisper large-v3 q8_0 file has no public
+host; build it with the fork's `whisper-quantize`. MDM marking needs the MDM
+model, which is not public.
 
 ## Licence
 

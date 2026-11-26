@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:sensorium/services/app_paths.dart';
@@ -35,19 +36,42 @@ class ModelFile {
   /// Local source path (for dev, copy from workspace).
   final String? localSource;
 
-  /// HTTP URL for remote download.
+  /// HTTP URL for remote download, pinned to one revision of its host
+  /// so the bytes cannot change under the app.
   final String? url;
+
+  /// Lower-case hex SHA-256 of the file at [url]. A download whose bytes do
+  /// not hash to this is deleted and reported as an error.
+  final String? sha256;
 
   const ModelFile({
     required this.destName,
     this.localSource,
     this.url,
+    this.sha256,
   });
 }
 
 /// Manages downloading/copying model files for ASR and NER.
 ///
-/// Gemma is handled separately by ModelManager/flutter_gemma.
+/// Gemma is handled separately by ModelManager (flutter_edge_ai).
+/// The SHA-256 algorithm, named so it does not clash with
+/// [ModelFile.sha256].
+const Hash sha256Hasher = sha256;
+
+/// Collects the single digest a chunked hash conversion emits.
+class _DigestSink implements Sink<Digest> {
+  late Digest _value;
+
+  Digest get value => _value;
+
+  @override
+  void add(Digest data) => _value = data;
+
+  @override
+  void close() {}
+}
+
 class ModelDownloadService extends ChangeNotifier {
   final Map<String, DownloadStatus> _statuses = {};
   final Map<String, int> _progress = {}; // 0-100
@@ -96,9 +120,10 @@ class ModelDownloadService extends ChangeNotifier {
         } else if (file.url != null) {
           // Stream-download from URL, reporting byte-level progress so large
           // files (e.g. the 229MB paraformer-en model) don't appear frozen.
-          await _downloadFile(
+          await downloadVerified(
             file.url!,
             destPath,
+            sha256: file.sha256,
             onProgress: (fraction) {
               _progress[modelId] = ((i + fraction) * 100 / fileCount).round();
               notifyListeners();
@@ -141,33 +166,55 @@ class ModelDownloadService extends ChangeNotifier {
     await src.copy(dest);
   }
 
-  Future<void> _downloadFile(
+  /// Streams [url] to [dest], hashing as it goes.
+  ///
+  /// The bytes land in `<dest>.part` and are renamed to [dest] only after
+  /// the hash matches [sha256] (when given), so a cut-off or altered
+  /// download never looks installed to [checkAll].
+  @visibleForTesting
+  static Future<void> downloadVerified(
     String url,
     String dest, {
+    String? sha256,
     void Function(double fraction)? onProgress,
+    http.Client? client,
   }) async {
-    final client = http.Client();
+    final httpClient = client ?? http.Client();
+    final part = File('$dest.part');
     try {
-      final request = http.Request('GET', Uri.parse(url));
-      final response = await client.send(request);
+      final response = await httpClient.send(
+        http.Request('GET', Uri.parse(url)),
+      );
       if (response.statusCode != 200) {
         throw Exception('HTTP ${response.statusCode} downloading $url');
       }
-
       final total = response.contentLength ?? 0;
       var received = 0;
-      final sink = File(dest).openWrite();
+      final digest = _DigestSink();
+      final hasher = sha256Hasher.startChunkedConversion(digest);
+      final sink = part.openWrite();
       try {
         await response.stream.forEach((chunk) {
           sink.add(chunk);
+          hasher.add(chunk);
           received += chunk.length;
           if (total > 0) onProgress?.call(received / total);
         });
       } finally {
         await sink.close();
+        hasher.close();
       }
+      final got = digest.value.toString();
+      if (sha256 != null && got != sha256) {
+        await part.delete();
+        throw Exception(
+          'SHA-256 mismatch for $url: expected $sha256, got $got',
+        );
+      }
+      await part.rename(dest);
     } finally {
-      client.close();
+      if (client == null) httpClient.close();
+      if (part.existsSync()) await part.delete();
     }
   }
 
@@ -185,21 +232,53 @@ class ModelDownloadService extends ChangeNotifier {
           destName: 'parakeet-tdt-0.6b-v2-encoder.int8.onnx',
           localSource:
               '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/encoder.int8.onnx',
+          url:
+              'https://huggingface.co/csukuangfj/'
+              'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/'
+              'resolve/1ab9323565ddb038682214b292f588070a538ce2/'
+              'encoder.int8.onnx',
+          sha256:
+              'a32b12d17bbbc309d0686fbbcc2987b5'
+              'e9b8333a7da83fa6b089f0a2acd651ab',
         ),
         ModelFile(
           destName: 'parakeet-tdt-0.6b-v2-decoder.int8.onnx',
           localSource:
               '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/decoder.int8.onnx',
+          url:
+              'https://huggingface.co/csukuangfj/'
+              'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/'
+              'resolve/1ab9323565ddb038682214b292f588070a538ce2/'
+              'decoder.int8.onnx',
+          sha256:
+              'b6bb64963457237b900e496ee9994b59'
+              '294526439fbcc1fecf705b31a15c6b4e',
         ),
         ModelFile(
           destName: 'parakeet-tdt-0.6b-v2-joiner.int8.onnx',
           localSource:
               '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/joiner.int8.onnx',
+          url:
+              'https://huggingface.co/csukuangfj/'
+              'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/'
+              'resolve/1ab9323565ddb038682214b292f588070a538ce2/'
+              'joiner.int8.onnx',
+          sha256:
+              '7946164367946e7f9f29a122407c3252'
+              'b680dbae9a51343eb2488d057c3c43d2',
         ),
         ModelFile(
           destName: 'parakeet-tdt-0.6b-v2-tokens.txt',
           localSource:
               '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/tokens.txt',
+          url:
+              'https://huggingface.co/csukuangfj/'
+              'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/'
+              'resolve/1ab9323565ddb038682214b292f588070a538ce2/'
+              'tokens.txt',
+          sha256:
+              'ec182b70dd42113aff6c5372c75cac58'
+              'c952443eb22322f57bbd7f53977d497d',
         ),
       ],
     ),
@@ -212,11 +291,27 @@ class ModelDownloadService extends ChangeNotifier {
           destName: 'medasr.onnx',
           localSource:
               '$_graiai/ossicles/assets/models/sherpa-onnx-medasr-ctc-en-int8-2025-12-25/model.int8.onnx',
+          url:
+              'https://huggingface.co/csukuangfj/'
+              'sherpa-onnx-medasr-ctc-en-int8-2025-12-25/'
+              'resolve/780221e413159bd82fcbd728632213cdf1b2bc81/'
+              'model.int8.onnx',
+          sha256:
+              '2c20f03265ee6144c566fd18b0f7bbb4'
+              'f0d005d11ce9440dd641920210f4c33a',
         ),
         ModelFile(
           destName: 'medasr-tokens.txt',
           localSource:
               '$_graiai/ossicles/assets/models/sherpa-onnx-medasr-ctc-en-int8-2025-12-25/tokens.txt',
+          url:
+              'https://huggingface.co/csukuangfj/'
+              'sherpa-onnx-medasr-ctc-en-int8-2025-12-25/'
+              'resolve/780221e413159bd82fcbd728632213cdf1b2bc81/'
+              'tokens.txt',
+          sha256:
+              'b43987c0f8f660068a166d155f02b1e4'
+              '39d1f03dda36d50759b4e282e98814f2',
         ),
       ],
     ),
@@ -231,8 +326,12 @@ class ModelDownloadService extends ChangeNotifier {
               '$_graiai/ossicles/assets/models/sherpa-onnx-paraformer-en-2024-03-09/model.int8.onnx',
           url:
               'https://huggingface.co/csukuangfj/'
-              'sherpa-onnx-paraformer-en-2024-03-09/resolve/main/'
+              'sherpa-onnx-paraformer-en-2024-03-09/resolve/'
+              'a079ea4836725b361277beaf67aac4683d59c17e/'
               'model.int8.onnx',
+          sha256:
+              '889e95b79b80c62851a091b52fea82ea'
+              'c1fd59ad2b1e28ebee6437838cdd76e3',
         ),
         ModelFile(
           destName: 'paraformer-en-tokens.txt',
@@ -240,8 +339,12 @@ class ModelDownloadService extends ChangeNotifier {
               '$_graiai/ossicles/assets/models/sherpa-onnx-paraformer-en-2024-03-09/tokens.txt',
           url:
               'https://huggingface.co/csukuangfj/'
-              'sherpa-onnx-paraformer-en-2024-03-09/resolve/main/'
+              'sherpa-onnx-paraformer-en-2024-03-09/resolve/'
+              'a079ea4836725b361277beaf67aac4683d59c17e/'
               'tokens.txt',
+          sha256:
+              'cbf55cc04b3a789c6a149a446f755069'
+              '509e029f8514f2b433cb49650ff8b7b5',
         ),
       ],
     ),
