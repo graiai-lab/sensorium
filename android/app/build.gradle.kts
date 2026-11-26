@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -62,7 +64,7 @@ android {
     // every repository. Without that file a release build is signed with the
     // debug key, so `flutter run --release` still works on any machine; such
     // an APK must not be published.
-    val releaseProps = java.util.Properties()
+    val releaseProps = Properties()
     val releasePropsFile = file(
         System.getProperty("user.home") + "/.config/graiai/sensorium-release.properties"
     )
