@@ -244,7 +244,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Remove Gemma 3n E4B?'),
+          title: const Text('Remove Gemma 4 E4B?'),
           content: const Text('You can reinstall it later.'),
           actions: [
             TextButton(
