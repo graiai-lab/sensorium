@@ -21,7 +21,7 @@ management, the Gemma runtime, MDM NER, and debug capture:
 
 ### Conversation Mode — Step by Step
 
-1. **Audio capture**: Microphone → VAD segments speech into utterances. Pre-roll buffer (500ms) captures utterance starts. Force-flushes at 20 seconds.
+1. **Audio capture**: Microphone → VAD segments speech into utterances (`SpeechSegmenter`). Each segment opens with up to 500 ms of the audio just before speech start, never audio already sent; a VAD misfire drops its utterance. Force-flushes at 20 seconds; segments under 0.5 s are dropped.
 2. **Multi-pass ASR**: Each VAD segment is decoded by Parakeet-TDT-0.6b-v2 (primary) plus the MedASR and paraformer-en correctors, concurrently on their own worker isolates.
 3. **Targeted fusion (v4)**: The corrector outputs refine the Parakeet transcript only in error regions and targeted categories (drug terms via MedASR, negation/numerics via paraformer-en) — not blanket word voting. Result: a single fused transcript.
 4. **Note generation (NoteGenerationService)**: Transcript → Gemma 4 E4B via flutter_edge_ai → clinical note. Routes by transcript length:
@@ -36,7 +36,7 @@ management, the Gemma runtime, MDM NER, and debug capture:
 
 ### Dictation Mode — Step by Step
 
-1. **Audio capture**: Same VAD pipeline.
+1. **Audio capture**: Same VAD pipeline. A misfire also clears any preview of its utterance from the editor.
 2. **Single-pass ASR**: MedASR only (no fusion — MedASR dominates dictation, ROVER hurts).
 3. **Note editor**: Recognized text appended to note. Clinician edits manually.
 4. **Steps 5–7**: Same MDM pipeline on the dictated note.

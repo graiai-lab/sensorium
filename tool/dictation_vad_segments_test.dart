@@ -2,32 +2,22 @@
 // app's own parts: the vad package's VadHandler started exactly as
 // AudioCaptureService.startRecording starts it (package defaults,
 // preSpeechPadFrames 6, the bundled silero_vad_legacy.onnx, a custom audio
-// stream), and the app's CircularBuffer for the 500 ms pre-roll. The commit
-// logic in _Accumulator follows AudioCaptureService._handleRawAudio,
-// _handleSpeechStart, _handleSpeechEnd, _flushCurrentSegment and
-// stopRecording line for line; the constants and the startListening call are
-// checked against that file's source before anything runs.
+// stream), and the app's SpeechSegmenter, which does the cutting in the app
+// too. The VAD wiring is the one part copied here; its lines are checked
+// against audio_capture_service.dart before anything runs.
 //
 // One mic chunk is one VAD frame (1536 samples, 96 ms), and each frame's VAD
 // events are delivered before the next chunk arrives. On the phone the chunk
 // size is the recorder's and the events land a few milliseconds late; that
 // timing is the one thing this does not reproduce.
 //
-// The pre-roll buffer holds sample positions, not audio (two buffers: high
-// and low bits, each exact in float32), so every committed segment is written
-// as the ranges of the recording it is made of. A pre-roll that is not the
-// audio just before speech start shows up as a second range.
-//
-// Two cuts come out of one VAD pass. segments_app.tsv is the app as written.
-// It writes the pre-roll only between utterances and never clears it, so when
-// the next speech start comes less than 500 ms after a speech end, the
-// "pre-roll" is mostly the audio from just before the PREVIOUS speech start:
-// the onset of the utterance already committed, played again. After a misfire
-// (speech start, then fewer than minSpeechFrames speech frames) the app stays
-// in the utterance until the next start. segments.tsv is the pre-roll as the
-// code comment intends it, lead-in from just before speech start: written on
-// every chunk, cleared at each commit so no audio is sent twice, and a
-// misfire ends the utterance without a commit.
+// Before 2026-12-08 the app kept its 500 ms lead-in only between utterances
+// and never cleared it, so a speech start less than 500 ms after a speech end
+// replayed the onset of the utterance already sent, and it ignored misfires.
+// Commit ff929e5 of this tool cut both ways from one VAD pass: segments.tsv
+// (lead-in as intended) and segments_app.tsv (the app as it then was). The
+// ezDI phone-VAD run in ossicles uses both. SpeechSegmenter is the intended
+// cut, so this writes segments.tsv only, and it should match ff929e5's.
 //
 // Run from the sensorium root (flutter_tester needs the package's ONNX
 // Runtime on the library path):
@@ -36,8 +26,10 @@
 //   flutter test tool/dictation_vad_segments_test.dart
 //
 // Writes, a row at a time as each happens:
-//   segments.tsv, segments_app.tsv
-//                file_id seg reason n_samples pieces stale_preroll_samples
+//   segments.tsv file_id seg reason n_samples pieces stale_preroll_samples
+//                (pieces: the start-end range of the recording; the last
+//                column counts samples that are not the recording at their
+//                position, which a stale lead-in would be, and must be 0)
 //   events.tsv   file_id frame type (frame = frames processed when it fired)
 //   files.tsv    file_id n_samples frames starts ends misfires segments
 //                dropped_short cap_flushes
@@ -46,30 +38,29 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sensorium/services/asr/circular_buffer.dart';
+import 'package:sensorium/services/audio/speech_segmenter.dart';
 import 'package:vad/vad.dart';
 
 const int _sampleRate = 16000;
 const int _frameSamples = 1536;
-const int _preRollSamples = 8000;
-const int _maxSegmentSamples = 320000;
-const int _minSegmentSamples = 8000;
-const int _lowBits = 12;
-const int _lowMask = (1 << _lowBits) - 1;
 
-/// Lines that must appear in audio_capture_service.dart for the copy below
-/// to still describe the app.
+/// Lines that must appear in audio_capture_service.dart for the VAD wiring
+/// below to still describe the app.
 const List<String> _appSourceLines = [
   'static const int _sampleRate = 16000;',
-  'static const int _preRollMs = 500;',
-  'static const int _maxSegmentSeconds = 20;',
-  'static const int _minSegmentSamples = 8000;',
   'preSpeechPadFrames: 6,',
   'audioStream: rawStream,',
   'baseAssetPath: _vadAssetPath,',
   "static const String _vadAssetPath = 'assets/vad/';",
+  '_rawStreamSub = rawStream.listen(_handleRawAudio);',
+  '_segmenter.addAudio(samples);',
   '_vadHandler.onSpeechStart.listen',
+  '_segmenter.speechStart();',
   '_vadHandler.onSpeechEnd.listen',
+  '_segmenter.speechEnd();',
+  '_vadHandler.onVADMisfire.listen',
+  '_segmenter.misfire();',
+  '_segmenter.stop();',
 ];
 
 void _append(File f, String line) =>
@@ -101,126 +92,14 @@ Uint8List _readPcm(File wav) {
   throw StateError('${wav.path}: no data chunk');
 }
 
-/// AudioCaptureService's segment accumulation, on sample positions.
-class _Accumulator {
-  _Accumulator(this.fileId, this.segmentsOut, {required this.intended});
-
-  final String fileId;
-  final File segmentsOut;
-
-  /// The pre-roll the code comment describes, not the one it implements.
-  final bool intended;
-  final CircularBuffer _preRollHigh = CircularBuffer(
-    capacity: _preRollSamples,
-  );
-  final CircularBuffer _preRollLow = CircularBuffer(capacity: _preRollSamples);
-
-  /// Current segment as half-open ranges of the recording.
-  final List<List<int>> _segment = [];
-  int _segmentLength = 0;
-  int _staleInSegment = 0;
-  bool _isInUtterance = false;
-  int _totalSamplesProcessed = 0;
-  int segments = 0;
-  int droppedShort = 0;
-  int capFlushes = 0;
-  int staleSegments = 0;
-
-  void _add(int start, int end) {
-    if (_segment.isNotEmpty && _segment.last[1] == start) {
-      _segment.last[1] = end;
-    } else {
-      _segment.add([start, end]);
-    }
-    _segmentLength += end - start;
+/// AudioCaptureService._int16ToFloat32.
+Float32List _toFloat(Uint8List bytes) {
+  final d = ByteData.sublistView(bytes);
+  final out = Float32List(bytes.length ~/ 2);
+  for (var i = 0; i < out.length; i++) {
+    out[i] = d.getInt16(i * 2, Endian.little) / 32768.0;
   }
-
-  /// _handleRawAudio for one chunk of [n] samples.
-  void handleRawAudio(int n) {
-    final start = _totalSamplesProcessed;
-    _totalSamplesProcessed += n;
-    if (_isInUtterance) {
-      _add(start, start + n);
-      if (_segmentLength >= _maxSegmentSamples) {
-        capFlushes++;
-        _flush('cap');
-      }
-    }
-    if (!_isInUtterance || intended) {
-      final high = List<double>.generate(
-        n,
-        (i) => ((start + i) >> _lowBits).toDouble(),
-      );
-      final low = List<double>.generate(
-        n,
-        (i) => ((start + i) & _lowMask).toDouble(),
-      );
-      _preRollHigh.write(high);
-      _preRollLow.write(low);
-    }
-  }
-
-  /// _handleSpeechStart.
-  void handleSpeechStart() {
-    _isInUtterance = true;
-    _segment.clear();
-    _segmentLength = 0;
-    final high = _preRollHigh.readAll();
-    final low = _preRollLow.readAll();
-    final expectedFirst = _totalSamplesProcessed - high.length;
-    var stale = 0;
-    for (var i = 0; i < high.length; i++) {
-      final pos = (high[i].toInt() << _lowBits) | low[i].toInt();
-      if (pos != expectedFirst + i) stale++;
-      _add(pos, pos + 1);
-    }
-    _staleInSegment = stale;
-  }
-
-  /// _handleSpeechEnd.
-  void handleSpeechEnd() {
-    _isInUtterance = false;
-    _flush('end');
-  }
-
-  /// The app does not listen for misfires; the intended cut drops the
-  /// utterance.
-  void handleMisfire() {
-    if (!intended) return;
-    _isInUtterance = false;
-    _segment.clear();
-    _segmentLength = 0;
-    _staleInSegment = 0;
-  }
-
-  /// stopRecording's final flush.
-  void stop() {
-    _isInUtterance = false;
-    if (_segmentLength >= _minSegmentSamples) _flush('stop');
-  }
-
-  /// _flushCurrentSegment.
-  void _flush(String reason) {
-    if (_segmentLength < _minSegmentSamples) {
-      droppedShort++;
-    } else {
-      final pieces = _segment.map((r) => '${r[0]}-${r[1]}').join(',');
-      _append(
-        segmentsOut,
-        '$fileId\t$segments\t$reason\t$_segmentLength\t$pieces\t'
-        '$_staleInSegment',
-      );
-      segments++;
-      if (_staleInSegment > 0) staleSegments++;
-    }
-    _segment.clear();
-    _segmentLength = 0;
-    _staleInSegment = 0;
-    if (intended) {
-      _preRollHigh.clear();
-      _preRollLow.clear();
-    }
-  }
+  return out;
 }
 
 void main() {
@@ -242,19 +121,16 @@ void main() {
         expect(app, contains(line), reason: 'the app changed; update this');
       }
 
-      const segmentHeader =
-          'file_id\tseg\treason\tn_samples\tpieces\tstale_preroll_samples\n';
       final segmentsOut = File('${outDir.path}/segments.tsv')
-        ..writeAsStringSync(segmentHeader);
-      final appSegmentsOut = File('${outDir.path}/segments_app.tsv')
-        ..writeAsStringSync(segmentHeader);
+        ..writeAsStringSync(
+          'file_id\tseg\treason\tn_samples\tpieces\tstale_preroll_samples\n',
+        );
       final eventsOut = File('${outDir.path}/events.tsv')
         ..writeAsStringSync('file_id\tframe\ttype\n');
       final filesOut = File('${outDir.path}/files.tsv')
         ..writeAsStringSync(
           'file_id\tn_samples\tframes\tstarts\tends\tmisfires\tsegments\t'
-          'dropped_short\tcap_flushes\tapp_segments\tapp_dropped_short\t'
-          'app_cap_flushes\tapp_stale_segments\n',
+          'dropped_short\tcap_flushes\n',
         );
 
       final wavs =
@@ -271,21 +147,31 @@ void main() {
         final fileId = name.substring(0, name.length - 4);
         if (only != null && !only.contains(fileId)) continue;
         final pcm = _readPcm(wav);
-        final nSamples = pcm.length ~/ 2;
-        final accs = [
-          _Accumulator(fileId, segmentsOut, intended: true),
-          _Accumulator(fileId, appSegmentsOut, intended: false),
-        ];
+        final recording = _toFloat(pcm);
+        final nSamples = recording.length;
+        var segments = 0;
+        var stalePieces = 0;
+        final segmenter = SpeechSegmenter(
+          onSegment: (c) {
+            var stale = 0;
+            for (var i = 0; i < c.audio.length; i++) {
+              if (c.audio[i] != recording[c.start + i]) stale++;
+            }
+            if (stale > 0) stalePieces++;
+            _append(
+              segmentsOut,
+              '$fileId\t$segments\t${c.reason.name}\t${c.audio.length}\t'
+              '${c.start}-${c.end}\t$stale',
+            );
+            segments++;
+          },
+        );
 
-        // The app's wiring: one broadcast stream, the accumulator subscribed
+        // The app's wiring: one broadcast stream, the segmenter subscribed
         // first, the VAD handler second.
         final mic = StreamController<Uint8List>.broadcast();
         final rawSub = mic.stream.listen(
-          (bytes) {
-            for (final a in accs) {
-              a.handleRawAudio(bytes.length ~/ 2);
-            }
-          },
+          (bytes) => segmenter.addAudio(_toFloat(bytes)),
         );
         await vad.startListening(
           preSpeechPadFrames: 6,
@@ -305,23 +191,17 @@ void main() {
           vad.onSpeechStart.listen((_) {
             starts++;
             _append(eventsOut, '$fileId\t$frames\tstart');
-            for (final a in accs) {
-              a.handleSpeechStart();
-            }
+            segmenter.speechStart();
           }),
           vad.onSpeechEnd.listen((_) {
             ends++;
             _append(eventsOut, '$fileId\t$frames\tend');
-            for (final a in accs) {
-              a.handleSpeechEnd();
-            }
+            segmenter.speechEnd();
           }),
           vad.onVADMisfire.listen((_) {
             misfires++;
             _append(eventsOut, '$fileId\t$frames\tmisfire');
-            for (final a in accs) {
-              a.handleMisfire();
-            }
+            segmenter.misfire();
           }),
         ];
 
@@ -337,9 +217,7 @@ void main() {
           await Future<void>.delayed(Duration.zero);
         }
 
-        for (final a in accs) {
-          a.stop();
-        }
+        segmenter.stop();
         await rawSub.cancel();
         await vad.stopListening();
         for (final s in subs) {
@@ -349,14 +227,12 @@ void main() {
         _append(
           filesOut,
           '$fileId\t$nSamples\t$frames\t$starts\t$ends\t$misfires\t'
-          '${accs[0].segments}\t${accs[0].droppedShort}\t'
-          '${accs[0].capFlushes}\t${accs[1].segments}\t'
-          '${accs[1].droppedShort}\t${accs[1].capFlushes}\t'
-          '${accs[1].staleSegments}',
+          '$segments\t${segmenter.droppedShort}\t${segmenter.capCuts}',
         );
-        expect(accs[0].staleSegments, 0, reason: 'intended pre-roll is fresh');
+        expect(segmenter.position, nSamples);
+        expect(stalePieces, 0, reason: 'every piece is the recording');
         // ignore: avoid_print, progress for the person running it
-        print('$fileId: ${accs[0].segments} segments, $frames frames');
+        print('$fileId: $segments segments, $frames frames');
       }
       await vad.dispose();
     },

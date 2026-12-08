@@ -6,9 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 import 'package:sensorium/models/encounter.dart';
-import 'package:sensorium/services/asr/circular_buffer.dart';
 import 'package:sensorium/services/asr/conversation_asr_service.dart';
 import 'package:sensorium/services/asr/dictation_asr_service.dart';
+import 'package:sensorium/services/audio/speech_segmenter.dart';
 import 'package:sensorium/services/platform/battery_exemption.dart';
 import 'package:sensorium/services/platform/recording_foreground_service.dart';
 import 'package:vad/vad.dart';
@@ -19,7 +19,8 @@ import 'package:vad/vad.dart';
 /// forked to (a) our own segment accumulator and (b) the `vad` package's
 /// Silero VAD for speech boundary detection. Audio is NEVER filtered
 /// through VAD — every sample from the mic flows to the ASR services.
-/// VAD events are used only to decide when to commit a segment.
+/// VAD events are used only to decide when to commit a segment; the
+/// cutting itself is [SpeechSegmenter]'s.
 ///
 /// This is deliberately different from the `vad` package's built-in
 /// recorder, which forces `voiceCommunication` audio source +
@@ -28,15 +29,6 @@ import 'package:vad/vad.dart';
 /// `voiceRecognition` source and all DSP disabled.
 class AudioCaptureService extends ChangeNotifier {
   static const int _sampleRate = 16000;
-  static const int _preRollMs = 500;
-  static const int _preRollSamples = (_sampleRate * _preRollMs) ~/ 1000;
-  // Force-flush in-flight utterances longer than this to bound preview
-  // decode time. Previews keep the UI "live" between VAD boundaries, so
-  // the ceiling exists only to cap decode latency, not UX lag.
-  static const int _maxSegmentSeconds = 20;
-  static const int _maxSegmentSamples = _sampleRate * _maxSegmentSeconds;
-  // MedASR subsampler crashes on segments < 0.5s; mirror that here.
-  static const int _minSegmentSamples = 8000;
   // How often to emit a preview decode while in an utterance.
   static const int _previewIntervalMs = 1200;
 
@@ -66,13 +58,9 @@ class AudioCaptureService extends ChangeNotifier {
   static const int _maxSimSamples = _sampleRate * _maxSimSeconds;
 
   // Segment accumulation — audio always flows here, never gated.
-  final CircularBuffer _preRollBuffer = CircularBuffer(
-    capacity: _preRollSamples,
+  late final SpeechSegmenter _segmenter = SpeechSegmenter(
+    onSegment: _commitSegment,
   );
-  final List<double> _currentSegmentAudio = [];
-  bool _isInUtterance = false;
-  int _totalSamplesProcessed = 0;
-  int _segmentStartSample = 0;
 
   // Diagnostics
   int _rawBytesReceived = 0;
@@ -93,6 +81,7 @@ class AudioCaptureService extends ChangeNotifier {
   StreamSubscription<Uint8List>? _rawStreamSub;
   StreamSubscription<void>? _onSpeechStartSub;
   StreamSubscription<List<double>>? _onSpeechEndSub;
+  StreamSubscription<void>? _onMisfireSub;
 
   // Periodic preview timer (dictation mode only — conversation mode's
   // batch-per-segment UX doesn't use partial hypotheses).
@@ -140,9 +129,7 @@ class AudioCaptureService extends ChangeNotifier {
 
     // Reset state
     _isRecording = true;
-    _isInUtterance = false;
-    _totalSamplesProcessed = 0;
-    _segmentStartSample = 0;
+    _segmenter.reset();
     _rawBytesReceived = 0;
     _levelSamples = 0;
     _levelZeros = 0;
@@ -150,8 +137,6 @@ class AudioCaptureService extends ChangeNotifier {
     _levelSumSq = 0;
     _levelWindows = 0;
     _segmentsCommitted = 0;
-    _currentSegmentAudio.clear();
-    _preRollBuffer.clear();
 
     // Clean ASR-oriented recording config. `record`'s defaults already give
     // us: no AEC/AGC/NS, audioManagerMode=modeNormal, speakerphone=false.
@@ -233,6 +218,9 @@ class AudioCaptureService extends ChangeNotifier {
     _onSpeechEndSub = _vadHandler.onSpeechEnd.listen((_) {
       _handleSpeechEnd();
     });
+    _onMisfireSub = _vadHandler.onVADMisfire.listen((_) {
+      _handleMisfire();
+    });
 
     notifyListeners();
     debugPrint(
@@ -246,15 +234,11 @@ class AudioCaptureService extends ChangeNotifier {
     if (!_isRecording) return;
 
     _isRecording = false;
-    _isInUtterance = false;
     _stopPreviewTimer();
 
-    // Flush any pending audio as a final segment (not sim — sim keeps the
+    // Commit an open utterance as a final segment (not sim — sim keeps the
     // whole recording for batch transcription).
-    if (_mode != EncounterMode.sim &&
-        _currentSegmentAudio.length >= _minSegmentSamples) {
-      _flushCurrentSegment();
-    }
+    if (_mode != EncounterMode.sim) _segmenter.stop();
 
     await _rawStreamSub?.cancel();
     _rawStreamSub = null;
@@ -264,8 +248,10 @@ class AudioCaptureService extends ChangeNotifier {
     }
     await _onSpeechStartSub?.cancel();
     await _onSpeechEndSub?.cancel();
+    await _onMisfireSub?.cancel();
     _onSpeechStartSub = null;
     _onSpeechEndSub = null;
+    _onMisfireSub = null;
 
     await _recorder.stop();
     await RecordingForegroundService.stop();
@@ -283,7 +269,6 @@ class AudioCaptureService extends ChangeNotifier {
     _rawBytesReceived += bytes.length;
     if (kDebugMode) _meterLevel(bytes);
     final samples = _int16ToFloat32(bytes);
-    _totalSamplesProcessed += samples.length;
 
     if (_mode == EncounterMode.sim) {
       _simChunks.add(samples);
@@ -295,23 +280,7 @@ class AudioCaptureService extends ChangeNotifier {
       return;
     }
 
-    if (_isInUtterance) {
-      _currentSegmentAudio.addAll(samples);
-      // Force-flush if segment grew too long (decode ANR guard). In
-      // practice Silero VAD segments before this triggers for natural
-      // clinical dictation; this is a safety net for continuous-sound
-      // runs longer than _maxSegmentSeconds.
-      if (_currentSegmentAudio.length >= _maxSegmentSamples) {
-        debugPrint('Force-flushing at ${_maxSegmentSeconds}s ceiling');
-        _flushCurrentSegment();
-        // Stay in-utterance — VAD hasn't declared end yet.
-        _segmentStartSample = _totalSamplesProcessed;
-      }
-    } else {
-      // Between utterances: keep pre-roll so we have lead-in context
-      // when the next speech start fires.
-      _preRollBuffer.write(samples);
-    }
+    _segmenter.addAudio(samples);
   }
 
   void _meterLevel(Uint8List bytes) {
@@ -342,48 +311,43 @@ class AudioCaptureService extends ChangeNotifier {
 
   void _handleSpeechStart() {
     debugPrint('Speech started');
-    _isInUtterance = true;
-    _segmentStartSample = _totalSamplesProcessed;
-    _currentSegmentAudio.clear();
-
-    // Prepend pre-roll audio for onset context.
-    final preRoll = _preRollBuffer.readAll();
-    if (preRoll.isNotEmpty) {
-      _currentSegmentAudio.addAll(preRoll);
-    }
-
+    _segmenter.speechStart();
     _startPreviewTimer();
   }
 
   void _handleSpeechEnd() {
-    debugPrint('Speech ended (${_currentSegmentAudio.length} samples)');
-    _isInUtterance = false;
+    debugPrint('Speech ended (${_segmenter.pendingLength} samples)');
     _stopPreviewTimer();
-    _flushCurrentSegment();
+    _segmenter.speechEnd();
   }
 
-  /// Commit accumulated audio as a segment. Called on VAD end-of-speech
-  /// and on force-flush (20s ceiling). In both cases the buffer is
-  /// cleared afterward — we do NOT retain overlap audio. An earlier
-  /// design retained 1.5s as acoustic context for the next segment's
-  /// decoder, but since MedASR decodes the overlap twice (once at the
-  /// tail of segment N, once at the head of N+1), the resulting text
-  /// visibly duplicates across the splice. The residual risk of a mid-
-  /// word split at the 20s boundary is acceptable because force-flush
-  /// almost never fires in real clinical dictation (Silero VAD segments
-  /// well before 20s of continuous speech).
-  void _flushCurrentSegment() {
-    if (_currentSegmentAudio.length < _minSegmentSamples) {
-      _currentSegmentAudio.clear();
-      return;
-    }
+  /// A start the VAD took back: the utterance is dropped, so any preview
+  /// of it on screen goes too.
+  void _handleMisfire() {
+    debugPrint('Speech start was a misfire; utterance dropped');
+    _stopPreviewTimer();
+    _segmenter.misfire();
+    if (_mode == EncounterMode.dictation) _dictationAsr?.clearPreview();
+  }
 
-    final segmentAudio = Float32List.fromList(_currentSegmentAudio);
+  /// Send a committed segment to the mode's ASR. Segments never overlap:
+  /// an earlier design retained 1.5s as acoustic context for the next
+  /// segment's decoder, but since MedASR decodes the overlap twice (once
+  /// at the tail of segment N, once at the head of N+1), the resulting
+  /// text visibly duplicates across the splice. The residual risk of a
+  /// mid-word split at the 20s cap is accepted because it rarely fires in
+  /// clinical dictation (Silero VAD segments well before 20s of
+  /// continuous speech).
+  void _commitSegment(CommittedSegment segment) {
+    if (segment.reason == SegmentReason.cap) {
+      debugPrint('Segment cut at the 20 s cap mid-speech');
+    }
+    // The timeline starts at speech start, not at the lead-in.
     final startTime = Duration(
-      microseconds: (_segmentStartSample * 1000000 / _sampleRate).round(),
+      microseconds: (segment.speechStart * 1000000 / _sampleRate).round(),
     );
     final endTime = Duration(
-      microseconds: (_totalSamplesProcessed * 1000000 / _sampleRate).round(),
+      microseconds: (segment.end * 1000000 / _sampleRate).round(),
     );
 
     _segmentsCommitted++;
@@ -391,16 +355,14 @@ class AudioCaptureService extends ChangeNotifier {
     switch (_mode) {
       case EncounterMode.conversation:
         unawaited(
-          _conversationAsr?.processSegment(segmentAudio, startTime, endTime),
+          _conversationAsr?.processSegment(segment.audio, startTime, endTime),
         );
       case EncounterMode.dictation:
-        unawaited(_dictationAsr?.processSegment(segmentAudio));
+        unawaited(_dictationAsr?.processSegment(segment.audio));
       case EncounterMode.sim:
         // Unreachable: sim mode never enters utterance segmentation.
-        debugPrint('BUG: _flushCurrentSegment reached in sim mode');
+        debugPrint('BUG: _commitSegment reached in sim mode');
     }
-
-    _currentSegmentAudio.clear();
   }
 
   // --- Preview timer ---
@@ -421,10 +383,9 @@ class AudioCaptureService extends ChangeNotifier {
   }
 
   void _emitPreview(Timer _) {
-    if (!_isInUtterance) return;
-    if (_currentSegmentAudio.length < _minSegmentSamples) return;
-    final snapshot = Float32List.fromList(_currentSegmentAudio);
-    unawaited(_dictationAsr?.processPreview(snapshot));
+    if (!_segmenter.inUtterance) return;
+    if (_segmenter.pendingLength < SpeechSegmenter.minSegmentSamples) return;
+    unawaited(_dictationAsr?.processPreview(_segmenter.snapshot()));
   }
 
   /// Convert little-endian signed 16-bit PCM to normalized float32 samples.
