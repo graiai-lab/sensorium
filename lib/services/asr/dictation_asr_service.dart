@@ -9,7 +9,9 @@ import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 /// Dictation ASR service using MedASR solo (batch, VAD-segmented).
 ///
-/// MedASR dominates on dictation benchmarks (18.42% WER on ezDI).
+/// MedASR dominates on dictation benchmarks: 17.1% WER on ezDI for this
+/// int8 model on the pieces this app's VAD cuts (ossicles, 2026-12-08); the
+/// best model that is not MedASR scored 25.9%.
 /// ROVER actually hurts for dictation since MedASR is so much better
 /// than other models that fusion contaminates the output.
 ///
