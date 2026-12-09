@@ -87,4 +87,50 @@ void main() {
       });
     }
   });
+
+  group('tool/push_models.sh', () {
+    // The dev push and the app's download list put files under the same
+    // names, so they must be the same files. On 2026-12-09 the push sent
+    // MedASR's full model.onnx as medasr.onnx while the download list
+    // fetches model.int8.onnx under that name; Grey chose int8.
+    final script = File('tool/push_models.sh').readAsStringSync();
+    final vars = <String, String>{};
+    String expand(String s) => s.replaceAllMapped(
+      RegExp(r'\$\{(\w+)\}'),
+      (m) => vars[m[1]] ?? m[0]!,
+    );
+    for (final m in RegExp(
+      r'^([A-Z_]+)=([^\s(]\S*)$',
+      multiLine: true,
+    ).allMatches(script)) {
+      vars[m[1]!] = expand(m[2]!);
+    }
+    final pushed = <String, String>{
+      for (final m in RegExp(
+        r'^\s*"(\S+) \S+ (\S+)"$',
+        multiLine: true,
+      ).allMatches(script))
+        m[2]!: expand(m[1]!),
+    };
+    final downloaded = <String, String?>{
+      for (final model in ModelDownloadService.models)
+        for (final f in model.files) f.destName: f.localSource,
+    };
+
+    test('pushes the file the app downloads under each shared name', () {
+      final shared = pushed.keys.where(downloaded.containsKey).toList();
+      expect(shared, contains('medasr.onnx'));
+      expect(shared, hasLength(12));
+      for (final name in shared) {
+        expect(pushed[name], downloaded[name], reason: name);
+      }
+    });
+
+    test('pushes nothing else but the CRF table and Gemma', () {
+      expect(
+        pushed.keys.where((n) => !downloaded.containsKey(n)).toSet(),
+        {'mdm-ner-crf.json', 'gemma-4-E4B-it.litertlm'},
+      );
+    });
+  });
 }

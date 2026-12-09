@@ -24,7 +24,9 @@ MODELS_DIR="${APP_DIR}/models"
 
 GRAIAI=/home/grey/dev/graiai
 PARAKEET=${GRAIAI}/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
-MEDASR=${GRAIAI}/ossicles/assets/models/sherpa-onnx-medasr-ctc-en-2025-12-25
+# MedASR int8: the file the app's download list fetches (Grey 2026-12-09: no
+# measured benefit from the full model.onnx, which this used to push).
+MEDASR=${GRAIAI}/ossicles/assets/models/sherpa-onnx-medasr-ctc-en-int8-2025-12-25
 PARAFORMER=${GRAIAI}/ossicles/assets/models/sherpa-onnx-paraformer-en-2024-03-09
 LENS=${GRAIAI}/lens/server/models
 WHISPER=${GRAIAI}/whisper.cpp/models
@@ -48,7 +50,7 @@ FILES=(
   "${PARAKEET}/decoder.int8.onnx ${MODELS_DIR} parakeet-tdt-0.6b-v2-decoder.int8.onnx"
   "${PARAKEET}/joiner.int8.onnx ${MODELS_DIR} parakeet-tdt-0.6b-v2-joiner.int8.onnx"
   "${PARAKEET}/tokens.txt ${MODELS_DIR} parakeet-tdt-0.6b-v2-tokens.txt"
-  "${MEDASR}/model.onnx ${MODELS_DIR} medasr.onnx"
+  "${MEDASR}/model.int8.onnx ${MODELS_DIR} medasr.onnx"
   "${MEDASR}/tokens.txt ${MODELS_DIR} medasr-tokens.txt"
   "${PARAFORMER}/model.int8.onnx ${MODELS_DIR} paraformer-en.int8.onnx"
   "${PARAFORMER}/tokens.txt ${MODELS_DIR} paraformer-en-tokens.txt"
