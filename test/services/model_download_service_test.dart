@@ -126,6 +126,13 @@ void main() {
       }
     });
 
+    test('pushes every file the app downloads', () {
+      expect(
+        downloaded.keys.where((n) => !pushed.containsKey(n)),
+        isEmpty,
+      );
+    });
+
     test('pushes nothing else but the CRF table and Gemma', () {
       expect(
         pushed.keys.where((n) => !downloaded.containsKey(n)).toSet(),

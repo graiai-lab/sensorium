@@ -27,12 +27,18 @@ import 'package:sensorium/services/asr/fusion/transcript_fusion.dart';
 
 const _service = 'lib/services/asr/conversation_asr_service.dart';
 
-/// The join in ConversationAsrService._updateTranscript, as it reads there.
+/// ConversationAsrService._updateTranscript, whole, as it reads there: a
+/// change anywhere in it (a trim after the loop, say) fails the check.
 const _appJoin = '''
+  void _updateTranscript() {
+    final buffer = StringBuffer();
     for (final segment in _segments) {
       if (buffer.isNotEmpty) buffer.write(' ');
       buffer.write(segment.displayText);
-    }''';
+    }
+    _transcript = buffer.toString();
+  }
+''';
 
 /// ConversationAsrService._updateTranscript over plain texts.
 String joinLikeTheApp(List<String> texts) {
@@ -108,6 +114,22 @@ void main() {
         },
       ),
       ['x: parakeet 2 pieces, medasr 1', 'paraformer has extra y'],
+    );
+    expect(
+      mismatches(
+        {
+          'x': ['a'],
+          'y': ['b'],
+        },
+        {
+          'x': ['a'],
+        },
+        {
+          'x': ['a'],
+          'y': ['b'],
+        },
+      ),
+      ['medasr lacks y'],
     );
   });
 
