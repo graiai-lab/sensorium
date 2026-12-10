@@ -719,6 +719,212 @@ List<FusionToken> fuseStructuralTokens(
   return fused;
 }
 
+/// How [fuseSources] decides whether a negation or number word one of the
+/// structural sources heard goes into the transcript.
+enum InsertPolicy {
+  /// Each source in turn inserts what it alone heard into the running
+  /// result ([fuseStructuralTokens]; the app's rule since 2026-06-07).
+  chain,
+
+  /// Every source is aligned to the same text, and a word goes in only when
+  /// at least [FusionRules.negationVotes] (negations) or
+  /// [FusionRules.numberVotes] (numbers) sources heard it at that place.
+  vote,
+}
+
+/// What [fuseSources] does with a piece the primary heard nothing in.
+enum EmptyPrimary {
+  /// The first fallback with words stands in for the primary (the app's
+  /// rule: MedASR's text, else paraformer's).
+  fallback,
+
+  /// The piece stays empty.
+  empty,
+}
+
+/// The switches [fuseSources] measures. The defaults are the app's rules.
+class FusionRules {
+  /// Creates a rule set; the defaults reproduce [fuseAllTokens].
+  const FusionRules({
+    this.policy = InsertPolicy.chain,
+    this.negationVotes = 1,
+    this.numberVotes = 1,
+    this.skipBesideNegation = false,
+    this.dropQuoted = false,
+    this.emptyPrimary = EmptyPrimary.fallback,
+  });
+
+  /// How a negation or number insert is decided.
+  final InsertPolicy policy;
+
+  /// Sources that must hear a negation word at one place ([InsertPolicy.vote]
+  /// only).
+  final int negationVotes;
+
+  /// Sources that must hear a number word at one place ([InsertPolicy.vote]
+  /// only).
+  final int numberVotes;
+
+  /// Never insert a negation next to a word that is already one ("don't
+  /// not", "no no").
+  final bool skipBesideNegation;
+
+  /// Never insert a word the source wrote inside quote marks ("'no'").
+  final bool dropQuoted;
+
+  /// What happens to a piece the primary heard nothing in.
+  final EmptyPrimary emptyPrimary;
+}
+
+final RegExp _quotedWord = RegExp(r'''^['"‘’“”].*\w.*['"‘’“”]\W*$''');
+
+/// Whether a negation sits beside [gap] in [base] (just before or after it).
+bool _besideNegation(List<FusionToken> base, int gap) {
+  bool neg(int i) =>
+      i >= 0 &&
+      i < base.length &&
+      (negationTokens.contains(base[i].key) || base[i].key.endsWith("n't"));
+  return neg(gap - 1) || neg(gap);
+}
+
+/// The negation and number words [source] could insert into [base]: for
+/// each anchored insert chunk, its gap in [base] and the words, in order.
+List<({int gap, List<FusionToken> words})> _insertProposals(
+  List<FusionToken> base,
+  List<FusionToken> source,
+  FusionRules rules, {
+  int minAnchor = 2,
+}) {
+  final chunks = alignWords(
+    [for (final t in base) t.key],
+    [for (final t in source) t.key],
+  );
+  final out = <({int gap, List<FusionToken> words})>[];
+  for (var i = 0; i < chunks.length; i++) {
+    final c = chunks[i];
+    if (c.type != AlignType.insert) continue;
+    final prev = i > 0 ? chunks[i - 1] : null;
+    final next = i + 1 < chunks.length ? chunks[i + 1] : null;
+    if (!(_isAnchor(prev, minAnchor) && _isAnchor(next, minAnchor))) continue;
+    final words = <FusionToken>[];
+    for (final t in source.sublist(c.hypStart, c.hypEnd)) {
+      final isNeg = negationTokens.contains(t.key);
+      if (!isNeg && !isNumericToken(t.key)) continue;
+      if (rules.dropQuoted && _quotedWord.hasMatch(t.text)) continue;
+      if (isNeg &&
+          rules.skipBesideNegation &&
+          _besideNegation(base, c.refStart)) {
+        continue;
+      }
+      words.add(t);
+    }
+    if (words.isNotEmpty) out.add((gap: c.refStart, words: words));
+  }
+  return out;
+}
+
+/// [base] with [inserts] (gap -> words) placed before the word at each gap.
+List<FusionToken> _withInserts(
+  List<FusionToken> base,
+  Map<int, List<FusionToken>> inserts,
+) => [
+  for (var g = 0; g <= base.length; g++) ...[
+    ...?inserts[g],
+    if (g < base.length) base[g],
+  ],
+];
+
+/// One structural source's inserts into [base] under [rules] (the
+/// [InsertPolicy.chain] step). With the default rules this is
+/// [fuseStructuralSingleTokens].
+List<FusionToken> _chainStep(
+  List<FusionToken> base,
+  List<FusionToken> source,
+  FusionRules rules,
+) => _withInserts(base, {
+  for (final p in _insertProposals(base, source, rules)) p.gap: p.words,
+});
+
+/// The words at least the required number of [sources] heard at each gap of
+/// [base] ([InsertPolicy.vote]). A word is counted once per source, placed
+/// in the order the sources first heard it, with the first source's spelling.
+List<FusionToken> _voteStep(
+  List<FusionToken> base,
+  List<List<FusionToken>> sources,
+  FusionRules rules,
+) {
+  final heard = <int, List<FusionToken>>{}; // gap -> first spelling, in order
+  final votes = <int, Map<String, int>>{}; // gap -> key -> sources
+  for (final source in sources) {
+    if (source.isEmpty) continue;
+    for (final p in _insertProposals(base, source, rules)) {
+      final seen = <String>{};
+      for (final t in p.words) {
+        if (!seen.add(t.key)) continue;
+        final count = votes.putIfAbsent(p.gap, () => {});
+        if (!count.containsKey(t.key)) {
+          heard.putIfAbsent(p.gap, () => []).add(t);
+        }
+        count[t.key] = (count[t.key] ?? 0) + 1;
+      }
+    }
+  }
+  final inserts = <int, List<FusionToken>>{};
+  heard.forEach((gap, words) {
+    final kept = [
+      for (final t in words)
+        if (votes[gap]![t.key]! >=
+            (negationTokens.contains(t.key)
+                ? rules.negationVotes
+                : rules.numberVotes))
+          t,
+    ];
+    if (kept.isNotEmpty) inserts[gap] = kept;
+  });
+  return _withInserts(base, inserts);
+}
+
+/// Fuses one piece from any set of models.
+///
+/// [primary] is the text the transcript is built on. Each of [drugSources]
+/// in turn corrects drug names ([fuseDrugsTokens]); then [structuralSources]
+/// supply missing negation and number words under [rules]. When [primary]
+/// is empty, [EmptyPrimary.fallback] promotes the first of [fallbacks] with
+/// words. The app's fusion is primary Parakeet, drugs from MedASR,
+/// structure from MedASR then paraformer-en, fallbacks MedASR then
+/// paraformer-en, default rules ([fuseAllTokens]).
+List<FusionToken> fuseSources({
+  required List<FusionToken> primary,
+  required List<List<FusionToken>> drugSources,
+  required List<List<FusionToken>> structuralSources,
+  required List<List<FusionToken>> fallbacks,
+  required DrugVocab vocab,
+  FusionRules rules = const FusionRules(),
+}) {
+  var base = primary;
+  if (base.isEmpty) {
+    if (rules.emptyPrimary == EmptyPrimary.empty) return <FusionToken>[];
+    base = fallbacks.firstWhere(
+      (f) => f.isNotEmpty,
+      orElse: () => <FusionToken>[],
+    );
+    if (base.isEmpty) return <FusionToken>[];
+  }
+  for (final d in drugSources) {
+    base = fuseDrugsTokens(base, d, vocab.terms, vocab.maxN);
+  }
+  switch (rules.policy) {
+    case InsertPolicy.chain:
+      for (final s in structuralSources) {
+        if (s.isEmpty) continue;
+        base = _chainStep(base, s, rules);
+      }
+    case InsertPolicy.vote:
+      base = _voteStep(base, structuralSources, rules);
+  }
+  return List.of(base);
+}
+
 /// Token-preserving full fusion: same pipeline and fusion decisions as
 /// [fuseAll] (drug correction from MedASR, then negation/numeric inserts from
 /// MedASR + paraformer-en), but it tokenizes the ORIGINAL model outputs and
@@ -732,11 +938,15 @@ List<FusionToken> fuseAllTokens(
   String paraformer,
   DrugVocab vocab,
 ) {
-  final p = tokenize(parakeet);
   final m = tokenize(medasr);
   final f = tokenize(paraformer);
-  final drugFused = fuseDrugsTokens(p, m, vocab.terms, vocab.maxN);
-  return fuseStructuralTokens(drugFused, [m, f]);
+  return fuseSources(
+    primary: tokenize(parakeet),
+    drugSources: [m],
+    structuralSources: [m, f],
+    fallbacks: [m, f],
+    vocab: vocab,
+  );
 }
 
 /// Convenience wrapper over [fuseAllTokens] returning the joined, formatting-

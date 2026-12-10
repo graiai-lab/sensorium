@@ -316,4 +316,202 @@ void main() {
       );
     });
   });
+
+  group('fuseSources rules', () {
+    // Real pieces from the PriMock57 app-fusion run of 2026-12-09
+    // (ossicles harness/explain/app-fusion@phonevad+so2.0.3-t2__primock57__
+    // edits.tsv): Parakeet, MedASR int8 and paraformer-en on the phone cut.
+    late DrugVocab vocab;
+
+    setUpAll(() {
+      vocab = DrugVocab.parse(
+        File('assets/vocab/drug-vocabulary.tsv').readAsStringSync(),
+      );
+    });
+
+    String fuse(
+      String p,
+      String m,
+      String f, [
+      FusionRules rules = const FusionRules(),
+    ]) {
+      final mt = tokenize(m);
+      final ft = tokenize(f);
+      return fuseSources(
+        primary: tokenize(p),
+        drugSources: [mt],
+        structuralSources: [mt, ft],
+        fallbacks: [mt, ft],
+        vocab: vocab,
+        rules: rules,
+      ).map((t) => t.text).join(' ');
+    }
+
+    /// The app's pipeline as it read before fuseSources existed.
+    String before(String p, String m, String f) {
+      final mt = tokenize(m);
+      final ft = tokenize(f);
+      return fuseStructuralTokens(
+        fuseDrugsTokens(tokenize(p), mt, vocab.terms, vocab.maxN),
+        [mt, ft],
+      ).map((t) => t.text).join(' ');
+    }
+
+    // day2_consultation06 piece 53.
+    const p53 =
+        'Up to about six times a day, okay? Or you can just take a one-a-day '
+        "one, whichever is your preference, that's absolutely fine. There's "
+        'no issue. That should be enough to control this.';
+    const m53 =
+        'uh up to about six times a day okay or you can just take one a day '
+        'one [unintelligible]referst as that absolutend there is no no issue '
+        'that should be enough to control this.';
+    const f53 =
+        'up to about six times a day okay or you can just take a one a day '
+        "one whichever is your preference that's absolutely fine there's "
+        "'no' 'no' issue that should be enough to control this";
+    // day5_consultation12 piece 21 (MedASR heard nothing).
+    const p21 =
+        'Yes, yes. Like normal. Are you feeling sick or vomiting or anything? '
+        'No, nothing like that. Any heart fever? Were you feeling shivery, '
+        'sweaty? No, no fever. Any rashes at all? No.';
+    const f21 =
+        "'yes' 'yes' like now you feel safe or vomiting or anything 'no' "
+        "nothing like that any how even feeling shivery thirty 'no' 'no' "
+        "fever 'no' should any rashes at all";
+    // day1_consultation04 piece 41.
+    const p41 =
+        "And they're not always there, but every now and then they would "
+        'come and go. Okay. And with these headaches, if you have any '
+        'problems with your eyesight, your vision.';
+    const m41 = 'not not alwaysvisualol .';
+    const f41 =
+        "and they're not they're not always there but you know every now and "
+        'then they would come and go okay and we just head if you get any '
+        'problems with with your own right your vision';
+
+    test('the default rules are the app fusion as it was', () {
+      final cases = [
+        (p53, m53, f53),
+        (p21, '', f21),
+        (p41, m41, f41),
+        ('', m41, f41),
+        ('', '', f41),
+        ('', '', ''),
+      ];
+      final fixtures = File('test/services/asr/fusion/chunk_fixtures.jsonl')
+          .readAsLinesSync()
+          .where((l) => l.trim().isNotEmpty)
+          .map((l) => jsonDecode(l) as Map<String, dynamic>)
+          .map(
+            (r) => (
+              r['parakeet'] as String,
+              r['medasr'] as String,
+              r['paraformer'] as String,
+            ),
+          );
+      for (final (p, m, f) in [...cases, ...fixtures]) {
+        expect(fuse(p, m, f), before(p, m, f), reason: p);
+        expect(fuseAllText(p, m, f, vocab), before(p, m, f), reason: p);
+      }
+    });
+
+    test('the app inserts a negation either corrector heard alone', () {
+      expect(fuse(p21, '', f21), contains("No, no fever. 'no' Any"));
+    });
+
+    test('a vote of two keeps out a negation only one corrector heard', () {
+      const rules = FusionRules(policy: InsertPolicy.vote, negationVotes: 2);
+      expect(fuse(p21, '', f21, rules), p21);
+    });
+
+    test('a vote of two keeps a negation both correctors heard', () {
+      const rules = FusionRules(policy: InsertPolicy.vote, negationVotes: 2);
+      expect(
+        fuse(
+          'Patient is allergic to penicillin today.',
+          'patient is not allergic to penicillin today',
+          'patient is not allergic to penicillin today',
+          rules,
+        ),
+        'Patient is not allergic to penicillin today.',
+      );
+    });
+
+    test('a vote counts negations and numbers apart', () {
+      const rules = FusionRules(
+        policy: InsertPolicy.vote,
+        negationVotes: 2,
+      );
+      expect(
+        fuse(
+          'I take the tablets every day now.',
+          'i take the two tablets every day now',
+          'i do not take the tablets every day now',
+          rules,
+        ),
+        'I take the two tablets every day now.',
+      );
+    });
+
+    test('a vote of one inserts what any corrector heard, once', () {
+      const rules = FusionRules(policy: InsertPolicy.vote);
+      expect(
+        fuse(
+          'Patient is allergic to penicillin today.',
+          'patient is not allergic to penicillin today',
+          'patient is not allergic to penicillin today',
+          rules,
+        ),
+        'Patient is not allergic to penicillin today.',
+      );
+    });
+
+    test('the app doubles a negation already there', () {
+      expect(fuse(p53, m53, f53), contains("There's no 'no' issue."));
+      expect(fuse(p41, m41, f41), startsWith("And they're not not always"));
+    });
+
+    test('skipBesideNegation does not double a negation', () {
+      const rules = FusionRules(skipBesideNegation: true);
+      expect(fuse(p53, m53, f53, rules), p53);
+      expect(fuse(p41, m41, f41, rules), p41);
+    });
+
+    test('dropQuoted leaves out a word the corrector quoted', () {
+      const rules = FusionRules(dropQuoted: true);
+      expect(fuse(p21, '', f21, rules), p21);
+      expect(
+        fuse(
+          'Patient is allergic to penicillin today.',
+          '',
+          'patient is not allergic to penicillin today',
+          rules,
+        ),
+        'Patient is not allergic to penicillin today.',
+      );
+    });
+
+    test('the app fills an empty piece from MedASR, else paraformer', () {
+      expect(fuse('', m41, f41), m41);
+      expect(fuse('', '', f41), f41);
+    });
+
+    test('EmptyPrimary.empty leaves an empty piece empty', () {
+      const rules = FusionRules(emptyPrimary: EmptyPrimary.empty);
+      expect(fuse('', m41, f41, rules), '');
+    });
+
+    test('the fallbacks are tried in the order given', () {
+      final ft = tokenize(f41);
+      final out = fuseSources(
+        primary: const [],
+        drugSources: [tokenize(m41)],
+        structuralSources: const [],
+        fallbacks: [ft, tokenize(m41)],
+        vocab: vocab,
+      );
+      expect(out.map((t) => t.text).join(' '), f41);
+    });
+  });
 }
