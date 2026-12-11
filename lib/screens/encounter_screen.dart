@@ -84,6 +84,12 @@ class EncounterScreen extends StatefulWidget {
   @visibleForTesting
   final LlmService? llmServiceOverride;
 
+  /// Stands in for the screen's own [ConversationAsrService] in tests, so
+  /// the order of freeing the speech models and loading Gemma can be seen
+  /// without model files. Added 2026-12-11.
+  @visibleForTesting
+  final ConversationAsrService? conversationAsrOverride;
+
   const EncounterScreen({
     super.key,
     required this.mode,
@@ -97,6 +103,7 @@ class EncounterScreen extends StatefulWidget {
     this.initialSimFeedback,
     this.modelManagerOverride,
     this.llmServiceOverride,
+    this.conversationAsrOverride,
   });
 
   @override
@@ -108,7 +115,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
 
   // Services
   final AudioCaptureService _audioCapture = AudioCaptureService();
-  final ConversationAsrService _conversationAsr = ConversationAsrService();
+  late final ConversationAsrService _conversationAsr =
+      widget.conversationAsrOverride ?? ConversationAsrService();
   final DictationAsrService _dictationAsr = DictationAsrService();
   final SimAsrService _simAsr = SimAsrService();
   final MdmNerService _mdmNer = MdmNerService();
@@ -475,6 +483,19 @@ class _EncounterScreenState extends State<EncounterScreen> {
     }
   }
 
+  /// Frees the conversation speech models before Gemma loads or writes, and
+  /// keeps them while recording, which needs them. The next Record press
+  /// loads them again (its initialize call). With Parakeet unified, MedASR
+  /// and Qwen3-ASR resident beside Gemma, the Pixel 7 (8 GB) ran out of
+  /// memory and swap, Android killed 54 processes and Gemma ran about 9x
+  /// slower; freed first, a follow-up note took 175 s with 2.9 GB to spare
+  /// (2026-12-10, ossicles harness/phone/pixel7_note_*). The same rule as
+  /// sim mode's whisper worker (SPEC "Memory choreography").
+  Future<void> _freeSpeechModelsForGemma() async {
+    if (_encounter.isRecording) return;
+    await _conversationAsr.releaseModels();
+  }
+
   Future<void> _generateNote() async {
     final noteType = _noteType;
     if (noteType == null) {
@@ -514,6 +535,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
       if (mounted) _scrollConversationToBottom();
     });
     _followNote = true;
+
+    await _freeSpeechModelsForGemma();
 
     // Auto-load model if downloaded but not yet loaded
     if (_modelManager.status == ModelStatus.downloaded) {
@@ -1155,6 +1178,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
       // both load first; this one never did, so Edit note on a fresh app
       // launch silently did nothing. Found 2026-10-06 while setting up the
       // 9.6 on-device smoke test, which could not have passed.
+      await _freeSpeechModelsForGemma();
       if (_modelManager.status == ModelStatus.downloaded) {
         try {
           await _modelManager.downloadModel(); // re-activates if needed

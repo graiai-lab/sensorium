@@ -36,6 +36,7 @@ class IsolateChannel {
   ReceivePort? _exitPort;
   StreamSubscription<dynamic>? _responseSub;
   Completer<void>? _ready;
+  Completer<void>? _exited;
   bool _isAlive = false;
   bool _isDisposing = false;
 
@@ -47,6 +48,12 @@ class IsolateChannel {
 
   /// [beginDispose] has been called.
   bool get isDisposing => _isDisposing;
+
+  /// Completes when the worker isolate has terminated, by any route: a
+  /// graceful exit, a crash, or a failed start. Await it before [cleanup],
+  /// which closes the port it arrives on. Already complete when nothing was
+  /// spawned.
+  Future<void> get exited => _exited?.future ?? Future<void>.value();
 
   /// Spawn [entrypoint] with the message [build] makes from this
   /// channel's own [SendPort], and wait for [markReady].
@@ -65,10 +72,14 @@ class IsolateChannel {
     _errorPort = ReceivePort('$displayName-error');
     _exitPort = ReceivePort('$displayName-exit');
     _ready = Completer<void>();
+    final exited = _exited = Completer<void>();
 
     _responseSub = _mainReceive!.listen(onMessage);
     _errorPort!.listen((_) => handleDeath());
-    _exitPort!.listen((_) => handleDeath());
+    _exitPort!.listen((_) {
+      handleDeath();
+      if (!exited.isCompleted) exited.complete();
+    });
 
     try {
       await Isolate.spawn(

@@ -118,6 +118,31 @@ void main() {
     await channel.cleanup();
   });
 
+  test('exited completes once the worker has gone, and not before', () async {
+    late IsolateChannel channel;
+    channel = IsolateChannel(
+      displayName: 'exit',
+      onMessage: (msg) {
+        final parts = msg! as List;
+        if (parts.first == 'ready') channel.markReady(parts[1] as SendPort);
+      },
+      onDeath: (_) {},
+    );
+    await expectLater(channel.exited, completes, reason: 'nothing spawned');
+
+    await channel.spawn(_echoWorker, (mainSend) => mainSend);
+    var exited = false;
+    unawaited(channel.exited.then((_) => exited = true));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(exited, isFalse, reason: 'the worker is still running');
+
+    channel.beginDispose();
+    channel.workerSend!.send('bye');
+    await channel.exited.timeout(const Duration(seconds: 5));
+    expect(exited, isTrue);
+    await channel.cleanup();
+  });
+
   test('spawn on a live channel throws', () async {
     late IsolateChannel channel;
     channel = IsolateChannel(

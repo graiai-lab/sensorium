@@ -40,6 +40,10 @@ import 'package:sensorium/services/llm/note_generation_service.dart';
 /// encounter leaves them (`keep`) or freed first (`free`). Its row records
 /// the note's time and length and the process's and phone's memory before
 /// and after. Such a run writes `asr_note_<arm>_*.jsonl`.
+///
+/// `--dart-define=BENCH_AGAIN=1` then loads the speech models again with
+/// Gemma still resident, as an encounter does when Record is pressed after
+/// a note, and decodes the same pieces again (ids `<id>#after-note`).
 class AsrBenchScreen extends StatefulWidget {
   const AsrBenchScreen({super.key});
 
@@ -90,6 +94,7 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
   static const String _autorunRaw = String.fromEnvironment('AUTORUN');
   static const String _only = String.fromEnvironment('BENCH_ONLY');
   static const String _noteArm = String.fromEnvironment('BENCH_NOTE');
+  static const String _againRaw = String.fromEnvironment('BENCH_AGAIN');
 
   final ConversationAsrService _asr = ConversationAsrService();
   bool _running = false;
@@ -142,79 +147,21 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
         );
         _say('Writing ${sink.name}; ${sink.done.length} done already');
 
-        final before = processMemoryKb();
-        final initWatch = Stopwatch()..start();
-        final ok = await _asr.initialize();
-        initWatch.stop();
-        final after = processMemoryKb();
-        _say(
-          'init ${ok ? "ok" : "FAILED"} in ${initWatch.elapsedMilliseconds} '
-          'ms; RSS ${before['VmRSS']} -> ${after['VmRSS']} kB',
-        );
-        if (!ok) return;
-        sink.append({
-          'id': 'init@${DateTime.now().toIso8601String()}',
-          'kind': 'init',
-          'initMs': initWatch.elapsedMilliseconds,
-          'rssBeforeKb': before['VmRSS'],
-          'rssAfterKb': after['VmRSS'],
-          'hwmKb': after['VmHWM'],
-        });
-
-        var audioMs = 0;
-        var decodeMs = 0;
-        final fused = <String>[];
-        for (var i = 0; i < pieces.length; i++) {
-          final piece = pieces[i];
-          final id = piece['id'] as String;
-          if (sink.done.contains(id)) continue;
-          final bytes = File(
-            '${bench.path}/${piece['path']}',
-          ).readAsBytesSync();
-          final samples = Float32List.view(
-            Uint8List.fromList(bytes).buffer,
-          );
-          if (samples.length != piece['n_samples']) {
-            _say(
-              '$id: ${samples.length} samples, manifest says '
-              '${piece['n_samples']}; stopping',
-            );
-            return;
+        if (!await _initAsr(sink, 'init')) return;
+        final fused = await _decodePieces(sink, pieces, bench, '');
+        if (fused == null) return;
+        if (_noteArm != '') {
+          final llm = await _writeNote(sink, fused.join(' '));
+          if (llm != null && (_againRaw == 'true' || _againRaw == '1')) {
+            _say('loading the speech models again beside Gemma');
+            if (!await _initAsr(sink, 'init-after-note')) return;
+            if (await _decodePieces(sink, pieces, bench, '#after-note') ==
+                null) {
+              return;
+            }
           }
-          final pieceMs = samples.length * 1000 ~/ 16000;
-          final watch = Stopwatch()..start();
-          final segment = await _asr.processSegment(
-            samples,
-            Duration.zero,
-            Duration(milliseconds: pieceMs),
-          );
-          watch.stop();
-          final mem = processMemoryKb();
-          fused.add(segment.displayText);
-          sink.append({
-            'id': id,
-            'kind': 'piece',
-            'file_id': piece['file_id'],
-            'seg': piece['seg'],
-            'audioMs': pieceMs,
-            'wallMs': watch.elapsedMilliseconds,
-            'decodeMs': _asr.lastDecodeMs,
-            'raw': segment.rawHypotheses,
-            'fused': segment.displayText,
-            'rssKb': mem['VmRSS'],
-            'hwmKb': mem['VmHWM'],
-          });
-          _asr.reset();
-          audioMs += pieceMs;
-          decodeMs += watch.elapsedMilliseconds;
-          if (i % 10 == 0 || i == pieces.length - 1) {
-            _say(
-              '[${i + 1}/${pieces.length}] audio ${audioMs ~/ 1000} s, '
-              'decode ${decodeMs ~/ 1000} s, RSS ${mem['VmRSS']} kB',
-            );
-          }
+          llm?.dispose();
         }
-        if (_noteArm != '') await _writeNote(sink, fused.join(' '));
         _say('DONE ${sink.name}');
       } on Object catch (e, st) {
         _say('ERROR $e\n$st');
@@ -224,9 +171,102 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
     });
   }
 
+  /// Loads the speech models and records the time and memory it took.
+  Future<bool> _initAsr(JsonlSink sink, String kind) async {
+    final before = {...processMemoryKb(), ...systemMemoryKb()};
+    final initWatch = Stopwatch()..start();
+    final ok = await _asr.initialize();
+    initWatch.stop();
+    final after = {...processMemoryKb(), ...systemMemoryKb()};
+    _say(
+      '$kind ${ok ? "ok" : "FAILED"} in ${initWatch.elapsedMilliseconds} '
+      'ms; RSS ${before['VmRSS']} -> ${after['VmRSS']} kB',
+    );
+    if (!ok) return false;
+    sink.append({
+      'id': '$kind@${DateTime.now().toIso8601String()}',
+      'kind': kind,
+      'initMs': initWatch.elapsedMilliseconds,
+      'rssBeforeKb': before['VmRSS'],
+      'rssAfterKb': after['VmRSS'],
+      'hwmKb': after['VmHWM'],
+      'memAvailableKb': after['MemAvailable'],
+      'swapFreeKb': after['SwapFree'],
+    });
+    return true;
+  }
+
+  /// Decodes [pieces] (ids suffixed with [suffix]) and returns their fused
+  /// texts in order, or null when a piece does not match its manifest.
+  Future<List<String>?> _decodePieces(
+    JsonlSink sink,
+    List<Map<String, dynamic>> pieces,
+    Directory bench,
+    String suffix,
+  ) async {
+    var audioMs = 0;
+    var decodeMs = 0;
+    final fused = <String>[];
+    for (var i = 0; i < pieces.length; i++) {
+      final piece = pieces[i];
+      final id = '${piece['id']}$suffix';
+      if (sink.done.contains(id)) continue;
+      final bytes = File(
+        '${bench.path}/${piece['path']}',
+      ).readAsBytesSync();
+      final samples = Float32List.view(
+        Uint8List.fromList(bytes).buffer,
+      );
+      if (samples.length != piece['n_samples']) {
+        _say(
+          '$id: ${samples.length} samples, manifest says '
+          '${piece['n_samples']}; stopping',
+        );
+        return null;
+      }
+      final pieceMs = samples.length * 1000 ~/ 16000;
+      final watch = Stopwatch()..start();
+      final segment = await _asr.processSegment(
+        samples,
+        Duration.zero,
+        Duration(milliseconds: pieceMs),
+      );
+      watch.stop();
+      final mem = {...processMemoryKb(), ...systemMemoryKb()};
+      fused.add(segment.displayText);
+      sink.append({
+        'id': id,
+        'kind': 'piece',
+        'file_id': piece['file_id'],
+        'seg': piece['seg'],
+        'audioMs': pieceMs,
+        'wallMs': watch.elapsedMilliseconds,
+        'decodeMs': _asr.lastDecodeMs,
+        'raw': segment.rawHypotheses,
+        'fused': segment.displayText,
+        'rssKb': mem['VmRSS'],
+        'hwmKb': mem['VmHWM'],
+        'memAvailableKb': mem['MemAvailable'],
+        'swapFreeKb': mem['SwapFree'],
+      });
+      _asr.reset();
+      audioMs += pieceMs;
+      decodeMs += watch.elapsedMilliseconds;
+      if (i % 10 == 0 || i == pieces.length - 1) {
+        _say(
+          '[${i + 1}/${pieces.length}$suffix] audio ${audioMs ~/ 1000} s, '
+          'decode ${decodeMs ~/ 1000} s, RSS ${mem['VmRSS']} kB, '
+          'available ${mem['MemAvailable']} kB',
+        );
+      }
+    }
+    return fused;
+  }
+
   /// Writes a note from [transcript] with Gemma, the speech models kept or
   /// freed first per BENCH_NOTE, and records time, length and memory.
-  Future<void> _writeNote(JsonlSink sink, String transcript) async {
+  /// Returns Gemma's service, still loaded, or null when it would not load.
+  Future<LlmService?> _writeNote(JsonlSink sink, String transcript) async {
     final noteType = noteTypeFromDefine(
       const String.fromEnvironment('NOTE_TYPE'),
     );
@@ -234,7 +274,7 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
       final watch = Stopwatch()..start();
       await _asr.releaseModels();
       _say(
-        'speech models asked to free in ${watch.elapsedMilliseconds} ms; '
+        'speech models freed in ${watch.elapsedMilliseconds} ms; '
         'RSS ${processMemoryKb()['VmRSS']} kB',
       );
     }
@@ -255,7 +295,7 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
         'arm': _noteArm,
         'error': 'load failed: ${llm.debugInfo}',
       });
-      return;
+      return null;
     }
     final afterLoad = {...processMemoryKb(), ...systemMemoryKb()};
     _say(
@@ -309,7 +349,7 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
       '${minAvailable ?? "?"} kB, peak RSS ${after['VmHWM']} kB'
       '${error != null ? " ERROR $error" : ""}',
     );
-    llm.dispose();
+    return llm;
   }
 
   @override

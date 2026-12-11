@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
@@ -179,7 +180,15 @@ class IsolatedOfflineRecognizer {
     return completer.future;
   }
 
-  /// Ask the worker to free native resources and exit. Idempotent.
+  /// Ask the worker to free native resources and exit, and return once it
+  /// has: the handle's [RecognizerHandle.dispose] has run and the isolate is
+  /// gone, so the model's memory is back. A decode already running on the
+  /// worker finishes first; its caller still gets the disposed error.
+  /// Idempotent.
+  ///
+  /// Returning before the worker had freed anything let Gemma load beside
+  /// ~4 GB of speech models still resident (Pixel 7, 2026-12-10: the call
+  /// returned in 10 ms, the native heap fell 30 s later).
   Future<void> dispose() async {
     if (!_channel.beginDispose()) return;
 
@@ -193,6 +202,7 @@ class IsolatedOfflineRecognizer {
     // Fail any in-flight decodes so callers don't hang.
     _failPending(StateError('$displayName worker disposed'));
 
+    await _channel.exited;
     await _channel.cleanup();
   }
 
@@ -234,6 +244,8 @@ class FakeRecognizerInitPayload extends IsolatedRecognizerInitPayload {
     this.throwOnInit = false,
     this.throwAfterDecodes,
     this.delayMs = 0,
+    this.disposeMarkerPath,
+    this.disposeDelayMs = 0,
   });
 
   /// Prefix used in the deterministic echo reply (echoPrefix + samples.length).
@@ -249,6 +261,14 @@ class FakeRecognizerInitPayload extends IsolatedRecognizerInitPayload {
 
   /// Optional sleep inside decode() to simulate a long decode.
   final int delayMs;
+
+  /// If set, the handle's dispose() writes this file, after
+  /// [disposeDelayMs], so a test can tell whether the worker had freed its
+  /// handle by the time the main side's dispose returned.
+  final String? disposeMarkerPath;
+
+  /// Busy-wait inside dispose() before writing [disposeMarkerPath].
+  final int disposeDelayMs;
 }
 
 @visibleForTesting
@@ -287,6 +307,14 @@ class _FakeHandle implements RecognizerHandle {
 
   @override
   void dispose() {
-    // Nothing to free for the fake.
+    // Nothing to free for the fake; it only leaves a mark when asked.
+    final marker = _payload.disposeMarkerPath;
+    if (marker == null) return;
+    final until =
+        DateTime.now().millisecondsSinceEpoch + _payload.disposeDelayMs;
+    while (DateTime.now().millisecondsSinceEpoch < until) {
+      // Busy-wait: freeing a real model takes time on the worker.
+    }
+    File(marker).writeAsStringSync('disposed');
   }
 }

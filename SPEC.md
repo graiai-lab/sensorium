@@ -690,6 +690,7 @@ And no MDM analysis is offered
 - **Native libraries**: `liblens_ort.so` (C wrapper around ONNX Runtime C API; reuses sherpa-onnx's bundled `libonnxruntime.so`); `libwhisper.so` + ggml trio + `libsensorium_whisper_shim.so` (whisper.cpp fork, arm64-v8a, Stage 8).
 - **Model sizes**: ~600MB per NER model, ~3.4GB for Gemma Q4, 1.65GB whisper large-v3 q8 (sim mode, download-on-demand). Total ~6.3GB with sim mode installed.
 - **Memory choreography (sim mode)**: whisper worker and Gemma are never resident simultaneously — transcribe, dispose worker, then load Gemma.
+- **Memory choreography (conversation mode)**: the three conversation speech models (Parakeet unified, MedASR, Qwen3-ASR; ~4 GB resident on a Pixel 7) are freed before Gemma loads or writes (Generate, Edit note), once every segment already recorded has been decoded; the next Record loads them again. While recording they stay. Kept beside Gemma, a Pixel 7 (8 GB) ran out of memory and swap and Android killed 54 processes (2026-12-10).
 - **No CRF in ONNX**: The ONNX export uses argmax (not Viterbi CRF decode). The BioDecoder fixes orphan I- tags post-hoc.
 
 ## Boundaries

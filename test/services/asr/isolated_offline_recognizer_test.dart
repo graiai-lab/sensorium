@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -124,6 +125,30 @@ void main() {
         throwsA(isA<StateError>()),
       );
     });
+
+    test(
+      'dispose returns only after the worker has freed its handle',
+      () async {
+        // The speech models must be gone before Gemma loads (Pixel 7,
+        // 2026-12-10). The fake's dispose takes 300 ms on the worker, then
+        // leaves a mark; a dispose that returns on sending the request
+        // returns long before the mark exists.
+        final dir = Directory.systemTemp.createTempSync('dispose_waits');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final marker = '${dir.path}/disposed';
+        final r = IsolatedOfflineRecognizer(
+          initPayload: FakeRecognizerInitPayload(
+            disposeMarkerPath: marker,
+            disposeDelayMs: 300,
+          ),
+          handleBuilder: buildFakeRecognizerHandle,
+          displayName: 'fake',
+        );
+        await r.spawn();
+        await r.dispose();
+        expect(File(marker).existsSync(), isTrue);
+      },
+    );
 
     test('dispose is idempotent', () async {
       final r = IsolatedOfflineRecognizer(

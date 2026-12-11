@@ -43,6 +43,9 @@ class ConversationAsrService extends ChangeNotifier {
   final List<TranscriptionSegment> _segments = [];
   int _segmentCounter = 0;
   Map<String, int> _lastDecodeMs = const {};
+  // processSegment calls not yet finished: releaseModels waits for them, so
+  // the segment stopRecording commits last is decoded, not failed.
+  final Set<Future<void>> _inFlight = {};
 
   /// Invoked after each segment is fused and finalized, with the raw
   /// per-model hypotheses attached (segment.rawHypotheses). Used by the
@@ -178,6 +181,8 @@ class ConversationAsrService extends ChangeNotifier {
       '(${durationS.toStringAsFixed(1)}s)',
     );
 
+    final done = Completer<void>();
+    _inFlight.add(done.future);
     _isProcessing = true;
     notifyListeners();
 
@@ -246,6 +251,8 @@ class ConversationAsrService extends ChangeNotifier {
     }
 
     _isProcessing = false;
+    _inFlight.remove(done.future);
+    done.complete();
     notifyListeners();
     return segment;
   }
@@ -267,12 +274,31 @@ class ConversationAsrService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Asks the three workers to free their recognizers and exit; [initialize]
-  /// loads them again. It does not wait for the memory to come back: each
-  /// worker frees on its own isolate after this returns (Pixel 7, 2026-12-10:
-  /// native heap 3.9 GB -> 1.6 GB within 30 s). Used by the dev bench's note
-  /// arm.
+  /// Tests hand in workers built on fake handles instead of loading models.
+  @visibleForTesting
+  void useWorkersForTest({
+    required IsolatedOfflineRecognizer parakeet,
+    IsolatedOfflineRecognizer? medasr,
+    IsolatedOfflineRecognizer? qwen3,
+  }) {
+    _worker = parakeet;
+    _medasrWorker = medasr;
+    _qwen3Worker = qwen3;
+    _isInitialized = true;
+  }
+
+  /// Frees the three recognizers and returns once their memory is back;
+  /// [initialize] loads them again (6 s on the Pixel 7). A load still in
+  /// flight finishes first, and so does every segment already handed to
+  /// [processSegment], so the last words of a recording reach the
+  /// transcript.
+  ///
+  /// The encounter calls this before Gemma works: with both resident the
+  /// Pixel 7 ran out of memory and swap (2026-12-10).
   Future<void> releaseModels() async {
+    final loading = _initFuture;
+    if (loading != null) await loading;
+    await Future.wait(_inFlight.toList());
     final workers = [_worker, _medasrWorker, _qwen3Worker];
     _worker = null;
     _medasrWorker = null;
