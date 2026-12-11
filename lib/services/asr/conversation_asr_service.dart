@@ -267,6 +267,24 @@ class ConversationAsrService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Asks the three workers to free their recognizers and exit; [initialize]
+  /// loads them again. It does not wait for the memory to come back: each
+  /// worker frees on its own isolate after this returns (Pixel 7, 2026-12-10:
+  /// native heap 3.9 GB -> 1.6 GB within 30 s). Used by the dev bench's note
+  /// arm.
+  Future<void> releaseModels() async {
+    final workers = [_worker, _medasrWorker, _qwen3Worker];
+    _worker = null;
+    _medasrWorker = null;
+    _qwen3Worker = null;
+    _isInitialized = false;
+    _initFuture = null;
+    await Future.wait([
+      for (final w in workers)
+        if (w != null) w.dispose(),
+    ]);
+  }
+
   @override
   void dispose() {
     unawaited(_worker?.dispose());

@@ -8,6 +8,9 @@ import 'package:sensorium/screens/long_dev_run.dart';
 import 'package:sensorium/services/app_paths.dart';
 import 'package:sensorium/services/asr/conversation_asr_service.dart';
 import 'package:sensorium/services/capture/jsonl_sink.dart';
+import 'package:sensorium/services/llm/llm_service.dart';
+import 'package:sensorium/services/llm/model_manager.dart';
+import 'package:sensorium/services/llm/note_generation_service.dart';
 
 /// DEV-ONLY: conversation ASR speed, memory and text on the phone.
 ///
@@ -29,6 +32,14 @@ import 'package:sensorium/services/capture/jsonl_sink.dart';
 ///
 /// Build with `--dart-define=START_ROUTE=/asr-bench --dart-define=AUTORUN=1`
 /// to run with no UI driving.
+///
+/// Note arm: `--dart-define=BENCH_ONLY=<id prefix>` decodes only the pieces
+/// whose id starts with it, and `--dart-define=BENCH_NOTE=keep` (or `free`)
+/// then writes a note from their fused transcript with Gemma
+/// (`--dart-define=NOTE_TYPE=<type>`), the speech models still loaded as an
+/// encounter leaves them (`keep`) or freed first (`free`). Its row records
+/// the note's time and length and the process's and phone's memory before
+/// and after. Such a run writes `asr_note_<arm>_*.jsonl`.
 class AsrBenchScreen extends StatefulWidget {
   const AsrBenchScreen({super.key});
 
@@ -38,6 +49,25 @@ class AsrBenchScreen extends StatefulWidget {
 
 /// Resident and peak resident memory of this process, in kB, from
 /// /proc/self/status (every isolate and every native model is in it).
+/// The phone's available memory and free swap, in kB, from /proc/meminfo.
+Map<String, int?> systemMemoryKb() {
+  final out = <String, int?>{'MemAvailable': null, 'SwapFree': null};
+  try {
+    for (final line in File('/proc/meminfo').readAsLinesSync()) {
+      for (final key in out.keys.toList()) {
+        if (line.startsWith('$key:')) {
+          out[key] = int.tryParse(
+            line.substring(key.length + 1).trim().split(RegExp(r'\s+')).first,
+          );
+        }
+      }
+    }
+  } on FileSystemException {
+    // Not Linux-like: leave the values unknown.
+  }
+  return out;
+}
+
 Map<String, int?> processMemoryKb() {
   final out = <String, int?>{'VmRSS': null, 'VmHWM': null};
   try {
@@ -58,6 +88,8 @@ Map<String, int?> processMemoryKb() {
 
 class _AsrBenchScreenState extends State<AsrBenchScreen> {
   static const String _autorunRaw = String.fromEnvironment('AUTORUN');
+  static const String _only = String.fromEnvironment('BENCH_ONLY');
+  static const String _noteArm = String.fromEnvironment('BENCH_NOTE');
 
   final ConversationAsrService _asr = ConversationAsrService();
   bool _running = false;
@@ -98,9 +130,16 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
             .readAsLinesSync()
             .where((l) => l.trim().isNotEmpty)
             .map((l) => jsonDecode(l) as Map<String, dynamic>)
+            .where((p) => (p['id'] as String).startsWith(_only))
             .toList();
+        if (_noteArm != '' && _noteArm != 'keep' && _noteArm != 'free') {
+          _say('BENCH_NOTE must be keep or free; got $_noteArm');
+          return;
+        }
 
-        final sink = await JsonlSink.openOrResume('asr_bench_');
+        final sink = await JsonlSink.openOrResume(
+          _noteArm == '' ? 'asr_bench_' : 'asr_note_${_noteArm}_',
+        );
         _say('Writing ${sink.name}; ${sink.done.length} done already');
 
         final before = processMemoryKb();
@@ -124,6 +163,7 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
 
         var audioMs = 0;
         var decodeMs = 0;
+        final fused = <String>[];
         for (var i = 0; i < pieces.length; i++) {
           final piece = pieces[i];
           final id = piece['id'] as String;
@@ -150,6 +190,7 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
           );
           watch.stop();
           final mem = processMemoryKb();
+          fused.add(segment.displayText);
           sink.append({
             'id': id,
             'kind': 'piece',
@@ -173,6 +214,7 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
             );
           }
         }
+        if (_noteArm != '') await _writeNote(sink, fused.join(' '));
         _say('DONE ${sink.name}');
       } on Object catch (e, st) {
         _say('ERROR $e\n$st');
@@ -180,6 +222,94 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
         if (mounted) setState(() => _running = false);
       }
     });
+  }
+
+  /// Writes a note from [transcript] with Gemma, the speech models kept or
+  /// freed first per BENCH_NOTE, and records time, length and memory.
+  Future<void> _writeNote(JsonlSink sink, String transcript) async {
+    final noteType = noteTypeFromDefine(
+      const String.fromEnvironment('NOTE_TYPE'),
+    );
+    if (_noteArm == 'free') {
+      final watch = Stopwatch()..start();
+      await _asr.releaseModels();
+      _say(
+        'speech models asked to free in ${watch.elapsedMilliseconds} ms; '
+        'RSS ${processMemoryKb()['VmRSS']} kB',
+      );
+    }
+    final before = {...processMemoryKb(), ...systemMemoryKb()};
+    final modelManager = ModelManager();
+    final llm = LlmService(modelManager);
+    final noteGen = NoteGenerationService(llm);
+    final loadWatch = Stopwatch()..start();
+    await modelManager.loadSelection();
+    await modelManager.downloadModel();
+    final loaded = await llm.loadModel();
+    loadWatch.stop();
+    if (!loaded) {
+      _say('GEMMA LOAD FAILED: ${llm.debugInfo}');
+      sink.append({
+        'id': 'note',
+        'kind': 'note',
+        'arm': _noteArm,
+        'error': 'load failed: ${llm.debugInfo}',
+      });
+      return;
+    }
+    final afterLoad = {...processMemoryKb(), ...systemMemoryKb()};
+    _say(
+      'Gemma loaded in ${loadWatch.elapsedMilliseconds} ms; writing a '
+      '${noteType.name} note from ${transcript.length} chars',
+    );
+    final watch = Stopwatch()..start();
+    var minAvailable = afterLoad['MemAvailable'];
+    var minSwapFree = afterLoad['SwapFree'];
+    String? error;
+    try {
+      await for (final _ in noteGen.generateFromTranscript(
+        transcript,
+        noteType: noteType,
+      )) {
+        final now = systemMemoryKb();
+        final avail = now['MemAvailable'];
+        final swap = now['SwapFree'];
+        if (avail != null && (minAvailable == null || avail < minAvailable)) {
+          minAvailable = avail;
+        }
+        if (swap != null && (minSwapFree == null || swap < minSwapFree)) {
+          minSwapFree = swap;
+        }
+      }
+    } on Object catch (e) {
+      error = e.toString();
+    }
+    watch.stop();
+    final after = {...processMemoryKb(), ...systemMemoryKb()};
+    sink.append({
+      'id': 'note',
+      'kind': 'note',
+      'arm': _noteArm,
+      'noteType': noteType.name,
+      'transcriptChars': transcript.length,
+      'loadMs': loadWatch.elapsedMilliseconds,
+      'noteMs': watch.elapsedMilliseconds,
+      'noteChars': noteGen.currentOutput.length,
+      'note': noteGen.currentOutput,
+      'error': error,
+      'before': before,
+      'afterLoad': afterLoad,
+      'after': after,
+      'minMemAvailableKb': minAvailable,
+      'minSwapFreeKb': minSwapFree,
+    });
+    _say(
+      'note ${noteGen.currentOutput.length} chars in '
+      '${watch.elapsedMilliseconds ~/ 1000} s; min available '
+      '${minAvailable ?? "?"} kB, peak RSS ${after['VmHWM']} kB'
+      '${error != null ? " ERROR $error" : ""}',
+    );
+    llm.dispose();
   }
 
   @override
