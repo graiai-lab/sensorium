@@ -42,6 +42,7 @@ class ConversationAsrService extends ChangeNotifier {
 
   final List<TranscriptionSegment> _segments = [];
   int _segmentCounter = 0;
+  Map<String, int> _lastDecodeMs = const {};
 
   /// Invoked after each segment is fused and finalized, with the raw
   /// per-model hypotheses attached (segment.rawHypotheses). Used by the
@@ -53,6 +54,11 @@ class ConversationAsrService extends ChangeNotifier {
   String get transcript => _transcript;
   String get statusMessage => _statusMessage;
   List<TranscriptionSegment> get segments => List.unmodifiable(_segments);
+
+  /// How long each model took on the last segment, in ms from the moment
+  /// all three decodes were started (they run at once, so each is wall
+  /// time while sharing the CPU). Keys are the segment's rawHypotheses keys.
+  Map<String, int> get lastDecodeMs => _lastDecodeMs;
 
   Future<bool> initialize() {
     if (_isInitialized && (_worker?.isAlive ?? false)) {
@@ -187,14 +193,22 @@ class ConversationAsrService extends ChangeNotifier {
     try {
       // Decode the same audio with every available model concurrently
       // (separate worker isolates).
-      final parakeetFut =
-          _worker?.decode(audioSamples) ?? Future<String>.value('');
-      final medasrFut =
-          _medasrWorker?.decode(audioSamples) ?? Future<String>.value('');
-      final qwen3Fut =
-          _qwen3Worker?.decode(audioSamples) ?? Future<String>.value('');
+      final started = Stopwatch()..start();
+      final decodeMs = <String, int>{};
+      Future<String> timed(String name, IsolatedOfflineRecognizer? worker) {
+        if (worker == null) return Future<String>.value('');
+        return worker.decode(audioSamples).then((text) {
+          decodeMs[name] = started.elapsedMilliseconds;
+          return text;
+        });
+      }
 
-      final results = await Future.wait([parakeetFut, medasrFut, qwen3Fut]);
+      final results = await Future.wait([
+        timed('parakeet', _worker),
+        timed('medasr', _medasrWorker),
+        timed('qwen3-asr', _qwen3Worker),
+      ]);
+      _lastDecodeMs = decodeMs;
       final parakeetText = results[0];
       final medasrText = results[1];
       final qwen3Text = results[2];

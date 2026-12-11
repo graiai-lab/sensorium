@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:flutter_edge_ai_litertlm/flutter_edge_ai_litertlm.dart';
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:sensorium/screens/asr_bench_screen.dart';
 import 'package:sensorium/screens/cancel_probe_screen.dart';
 import 'package:sensorium/screens/gemma_asr_test_screen.dart';
 import 'package:sensorium/screens/gen_bench_screen.dart';
@@ -68,6 +69,9 @@ class SensoriumApp extends StatelessWidget {
         // What a conversation returns on the turn after a stop. See
         // screens/cancel_probe_screen.dart.
         '/cancel-probe': (_) => const CancelProbeScreen(),
+        // Conversation ASR speed, memory and text on the phone. See
+        // screens/asr_bench_screen.dart.
+        '/asr-bench': (_) => const AsrBenchScreen(),
       },
     );
   }

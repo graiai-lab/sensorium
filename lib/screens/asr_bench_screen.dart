@@ -1,0 +1,213 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:sensorium/screens/dev_log.dart';
+import 'package:sensorium/screens/long_dev_run.dart';
+import 'package:sensorium/services/app_paths.dart';
+import 'package:sensorium/services/asr/conversation_asr_service.dart';
+import 'package:sensorium/services/capture/jsonl_sink.dart';
+
+/// DEV-ONLY: conversation ASR speed, memory and text on the phone.
+///
+/// Feeds the REAL [ConversationAsrService] the pieces of a phone-style cut,
+/// one after another as fast as it takes them, so the run measures whether
+/// the three models together keep up with speech, how much memory they hold,
+/// and whether the phone writes the text the desktop harness scored.
+///
+/// The pieces come from `tool/build_asr_bench.py` (ossicles' phone cut,
+/// pushed to `<appDocs>/asr_bench/`): `manifest.jsonl`, one line per piece
+/// (`id`, `file_id`, `seg`, `n_samples`, `path`), and each piece as raw
+/// 16 kHz float32 little-endian samples, the exact values the harness
+/// decoded.
+///
+/// One row per piece goes to `debug_captures/asr_bench_*.jsonl`, flushed
+/// at once: the three models' texts, the fused text, each model's time,
+/// and the process's resident memory (VmRSS) and its peak (VmHWM). A
+/// stopped run resumes at the first piece not yet written.
+///
+/// Build with `--dart-define=START_ROUTE=/asr-bench --dart-define=AUTORUN=1`
+/// to run with no UI driving.
+class AsrBenchScreen extends StatefulWidget {
+  const AsrBenchScreen({super.key});
+
+  @override
+  State<AsrBenchScreen> createState() => _AsrBenchScreenState();
+}
+
+/// Resident and peak resident memory of this process, in kB, from
+/// /proc/self/status (every isolate and every native model is in it).
+Map<String, int?> processMemoryKb() {
+  final out = <String, int?>{'VmRSS': null, 'VmHWM': null};
+  try {
+    for (final line in File('/proc/self/status').readAsLinesSync()) {
+      for (final key in out.keys.toList()) {
+        if (line.startsWith('$key:')) {
+          out[key] = int.tryParse(
+            line.substring(key.length + 1).trim().split(RegExp(r'\s+')).first,
+          );
+        }
+      }
+    }
+  } on FileSystemException {
+    // Not Linux-like: leave the values unknown.
+  }
+  return out;
+}
+
+class _AsrBenchScreenState extends State<AsrBenchScreen> {
+  static const String _autorunRaw = String.fromEnvironment('AUTORUN');
+
+  final ConversationAsrService _asr = ConversationAsrService();
+  bool _running = false;
+  final DevLog _log = DevLog('asrbench');
+
+  void _say(String line) {
+    _log.say(line);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (_autorunRaw == 'true' || _autorunRaw == '1') {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+    }
+  }
+
+  @override
+  void dispose() {
+    _asr.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run() async {
+    if (_running) return;
+    setState(() => _running = true);
+    await LongDevRun.holdScreenOn(() async {
+      try {
+        final docs = await AppPaths.documents();
+        final bench = Directory('${docs.path}/asr_bench');
+        final manifest = File('${bench.path}/manifest.jsonl');
+        if (!manifest.existsSync()) {
+          _say('NO ${manifest.path}: push the bundle first');
+          return;
+        }
+        final pieces = manifest
+            .readAsLinesSync()
+            .where((l) => l.trim().isNotEmpty)
+            .map((l) => jsonDecode(l) as Map<String, dynamic>)
+            .toList();
+
+        final sink = await JsonlSink.openOrResume('asr_bench_');
+        _say('Writing ${sink.name}; ${sink.done.length} done already');
+
+        final before = processMemoryKb();
+        final initWatch = Stopwatch()..start();
+        final ok = await _asr.initialize();
+        initWatch.stop();
+        final after = processMemoryKb();
+        _say(
+          'init ${ok ? "ok" : "FAILED"} in ${initWatch.elapsedMilliseconds} '
+          'ms; RSS ${before['VmRSS']} -> ${after['VmRSS']} kB',
+        );
+        if (!ok) return;
+        sink.append({
+          'id': 'init@${DateTime.now().toIso8601String()}',
+          'kind': 'init',
+          'initMs': initWatch.elapsedMilliseconds,
+          'rssBeforeKb': before['VmRSS'],
+          'rssAfterKb': after['VmRSS'],
+          'hwmKb': after['VmHWM'],
+        });
+
+        var audioMs = 0;
+        var decodeMs = 0;
+        for (var i = 0; i < pieces.length; i++) {
+          final piece = pieces[i];
+          final id = piece['id'] as String;
+          if (sink.done.contains(id)) continue;
+          final bytes = File(
+            '${bench.path}/${piece['path']}',
+          ).readAsBytesSync();
+          final samples = Float32List.view(
+            Uint8List.fromList(bytes).buffer,
+          );
+          if (samples.length != piece['n_samples']) {
+            _say(
+              '$id: ${samples.length} samples, manifest says '
+              '${piece['n_samples']}; stopping',
+            );
+            return;
+          }
+          final pieceMs = samples.length * 1000 ~/ 16000;
+          final watch = Stopwatch()..start();
+          final segment = await _asr.processSegment(
+            samples,
+            Duration.zero,
+            Duration(milliseconds: pieceMs),
+          );
+          watch.stop();
+          final mem = processMemoryKb();
+          sink.append({
+            'id': id,
+            'kind': 'piece',
+            'file_id': piece['file_id'],
+            'seg': piece['seg'],
+            'audioMs': pieceMs,
+            'wallMs': watch.elapsedMilliseconds,
+            'decodeMs': _asr.lastDecodeMs,
+            'raw': segment.rawHypotheses,
+            'fused': segment.displayText,
+            'rssKb': mem['VmRSS'],
+            'hwmKb': mem['VmHWM'],
+          });
+          _asr.reset();
+          audioMs += pieceMs;
+          decodeMs += watch.elapsedMilliseconds;
+          if (i % 10 == 0 || i == pieces.length - 1) {
+            _say(
+              '[${i + 1}/${pieces.length}] audio ${audioMs ~/ 1000} s, '
+              'decode ${decodeMs ~/ 1000} s, RSS ${mem['VmRSS']} kB',
+            );
+          }
+        }
+        _say('DONE ${sink.name}');
+      } on Object catch (e, st) {
+        _say('ERROR $e\n$st');
+      } finally {
+        if (mounted) setState(() => _running = false);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('ASR bench')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton(
+              onPressed: _running ? null : _run,
+              child: Text(_running ? 'Running...' : 'Run'),
+            ),
+            const Divider(),
+            Expanded(
+              child: ListView.builder(
+                itemCount: _log.lines.length,
+                itemBuilder: (_, i) => Text(
+                  _log.lines[_log.lines.length - 1 - i],
+                  style: const TextStyle(fontSize: 11),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
