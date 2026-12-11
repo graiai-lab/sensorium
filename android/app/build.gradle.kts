@@ -93,10 +93,10 @@ android {
         }
     }
 
-    // Build lens_ort.c → liblens_ort.so per-ABI, linked against the vendored
-    // sherpa-onnx libonnxruntime.so. Keeps the OrtGetApiBase symbol version
-    // tag in lock-step with whichever ORT sherpa ships — rebuilding sherpa's
-    // vendor tarball now automatically re-links lens_ort.
+    // Build lens_ort.c → liblens_ort.so per-ABI, linked against sherpa-onnx's
+    // libonnxruntime.so (the pub.dev package pubspec.yaml pins). Keeps the
+    // OrtGetApiBase symbol version tag in lock-step with whichever ORT sherpa
+    // ships — a sherpa version bump re-links lens_ort automatically.
     externalNativeBuild {
         cmake {
             path = file("CMakeLists.txt")

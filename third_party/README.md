@@ -1,6 +1,6 @@
 # third_party/
 
-Vendored upstream dependencies. **Delete as soon as pub.dev catches up.**
+Vendored upstream dependencies, and the notices for one that is not. **Delete a vendored copy as soon as pub.dev catches up.**
 
 ## Licences
 
@@ -9,54 +9,28 @@ its upstream licence:
 
 | Directory | Upstream | Licence file |
 |---|---|---|
-| `sherpa_onnx/`, `sherpa_onnx_android/` | k2-fsa/sherpa-onnx v1.12.38, Apache-2.0 | `LICENSE` |
-| `sherpa_onnx_android/` prebuilt `libonnxruntime.so` | ONNX Runtime 1.24.3, MIT | `LICENSE-onnxruntime`, `ThirdPartyNotices-onnxruntime.txt` |
+| `onnxruntime/` (notices only) for the `libonnxruntime.so` the pub.dev `sherpa_onnx_android_*` 2.0.3 packages ship | ONNX Runtime 1.28.2, MIT | `LICENSE`, `ThirdPartyNotices.txt` (from the v1.28.2 tag) |
 | `whisper_android/`, `whisper_native/` (ggml, whisper headers and libraries) | Dokotela/whisper.cpp fork of ggml-org/whisper.cpp, MIT | `LICENSE`, `LICENSE-whisper.cpp` |
 | `whisper_native/include/ort/`, `lens/src/onnxruntime_*.h` | ONNX Runtime headers, MIT | `LICENSE-onnxruntime` |
 | `flutter_edge_ai_litertlm/` | flutter_edge_ai_litertlm 1.20.2 (Sasha Denisov; formerly flutter_gemma_litertlm), MIT | `LICENSE` |
 
 `lens/` and the `sensorium_*_shim` sources are ours (AGPL-3.0).
 
-## sherpa_onnx / sherpa_onnx_android
+## sherpa-onnx: from pub.dev, no longer vendored
 
-**Pinned to upstream tag v1.12.38** to get ONNX Runtime 1.24.3, which fixes a
-SIGILL crash on Qualcomm Oryon cores (Snapdragon 8 Elite / OnePlus 13).
+sherpa-onnx comes from pub.dev, pinned exactly in `pubspec.yaml` (2.0.3, since
+2026-12-10): every conversation-ASR number was measured on that version
+(ossicles). On Android it resolves to one package per ABI
+(`sherpa_onnx_android_arm64`, `_armeabi`, `_x86`, `_x86_64`), each shipping
+ONNX Runtime 1.28.2 as `libonnxruntime.so`.
 
-### The bug
-ORT 1.23.2 — bundled by `sherpa_onnx_android` 1.12.34–1.12.36 on pub.dev — links
-KleidiAI with SME2 GEMM kernels. MLAS's SME detection wrongly returns true on
-Oryon, then executes `smstart` and SIGILLs at offset `0x766968` in
-`libonnxruntime.so`.
-
-References:
-- microsoft/onnxruntime#27884 — crash confirmed, fixed in 1.24.4 (and 1.24.3,
-  per zero MLAS diff between 1.24.3 and 1.24.4)
-- k2-fsa/sherpa-onnx#3490 — ORT bump request, closed 2026-04-09
-- `memory/sherpa_onnx_sme_fix.md` — root-cause analysis
-
-### Why vendor instead of upgrade
-Upstream sherpa-onnx v1.12.37+ already pins ORT 1.24.3, but hasn't been
-published to pub.dev yet (latest there: 1.12.36). Rather than build sherpa-onnx
-from source ourselves (maintenance burden, NDK toolchain, ABI drift risk), we
-vendor the exact pre-built artifacts upstream ships on GitHub releases.
-
-### How to update / refresh
-```
-./fetch_sherpa_onnx.sh
-```
-Idempotent. Reads the pinned tag + SHA256 from inside the script.
-
-To bump to a newer upstream tag: edit `SHERPA_TAG` and `ANDROID_TARBALL_SHA256`
-at the top of `fetch_sherpa_onnx.sh`, re-run, verify with the test matrix in
-`memory/sherpa_onnx_sme_fix.md`.
-
-### When to delete
-Once `sherpa_onnx_android >= 1.12.37` is on pub.dev:
-1. Revert `sensorium/pubspec.yaml` to pub version pins for `sherpa_onnx` and
-   `sherpa_onnx_android`.
-2. Remove the `dependency_overrides` block (if still present).
-3. `rm -rf sensorium/third_party/sherpa_onnx sensorium/third_party/sherpa_onnx_android`
-4. `flutter pub get` + full test matrix on the OnePlus 13.
+From 2026-04 to 2026-12-10 this folder vendored upstream v1.12.38 for ONNX
+Runtime 1.24.3, the first with the fix for a SIGILL on Qualcomm Oryon cores
+(Snapdragon 8 Elite, OnePlus 13): ORT 1.23.2, bundled by pub.dev
+`sherpa_onnx_android` 1.12.34 to 1.12.36, ran KleidiAI SME2 kernels that MLAS
+wrongly enabled on Oryon (microsoft/onnxruntime#27884;
+k2-fsa/sherpa-onnx#3490). 1.28.2 is past that fix. `onnxruntime/` keeps the
+licence and third-party notices for the runtime the APK ships.
 
 ## whisper_android / whisper_native (sim mode, SPEC Stage 8)
 
@@ -73,13 +47,16 @@ and header/lib drift silently corrupts `whisper_full_params`.
 
 ## ONNX Runtime coupling rules (READ BEFORE TOUCHING ANY ORT USER)
 
-One process, ONE ONNX Runtime: the copy vendored by sherpa_onnx_android
-(1.24.3). It is not always aligned with the newest upstream ORT.
+One process, ONE ONNX Runtime: the copy the pub.dev sherpa-onnx Android
+packages ship (1.28.2 with sherpa-onnx 2.0.3). It is not always aligned with
+the newest upstream ORT.
 
 - `lens_ort` (MDM NER) **links** that exact .so at build time — Android's
   linker enforces the `VERS_x.y.z` symbol-version tag, so a sherpa ORT bump
   REQUIRES rebuilding lens_ort (memory: `lens_ort_symbol_version_coupling.md`,
-  2026-04-17 failure).
+  2026-04-17 failure). `android/app/CMakeLists.txt` finds the .so through
+  `.dart_tool/package_config.json`, so the build always links the copy pub
+  resolved.
 - `sensorium_silero_shim` **dlopens** it at runtime — version-agnostic by
   construction, nothing to rebuild on a sherpa bump (models must stay within
   the bundled ORT's IR/opset support: silero v6 = IR 8, fine).
@@ -87,7 +64,7 @@ One process, ONE ONNX Runtime: the copy vendored by sherpa_onnx_android
   `libonnxruntime4j_jni` (Java API) and relies on gradle `pickFirst` when
   sonames collide — which copy wins is packaging-order roulette. Do NOT add
   more ORT-bundling packages; if the vad package ever loads the wrong copy,
-  vendor it like sherpa instead of adding pickFirst rules.
+  vendor it instead of adding pickFirst rules.
 - Whisper (sim ASR) is ggml — zero ORT surface, immune to all of the above.
 
 ## flutter_edge_ai_litertlm (one patch: seed a session's history)

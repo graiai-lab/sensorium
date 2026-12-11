@@ -9,8 +9,10 @@ snapshots of about 24 MB each, one per SDK version.
 
 `pubspec.yaml` used to say `lens: path: ../lens/dart`, the only one of
 sensorium's five path dependencies that pointed OUTSIDE this repo. The other
-four are `third_party/flutter_gemma_litertlm`, `third_party/sherpa_onnx`,
-`third_party/sherpa_onnx_android` and `third_party/whisper_android`.
+four were, on 2026-10-18, `third_party/flutter_gemma_litertlm`,
+`third_party/sherpa_onnx`, `third_party/sherpa_onnx_android` and
+`third_party/whisper_android` (the sherpa-onnx pair went back to pub.dev on
+2026-12-10).
 
 That one line meant a second private repo had to be checked out beside this
 one for `flutter pub get` to resolve, so nothing built without it, tests

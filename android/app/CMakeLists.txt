@@ -6,19 +6,54 @@ project(lens_ort C)
 # libonnxruntime.so we link against. At runtime Android's dynamic linker
 # requires the version tag on the exported symbol to match exactly, so this
 # module MUST link against the same libonnxruntime.so that ships in the APK
-# (vendored from sherpa-onnx under third_party/). If sherpa-onnx's ORT version
-# changes, rebuilding from this CMake is what keeps the tags aligned.
+# (sherpa-onnx's, from pub.dev). If sherpa-onnx's ORT version changes,
+# rebuilding from this CMake is what keeps the tags aligned.
 #
 # Root cause of the 2026-04-17 MDM load failure (memory:
 # lens_ort_symbol_version_coupling.md) was that the hand-built .so referenced
 # VERS_1.17.1 while the vendored sherpa v1.12.38 exports VERS_1.24.3.
 
 set(LENS_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../lens/dart/src")
-set(ORT_JNILIBS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/sherpa_onnx_android/android/src/main/jniLibs")
+
+# sherpa-onnx comes from pub.dev (pubspec.yaml pins the version), one package
+# per ABI, each shipping its libonnxruntime.so under
+# android/src/main/jniLibs/<abi>/. Find this ABI's package where `flutter pub
+# get` resolved it (.dart_tool/package_config.json), so lens_ort links the
+# very file the APK packs.
+set(SHERPA_ABI_PACKAGE_arm64-v8a sherpa_onnx_android_arm64)
+set(SHERPA_ABI_PACKAGE_armeabi-v7a sherpa_onnx_android_armeabi)
+set(SHERPA_ABI_PACKAGE_x86 sherpa_onnx_android_x86)
+set(SHERPA_ABI_PACKAGE_x86_64 sherpa_onnx_android_x86_64)
+set(SHERPA_PACKAGE "${SHERPA_ABI_PACKAGE_${ANDROID_ABI}}")
+if(NOT SHERPA_PACKAGE)
+    message(FATAL_ERROR "no sherpa-onnx package for ABI ${ANDROID_ABI}")
+endif()
+set(PACKAGE_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/../../.dart_tool/package_config.json")
+if(NOT EXISTS "${PACKAGE_CONFIG}")
+    message(FATAL_ERROR "${PACKAGE_CONFIG} missing: run flutter pub get")
+endif()
+file(READ "${PACKAGE_CONFIG}" PACKAGE_CONFIG_JSON)
+string(JSON PACKAGE_COUNT LENGTH "${PACKAGE_CONFIG_JSON}" packages)
+math(EXPR PACKAGE_LAST "${PACKAGE_COUNT} - 1")
+set(SHERPA_ROOT "")
+foreach(i RANGE ${PACKAGE_LAST})
+    string(JSON NAME GET "${PACKAGE_CONFIG_JSON}" packages ${i} name)
+    if(NAME STREQUAL SHERPA_PACKAGE)
+        string(JSON SHERPA_ROOT GET "${PACKAGE_CONFIG_JSON}" packages ${i} rootUri)
+    endif()
+endforeach()
+if(NOT SHERPA_ROOT MATCHES "^file://")
+    message(FATAL_ERROR "${SHERPA_PACKAGE} not resolved to a pub-cache path "
+                        "in ${PACKAGE_CONFIG} (got '${SHERPA_ROOT}')")
+endif()
+string(REGEX REPLACE "^file://" "" SHERPA_ROOT "${SHERPA_ROOT}")
+set(ORT_LIB "${SHERPA_ROOT}/android/src/main/jniLibs/${ANDROID_ABI}/libonnxruntime.so")
+if(NOT EXISTS "${ORT_LIB}")
+    message(FATAL_ERROR "no ${ORT_LIB}")
+endif()
 
 add_library(onnxruntime SHARED IMPORTED)
-set_target_properties(onnxruntime PROPERTIES
-    IMPORTED_LOCATION "${ORT_JNILIBS_DIR}/${ANDROID_ABI}/libonnxruntime.so")
+set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION "${ORT_LIB}")
 
 add_library(lens_ort SHARED "${LENS_SRC_DIR}/lens_ort.c")
 target_include_directories(lens_ort PRIVATE "${LENS_SRC_DIR}")

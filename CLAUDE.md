@@ -56,7 +56,7 @@ test/              # Tests mirror lib/ structure
 ```
 
 ## Dependencies
-- `sherpa_onnx` — conversation/dictation ASR (path-vendored in `third_party/`, see its README)
+- `sherpa_onnx` 2.0.3 (pub.dev, exact pin) — conversation/dictation ASR; ships the app's one ONNX Runtime (1.28.2), see `third_party/README.md`
 - `flutter_edge_ai` 2.6.0 — On-device Gemma LLM, loaded on CPU (`LlmService.defaultBackend`); engine vendored as `third_party/flutter_edge_ai_litertlm/` (replaced the discontinued flutter_gemma 2026-11-21)
 - `lens` — Local dart package (`../lens/dart/`) for NER via ONNX Runtime FFI
 - whisper.cpp fork — sim-mode ASR (Dokotela/whisper.cpp branch `dtw-seek`; vendored prebuilts in `third_party/whisper_android/` + C shim in `third_party/whisper_native/`, built by `third_party/build_whisper.sh` — rerun it after any fork change)
