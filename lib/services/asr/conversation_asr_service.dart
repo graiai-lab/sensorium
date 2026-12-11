@@ -392,14 +392,26 @@ class Qwen3InitPayload extends IsolatedRecognizerInitPayload {
 /// end on the phone.
 const int qwen3MaxNewTokens = 256;
 
+/// The positions Qwen3-ASR's key/value cache holds. sherpa-onnx allocates
+/// the whole cache (28 layers, keys and values, 8 x 128 floats a position)
+/// for every decode, so 4,096 positions is 0.94 GB before the decoder's
+/// outputs. A piece needs the prompt scaffold (at most 25 tokens: sherpa
+/// logged a context of 26 for a near-empty piece), its audio (261 tokens for
+/// 20.1 s, the longest piece the app's VAD makes) and at most
+/// [qwen3MaxNewTokens]: 542. Measured 2026-12-10: 1024 against the 4096 the
+/// fusion was scored with gave the same text on 1,922 of 1,922 desktop pieces
+/// (16 files) and 43 of 43 Pixel 7 pieces, and cut the Pixel's peak resident
+/// memory from 4.95 GB to 4.45 GB at the same speed.
+const int qwen3MaxTotalLen = 1024;
+
 /// Top-level [HandleBuilder] constructing a sherpa OfflineRecognizer for
 /// Qwen3-ASR on the worker isolate. Decoding settings are the ones the
 /// fusion was measured with (ossicles scripts/evaluate_benchmark.py
 /// `qwen3-asr`, through sherpa-onnx's Python `from_qwen3_asr`), except
-/// [qwen3MaxNewTokens]: 128 feature bins (that factory's default; the Dart
-/// config's is 80, and sherpa-onnx 2.0.3 gave the same text with either on
-/// four OSCE pieces), max total length 4096, sherpa's defaults otherwise, and
-/// the language set to English on every stream.
+/// [qwen3MaxNewTokens] and [qwen3MaxTotalLen]: 128 feature bins (that
+/// factory's default; the Dart config's is 80, and sherpa-onnx 2.0.3 gave the
+/// same text with either on four OSCE pieces), sherpa's defaults otherwise,
+/// and the language set to English on every stream.
 RecognizerHandle buildQwen3Handle(IsolatedRecognizerInitPayload payload) {
   // sherpa-onnx FFI bindings are per-isolate static state — must init here.
   sherpa.initBindings();
@@ -413,7 +425,7 @@ RecognizerHandle buildQwen3Handle(IsolatedRecognizerInitPayload payload) {
           encoder: p.encoderPath,
           decoder: p.decoderPath,
           tokenizer: p.tokenizerDir,
-          maxTotalLen: 4096,
+          maxTotalLen: qwen3MaxTotalLen,
           maxNewTokens: qwen3MaxNewTokens,
         ),
         tokens: '',
