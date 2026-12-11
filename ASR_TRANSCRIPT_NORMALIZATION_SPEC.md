@@ -101,7 +101,8 @@ and show the original).
   *only* inside `alignWords` and the drug/negation/numeric matching.
 - Assemble the conversation transcript from the **original Parakeet tokens**,
   substituting only the tokens fusion corrects (drug words from MedASR) and
-  inserting the tokens it adds (numeric/negation from paraformer/MedASR).
+  inserting the tokens it adds (numeric/negation from the structural
+  corrector: paraformer/MedASR when written, Qwen3-ASR since 2026-12-10).
 
 Benefits over "normalize → fuse → restore":
 - No restore step (formatting is never thrown away).

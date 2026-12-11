@@ -22,8 +22,8 @@ management, the Gemma runtime, MDM NER, and debug capture:
 ### Conversation Mode — Step by Step
 
 1. **Audio capture**: Microphone → VAD segments speech into utterances (`SpeechSegmenter`). Each segment opens with up to 500 ms of the audio just before speech start, never audio already sent; a VAD misfire drops its utterance. Force-flushes at 20 seconds; segments under 0.5 s are dropped.
-2. **Multi-pass ASR**: Each VAD segment is decoded by Parakeet-TDT-0.6b-v2 (primary) plus the MedASR and paraformer-en correctors, concurrently on their own worker isolates.
-3. **Targeted fusion (v4)**: The corrector outputs refine the Parakeet transcript only in error regions and targeted categories (drug terms via MedASR, negation/numerics via paraformer-en) — not blanket word voting. Result: a single fused transcript.
+2. **Multi-pass ASR**: Each VAD segment is decoded by Parakeet unified 0.6B (primary) plus the MedASR and Qwen3-ASR 0.6B correctors, concurrently on their own worker isolates.
+3. **Targeted fusion (v4)**: The corrector outputs refine the Parakeet transcript only in error regions and targeted categories (drug terms via MedASR, negation/numerics via Qwen3-ASR) — not blanket word voting. Result: a single fused transcript. This set and these roles measured best of 991 fusion setups on PriMock57, OSCE and Kazi (ossicles, 2026-12-10: 4,493 term errors against 5,162 for Parakeet-TDT 0.6B v2 + MedASR + paraformer-en).
 4. **Note generation (NoteGenerationService)**: Transcript → Gemma 4 E4B via flutter_edge_ai → clinical note. Routes by transcript length:
    - **≤ 17KB** (≈ 5000 tokens): single-pass note-type prompt, tokens stream directly into the note editor.
    - **> 17KB**: map-reduce. TranscriptChunker splits the transcript at speaker-turn boundaries into ~15KB chunks; each chunk is summarized into a partial note (silently); all partials are consolidated by a merge prompt (final merge streams into the editor).
@@ -129,7 +129,7 @@ Every pipeline stage's complete output is captured — not just what the UI
 shows — so any session can be debugged after the fact:
 
 - **ASR**: each conversation segment keeps its raw per-model hypotheses
-  (`TranscriptionSegment.rawHypotheses`: parakeet / medasr / paraformer-en)
+  (`TranscriptionSegment.rawHypotheses`: parakeet / medasr / qwen3-asr)
   alongside the fused text; each dictation utterance keeps raw MedASR +
   post-processed text (`DictationUtteranceCapture`).
 - **Note generation**: every run keeps the exact transcript, every prompt

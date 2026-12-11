@@ -23,11 +23,14 @@ APP_DIR="/data/user/0/${PACKAGE}/app_flutter"
 MODELS_DIR="${APP_DIR}/models"
 
 GRAIAI=/home/grey/dev/graiai
-PARAKEET=${GRAIAI}/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+# Parakeet unified + MedASR + Qwen3-ASR: the conversation fusion measured
+# best on 2026-12-10 (ossicles fusion sweep). The same files the app's
+# download list fetches; Qwen3-ASR at its 2026-03-25 revision.
+PARAKEET=${GRAIAI}/ossicles/assets/models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming
 # MedASR int8: the file the app's download list fetches (Grey 2026-12-09: no
 # measured benefit from the full model.onnx, which this used to push).
 MEDASR=${GRAIAI}/ossicles/assets/models/sherpa-onnx-medasr-ctc-en-int8-2025-12-25
-PARAFORMER=${GRAIAI}/ossicles/assets/models/sherpa-onnx-paraformer-en-2024-03-09
+QWEN3=${GRAIAI}/ossicles/assets/models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
 LENS=${GRAIAI}/lens/server/models
 WHISPER=${GRAIAI}/whisper.cpp/models
 
@@ -44,16 +47,21 @@ GEMMA=${GRAIAI}/models/gemma-4-E4B-it.litertlm
 GEMMA_SHA256=0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0
 
 # "local_path dest_dir dest_name" triples (models/ unless noted; the Gemma
-# litertlm sits in the app_flutter root where ModelManager scans for it).
+# litertlm sits in the app_flutter root where ModelManager scans for it). A
+# dest_name may name a subfolder (Qwen3-ASR's tokenizer).
 FILES=(
-  "${PARAKEET}/encoder.int8.onnx ${MODELS_DIR} parakeet-tdt-0.6b-v2-encoder.int8.onnx"
-  "${PARAKEET}/decoder.int8.onnx ${MODELS_DIR} parakeet-tdt-0.6b-v2-decoder.int8.onnx"
-  "${PARAKEET}/joiner.int8.onnx ${MODELS_DIR} parakeet-tdt-0.6b-v2-joiner.int8.onnx"
-  "${PARAKEET}/tokens.txt ${MODELS_DIR} parakeet-tdt-0.6b-v2-tokens.txt"
+  "${PARAKEET}/encoder.int8.onnx ${MODELS_DIR} parakeet-unified-0.6b-encoder.int8.onnx"
+  "${PARAKEET}/decoder.int8.onnx ${MODELS_DIR} parakeet-unified-0.6b-decoder.int8.onnx"
+  "${PARAKEET}/joiner.int8.onnx ${MODELS_DIR} parakeet-unified-0.6b-joiner.int8.onnx"
+  "${PARAKEET}/tokens.txt ${MODELS_DIR} parakeet-unified-0.6b-tokens.txt"
   "${MEDASR}/model.int8.onnx ${MODELS_DIR} medasr.onnx"
   "${MEDASR}/tokens.txt ${MODELS_DIR} medasr-tokens.txt"
-  "${PARAFORMER}/model.int8.onnx ${MODELS_DIR} paraformer-en.int8.onnx"
-  "${PARAFORMER}/tokens.txt ${MODELS_DIR} paraformer-en-tokens.txt"
+  "${QWEN3}/conv_frontend.onnx ${MODELS_DIR} qwen3-asr-0.6b-conv_frontend.onnx"
+  "${QWEN3}/encoder.int8.onnx ${MODELS_DIR} qwen3-asr-0.6b-encoder.int8.onnx"
+  "${QWEN3}/decoder.int8.onnx ${MODELS_DIR} qwen3-asr-0.6b-decoder.int8.onnx"
+  "${QWEN3}/tokenizer/vocab.json ${MODELS_DIR} qwen3-asr-0.6b-tokenizer/vocab.json"
+  "${QWEN3}/tokenizer/merges.txt ${MODELS_DIR} qwen3-asr-0.6b-tokenizer/merges.txt"
+  "${QWEN3}/tokenizer/tokenizer_config.json ${MODELS_DIR} qwen3-asr-0.6b-tokenizer/tokenizer_config.json"
   "${WHISPER}/ggml-large-v3-q8_0.bin ${MODELS_DIR} ggml-large-v3-q8_0.bin"
   "${LENS}/mdm-ner.onnx ${MODELS_DIR} mdm-ner.onnx"
   "${LENS}/mdm-ner.onnx.data ${MODELS_DIR} mdm-ner.onnx.data"
@@ -89,9 +97,11 @@ for entry in "${FILES[@]}"; do
         continue
     fi
     echo "PUSH: ${dest_name} (${local_size} bytes)"
-    "${ADB[@]}" push "$local_path" "/data/local/tmp/${dest_name}"
-    "${ADB[@]}" shell "cat /data/local/tmp/${dest_name} | run-as $PACKAGE sh -c 'cat > ${dest_dir}/${dest_name}'"
-    "${ADB[@]}" shell "rm -f /data/local/tmp/${dest_name}"
+    tmp_name="${dest_name//\//_}"
+    "${ADB[@]}" shell run-as "$PACKAGE" mkdir -p "$(dirname "${dest_dir}/${dest_name}")"
+    "${ADB[@]}" push "$local_path" "/data/local/tmp/${tmp_name}"
+    "${ADB[@]}" shell "cat /data/local/tmp/${tmp_name} | run-as $PACKAGE sh -c 'cat > ${dest_dir}/${dest_name}'"
+    "${ADB[@]}" shell "rm -f /data/local/tmp/${tmp_name}"
     device_size=$("${ADB[@]}" shell "run-as $PACKAGE stat -c%s ${dest_dir}/${dest_name}" | tr -d '\r')
     if [ "$device_size" = "$local_size" ]; then
         echo "  VERIFIED: ${dest_name}"

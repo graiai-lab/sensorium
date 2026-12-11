@@ -1,13 +1,13 @@
 // Fuses each piece of a phone-style cut the way ConversationAsrService does,
 // from three ossicles result files decoded on that cut (run_matrix
-// --segments): Parakeet, MedASR and paraformer-en. Each piece goes through
+// --segments): Parakeet unified, MedASR and Qwen3-ASR. Each piece goes through
 // the app's own fuseAllText with the bundled drug vocabulary, and the pieces
 // are joined as _updateTranscript joins them. Nothing here is a copy of app
 // logic except that four-line join, which is checked against the service's
 // source before anything runs.
 //
 // Run from the sensorium root:
-//   FUSE_PARAKEET=<json> FUSE_MEDASR=<json> FUSE_PARAFORMER=<json> \
+//   FUSE_PARAKEET=<json> FUSE_MEDASR=<json> FUSE_QWEN3=<json> \
 //   FUSE_OUT=<jsonl> flutter test tool/app_fusion_test.dart
 // (ossicles harness/run_matrix.py --fuse-app runs this and writes the result
 // file that harness/report.py scores.)
@@ -122,12 +122,12 @@ void main() {
         'medasr': {
           'x': ['a'],
         },
-        'paraformer': {
+        'qwen3': {
           'x': ['a', 'b'],
           'y': ['c'],
         },
       }),
-      ['x: parakeet 2 pieces, medasr 1', 'paraformer has extra y'],
+      ['x: parakeet 2 pieces, medasr 1', 'qwen3 has extra y'],
     );
     expect(
       mismatches({
@@ -138,7 +138,7 @@ void main() {
         'medasr': {
           'x': ['a'],
         },
-        'paraformer': {
+        'qwen3': {
           'x': ['a'],
           'y': ['b'],
         },
@@ -156,11 +156,11 @@ void main() {
     }
     final parakeet = readPieces(need('FUSE_PARAKEET'));
     final medasr = readPieces(need('FUSE_MEDASR'));
-    final paraformer = readPieces(need('FUSE_PARAFORMER'));
+    final qwen3 = readPieces(need('FUSE_QWEN3'));
     final problems = mismatches({
       'parakeet': parakeet,
       'medasr': medasr,
-      'paraformer': paraformer,
+      'qwen3': qwen3,
     });
     expect(problems, isEmpty, reason: problems.join('\n'));
 
@@ -175,7 +175,7 @@ void main() {
         final text = fuseAllText(
           parakeet[id]![i],
           medasr[id]![i],
-          paraformer[id]![i],
+          qwen3[id]![i],
           vocab,
         );
         if (text != _words(parakeet[id]![i])) changed++;

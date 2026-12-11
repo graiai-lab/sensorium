@@ -211,21 +211,26 @@ void main() {
       expect(fused, isNot(contains('line')));
     });
 
-    test('fuseAllText makes the same fusion decisions as fuseAll (parity)', () {
+    test("the token path makes fuseAll's decisions under its roles", () {
       // The token path must correct exactly what the Python-parity string path
-      // corrects. On the (punctuation-free) golden fixtures the only difference
-      // the token path could introduce is formatting, so normalize() of the
-      // token output must equal the string output byte-for-byte.
+      // corrects when given the same roles (drugs from MedASR; negations and
+      // numbers from MedASR then paraformer-en). On the (punctuation-free)
+      // golden fixtures the only difference the token path could introduce is
+      // formatting, so normalize() of the token output must equal the string
+      // output byte-for-byte.
       final file = File('test/services/asr/fusion/chunk_fixtures.jsonl');
       for (final line in file.readAsLinesSync()) {
         if (line.trim().isEmpty) continue;
         final r = jsonDecode(line) as Map<String, dynamic>;
-        final tokenText = fuseAllText(
-          r['parakeet'] as String,
-          r['medasr'] as String,
-          r['paraformer'] as String,
-          vocab,
-        );
+        final m = tokenize(r['medasr'] as String);
+        final f = tokenize(r['paraformer'] as String);
+        final tokenText = fuseSources(
+          primary: tokenize(r['parakeet'] as String),
+          drugSources: [m],
+          structuralSources: [m, f],
+          fallbacks: [m, f],
+          vocab: vocab,
+        ).map((t) => t.text).join(' ');
         expect(
           normalize(tokenText),
           r['fused'] as String,
@@ -390,7 +395,7 @@ void main() {
         'then they would come and go okay and we just head if you get any '
         'problems with with your own right your vision';
 
-    test('the default rules are the app fusion as it was', () {
+    test('the default rules are the chain fusion as it was', () {
       final cases = [
         (p53, m53, f53),
         (p21, '', f21),
@@ -412,11 +417,10 @@ void main() {
           );
       for (final (p, m, f) in [...cases, ...fixtures]) {
         expect(fuse(p, m, f), before(p, m, f), reason: p);
-        expect(fuseAllText(p, m, f, vocab), before(p, m, f), reason: p);
       }
     });
 
-    test('the app inserts a negation either corrector heard alone', () {
+    test('chain inserts a negation either source heard alone', () {
       expect(fuse(p21, '', f21), contains("No, no fever. 'no' Any"));
     });
 
@@ -467,7 +471,7 @@ void main() {
       );
     });
 
-    test('the app doubles a negation already there', () {
+    test('chain doubles a negation already there', () {
       expect(fuse(p53, m53, f53), contains("There's no 'no' issue."));
       expect(fuse(p41, m41, f41), startsWith("And they're not not always"));
     });
@@ -492,7 +496,7 @@ void main() {
       );
     });
 
-    test('the app fills an empty piece from MedASR, else paraformer', () {
+    test('fallback fills an empty piece from the first source with words', () {
       expect(fuse('', m41, f41), m41);
       expect(fuse('', '', f41), f41);
     });
@@ -512,6 +516,60 @@ void main() {
         vocab: vocab,
       );
       expect(out.map((t) => t.text).join(' '), f41);
+    });
+  });
+
+  group('the app fusion (fuseAllText)', () {
+    // The measured winner of 2026-12-10 (ossicles fusion sweep label
+    // pu~dm~sq~fm.q~nomstruct): Parakeet unified leads, MedASR corrects drug
+    // names only, Qwen3-ASR supplies negations and numbers, and an empty piece
+    // takes MedASR's words, else Qwen3-ASR's.
+    late DrugVocab vocab;
+
+    setUpAll(() {
+      vocab = DrugVocab.parse(
+        File('assets/vocab/drug-vocabulary.tsv').readAsStringSync(),
+      );
+    });
+
+    const allergic = 'Patient is allergic to penicillin today.';
+    const heardNot = 'patient is not allergic to penicillin today';
+
+    test('takes no negation from MedASR', () {
+      expect(fuseAllText(allergic, heardNot, '', vocab), allergic);
+    });
+
+    test('takes a negation Qwen3-ASR heard', () {
+      expect(
+        fuseAllText(allergic, '', heardNot, vocab),
+        'Patient is not allergic to penicillin today.',
+      );
+    });
+
+    test('takes a number Qwen3-ASR heard, not one only MedASR heard', () {
+      const p = 'I take the tablets every day now.';
+      const withTwo = 'i take the two tablets every day now';
+      expect(fuseAllText(p, withTwo, '', vocab), p);
+      expect(
+        fuseAllText(p, '', withTwo, vocab),
+        'I take the two tablets every day now.',
+      );
+    });
+
+    test('corrects a drug name from MedASR, not from Qwen3-ASR', () {
+      const p = 'She takes lysinoprol daily for her pressure.';
+      const heard = 'she takes lisinopril daily for her pressure';
+      expect(fuseAllText(p, heard, '', vocab), contains('lisinopril'));
+      expect(fuseAllText(p, '', heard, vocab), p);
+    });
+
+    test('fills an empty piece from MedASR, else Qwen3-ASR', () {
+      expect(
+        fuseAllText('', 'the patient is well', 'patient is well', vocab),
+        'the patient is well',
+      );
+      expect(fuseAllText('', '', 'patient is well', vocab), 'patient is well');
+      expect(fuseAllText('', '', '', vocab), '');
     });
   });
 }

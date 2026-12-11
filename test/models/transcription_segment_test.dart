@@ -13,7 +13,7 @@ void main() {
             ..rawHypotheses = {
               'parakeet': 'patient denies chest pain',
               'medasr': 'patient denies chest pane',
-              'paraformer-en': 'patient denies chest pain',
+              'qwen3-asr': 'patient denies chest pain',
             }
             ..setFusedText('patient denies chest pain', 0.85)
             ..finalize();
@@ -24,7 +24,7 @@ void main() {
       expect(restored.rawHypotheses['parakeet'], 'patient denies chest pain');
       expect(restored.rawHypotheses['medasr'], 'patient denies chest pane');
       expect(
-        restored.rawHypotheses['paraformer-en'],
+        restored.rawHypotheses['qwen3-asr'],
         'patient denies chest pain',
       );
       expect(restored.fusedText, 'patient denies chest pain');

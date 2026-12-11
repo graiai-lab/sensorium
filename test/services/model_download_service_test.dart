@@ -57,7 +57,7 @@ void main() {
     // The models a fresh phone needs for conversation and dictation. Whisper
     // (sim mode) has no public host and MDM is not public, so they are
     // local-only by design (README "Build from source").
-    const downloadable = {'parakeet', 'medasr', 'paraformer-en'};
+    const downloadable = {'parakeet', 'medasr', 'qwen3-asr'};
     final pinned = RegExp('/resolve/[0-9a-f]{40}/');
     final hex64 = RegExp(r'^[0-9a-f]{64}$');
 
@@ -100,7 +100,7 @@ void main() {
       (m) => vars[m[1]] ?? m[0]!,
     );
     for (final m in RegExp(
-      r'^([A-Z_]+)=([^\s(]\S*)$',
+      r'^([A-Z_][A-Z0-9_]*)=([^\s(]\S*)$',
       multiLine: true,
     ).allMatches(script)) {
       vars[m[1]!] = expand(m[2]!);
@@ -120,7 +120,7 @@ void main() {
     test('pushes the file the app downloads under each shared name', () {
       final shared = pushed.keys.where(downloaded.containsKey).toList();
       expect(shared, contains('medasr.onnx'));
-      expect(shared, hasLength(12));
+      expect(shared, hasLength(16));
       for (final name in shared) {
         expect(pushed[name], downloaded[name], reason: name);
       }

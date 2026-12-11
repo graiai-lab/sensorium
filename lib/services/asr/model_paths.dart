@@ -14,24 +14,23 @@ class AsrModelPaths {
     return _basePath!;
   }
 
-  // --- Conversation mode: Parakeet-TDT 0.6B v2 solo ---
+  // --- Conversation mode primary: Parakeet unified 0.6B (int8) ---
   // sherpa-onnx nemo_transducer bundle: encoder + decoder + joiner + tokens.
-  // Replaced whisper-distil + sensevoice ROVER fusion (2026-04-20).
-  // Malleus decided Parakeet solo 13.76% WER beats the fusion complexity
-  // trade-off (0.71pp worse than 13.05% fused, but half the compute and
-  // one model instead of two).
+  // Replaced Parakeet-TDT 0.6B v2 on 2026-12-10: the fusion with it leading
+  // measured 4,493 term errors over PriMock57, OSCE and Kazi against 5,162
+  // (ossicles fusion sweep; see fuseAllTokens).
 
   static Future<String> get parakeetEncoder async =>
-      '${await basePath}/parakeet-tdt-0.6b-v2-encoder.int8.onnx';
+      '${await basePath}/parakeet-unified-0.6b-encoder.int8.onnx';
 
   static Future<String> get parakeetDecoder async =>
-      '${await basePath}/parakeet-tdt-0.6b-v2-decoder.int8.onnx';
+      '${await basePath}/parakeet-unified-0.6b-decoder.int8.onnx';
 
   static Future<String> get parakeetJoiner async =>
-      '${await basePath}/parakeet-tdt-0.6b-v2-joiner.int8.onnx';
+      '${await basePath}/parakeet-unified-0.6b-joiner.int8.onnx';
 
   static Future<String> get parakeetTokens async =>
-      '${await basePath}/parakeet-tdt-0.6b-v2-tokens.txt';
+      '${await basePath}/parakeet-unified-0.6b-tokens.txt';
 
   // --- Dictation mode: MedASR solo ---
   // Also reused in conversation mode as the drug-fusion corrector.
@@ -42,15 +41,22 @@ class AsrModelPaths {
   static Future<String> get medasrTokens async =>
       '${await basePath}/medasr-tokens.txt';
 
-  // --- Conversation fusion corrector: paraformer-en ---
+  // --- Conversation fusion corrector: Qwen3-ASR 0.6B (int8) ---
   // Runs alongside Parakeet + MedASR; supplies negation/numeric corrections.
-  // sherpa-onnx OfflineParaformer single model + tokens.
+  // Replaced paraformer-en on 2026-12-10. The tokenizer is a directory
+  // (vocab.json, merges.txt, tokenizer_config.json).
 
-  static Future<String> get paraformerEnModel async =>
-      '${await basePath}/paraformer-en.int8.onnx';
+  static Future<String> get qwen3ConvFrontend async =>
+      '${await basePath}/qwen3-asr-0.6b-conv_frontend.onnx';
 
-  static Future<String> get paraformerEnTokens async =>
-      '${await basePath}/paraformer-en-tokens.txt';
+  static Future<String> get qwen3Encoder async =>
+      '${await basePath}/qwen3-asr-0.6b-encoder.int8.onnx';
+
+  static Future<String> get qwen3Decoder async =>
+      '${await basePath}/qwen3-asr-0.6b-decoder.int8.onnx';
+
+  static Future<String> get qwen3TokenizerDir async =>
+      '${await basePath}/qwen3-asr-0.6b-tokenizer';
 
   // --- Sim mode: whisper.cpp fork, large-v3 q8_0 (SPEC Stage 8) ---
   // Batch code/sim transcription. Validated on-device 2026-07-06:
@@ -75,10 +81,17 @@ class AsrModelPaths {
     final base = await basePath;
     return {
       'parakeet': File(
-        '$base/parakeet-tdt-0.6b-v2-encoder.int8.onnx',
+        '$base/parakeet-unified-0.6b-encoder.int8.onnx',
       ).existsSync(),
       'medasr': File('$base/medasr.onnx').existsSync(),
-      'paraformer-en': File('$base/paraformer-en.int8.onnx').existsSync(),
+      'qwen3-asr': [
+        'qwen3-asr-0.6b-conv_frontend.onnx',
+        'qwen3-asr-0.6b-encoder.int8.onnx',
+        'qwen3-asr-0.6b-decoder.int8.onnx',
+        'qwen3-asr-0.6b-tokenizer/vocab.json',
+        'qwen3-asr-0.6b-tokenizer/merges.txt',
+        'qwen3-asr-0.6b-tokenizer/tokenizer_config.json',
+      ].every((name) => File('$base/$name').existsSync()),
       'whisper-large-v3-q8': File(
         '$base/ggml-large-v3-q8_0.bin',
       ).existsSync(),

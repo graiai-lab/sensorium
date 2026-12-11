@@ -24,7 +24,7 @@ import 'dart:typed_data';
 /// downstream MDM billing level can flip on small transcript changes, so the
 /// transcript must be reproducible.
 ///
-/// Apply to parakeet ONLY. medasr and paraformer are unaffected by the collapse
+/// Apply to parakeet ONLY. medasr and qwen3-asr are unaffected by the collapse
 /// and were validated on raw audio — do not run this on their inputs.
 Float32List rmsDitherPreprocess(
   Float32List samples, {

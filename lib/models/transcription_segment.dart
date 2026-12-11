@@ -23,7 +23,7 @@ class TranscriptionSegment {
   int? speakerId;
 
   /// Raw per-model ASR hypotheses for this segment, keyed by model name
-  /// (e.g. 'parakeet', 'medasr', 'paraformer-en'). Captured before fusion
+  /// (e.g. 'parakeet', 'medasr', 'qwen3-asr'). Captured before fusion
   /// so the fusion inputs can be debugged after the fact; persisted with
   /// the encounter. Empty when the segment predates capture (old saves)
   /// or was injected (demo fixtures).

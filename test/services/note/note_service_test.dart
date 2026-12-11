@@ -37,7 +37,7 @@ void main() {
         ..rawHypotheses = {
           'parakeet': 'raw parakeet',
           'medasr': 'raw medasr',
-          'paraformer-en': 'raw paraformer',
+          'qwen3-asr': 'raw qwen3',
         }
         ..setFusedText('fused text', 0.85)
         ..finalize(),

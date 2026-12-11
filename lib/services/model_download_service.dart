@@ -111,6 +111,8 @@ class ModelDownloadService extends ChangeNotifier {
       for (var i = 0; i < fileCount; i++) {
         final file = model.files[i];
         final destPath = '$modelsDir/${file.destName}';
+        // A destination may sit in a folder (Qwen3-ASR's tokenizer).
+        await File(destPath).parent.create(recursive: true);
 
         if (file.localSource != null && File(file.localSource!).existsSync()) {
           // Copy from local workspace (desktop dev path)
@@ -119,7 +121,7 @@ class ModelDownloadService extends ChangeNotifier {
           notifyListeners();
         } else if (file.url != null) {
           // Stream-download from URL, reporting byte-level progress so large
-          // files (e.g. the 229MB paraformer-en model) don't appear frozen.
+          // files (e.g. the 757MB Qwen3-ASR decoder) don't appear frozen.
           await downloadVerified(
             file.url!,
             destPath,
@@ -225,60 +227,62 @@ class ModelDownloadService extends ChangeNotifier {
   static const List<ModelInfo> models = [
     ModelInfo(
       id: 'parakeet',
-      displayName: 'Parakeet-TDT 0.6B v2',
-      description: 'Conversation mode (batch, solo)',
+      displayName: 'Parakeet unified 0.6B',
+      description: 'Conversation mode (batch, leads the fusion)',
+      // sherpa-onnx's int8 export (Hugging Face csukuangfj2), the files the
+      // fusion was measured with (ossicles, 2026-12-10).
       files: [
         ModelFile(
-          destName: 'parakeet-tdt-0.6b-v2-encoder.int8.onnx',
+          destName: 'parakeet-unified-0.6b-encoder.int8.onnx',
           localSource:
-              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/encoder.int8.onnx',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/encoder.int8.onnx',
           url:
-              'https://huggingface.co/csukuangfj/'
-              'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/'
-              'resolve/1ab9323565ddb038682214b292f588070a538ce2/'
+              'https://huggingface.co/csukuangfj2/'
+              'sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/'
+              'resolve/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/'
               'encoder.int8.onnx',
           sha256:
-              'a32b12d17bbbc309d0686fbbcc2987b5'
-              'e9b8333a7da83fa6b089f0a2acd651ab',
+              '6716910b7a0833997fec7a410494c995'
+              'd70124001a0e9b66d6370d6aced577e0',
         ),
         ModelFile(
-          destName: 'parakeet-tdt-0.6b-v2-decoder.int8.onnx',
+          destName: 'parakeet-unified-0.6b-decoder.int8.onnx',
           localSource:
-              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/decoder.int8.onnx',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/decoder.int8.onnx',
           url:
-              'https://huggingface.co/csukuangfj/'
-              'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/'
-              'resolve/1ab9323565ddb038682214b292f588070a538ce2/'
+              'https://huggingface.co/csukuangfj2/'
+              'sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/'
+              'resolve/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/'
               'decoder.int8.onnx',
           sha256:
-              'b6bb64963457237b900e496ee9994b59'
-              '294526439fbcc1fecf705b31a15c6b4e',
+              'a5e223392c90e75f8144cdb5eb95af76'
+              '25db389e39edef2bd1a9c872b3298fe6',
         ),
         ModelFile(
-          destName: 'parakeet-tdt-0.6b-v2-joiner.int8.onnx',
+          destName: 'parakeet-unified-0.6b-joiner.int8.onnx',
           localSource:
-              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/joiner.int8.onnx',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/joiner.int8.onnx',
           url:
-              'https://huggingface.co/csukuangfj/'
-              'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/'
-              'resolve/1ab9323565ddb038682214b292f588070a538ce2/'
+              'https://huggingface.co/csukuangfj2/'
+              'sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/'
+              'resolve/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/'
               'joiner.int8.onnx',
           sha256:
-              '7946164367946e7f9f29a122407c3252'
-              'b680dbae9a51343eb2488d057c3c43d2',
+              '869f43f7d24595c55581ad3bf249a935'
+              'fb8a71389fbdaa7504b9f46f93140f8a',
         ),
         ModelFile(
-          destName: 'parakeet-tdt-0.6b-v2-tokens.txt',
+          destName: 'parakeet-unified-0.6b-tokens.txt',
           localSource:
-              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/tokens.txt',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/tokens.txt',
           url:
-              'https://huggingface.co/csukuangfj/'
-              'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/'
-              'resolve/1ab9323565ddb038682214b292f588070a538ce2/'
+              'https://huggingface.co/csukuangfj2/'
+              'sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/'
+              'resolve/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/'
               'tokens.txt',
           sha256:
-              'ec182b70dd42113aff6c5372c75cac58'
-              'c952443eb22322f57bbd7f53977d497d',
+              'dc0b4584ab2e4ddbf888425c076c61b7'
+              '36e7356a015250db7d307e6f1a8188ff',
         ),
       ],
     ),
@@ -316,35 +320,91 @@ class ModelDownloadService extends ChangeNotifier {
       ],
     ),
     ModelInfo(
-      id: 'paraformer-en',
-      displayName: 'Paraformer-EN',
+      id: 'qwen3-asr',
+      displayName: 'Qwen3-ASR 0.6B',
       description: 'Conversation fusion corrector (negation/numeric)',
+      // sherpa-onnx's int8 export at its first revision (2026-03-25), the
+      // files the fusion was measured with (ossicles, 2026-12-10). The
+      // repository's later revision (2026-04-07) has a different decoder,
+      // not measured.
       files: [
         ModelFile(
-          destName: 'paraformer-en.int8.onnx',
+          destName: 'qwen3-asr-0.6b-conv_frontend.onnx',
           localSource:
-              '$_graiai/ossicles/assets/models/sherpa-onnx-paraformer-en-2024-03-09/model.int8.onnx',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/conv_frontend.onnx',
           url:
-              'https://huggingface.co/csukuangfj/'
-              'sherpa-onnx-paraformer-en-2024-03-09/resolve/'
-              'a079ea4836725b361277beaf67aac4683d59c17e/'
-              'model.int8.onnx',
+              'https://huggingface.co/csukuangfj2/'
+              'sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/'
+              'resolve/2cc50d1abfe4d4f2df8d71f536d108bb40f943d2/'
+              'conv_frontend.onnx',
           sha256:
-              '889e95b79b80c62851a091b52fea82ea'
-              'c1fd59ad2b1e28ebee6437838cdd76e3',
+              'd22dc4423e0940e49884e903d2ea2f7e'
+              '5567c14fc1aed97e4e26d6b8f208ef9e',
         ),
         ModelFile(
-          destName: 'paraformer-en-tokens.txt',
+          destName: 'qwen3-asr-0.6b-encoder.int8.onnx',
           localSource:
-              '$_graiai/ossicles/assets/models/sherpa-onnx-paraformer-en-2024-03-09/tokens.txt',
+              '$_graiai/ossicles/assets/models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/encoder.int8.onnx',
           url:
-              'https://huggingface.co/csukuangfj/'
-              'sherpa-onnx-paraformer-en-2024-03-09/resolve/'
-              'a079ea4836725b361277beaf67aac4683d59c17e/'
-              'tokens.txt',
+              'https://huggingface.co/csukuangfj2/'
+              'sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/'
+              'resolve/2cc50d1abfe4d4f2df8d71f536d108bb40f943d2/'
+              'encoder.int8.onnx',
           sha256:
-              'cbf55cc04b3a789c6a149a446f755069'
-              '509e029f8514f2b433cb49650ff8b7b5',
+              '60748d3e6744a57c9c91e1b17424a6c2'
+              '990567e8adceb0783940c03ed98fa9d9',
+        ),
+        ModelFile(
+          destName: 'qwen3-asr-0.6b-decoder.int8.onnx',
+          localSource:
+              '$_graiai/ossicles/assets/models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/decoder.int8.onnx',
+          url:
+              'https://huggingface.co/csukuangfj2/'
+              'sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/'
+              'resolve/2cc50d1abfe4d4f2df8d71f536d108bb40f943d2/'
+              'decoder.int8.onnx',
+          sha256:
+              '61e5f8249f9e7c82d5e01e1938c79fb3'
+              'f5b3135f91664928033029e42451bd18',
+        ),
+        ModelFile(
+          destName: 'qwen3-asr-0.6b-tokenizer/vocab.json',
+          localSource:
+              '$_graiai/ossicles/assets/models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/tokenizer/vocab.json',
+          url:
+              'https://huggingface.co/csukuangfj2/'
+              'sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/'
+              'resolve/2cc50d1abfe4d4f2df8d71f536d108bb40f943d2/'
+              'tokenizer/vocab.json',
+          sha256:
+              'ca10d7e9fb3ed18575dd1e277a2579c1'
+              '6d108e32f27439684afa0e10b1440910',
+        ),
+        ModelFile(
+          destName: 'qwen3-asr-0.6b-tokenizer/merges.txt',
+          localSource:
+              '$_graiai/ossicles/assets/models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/tokenizer/merges.txt',
+          url:
+              'https://huggingface.co/csukuangfj2/'
+              'sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/'
+              'resolve/2cc50d1abfe4d4f2df8d71f536d108bb40f943d2/'
+              'tokenizer/merges.txt',
+          sha256:
+              '8831e4f1a044471340f7c0a83d7bd713'
+              '06a5b867e95fd870f74d0c5308a904d5',
+        ),
+        ModelFile(
+          destName: 'qwen3-asr-0.6b-tokenizer/tokenizer_config.json',
+          localSource:
+              '$_graiai/ossicles/assets/models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/tokenizer/tokenizer_config.json',
+          url:
+              'https://huggingface.co/csukuangfj2/'
+              'sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/'
+              'resolve/2cc50d1abfe4d4f2df8d71f536d108bb40f943d2/'
+              'tokenizer/tokenizer_config.json',
+          sha256:
+              '4942d005604266809309cabc9f4e9cb8'
+              '9ce855d59b14681fdc0e1cc62ea26c4c',
         ),
       ],
     ),

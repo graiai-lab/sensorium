@@ -22,9 +22,9 @@ changes to the note.
 
 ## How it works
 
-- **Conversation speech recognition**: NVIDIA Parakeet-TDT 0.6B v2 (int8, via
-  sherpa-onnx), with Paraformer-EN as a fusion corrector for negations and
-  numbers.
+- **Conversation speech recognition**: NVIDIA Parakeet unified 0.6B (int8,
+  via sherpa-onnx), with Google MedASR correcting drug names and Qwen3-ASR
+  0.6B correcting negations and numbers.
 - **Dictation**: Google MedASR (CTC, via sherpa-onnx).
 - **Simulation recordings**: Whisper large-v3 (q8_0) on a whisper.cpp fork,
   with Silero VAD.
@@ -54,7 +54,7 @@ flutter test             # unit tests
 
 Models are not in this repository. On first use the app downloads Gemma 4 E4B
 from Hugging Face (`litert-community/gemma-4-E4B-it-litert-lm`) and the
-speech models (Parakeet-TDT 0.6B v2, MedASR, Paraformer-EN) from the
+speech models (Parakeet unified 0.6B, MedASR, Qwen3-ASR 0.6B) from the
 sherpa-onnx conversions on Hugging Face, each pinned to one revision and
 checked against its SHA-256 (`lib/services/model_download_service.dart`,
 `lib/services/llm/model_manager.dart`). MedASR is under Google's Health AI

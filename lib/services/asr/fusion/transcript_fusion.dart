@@ -4,9 +4,11 @@ import 'package:sensorium/services/asr/fusion/word_aligner.dart';
 
 /// Multi-ASR transcript fusion, ported from the ossicles R&D scripts
 /// `measure_targeted_fusion_v3.py` (drugs) and `measure_structural_fusion.py`
-/// (negation/numeric). Parakeet is the primary; MedASR and paraformer-en are
-/// surgical correctors. Pure Dart so it can be pinned to the measured Python
-/// behavior with golden tests.
+/// (negation/numeric). Parakeet is the primary; the other models are
+/// surgical correctors (the app's roles: [fuseAllTokens]). Pure Dart so it
+/// can be pinned to the measured Python behavior with golden tests; the
+/// string path ([fuseAll]) is that Python port, with the roles it was
+/// measured under (MedASR and paraformer-en both structural).
 
 final RegExp _nonWord = RegExp(r"[^\w\s'\-]");
 final RegExp _whitespace = RegExp(r'\s+');
@@ -735,7 +737,7 @@ enum InsertPolicy {
 /// What [fuseSources] does with a piece the primary heard nothing in.
 enum EmptyPrimary {
   /// The first fallback with words stands in for the primary (the app's
-  /// rule: MedASR's text, else paraformer's).
+  /// rule: MedASR's text, else Qwen3-ASR's).
   fallback,
 
   /// The piece stays empty.
@@ -890,9 +892,9 @@ List<FusionToken> _voteStep(
 /// in turn corrects drug names ([fuseDrugsTokens]); then [structuralSources]
 /// supply missing negation and number words under [rules]. When [primary]
 /// is empty, [EmptyPrimary.fallback] promotes the first of [fallbacks] with
-/// words. The app's fusion is primary Parakeet, drugs from MedASR,
-/// structure from MedASR then paraformer-en, fallbacks MedASR then
-/// paraformer-en, default rules ([fuseAllTokens]).
+/// words. The app's fusion ([fuseAllTokens]) is primary Parakeet unified,
+/// drugs from MedASR, structure from Qwen3-ASR, fallbacks MedASR then
+/// Qwen3-ASR, default rules.
 List<FusionToken> fuseSources({
   required List<FusionToken> primary,
   required List<List<FusionToken>> drugSources,
@@ -925,26 +927,32 @@ List<FusionToken> fuseSources({
   return List.of(base);
 }
 
-/// Token-preserving full fusion: same pipeline and fusion decisions as
-/// [fuseAll] (drug correction from MedASR, then negation/numeric inserts from
-/// MedASR + paraformer-en), but it tokenizes the ORIGINAL model outputs and
-/// matches on per-token keys, so the returned tokens keep Parakeet's decimals
-/// ("3.2"), casing, and punctuation. `normalize` of the joined result equals
-/// [fuseAll] on the same inputs — the fusion is identical, only formatting is
-/// preserved. Use [fuseAllText] for the displayed transcript.
+/// The app's fusion of one piece, keeping [parakeet]'s formatting: decimals
+/// ("3.2"), casing and punctuation survive because the original outputs are
+/// tokenized and matched on per-token keys. Use [fuseAllText] for the
+/// displayed transcript.
+///
+/// Parakeet unified leads; MedASR corrects drug names only; Qwen3-ASR alone
+/// supplies missed negation and number words (chain rule); an empty Parakeet
+/// piece takes MedASR's words, else Qwen3-ASR's. This is the setup that
+/// measured best of 991 (ossicles harness/fusion_sweep.py, sweep label
+/// `pu~dm~sq~fm.q~nomstruct`): 4,493 term errors over PriMock57, OSCE and
+/// Kazi against 5,162 for the Parakeet v2 + MedASR + paraformer-en fusion it
+/// replaced (2026-12-10). MedASR as a negation and number source as well
+/// measured 23 term errors worse (6 to 41).
 List<FusionToken> fuseAllTokens(
   String parakeet,
   String medasr,
-  String paraformer,
+  String qwen3,
   DrugVocab vocab,
 ) {
   final m = tokenize(medasr);
-  final f = tokenize(paraformer);
+  final q = tokenize(qwen3);
   return fuseSources(
     primary: tokenize(parakeet),
     drugSources: [m],
-    structuralSources: [m, f],
-    fallbacks: [m, f],
+    structuralSources: [q],
+    fallbacks: [m, q],
     vocab: vocab,
   );
 }
@@ -954,11 +962,11 @@ List<FusionToken> fuseAllTokens(
 String fuseAllText(
   String parakeet,
   String medasr,
-  String paraformer,
+  String qwen3,
   DrugVocab vocab,
 ) => fuseAllTokens(
   parakeet,
   medasr,
-  paraformer,
+  qwen3,
   vocab,
 ).map((t) => t.text).join(' ');

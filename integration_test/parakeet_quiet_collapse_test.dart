@@ -2,7 +2,7 @@
 // (rmsDitherPreprocess, branch parakeet-rms-dither-frontend).
 //
 // Drives the REAL ConversationAsrService (worker isolates, vendored sherpa,
-// int8 parakeet + medasr + paraformer from the app documents dir) on:
+// int8 parakeet + medasr + qwen3-asr from the app documents dir) on:
 //
 //   1. Two 20s quiet OSCE windows (rms 0.073 / 0.089) that decode to ZERO
 //      words without the fix and 66 / 50 words with it on desktop

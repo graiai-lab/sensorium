@@ -14,19 +14,20 @@ import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 String get _provider => Platform.isAndroid ? 'nnapi' : 'cpu';
 
-/// Conversation ASR service: Parakeet-TDT primary, corrected per chunk by
-/// MedASR (drug names) and paraformer-en (negation/numeric) via the fusion
-/// ported from the ossicles R&D (see lib/services/asr/fusion/).
+/// Conversation ASR service: Parakeet unified (0.6B) primary, corrected per
+/// chunk by MedASR (drug names) and Qwen3-ASR 0.6B (negation/numeric) via the
+/// fusion ported from the ossicles R&D (see lib/services/asr/fusion/,
+/// [fuseAllTokens] for the measured roles).
 ///
 /// Each VAD chunk is decoded by all three models concurrently (separate
 /// worker isolates) and fused before display, so the transcript shown to the
 /// clinician is the fused result. The correctors are optional: if MedASR or
-/// paraformer-en is not installed, fusion degrades gracefully to Parakeet
-/// solo. Speaker diarization runs on main while the decodes are in flight.
+/// Qwen3-ASR is not installed, fusion degrades gracefully to Parakeet solo.
+/// Speaker diarization runs on main while the decodes are in flight.
 class ConversationAsrService extends ChangeNotifier {
   IsolatedOfflineRecognizer? _worker;
   IsolatedOfflineRecognizer? _medasrWorker;
-  IsolatedOfflineRecognizer? _paraformerWorker;
+  IsolatedOfflineRecognizer? _qwen3Worker;
   DrugVocab? _drugVocab;
 
   bool _isInitialized = false;
@@ -105,14 +106,16 @@ class ConversationAsrService extends ChangeNotifier {
           displayName: 'MedASR(fusion)',
         );
       }
-      if (availability['paraformer-en'] ?? false) {
-        _paraformerWorker = IsolatedOfflineRecognizer(
-          initPayload: ParaformerInitPayload(
-            modelPath: await AsrModelPaths.paraformerEnModel,
-            tokensPath: await AsrModelPaths.paraformerEnTokens,
+      if (availability['qwen3-asr'] ?? false) {
+        _qwen3Worker = IsolatedOfflineRecognizer(
+          initPayload: Qwen3InitPayload(
+            convFrontendPath: await AsrModelPaths.qwen3ConvFrontend,
+            encoderPath: await AsrModelPaths.qwen3Encoder,
+            decoderPath: await AsrModelPaths.qwen3Decoder,
+            tokenizerDir: await AsrModelPaths.qwen3TokenizerDir,
           ),
-          handleBuilder: buildParaformerHandle,
-          displayName: 'Paraformer(fusion)',
+          handleBuilder: buildQwen3Handle,
+          displayName: 'Qwen3-ASR(fusion)',
         );
       }
 
@@ -133,8 +136,7 @@ class ConversationAsrService extends ChangeNotifier {
       await Future.wait([
         timedSpawn(_worker!, 'parakeet'),
         if (_medasrWorker != null) timedSpawn(_medasrWorker!, 'medasr'),
-        if (_paraformerWorker != null)
-          timedSpawn(_paraformerWorker!, 'paraformer'),
+        if (_qwen3Worker != null) timedSpawn(_qwen3Worker!, 'qwen3-asr'),
       ]);
 
       // Drug vocab is a bundled asset; load once for fuseAllText.
@@ -189,30 +191,26 @@ class ConversationAsrService extends ChangeNotifier {
           _worker?.decode(audioSamples) ?? Future<String>.value('');
       final medasrFut =
           _medasrWorker?.decode(audioSamples) ?? Future<String>.value('');
-      final paraformerFut =
-          _paraformerWorker?.decode(audioSamples) ?? Future<String>.value('');
+      final qwen3Fut =
+          _qwen3Worker?.decode(audioSamples) ?? Future<String>.value('');
 
-      final results = await Future.wait([
-        parakeetFut,
-        medasrFut,
-        paraformerFut,
-      ]);
+      final results = await Future.wait([parakeetFut, medasrFut, qwen3Fut]);
       final parakeetText = results[0];
       final medasrText = results[1];
-      final paraformerText = results[2];
+      final qwen3Text = results[2];
       debugPrint('PARAKEET: $parakeetText');
       debugPrint('MEDASR: $medasrText');
-      debugPrint('PARAFORMER: $paraformerText');
+      debugPrint('QWEN3: $qwen3Text');
 
       // Fuse per chunk: drug correction (MedASR) + negation/numeric inserts
-      // (MedASR + paraformer-en). fuseAllText makes the same fusion decisions
-      // as the Python-parity fuseAll but preserves Parakeet's decimals ("3.2"),
-      // slashes ("152/94"), casing, and punctuation instead of flattening them.
-      // Falls back to Parakeet (already rich) if vocab is unloaded.
+      // (Qwen3-ASR); see fuseAllTokens for the measured roles. fuseAllText
+      // preserves Parakeet's decimals ("3.2"), slashes ("152/94"), casing,
+      // and punctuation. Falls back to Parakeet (already rich) if vocab is
+      // unloaded.
       final vocab = _drugVocab;
       final fused = vocab == null
           ? parakeetText
-          : fuseAllText(parakeetText, medasrText, paraformerText, vocab);
+          : fuseAllText(parakeetText, medasrText, qwen3Text, vocab);
       if (fused != parakeetText) debugPrint('FUSED: $fused');
 
       // Keep the raw fusion inputs on the segment so the fused transcript
@@ -221,7 +219,7 @@ class ConversationAsrService extends ChangeNotifier {
         ..rawHypotheses = {
           'parakeet': parakeetText,
           'medasr': medasrText,
-          'paraformer-en': paraformerText,
+          'qwen3-asr': qwen3Text,
         }
         ..setFusedText(fused, 0.85)
         ..finalize();
@@ -259,10 +257,10 @@ class ConversationAsrService extends ChangeNotifier {
   void dispose() {
     unawaited(_worker?.dispose());
     unawaited(_medasrWorker?.dispose());
-    unawaited(_paraformerWorker?.dispose());
+    unawaited(_qwen3Worker?.dispose());
     _worker = null;
     _medasrWorker = null;
-    _paraformerWorker = null;
+    _qwen3Worker = null;
     _isInitialized = false;
     super.dispose();
   }
@@ -331,7 +329,7 @@ class _ParakeetHandle implements RecognizerHandle {
   @override
   String decode(Float32List samples) {
     // Guard against the parakeet quiet-audio collapse: RMS-normalize + seeded
-    // dither before decoding. parakeet ONLY — medasr/paraformer stay raw.
+    // dither before decoding. parakeet ONLY — medasr/qwen3-asr stay raw.
     // Validated full-corpus in ossicles; see parakeet_preprocess.dart.
     final prepped = rmsDitherPreprocess(samples);
     final stream = _recognizer.createStream()
@@ -349,51 +347,79 @@ class _ParakeetHandle implements RecognizerHandle {
 }
 
 // =============================================================
-// Worker-side: paraformer-en fusion corrector (negation/numeric).
+// Worker-side: Qwen3-ASR fusion corrector (negation/numeric).
 // =============================================================
 
-/// Init payload for the paraformer-en fusion worker.
-class ParaformerInitPayload extends IsolatedRecognizerInitPayload {
-  const ParaformerInitPayload({
-    required this.modelPath,
-    required this.tokensPath,
+/// Init payload for the Qwen3-ASR fusion worker.
+class Qwen3InitPayload extends IsolatedRecognizerInitPayload {
+  const Qwen3InitPayload({
+    required this.convFrontendPath,
+    required this.encoderPath,
+    required this.decoderPath,
+    required this.tokenizerDir,
     this.numThreads = 2,
   });
 
-  final String modelPath;
-  final String tokensPath;
+  final String convFrontendPath;
+  final String encoderPath;
+  final String decoderPath;
+
+  /// The directory holding vocab.json, merges.txt and tokenizer_config.json.
+  final String tokenizerDir;
   final int numThreads;
 }
 
+/// The most text Qwen3-ASR may write for one piece. Qwen's own README loads
+/// the model with max_new_tokens=256. The longest real output on the
+/// phone-cut pieces (at most 20.1 s) of PriMock57, OSCE and Kazi was 102
+/// words; the one piece above that, OSCE RES0107 piece 41, looped "Any
+/// confusion? No." about 400 times under the harness's 2,048 (ossicles,
+/// 2026-12-10). The cap ends such a loop early instead of decoding it to the
+/// end on the phone.
+const int qwen3MaxNewTokens = 256;
+
 /// Top-level [HandleBuilder] constructing a sherpa OfflineRecognizer for
-/// paraformer-en on the worker isolate.
-RecognizerHandle buildParaformerHandle(
-  IsolatedRecognizerInitPayload payload,
-) {
+/// Qwen3-ASR on the worker isolate. Decoding settings are the ones the
+/// fusion was measured with (ossicles scripts/evaluate_benchmark.py
+/// `qwen3-asr`, through sherpa-onnx's Python `from_qwen3_asr`), except
+/// [qwen3MaxNewTokens]: 128 feature bins (that factory's default; the Dart
+/// config's is 80, and sherpa-onnx 2.0.3 gave the same text with either on
+/// four OSCE pieces), max total length 4096, sherpa's defaults otherwise, and
+/// the language set to English on every stream.
+RecognizerHandle buildQwen3Handle(IsolatedRecognizerInitPayload payload) {
   // sherpa-onnx FFI bindings are per-isolate static state — must init here.
   sherpa.initBindings();
-  final p = payload as ParaformerInitPayload;
+  final p = payload as Qwen3InitPayload;
   final recognizer = sherpa.OfflineRecognizer(
     sherpa.OfflineRecognizerConfig(
+      feat: const sherpa.FeatureConfig(featureDim: 128),
       model: sherpa.OfflineModelConfig(
-        paraformer: sherpa.OfflineParaformerModelConfig(
-          model: p.modelPath,
+        qwen3Asr: sherpa.OfflineQwen3AsrModelConfig(
+          convFrontend: p.convFrontendPath,
+          encoder: p.encoderPath,
+          decoder: p.decoderPath,
+          tokenizer: p.tokenizerDir,
+          maxTotalLen: 4096,
+          maxNewTokens: qwen3MaxNewTokens,
         ),
-        tokens: p.tokensPath,
+        tokens: '',
         numThreads: p.numThreads,
       ),
     ),
   );
-  return _ParaformerHandle(recognizer);
+  return _Qwen3Handle(recognizer);
 }
 
-class _ParaformerHandle implements RecognizerHandle {
-  _ParaformerHandle(this._recognizer);
+class _Qwen3Handle implements RecognizerHandle {
+  _Qwen3Handle(this._recognizer);
   final sherpa.OfflineRecognizer _recognizer;
 
   @override
   String decode(Float32List samples) {
+    // Without a language the model guesses, and wrote Chinese on short
+    // pieces (ossicles harness/model_research/qwen3-asr-official.md).
     final stream = _recognizer.createStream()
+      ..setOption(key: 'language', value: 'English')
       ..acceptWaveform(samples: samples, sampleRate: 16000);
     _recognizer.decode(stream);
     final result = _recognizer.getResult(stream);
