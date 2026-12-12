@@ -51,8 +51,6 @@ class AsrBenchScreen extends StatefulWidget {
   State<AsrBenchScreen> createState() => _AsrBenchScreenState();
 }
 
-/// Resident and peak resident memory of this process, in kB, from
-/// /proc/self/status (every isolate and every native model is in it).
 /// The phone's available memory and free swap, in kB, from /proc/meminfo.
 Map<String, int?> systemMemoryKb() {
   final out = <String, int?>{'MemAvailable': null, 'SwapFree': null};
@@ -72,6 +70,8 @@ Map<String, int?> systemMemoryKb() {
   return out;
 }
 
+/// Resident and peak resident memory of this process, in kB, from
+/// /proc/self/status (every isolate and every native model is in it).
 Map<String, int?> processMemoryKb() {
   final out = <String, int?>{'VmRSS': null, 'VmHWM': null};
   try {
@@ -86,6 +86,32 @@ Map<String, int?> processMemoryKb() {
     }
   } on FileSystemException {
     // Not Linux-like: leave the values unknown.
+  }
+  return out;
+}
+
+/// The fused text of each piece in [ids], in that order, read from the
+/// piece rows of [file]; null when any of them has no row.
+///
+/// A resumed run decodes only the pieces its file lacks, so the texts of
+/// the others exist only in the file. Before this, the note was written from
+/// the pieces decoded since the resume alone: with every piece done, from an
+/// empty transcript, and nothing said.
+@visibleForTesting
+List<String>? fusedTexts(File file, List<String> ids) {
+  final byId = <String, String>{};
+  for (final line in file.readAsLinesSync()) {
+    if (line.trim().isEmpty) continue;
+    final row = jsonDecode(line) as Map<String, dynamic>;
+    if (row['kind'] == 'piece') {
+      byId[row['id'] as String] = row['fused'] as String;
+    }
+  }
+  final out = <String>[];
+  for (final id in ids) {
+    final text = byId[id];
+    if (text == null) return null;
+    out.add(text);
   }
   return out;
 }
@@ -196,8 +222,9 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
     return true;
   }
 
-  /// Decodes [pieces] (ids suffixed with [suffix]) and returns their fused
-  /// texts in order, or null when a piece does not match its manifest.
+  /// Decodes the [pieces] not yet in [sink] (ids suffixed with [suffix]) and
+  /// returns the fused texts of all of them in order, from the file (see
+  /// [fusedTexts]), or null when a piece does not match its manifest.
   Future<List<String>?> _decodePieces(
     JsonlSink sink,
     List<Map<String, dynamic>> pieces,
@@ -206,7 +233,6 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
   ) async {
     var audioMs = 0;
     var decodeMs = 0;
-    final fused = <String>[];
     for (var i = 0; i < pieces.length; i++) {
       final piece = pieces[i];
       final id = '${piece['id']}$suffix';
@@ -233,7 +259,6 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
       );
       watch.stop();
       final mem = {...processMemoryKb(), ...systemMemoryKb()};
-      fused.add(segment.displayText);
       sink.append({
         'id': id,
         'kind': 'piece',
@@ -260,7 +285,11 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
         );
       }
     }
-    return fused;
+    final texts = fusedTexts(sink.file, [
+      for (final piece in pieces) '${piece['id']}$suffix',
+    ]);
+    if (texts == null) _say('a decoded piece has no row in ${sink.name}');
+    return texts;
   }
 
   /// Writes a note from [transcript] with Gemma, the speech models kept or
