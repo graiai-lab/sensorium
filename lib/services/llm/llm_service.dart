@@ -170,7 +170,12 @@ class LlmService extends ChangeNotifier {
   String _debugInfo = '';
   bool _repetitionDetected = false;
 
-  LlmService(this.modelManager);
+  /// [loadedModel] starts the service with a model already loaded, so a
+  /// test can unload a fake one: a test has no engine to load.
+  LlmService(
+    this.modelManager, {
+    @visibleForTesting InferenceModel? loadedModel,
+  }) : _model = loadedModel;
 
   /// A conversation over [session] exactly as [openConversation] builds it,
   /// so a test can drive [LlmConversation.ask] over a fake session.
@@ -640,6 +645,9 @@ class LlmService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Closes the model as [unloadModel] does, without waiting: a widget's
+  /// dispose cannot. Nulling the reference alone left the engine and its
+  /// memory in the plugin's cache after the screen was gone.
   @override
   void dispose() {
     if (_activeChat != null) {
@@ -650,11 +658,38 @@ class LlmService extends ChangeNotifier {
       unawaited(_activeSession!.close());
       _activeSession = null;
     }
+    final model = _model;
     _model = null;
+    if (model != null) {
+      unawaited(
+        model.close().onError<Object>(
+          (e, _) => debugPrint('Gemma close on dispose failed: $e'),
+        ),
+      );
+    }
     super.dispose();
   }
 
-  Future<void> unloadModel() async {
+  /// Whether a model is loaded.
+  bool get isModelLoaded => _model != null;
+
+  /// Closes the loaded model and returns once its engine is deleted, so the
+  /// memory is free for what loads next. True when no model is loaded
+  /// afterwards.
+  ///
+  /// Until 2026-12-12 this only dropped the reference; the engine stayed in
+  /// flutter_edge_ai's model cache, holding its memory. On a Pixel 7 Gemma
+  /// held 4.35 GB after writing a note, and loading the three conversation
+  /// speech models beside it made Android kill 49 processes in 3 s
+  /// (ossicles harness/phone/pixel7_note_free_again_*).
+  ///
+  /// False, with the model kept, while a generation runs: closing the
+  /// engine under it would end the note mid-section. False too when the
+  /// close fails; [debugInfo] says why.
+  Future<bool> unloadModel() async {
+    final model = _model;
+    if (model == null) return true;
+    if (_isGenerating) return false;
     if (_activeChat != null) {
       try {
         await _activeChat!.session.close();
@@ -668,6 +703,16 @@ class LlmService extends ChangeNotifier {
       _activeSession = null;
     }
     _model = null;
+    var closed = true;
+    try {
+      await model.close();
+      _debugInfo = 'Model closed';
+    } on Exception catch (e) {
+      closed = false;
+      _debugInfo = 'Model close failed: $e';
+    }
     modelManager.setStatus(ModelStatus.downloaded);
+    notifyListeners();
+    return closed;
   }
 }

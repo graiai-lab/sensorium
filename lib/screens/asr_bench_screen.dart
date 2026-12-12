@@ -41,9 +41,12 @@ import 'package:sensorium/services/llm/note_generation_service.dart';
 /// the note's time and length and the process's and phone's memory before
 /// and after. Such a run writes `asr_note_<arm>_*.jsonl`.
 ///
-/// `--dart-define=BENCH_AGAIN=1` then loads the speech models again with
-/// Gemma still resident, as an encounter does when Record is pressed after
-/// a note, and decodes the same pieces again (ids `<id>#after-note`).
+/// `--dart-define=BENCH_AGAIN=1` then closes Gemma and loads the speech
+/// models again, as an encounter does when Record is pressed after a note,
+/// and decodes the same pieces again (ids `<id>#after-note`). Its
+/// `gemma-unload` row records the close's time and memory. Until 2026-12-12
+/// Gemma stayed loaded here, as it did in the app, and Android killed 49
+/// processes in 3 s.
 ///
 /// The note journals its turns in a folder of its own run, so it never
 /// replays another run's note; its row counts the turns and any replayed by
@@ -183,7 +186,8 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
         if (_noteArm != '') {
           final llm = await _writeNote(sink, fused.join(' '));
           if (llm != null && (_againRaw == 'true' || _againRaw == '1')) {
-            _say('loading the speech models again beside Gemma');
+            if (!await _unloadGemma(sink, llm)) return;
+            _say('loading the speech models again');
             if (!await _initAsr(sink, 'init-after-note')) return;
             if (await _decodePieces(sink, pieces, bench, '#after-note') ==
                 null) {
@@ -224,6 +228,34 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
       'swapFreeKb': after['SwapFree'],
     });
     return true;
+  }
+
+  /// Closes Gemma, as Record does in an encounter, and records the time and
+  /// memory it took.
+  Future<bool> _unloadGemma(JsonlSink sink, LlmService llm) async {
+    final before = {...processMemoryKb(), ...systemMemoryKb()};
+    final watch = Stopwatch()..start();
+    final ok = await llm.unloadModel();
+    watch.stop();
+    final after = {...processMemoryKb(), ...systemMemoryKb()};
+    _say(
+      'Gemma ${ok ? "closed" : "CLOSE FAILED: ${llm.debugInfo}"} in '
+      '${watch.elapsedMilliseconds} ms; RSS ${before['VmRSS']} -> '
+      '${after['VmRSS']} kB',
+    );
+    sink.append({
+      'id': 'gemma-unload@${DateTime.now().toIso8601String()}',
+      'kind': 'gemma-unload',
+      'ok': ok,
+      'unloadMs': watch.elapsedMilliseconds,
+      'rssBeforeKb': before['VmRSS'],
+      'rssAfterKb': after['VmRSS'],
+      'memAvailableBeforeKb': before['MemAvailable'],
+      'memAvailableKb': after['MemAvailable'],
+      'swapFreeKb': after['SwapFree'],
+      if (!ok) 'error': llm.debugInfo,
+    });
+    return ok;
   }
 
   /// Decodes the [pieces] not yet in [sink] (ids suffixed with [suffix]) and

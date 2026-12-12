@@ -427,6 +427,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
         // already finished, waits if user hit Record before pre-warm
         // completed, or retries if the previous attempt failed.
         if (_encounter.mode == EncounterMode.conversation) {
+          if (!await _freeGemmaForSpeech()) return;
           final ok = await _conversationAsr.initialize();
           if (!ok && mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -496,6 +497,32 @@ class _EncounterScreenState extends State<EncounterScreen> {
     await _conversationAsr.releaseModels();
   }
 
+  /// Closes Gemma before Record loads the conversation speech models again.
+  /// After a note, Gemma held 4.35 GB on a Pixel 7, and loading the three
+  /// models beside it made Android kill 49 processes in 3 s, Scarab and the
+  /// camera among them (2026-12-12, ossicles
+  /// harness/phone/pixel7_note_free_again_*). The next Generate or Edit note
+  /// loads Gemma again. False, and nothing loaded, while a note or an edit
+  /// is under way, its Gemma load included: closing Gemma would end it, and
+  /// loading beside it runs the phone out of memory.
+  Future<bool> _freeGemmaForSpeech() async {
+    final writing = _encounter.isGeneratingNote || _isSpotWelding;
+    if (!writing && await _llmService.unloadModel()) return true;
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            writing || _llmService.isGenerating
+                ? 'Gemma is still writing. Record when it has finished.'
+                : 'Could not free memory for recording: '
+                      '${_llmService.debugInfo}',
+          ),
+        ),
+      );
+    }
+    return false;
+  }
+
   Future<void> _generateNote() async {
     final noteType = _noteType;
     if (noteType == null) {
@@ -525,7 +552,27 @@ class _EncounterScreenState extends State<EncounterScreen> {
       _numberFlags = <NumberFlag>[];
       _sectionConflicts = <String>[];
     });
+    // The flag is cleared however the note ends. An error used to leave it
+    // set, the Generate button busy for good; Record now also reads it
+    // (_freeGemmaForSpeech), so it would have refused to record as well.
+    try {
+      await _writeNote(noteType);
+    } on Object catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Note failed: $e')),
+        );
+      }
+    } finally {
+      if (mounted && _encounter.isGeneratingNote) {
+        setState(() => _encounter.isGeneratingNote = false);
+      }
+    }
+  }
 
+  /// The note, from freeing the speech models to the rendered text;
+  /// [_generateNote] holds the busy flag around it.
+  Future<void> _writeNote(NoteType noteType) async {
     // Tapping Generate is an explicit "show me the note", so scroll to it once
     // regardless of where the list happens to be sitting. The per-token
     // follow below is conditional on stick-to-bottom (so reading back through
