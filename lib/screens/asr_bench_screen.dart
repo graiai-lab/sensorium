@@ -354,11 +354,12 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
     // its 174 s was 6 turns of 8. The harness arm learnt the same on
     // 2026-10-21.
     final stem = sink.name.replaceAll('.jsonl', '');
+    final journalDir = Directory(
+      '${(await AppPaths.generationJournal()).path}/asrbench_$stem',
+    );
     final noteGen = NoteGenerationService(
       llm,
-      journalDirProvider: () async => Directory(
-        '${(await AppPaths.generationJournal()).path}/asrbench_$stem',
-      ),
+      journalDirProvider: () async => journalDir,
     );
     final loadWatch = Stopwatch()..start();
     await modelManager.loadSelection();
@@ -436,7 +437,14 @@ class _AsrBenchScreenState extends State<AsrBenchScreen> {
       '${error != null ? " ERROR $error" : ""}',
     );
     // Kept on error, so a stopped run resumes where it stopped (and says so).
-    if (error == null) await noteGen.discardJournal();
+    // The folder too: discardJournal deletes only the journal file, and the
+    // 2026-12-12 12:56 run left its empty folder behind.
+    if (error == null) {
+      await noteGen.discardJournal();
+      if (journalDir.existsSync() && journalDir.listSync().isEmpty) {
+        await journalDir.delete();
+      }
+    }
     return llm;
   }
 
