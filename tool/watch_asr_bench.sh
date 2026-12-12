@@ -2,9 +2,14 @@
 # Watch an /asr-bench run on a phone (see lib/screens/asr_bench_screen.dart):
 # keep its logcat, sample memory, and stop the app before the phone runs out.
 #
-# Start it before launching the app. Every 5 s it reads /proc/meminfo; when
-# MemAvailable and SwapFree are both under GUARD_KB it force-stops the app, so
-# the phone's low-memory killer does not go on to the owner's other apps.
+# Start it before launching the app. It force-stops the app as soon as the
+# phone's low-memory killer stops anything but a cached process (oom_score_adj
+# under 900: the keyboard, a visible or perceptible app, a service), or when
+# /proc/meminfo's MemAvailable and SwapFree are both under GUARD_KB (read every
+# 5 s), so the owner's own apps are not killed for a bench. Cached kills are
+# left to run and counted from the log: on 2026-12-12 lmkd reported swap low
+# (174 MB) while /proc/meminfo still showed 1.38 GB free, so SwapFree alone
+# fires too late.
 # Every 30 s it appends the app's `dumpsys meminfo` totals, MemAvailable,
 # SwapFree and the last bench line to <out_dir>/meminfo.txt. The phone's full
 # logcat from the start goes to <out_dir>/logcat.txt (it holds other apps'
@@ -58,6 +63,13 @@ while true; do
     "${ADB[@]}" shell am force-stop "$PACKAGE"
     log "GUARD $(date +%H:%M:%S): MemAvailable ${avail} kB, SwapFree ${swap} kB; app force-stopped"
     exit 2
+  fi
+  hard=$(grep -E 'lowmemorykiller: Kill' "$OUT/logcat.txt" \
+    | grep -E 'oom_score_adj ([0-8][0-9]{0,2}|-[0-9]+) to' | head -n 1)
+  if [ -n "$hard" ]; then
+    "${ADB[@]}" shell am force-stop "$PACKAGE"
+    log "KILL GUARD $(date +%H:%M:%S): app force-stopped after: ${hard}"
+    exit 5
   fi
   if grep -qE "$END_PATTERN" "$OUT/logcat.txt"; then
     log "END $(date +%H:%M:%S): $(grep -E "$END_PATTERN" "$OUT/logcat.txt" | tail -n 1)"
