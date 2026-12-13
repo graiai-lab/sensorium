@@ -10,6 +10,12 @@
 # left to run and counted from the log: on 2026-12-12 lmkd reported swap low
 # (174 MB) while /proc/meminfo still showed 1.38 GB free, so SwapFree alone
 # fires too late.
+# The OnePlus 15 (ColorOS) kills through system_server, not lmkd: its kills
+# are am_kill lines in the events buffer ("Cached(nirvana)" at adj 905-965 on
+# 2026-12-12, and no lowmemorykiller Kill line), so the log includes that
+# buffer and the guard also stops the app on any am_kill under adj 900 that
+# is not Chrome's "isolated not needed" cleanup. That reason list is short on
+# purpose: an unknown reason stops the bench, never the owner's apps.
 # Every 30 s it appends the app's `dumpsys meminfo` totals, MemAvailable,
 # SwapFree and the last bench line to <out_dir>/meminfo.txt. The phone's full
 # logcat from the start goes to <out_dir>/logcat.txt (it holds other apps'
@@ -30,7 +36,8 @@ END_PATTERN="${BENCH}(DONE|ERROR|NO |GEMMA LOAD FAILED|BENCH_NOTE must|.* FAILED
 
 mkdir -p "$OUT"
 since=$("${ADB[@]}" shell date "'+%m-%d %H:%M:%S.000'")
-"${ADB[@]}" logcat -v threadtime -T "$since" > "$OUT/logcat.txt" &
+"${ADB[@]}" logcat -b main,system,crash,events -v threadtime -T "$since" \
+  > "$OUT/logcat.txt" &
 logcat_pid=$!
 trap 'kill "$logcat_pid" 2>/dev/null' EXIT
 
@@ -69,6 +76,15 @@ while true; do
   if [ -n "$hard" ]; then
     "${ADB[@]}" shell am force-stop "$PACKAGE"
     log "KILL GUARD $(date +%H:%M:%S): app force-stopped after: ${hard}"
+    exit 5
+  fi
+  # am_kill: [user,pid,process,adj,reason]
+  soft=$(grep -E ' am_kill +: \[' "$OUT/logcat.txt" \
+    | grep -v 'isolated not needed' \
+    | awk -F'[][]' '{ split($2, f, ","); if (f[4] + 0 < 900) { print; exit } }')
+  if [ -n "$soft" ]; then
+    "${ADB[@]}" shell am force-stop "$PACKAGE"
+    log "KILL GUARD $(date +%H:%M:%S): app force-stopped after: ${soft}"
     exit 5
   fi
   if grep -qE "$END_PATTERN" "$OUT/logcat.txt"; then
