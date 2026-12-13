@@ -90,6 +90,11 @@ class EncounterScreen extends StatefulWidget {
   @visibleForTesting
   final ConversationAsrService? conversationAsrOverride;
 
+  /// Stands in for the screen's own [AudioCaptureService] in tests, so a
+  /// recording can start and stop without a microphone. Added 2026-12-12.
+  @visibleForTesting
+  final AudioCaptureService? audioCaptureOverride;
+
   const EncounterScreen({
     super.key,
     required this.mode,
@@ -104,6 +109,7 @@ class EncounterScreen extends StatefulWidget {
     this.modelManagerOverride,
     this.llmServiceOverride,
     this.conversationAsrOverride,
+    this.audioCaptureOverride,
   });
 
   @override
@@ -114,7 +120,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
   late Encounter _encounter;
 
   // Services
-  final AudioCaptureService _audioCapture = AudioCaptureService();
+  late final AudioCaptureService _audioCapture =
+      widget.audioCaptureOverride ?? AudioCaptureService();
   late final ConversationAsrService _conversationAsr =
       widget.conversationAsrOverride ?? ConversationAsrService();
   final DictationAsrService _dictationAsr = DictationAsrService();
@@ -516,8 +523,10 @@ class _EncounterScreenState extends State<EncounterScreen> {
   }
 
   /// Frees the conversation speech models before Gemma loads or writes, and
-  /// keeps them while recording, which needs them. The next Record press
-  /// loads them again (its initialize call). With Parakeet unified, MedASR
+  /// keeps them while recording, which needs them: in conversation mode
+  /// Generate and Edit note refuse first ([_recordingHoldsSpeechModels]), so
+  /// that is dictation mode's Edit note. The next Record press loads them
+  /// again (its initialize call). With Parakeet unified, MedASR
   /// and Qwen3-ASR resident beside Gemma, the Pixel 7 (8 GB) ran out of
   /// memory and swap, Android killed 54 processes and Gemma ran about 9x
   /// slower; freed first, a follow-up note took 175 s with 2.9 GB to spare
@@ -559,7 +568,23 @@ class _EncounterScreenState extends State<EncounterScreen> {
     return false;
   }
 
+  /// True, with a message, while a conversation is recording or Record is
+  /// still loading the speech models (from the press on). Gemma would load
+  /// beside them, and they cannot be freed while recording needs them:
+  /// kept beside Gemma, a Pixel 7 (8 GB) ran out of memory and swap and
+  /// Android killed 54 processes (2026-12-10, ossicles
+  /// harness/phone/pixel7_note_*). [action] says what waits.
+  bool _recordingHoldsSpeechModels(String action) {
+    if (_encounter.mode != EncounterMode.conversation) return false;
+    if (!_encounter.isRecording && !_startingRecording) return false;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Stop recording before $action.')),
+    );
+    return true;
+  }
+
   Future<void> _generateNote() async {
+    if (_recordingHoldsSpeechModels('writing the note')) return;
     final noteType = _noteType;
     if (noteType == null) {
       if (mounted) {
@@ -1221,6 +1246,7 @@ class _EncounterScreenState extends State<EncounterScreen> {
   /// them, the clinician reviews each hunk with scanner findings before
   /// anything touches the note.
   Future<void> _spotWeldEdit() async {
+    if (_recordingHoldsSpeechModels('editing the note')) return;
     final prior = _noteService.currentNote.trim();
     if (prior.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

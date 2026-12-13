@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +11,7 @@ import 'package:sensorium/models/encounter.dart';
 import 'package:sensorium/models/note_type.dart';
 import 'package:sensorium/screens/encounter_screen.dart';
 import 'package:sensorium/services/asr/conversation_asr_service.dart';
+import 'package:sensorium/services/audio/audio_capture_service.dart';
 import 'package:sensorium/services/llm/llm_service.dart';
 import 'package:sensorium/services/llm/model_manager.dart';
 
@@ -23,7 +26,8 @@ import 'package:sensorium/services/llm/model_manager.dart';
 /// The other way round, Record after a note loaded the speech models beside
 /// a Gemma holding 4.35 GB, and Android killed 49 processes in 3 s
 /// (2026-12-12, ossicles harness/phone/pixel7_note_free_again_*). Record
-/// closes Gemma first.
+/// closes Gemma first, and Generate and Edit note wait until the recording
+/// is stopped.
 ///
 /// Sim mode keeps whisper (1.65 GB) and Gemma apart the same way (SPEC
 /// "Memory choreography (sim mode)"): Record and Import close Gemma first,
@@ -44,9 +48,13 @@ class _RecordingAsr extends ConversationAsrService {
   _RecordingAsr(this.events);
   final List<String> events;
 
+  /// Holds the load until completed, as a load in progress does.
+  Completer<void>? loading;
+
   @override
   Future<bool> initialize() async {
     events.add('load speech models');
+    await loading?.future;
     return true;
   }
 
@@ -99,6 +107,23 @@ class _RecordingLlm extends LlmService {
 
   @override
   Future<String> generate(String prompt) async => 'edited note';
+}
+
+/// The microphone, without one: recording starts and stops, and a sim
+/// recording holds no audio.
+class _RecordingCapture extends AudioCaptureService {
+  _RecordingCapture(this.events);
+  final List<String> events;
+
+  @override
+  Future<void> startRecording(EncounterMode mode) async =>
+      events.add('start microphone');
+
+  @override
+  Future<void> stopRecording() async => events.add('stop microphone');
+
+  @override
+  Float32List? takeSimRecording() => null;
 }
 
 /// The file picker, without a dialog: it records the pick and answers no
@@ -202,18 +227,24 @@ void main() {
     List<String> events,
     _RecordingLlm llm, {
     String? initialTranscript,
+    String? initialNote,
+    _RecordingAsr? asr,
+    AudioCaptureService? capture,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
         home: EncounterScreen(
           mode: EncounterMode.conversation,
           initialTranscript: initialTranscript,
+          initialNote: initialNote,
           resumeNoteType: initialTranscript == null
               ? null
               : NoteType.outpatientFollowup,
+          initialNoteType: NoteType.outpatientFollowup,
           modelManagerOverride: llm.modelManager,
           llmServiceOverride: llm,
-          conversationAsrOverride: _RecordingAsr(events),
+          conversationAsrOverride: asr ?? _RecordingAsr(events),
+          audioCaptureOverride: capture,
         ),
       ),
     );
@@ -295,6 +326,106 @@ void main() {
     expect(events.take(2), ['close Gemma', 'load speech models']);
   });
 
+  group('while a conversation records', () {
+    const stopToWrite = 'Stop recording before writing the note.';
+    const stopToEdit = 'Stop recording before editing the note.';
+    const note = '## Assessment and Plan\n* Continue miralax daily.';
+
+    Future<void> tapAndPump(WidgetTester tester, Finder button) async {
+      await tester.tap(button);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    testWidgets('Generate waits until the recording is stopped', (
+      tester,
+    ) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events);
+      await pumpScreen(
+        tester,
+        events,
+        llm,
+        capture: _RecordingCapture(events),
+      );
+      events.clear();
+      await pressRecord(tester);
+      expect(events, ['close Gemma', 'load speech models', 'start microphone']);
+      events.clear();
+
+      await tapAndPump(tester, find.byTooltip('Generate'));
+
+      expect(events, isEmpty);
+      expect(find.text(stopToWrite), findsOneWidget);
+
+      await tapAndPump(tester, find.text('Stop'));
+      await tester.pump(const Duration(seconds: 5));
+      await tapAndPump(tester, find.byTooltip('Generate'));
+      // Writing the note needs the Gemma plugin, which a test does not load.
+      while (tester.takeException() != null) {}
+
+      expect(events.take(3), [
+        'stop microphone',
+        'release speech models',
+        'load Gemma',
+      ]);
+    });
+
+    testWidgets('Generate waits while Record loads the speech models', (
+      tester,
+    ) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events);
+      final asr = _RecordingAsr(events)..loading = Completer<void>();
+      await pumpScreen(tester, events, llm, asr: asr);
+      events.clear();
+      await pressRecord(tester);
+
+      await tapAndPump(tester, find.byTooltip('Generate'));
+
+      expect(events, ['close Gemma', 'load speech models']);
+      expect(find.text(stopToWrite), findsOneWidget);
+    });
+
+    testWidgets('Edit note waits until the recording is stopped', (
+      tester,
+    ) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events);
+      await pumpScreen(
+        tester,
+        events,
+        llm,
+        initialNote: note,
+        capture: _RecordingCapture(events),
+      );
+      await pressRecord(tester);
+      events.clear();
+
+      await tapAndPump(tester, find.byTooltip('Edit note'));
+
+      expect(find.text('Dictate changes'), findsNothing);
+      expect(find.text(stopToEdit), findsOneWidget);
+      expect(events, isEmpty);
+    });
+
+    testWidgets('Edit note waits while Record loads the speech models', (
+      tester,
+    ) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events);
+      final asr = _RecordingAsr(events)..loading = Completer<void>();
+      await pumpScreen(tester, events, llm, initialNote: note, asr: asr);
+      await pressRecord(tester);
+
+      await tapAndPump(tester, find.byTooltip('Edit note'));
+
+      expect(find.text('Dictate changes'), findsNothing);
+      expect(find.text(stopToEdit), findsOneWidget);
+    });
+  });
+
   group('sim mode', () {
     const stillWriting = 'Gemma is still writing. Record when it has finished.';
     const waitForTranscript =
@@ -303,8 +434,9 @@ void main() {
     Future<void> pumpSim(
       WidgetTester tester,
       List<String> events,
-      _RecordingLlm llm,
-    ) async {
+      _RecordingLlm llm, {
+      AudioCaptureService? capture,
+    }) async {
       FilePicker.platform = _RecordingPicker(events);
       await tester.pumpWidget(
         MaterialApp(
@@ -314,6 +446,7 @@ void main() {
             modelManagerOverride: llm.modelManager,
             llmServiceOverride: llm,
             conversationAsrOverride: _RecordingAsr(events),
+            audioCaptureOverride: capture,
           ),
         ),
       );
@@ -485,6 +618,35 @@ void main() {
       await pressRecord(tester);
 
       expect(events, ['close Gemma']);
+    });
+
+    // Last in the file: the whisper path it sets up is remembered.
+    testWidgets('Feedback goes ahead after a recording that held no audio', (
+      tester,
+    ) async {
+      // Whisper "installed": an empty file where the app looks for it, made
+      // before the screen reads the disk, which a test's clock cannot wait
+      // on.
+      final root = Directory('/tmp/claude-1000/encounter-gemma-memory-test');
+      File(
+        '${root.path}/models/ggml-large-v3-q8_0.bin',
+      ).createSync(recursive: true);
+      addTearDown(() => root.deleteSync(recursive: true));
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events);
+      await pumpSim(tester, events, llm, capture: _RecordingCapture(events));
+      await pressRecord(tester);
+      expect(events, ['close Gemma', 'start microphone']);
+
+      await tapAndPump(tester, find.text('Stop'));
+      await tapAndPump(tester, feedback);
+
+      expect(events, [
+        'close Gemma',
+        'start microphone',
+        'stop microphone',
+        'load Gemma',
+      ]);
     });
   });
 }
