@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_edge_ai/flutter_edge_ai.dart';
@@ -23,6 +24,10 @@ import 'package:sensorium/services/llm/model_manager.dart';
 /// a Gemma holding 4.35 GB, and Android killed 49 processes in 3 s
 /// (2026-12-12, ossicles harness/phone/pixel7_note_free_again_*). Record
 /// closes Gemma first.
+///
+/// Sim mode keeps whisper (1.65 GB) and Gemma apart the same way (SPEC
+/// "Memory choreography (sim mode)"): Record and Import close Gemma first,
+/// and Feedback waits for the transcript.
 class _ReadyModelManager extends ModelManager {
   @override
   ModelStatus get status => ModelStatus.downloaded;
@@ -59,9 +64,13 @@ class _RecordingLlm extends LlmService {
   @override
   bool get isGenerating => !unloads;
 
+  /// Holds the close until completed, as a close in progress does.
+  Completer<void>? closing;
+
   @override
   Future<bool> unloadModel() async {
     events.add('close Gemma');
+    await closing?.future;
     return unloads;
   }
 
@@ -90,6 +99,34 @@ class _RecordingLlm extends LlmService {
 
   @override
   Future<String> generate(String prompt) async => 'edited note';
+}
+
+/// The file picker, without a dialog: it records the pick and answers no
+/// file, after [picking] completes if one is set.
+class _RecordingPicker extends FilePicker {
+  _RecordingPicker(this.events);
+  final List<String> events;
+  Completer<void>? picking;
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    void Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async {
+    events.add('pick file');
+    await picking?.future;
+    return null;
+  }
 }
 
 void main() {
@@ -256,5 +293,198 @@ void main() {
     await pressRecord(tester);
 
     expect(events.take(2), ['close Gemma', 'load speech models']);
+  });
+
+  group('sim mode', () {
+    const stillWriting = 'Gemma is still writing. Record when it has finished.';
+    const waitForTranscript =
+        'Wait for the transcript before asking for feedback.';
+
+    Future<void> pumpSim(
+      WidgetTester tester,
+      List<String> events,
+      _RecordingLlm llm,
+    ) async {
+      FilePicker.platform = _RecordingPicker(events);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: EncounterScreen(
+            mode: EncounterMode.sim,
+            initialSimTranscript: '[00:00] Start compressions.',
+            modelManagerOverride: llm.modelManager,
+            llmServiceOverride: llm,
+            conversationAsrOverride: _RecordingAsr(events),
+          ),
+        ),
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      events.clear();
+    }
+
+    Future<void> tapAndPump(WidgetTester tester, Finder button) async {
+      await tester.tap(button);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    final feedback = find.byTooltip('Feedback');
+    final import = find.byTooltip('Import WAV');
+
+    testWidgets('Record closes Gemma first', (tester) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events);
+      await pumpSim(tester, events, llm);
+
+      await pressRecord(tester);
+
+      // Looking for whisper on disk does not finish under a test's clock;
+      // that Gemma closed first is what is checked.
+      expect(events, ['close Gemma']);
+    });
+
+    testWidgets('Record closes nothing while Gemma writes the debrief', (
+      tester,
+    ) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events)
+        ..loading = Completer<void>();
+      await pumpSim(tester, events, llm);
+      await tapAndPump(tester, feedback);
+      expect(events, ['load Gemma']);
+      events.clear();
+
+      await pressRecord(tester);
+
+      expect(events, isEmpty);
+      expect(find.text(stillWriting), findsOneWidget);
+    });
+
+    testWidgets('Import closes Gemma before the file is picked', (
+      tester,
+    ) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events);
+      await pumpSim(tester, events, llm);
+
+      await tapAndPump(tester, import);
+
+      expect(events, ['close Gemma', 'pick file']);
+    });
+
+    testWidgets('Import picks nothing while Gemma writes the debrief', (
+      tester,
+    ) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events)
+        ..loading = Completer<void>();
+      await pumpSim(tester, events, llm);
+      await tapAndPump(tester, feedback);
+      events.clear();
+
+      await tapAndPump(tester, import);
+
+      expect(events, isEmpty);
+      expect(
+        find.text('Gemma is still writing. Import when it has finished.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Feedback waits while Record closes Gemma', (tester) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events)
+        ..closing = Completer<void>();
+      await pumpSim(tester, events, llm);
+      await pressRecord(tester);
+
+      await tapAndPump(tester, feedback);
+
+      expect(events, ['close Gemma']);
+      expect(find.text(waitForTranscript), findsOneWidget);
+    });
+
+    testWidgets('Feedback waits while Import closes Gemma', (tester) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events)
+        ..closing = Completer<void>();
+      await pumpSim(tester, events, llm);
+      await tapAndPump(tester, import);
+
+      await tapAndPump(tester, feedback);
+
+      expect(events, ['close Gemma']);
+      expect(find.text(waitForTranscript), findsOneWidget);
+    });
+
+    testWidgets('Feedback waits while Import picks the file', (tester) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events);
+      await pumpSim(tester, events, llm);
+      final picker = FilePicker.platform as _RecordingPicker
+        ..picking = Completer<void>();
+      await tapAndPump(tester, import);
+
+      await tapAndPump(tester, feedback);
+
+      expect(events, ['close Gemma', 'pick file']);
+      expect(find.text(waitForTranscript), findsOneWidget);
+
+      // No file chosen: the import is over, and Feedback goes ahead.
+      picker.picking!.complete();
+      await tester.pump(const Duration(seconds: 5));
+      await tapAndPump(tester, feedback);
+      expect(events.last, 'load Gemma');
+    });
+
+    testWidgets('Feedback goes ahead after Record fails to start', (
+      tester,
+    ) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events)..unloads = false;
+      await pumpSim(tester, events, llm);
+      await pressRecord(tester);
+      expect(find.text(stillWriting), findsOneWidget);
+      llm.unloads = true;
+
+      await tapAndPump(tester, feedback);
+
+      expect(events, ['close Gemma', 'load Gemma']);
+    });
+
+    testWidgets('a second Rec press while the first starts is ignored', (
+      tester,
+    ) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events)
+        ..closing = Completer<void>();
+      await pumpSim(tester, events, llm);
+
+      await pressRecord(tester);
+      await pressRecord(tester);
+
+      expect(events, ['close Gemma']);
+    });
+
+    testWidgets('after a debrief fails, Record still records', (tester) async {
+      final events = <String>[];
+      final llm = _RecordingLlm(_ReadyModelManager(), events)
+        ..loadThrows = true;
+      await pumpSim(tester, events, llm);
+      await tapAndPump(tester, feedback);
+      expect(
+        find.text(
+          'Feedback generation failed: Exception: the engine would not start',
+        ),
+        findsOneWidget,
+      );
+      events.clear();
+
+      await pressRecord(tester);
+
+      expect(events, ['close Gemma']);
+    });
   });
 }

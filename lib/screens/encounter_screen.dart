@@ -157,6 +157,18 @@ class _EncounterScreenState extends State<EncounterScreen> {
   // UI state
   bool _isGeneratingSimFeedback = false;
   bool _isSpotWelding = false;
+
+  /// A Record press that has not yet started recording, or failed to. A
+  /// second press meanwhile is ignored: it would start the microphone twice
+  /// and, in sim mode, leave a run open that no stop ever closes.
+  bool _startingRecording = false;
+
+  /// Sim recordings and imports whose transcription has not ended, from the
+  /// Record press or Import tap. Each loads whisper (1.65 GB) when it is
+  /// transcribed, so Feedback, which loads Gemma, waits until none is open
+  /// (SPEC "Memory choreography (sim mode)"). A count, not a flag: a second
+  /// recording can start while the first is still being transcribed.
+  int _simRunsOpen = 0;
   final Stopwatch _durationTimer = Stopwatch();
   Timer? _durationTick;
   final GlobalKey<NoteEditorState> _noteEditorKey = GlobalKey();
@@ -410,9 +422,16 @@ class _EncounterScreenState extends State<EncounterScreen> {
       if (_encounter.mode == EncounterMode.sim) {
         setState(() => _encounter.isRecording = false);
         final audio = _audioCapture.takeSimRecording();
-        if (audio != null) {
-          unawaited(_runSimTranscription(audio, source: 'recording'));
+        if (audio == null) {
+          _simRunsOpen--;
+          return;
         }
+        unawaited(
+          _runSimTranscription(
+            audio,
+            source: 'recording',
+          ).whenComplete(() => _simRunsOpen--),
+        );
         return;
       }
       // Offline diarization intentionally not invoked — UI now colors by
@@ -421,6 +440,14 @@ class _EncounterScreenState extends State<EncounterScreen> {
       // speaker tags before feeding Gemma) but is inert for now.
       setState(() => _encounter.isRecording = false);
     } else {
+      if (_startingRecording) return;
+      _startingRecording = true;
+      // Sim: the run opens with the press, before Gemma is closed, so a
+      // Feedback tap during the close cannot load Gemma back. It stays open
+      // until this recording is transcribed, or closes below if recording
+      // does not start.
+      final sim = _encounter.mode == EncounterMode.sim;
+      if (sim) _simRunsOpen++;
       try {
         // Single source of truth: initState kicks off initialize(); we
         // await the cached future here. Returns immediately if pre-warm
@@ -440,7 +467,8 @@ class _EncounterScreenState extends State<EncounterScreen> {
             );
             return;
           }
-        } else if (_encounter.mode == EncounterMode.sim) {
+        } else if (sim) {
+          if (!await _freeGemmaForSpeech()) return;
           final available = await AsrModelPaths.checkAvailability();
           if (available['whisper-large-v3-q8'] != true) {
             if (mounted) {
@@ -480,6 +508,9 @@ class _EncounterScreenState extends State<EncounterScreen> {
             SnackBar(content: Text('Failed to start recording: $e')),
           );
         }
+      } finally {
+        _startingRecording = false;
+        if (sim && !_encounter.isRecording) _simRunsOpen--;
       }
     }
   }
@@ -497,24 +528,29 @@ class _EncounterScreenState extends State<EncounterScreen> {
     await _conversationAsr.releaseModels();
   }
 
-  /// Closes Gemma before Record loads the conversation speech models again.
-  /// After a note, Gemma held 4.35 GB on a Pixel 7, and loading the three
-  /// models beside it made Android kill 49 processes in 3 s, Scarab and the
-  /// camera among them (2026-12-12, ossicles
-  /// harness/phone/pixel7_note_free_again_*). The next Generate or Edit note
-  /// loads Gemma again. False, and nothing loaded, while a note or an edit
-  /// is under way, its Gemma load included: closing Gemma would end it, and
-  /// loading beside it runs the phone out of memory.
-  Future<bool> _freeGemmaForSpeech() async {
-    final writing = _encounter.isGeneratingNote || _isSpotWelding;
+  /// Closes Gemma before Record loads the conversation speech models again,
+  /// and before a sim recording or import that whisper (1.65 GB) will
+  /// transcribe. After a note, Gemma held 4.35 GB on a Pixel 7, and loading
+  /// the three conversation models beside it made Android kill 49 processes
+  /// in 3 s, Scarab and the camera among them (2026-12-12, ossicles
+  /// harness/phone/pixel7_note_free_again_*). The next Generate, Edit note
+  /// or Feedback loads Gemma again. False, and nothing loaded, while a note,
+  /// an edit or a debrief is under way, its Gemma load included: closing
+  /// Gemma would end it, and loading beside it runs the phone out of memory.
+  /// [action] names the button in the refusal.
+  Future<bool> _freeGemmaForSpeech({String action = 'Record'}) async {
+    final writing =
+        _encounter.isGeneratingNote ||
+        _isSpotWelding ||
+        _isGeneratingSimFeedback;
     if (!writing && await _llmService.unloadModel()) return true;
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             writing || _llmService.isGenerating
-                ? 'Gemma is still writing. Record when it has finished.'
-                : 'Could not free memory for recording: '
+                ? 'Gemma is still writing. $action when it has finished.'
+                : 'Could not close Gemma to free memory: '
                       '${_llmService.debugInfo}',
           ),
         ),
@@ -1052,10 +1088,14 @@ class _EncounterScreenState extends State<EncounterScreen> {
     if (_encounter.isRecording || _simAsr.status == SimAsrStatus.transcribing) {
       return;
     }
-    final picked = await FilePicker.platform.pickFiles();
-    final path = picked?.files.single.path;
-    if (path == null) return;
+    // The run opens before Gemma is closed and the file is picked; see
+    // [_simRunsOpen].
+    _simRunsOpen++;
     try {
+      if (!await _freeGemmaForSpeech(action: 'Import')) return;
+      final picked = await FilePicker.platform.pickFiles();
+      final path = picked?.files.single.path;
+      if (path == null) return;
       final audio = WavReader.read16kMonoPcm(
         await File(path).readAsBytes(),
       );
@@ -1066,10 +1106,24 @@ class _EncounterScreenState extends State<EncounterScreen> {
           SnackBar(content: Text(e.message)),
         );
       }
+    } finally {
+      _simRunsOpen--;
     }
   }
 
   Future<void> _generateSimFeedback() async {
+    // Gemma waits for whisper: a recording or import still open will load
+    // whisper (1.65 GB) to transcribe it (SPEC "Memory choreography (sim
+    // mode)"). This replaces a check on the transcriber's own status, which
+    // missed its first stage (compacting) and the moments before it starts.
+    if (_simRunsOpen > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Wait for the transcript before asking for feedback.'),
+        ),
+      );
+      return;
+    }
     final transcript = widget.isDemo
         ? _encounter.transcriptText
         : (_simAsr.transcript.isNotEmpty
@@ -1079,10 +1133,6 @@ class _EncounterScreenState extends State<EncounterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Transcribe a sim first.')),
       );
-      return;
-    }
-    if (_simAsr.status == SimAsrStatus.transcribing ||
-        _simAsr.status == SimAsrStatus.loadingModel) {
       return;
     }
     if (_modelManager.status == ModelStatus.notDownloaded ||
@@ -1100,33 +1150,36 @@ class _EncounterScreenState extends State<EncounterScreen> {
       _encounter.simFeedback = '';
     });
 
-    // Gemma is lazily loaded (memory choreography — the whisper worker is
-    // freed first, so we do NOT preload the LLM at sim-screen init). Ensure
-    // the model is resident before streaming: generateStream silently
-    // no-ops when _model is null, which otherwise looks like "nothing
-    // happened" when Feedback is tapped. Mirrors the note-generation path.
-    if (_modelManager.status == ModelStatus.downloaded) {
-      try {
-        await _modelManager.downloadModel(); // re-activates if needed
-      } on Exception catch (e) {
-        debugPrint('Model activate: $e');
-      }
-      final loaded = await _llmService.loadDefaultModel();
-      if (!loaded) {
-        if (mounted) {
-          setState(() => _isGeneratingSimFeedback = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to load LLM model.')),
-          );
-        }
-        return;
-      }
-    }
-
     final prompt = ClinicalPrompts.simDebrief(transcript);
+    // The busy flag is cleared however the debrief ends, its Gemma load
+    // included: Record and Import read it (_freeGemmaForSpeech), so a flag
+    // left set by a failed load would stop them for good.
     try {
-      // Whisper worker is guaranteed disposed here (SimAsrService disposes
-      // it at the end of every run) — Gemma can safely load.
+      // Gemma is lazily loaded (memory choreography — the whisper worker is
+      // freed first, so we do NOT preload the LLM at sim-screen init).
+      // Ensure the model is resident before streaming: generateStream
+      // silently no-ops when _model is null, which otherwise looks like
+      // "nothing happened" when Feedback is tapped. Mirrors the
+      // note-generation path.
+      if (_modelManager.status == ModelStatus.downloaded) {
+        try {
+          await _modelManager.downloadModel(); // re-activates if needed
+        } on Exception catch (e) {
+          debugPrint('Model activate: $e');
+        }
+        final loaded = await _llmService.loadDefaultModel();
+        if (!loaded) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Failed to load LLM model.')),
+            );
+          }
+          return;
+        }
+      }
+
+      // Whisper worker is guaranteed disposed here: no run is open (checked
+      // at the top), and SimAsrService disposes it at the end of every run.
       //
       // Coalesce paints to ~2x/second instead of setState-per-token. The
       // debrief is not real-time, and a per-token setState rebuilds the
