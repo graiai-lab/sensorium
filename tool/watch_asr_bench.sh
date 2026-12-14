@@ -47,6 +47,10 @@ log "watch start $(date -Iseconds), phone clock $since, guard ${GUARD_KB} kB"
 start=$(date +%s)
 tick=0
 seen_pid=""
+# A process already running at the start is not the run's: when it dies (a
+# force-stop before launching) the watch goes on. 2026-12-13: started beside
+# a leftover process, the watch ended at that process's force-stop.
+old_pid=$("${ADB[@]}" shell pidof "$PACKAGE" | tr -d '\r')
 while true; do
   mem=$("${ADB[@]}" shell "grep -E '^(MemAvailable|SwapFree):' /proc/meminfo")
   avail=$(awk '/^MemAvailable:/ {print $2}' <<< "$mem")
@@ -91,7 +95,7 @@ while true; do
     log "END $(date +%H:%M:%S): $(grep -E "$END_PATTERN" "$OUT/logcat.txt" | tail -n 1)"
     exit 0
   fi
-  if [ -n "$pid" ]; then
+  if [ -n "$pid" ] && [ "$pid" != "$old_pid" ]; then
     seen_pid="$pid"
   elif [ -n "$seen_pid" ]; then
     log "APP GONE $(date +%H:%M:%S): pid ${seen_pid} no longer running"
