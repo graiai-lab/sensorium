@@ -173,7 +173,9 @@ class ModelDownloadService extends ChangeNotifier {
   /// The bytes land in `<dest>.part` and are renamed to [dest] only after
   /// the hash matches [sha256] (when given), so a cut-off or altered
   /// download never looks installed to [checkAll].
-  @visibleForTesting
+  ///
+  /// Public: tool/model_downloads_check_test.dart calls it to check every
+  /// pinned file before a release.
   static Future<void> downloadVerified(
     String url,
     String dest, {
