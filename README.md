@@ -4,8 +4,10 @@ An on-device clinical scribe for Android and Linux, written in Flutter.
 Speech recognition and note writing run on the phone. The app's only network
 calls download models; audio, transcripts and notes stay on the device.
 
-It is a research prototype. It is not released, it is not a medical device,
-and every note it writes is a draft for a clinician to read, correct and sign.
+It is a research prototype, not a medical device, and every note it writes is
+a draft for a clinician to read, correct and sign. An Android build (arm64,
+Android 11 or later) is on the
+[releases page](https://github.com/graiai-lab/sensorium/releases).
 
 ## What it does
 
@@ -55,9 +57,11 @@ flutter test             # unit tests
 Models are not in this repository. On first use the app downloads Gemma 4 E4B
 from Hugging Face (`litert-community/gemma-4-E4B-it-litert-lm`) and the
 speech models (Parakeet unified 0.6B, MedASR, Qwen3-ASR 0.6B) from the
-sherpa-onnx conversions on Hugging Face, each pinned to one revision and
-checked against its SHA-256 (`lib/services/model_download_service.dart`,
-`lib/services/llm/model_manager.dart`). MedASR is under Google's Health AI
+sherpa-onnx conversions on Hugging Face, each pinned to one revision; the
+speech files are also checked against their SHA-256
+(`lib/services/model_download_service.dart`,
+`lib/services/llm/model_manager.dart`). `tool/model_downloads_check_test.dart`
+downloads every file and checks it, Gemma included. MedASR is under Google's Health AI
 Developer Foundations terms. The Whisper large-v3 q8_0 file has no public
 host; build it with the fork's `whisper-quantize`. MDM marking needs the MDM
 model, which is not public.
